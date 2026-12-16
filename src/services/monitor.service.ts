@@ -23,6 +23,7 @@ import { createRequire } from 'module';
 import type { Express, IRouter, Request, Response, NextFunction, Application } from 'express';
 
 import { monitorLimiter } from '@/middlewares/httpRateLimit.middleware';
+import { requireAnyRole } from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
 
 import { safeAsync } from '@/utils/async.util';
@@ -373,11 +374,12 @@ function jwtGuard(enabled: boolean) {
       }
       const payload = verifyAccessToken(token);
       // Metriken verraten Interna (Speicher, PID, Routen): nur Admins (#110).
-      if (payload.role !== 'admin') {
-        standardResponse(res, 403, 'Forbidden');
-        return;
-      }
-      return next();
+      // Rollenpruefung ueber die vorhandene Guard-Middleware.
+      (req as Request & { user?: { id: string; role?: string } }).user = {
+        id: payload.sub,
+        ...(payload.role ? { role: payload.role } : {}),
+      };
+      return requireAnyRole(['admin'])(req, res, next);
     } catch (err: unknown) {
       const e = err instanceof Error ? err : new Error(String(err));
       logger.warn('[MONITOR] JWT guard failed', { error: e.message });
