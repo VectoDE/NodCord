@@ -700,6 +700,8 @@ export async function stopMonitor(): Promise<void> {
   await stopOnce.run(async () => {
     if (metricsTimer) clearInterval(metricsTimer);
     metricsTimer = null;
+    if (lagTimer) clearInterval(lagTimer);
+    lagTimer = null;
     stopLagSampler();
     logger.info('[MONITOR] Service stopped');
   });

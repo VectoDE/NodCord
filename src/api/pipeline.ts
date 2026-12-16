@@ -3,7 +3,7 @@ import type { IRouter, RequestHandler } from 'express';
 import { corsMiddleware } from '@/middlewares/cors.middleware';
 import { globalApiLimiter } from '@/middlewares/httpRateLimit.middleware';
 import { rateLimiterMiddleware } from '@/middlewares/rateLimiter.middleware';
-import { findAllowedOrigin } from '@/utils/origin.util';
+import { normalizeOrigin } from '@/utils/origin.util';
 
 export interface CorsAndRateLimitOptions {
   /** Erlaubte Origins für CORS. */
@@ -26,9 +26,14 @@ export interface CorsAndRateLimitOptions {
  */
 export function applyCorsAndRateLimits(target: IRouter, options: CorsAndRateLimitOptions): void {
   const presetAllowOrigin: RequestHandler = (req, res, next) => {
-    const allowed = findAllowedOrigin(req.headers.origin, options.corsOrigins);
-    if (allowed) {
-      res.setHeader('Access-Control-Allow-Origin', allowed);
+    // Header-Wert ist der konfigurierte Allowlist-Eintrag selbst, nie ein
+    // aus dem Request abgeleiteter Wert.
+    const requested = normalizeOrigin(req.headers.origin);
+    const configured = requested
+      ? options.corsOrigins.find((entry) => normalizeOrigin(entry) === requested)
+      : undefined;
+    if (configured) {
+      res.setHeader('Access-Control-Allow-Origin', configured);
       res.setHeader('Vary', 'Origin');
     }
     next();
