@@ -33,7 +33,9 @@ export const globalApiLimiter = rateLimit({
   skip: isStripeWebhook,
 });
 
-/** Router-Limit (zusaetzlich zum globalen, eigener Zaehler): 120 Anfragen pro Minute und IP. */
+/** Router-Limit (zusaetzlich zum globalen, eigener Zaehler): 120 Anfragen pro Minute und IP.
+ * Eine geteilte Instanz fuer alle CRUD-Router: Das Limit gilt in Summe ueber
+ * alle Router, nicht je Router (#110). */
 export const routerLimiter = rateLimit({
   ...common,
   windowMs: 60_000,

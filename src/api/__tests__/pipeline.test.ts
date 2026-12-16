@@ -44,6 +44,23 @@ describe('applyCorsAndRateLimits (#91)', () => {
     expect(throttled).toBeDefined();
     expect(throttled?.headers['access-control-allow-origin']).toBe(ORIGIN);
   });
+
+  it('rejects a foreign origin with 403 and without ACAO (#110)', async () => {
+    const res = await request(server)
+      .get('/ping')
+      .set('Origin', 'https://evil.example');
+    expect(res.status).toBe(403);
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('answers a preflight for an allowed origin with ACAO (#110)', async () => {
+    const res = await request(server)
+      .options('/ping')
+      .set('Origin', ORIGIN)
+      .set('Access-Control-Request-Method', 'GET');
+    expect(res.status).toBe(204);
+    expect(res.headers['access-control-allow-origin']).toBe(ORIGIN);
+  });
 });
 
 describe('routes registered later on a router mounted before 404 (#89)', () => {

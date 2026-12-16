@@ -371,7 +371,12 @@ function jwtGuard(enabled: boolean) {
         standardResponse(res, 401, 'Unauthorized');
         return;
       }
-      verifyAccessToken(token);
+      const payload = verifyAccessToken(token);
+      // Metriken verraten Interna (Speicher, PID, Routen): nur Admins (#110).
+      if (payload.role !== 'admin') {
+        standardResponse(res, 403, 'Forbidden');
+        return;
+      }
       return next();
     } catch (err: unknown) {
       const e = err instanceof Error ? err : new Error(String(err));
@@ -615,6 +620,7 @@ export async function startMonitor(app: IRouter, options?: MonitorOptions): Prom
 
     app.get(
       `${base}/health`,
+      monitorLimiter,
       safeAsync(async (_req: Request, res: Response) => {
         const data = await getLiveness();
         standardResponse(res, 200, data);
@@ -623,12 +629,20 @@ export async function startMonitor(app: IRouter, options?: MonitorOptions): Prom
 
     app.get(
       `${base}/ready`,
+      monitorLimiter,
       safeAsync(async (_req: Request, res: Response) => {
         const data = await getReadiness();
         if (!data) {
           throw new Error('[MONITOR] Unable to compute readiness snapshot');
         }
-        standardResponse(res, data.ok ? 200 : 503, data);
+        // Anonyme Clients bekommen nur ok/Latenz je Abhängigkeit; die
+        // info-Details (inkl. Fehlertexten) bleiben intern (#110).
+        const dependencies: Record<string, { ok: boolean; latencyMs?: number }> = {};
+        for (const [name, dep] of Object.entries(data.dependencies)) {
+          dependencies[name] =
+            dep.latencyMs === undefined ? { ok: dep.ok } : { ok: dep.ok, latencyMs: dep.latencyMs };
+        }
+        standardResponse(res, data.ok ? 200 : 503, { ok: data.ok, dependencies });
       }),
     );
 
