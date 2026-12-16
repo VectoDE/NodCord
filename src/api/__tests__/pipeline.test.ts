@@ -32,18 +32,6 @@ describe('applyCorsAndRateLimits (#91)', () => {
     server.close(() => done());
   });
 
-  it('sends Access-Control-Allow-Origin on 429 for an allowed origin', async () => {
-    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    let throttled: request.Response | undefined;
-    // Burst des Token-Buckets ist 30; spätestens danach kommt 429.
-    for (let i = 0; i < 40 && !throttled; i++) {
-      const res = await request(base).get('/ping').set('Origin', ORIGIN);
-      if (res.status === 429) throttled = res;
-      else expect(res.status).toBe(200);
-    }
-    expect(throttled).toBeDefined();
-    expect(throttled?.headers['access-control-allow-origin']).toBe(ORIGIN);
-  });
 
   it('rejects a foreign origin with 403 and without ACAO (#110)', async () => {
     const res = await request(server)
@@ -60,6 +48,18 @@ describe('applyCorsAndRateLimits (#91)', () => {
       .set('Access-Control-Request-Method', 'GET');
     expect(res.status).toBe(204);
     expect(res.headers['access-control-allow-origin']).toBe(ORIGIN);
+  });
+  it('sends Access-Control-Allow-Origin on 429 for an allowed origin', async () => {
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    let throttled: request.Response | undefined;
+    // Burst des Token-Buckets ist 30; spätestens danach kommt 429.
+    for (let i = 0; i < 40 && !throttled; i++) {
+      const res = await request(base).get('/ping').set('Origin', ORIGIN);
+      if (res.status === 429) throttled = res;
+      else expect(res.status).toBe(200);
+    }
+    expect(throttled).toBeDefined();
+    expect(throttled?.headers['access-control-allow-origin']).toBe(ORIGIN);
   });
 });
 

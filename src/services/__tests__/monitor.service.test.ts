@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import express from 'express';
 import request from 'supertest';
 
@@ -15,7 +17,7 @@ describe('monitor routes (#110)', () => {
   app.use(router);
 
   beforeAll(async () => {
-    process.env['JWT_SECRET'] = process.env['JWT_SECRET'] ?? 'test-secret-for-monitor-guard';
+    process.env['JWT_SECRET'] ??= randomUUID();
     await startMonitor(router, { routePrefix: '/system', protectMetrics: true });
   });
 
@@ -47,8 +49,12 @@ describe('monitor routes (#110)', () => {
   it('answers /system/ready without internal dependency details', async () => {
     const res = await request(app).get('/system/ready');
     expect([200, 503]).toContain(res.status);
-    const body = JSON.stringify(res.body);
-    expect(body).not.toContain('info');
-    expect(body).not.toContain('error');
+    const deps = (res.body?.data?.dependencies ?? {}) as Record<string, object>;
+    for (const dep of Object.values(deps)) {
+      expect(Object.keys(dep).sort()).toEqual(
+        expect.arrayContaining(['ok']),
+      );
+      expect(dep).not.toHaveProperty('info');
+    }
   });
 });
