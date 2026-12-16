@@ -367,17 +367,15 @@ function jwtGuard(enabled: boolean) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!enabled) return next();
     try {
-      const token = extractBearer(req.headers['authorization'] as string | undefined);
-      if (!token) {
-        standardResponse(res, 401, 'Unauthorized');
-        return;
-      }
+      // Kein user-kontrollierter Bypass: fehlendes/ungueltiges Token laesst
+      // verifyAccessToken werfen und endet im 401-Zweig.
+      const token = extractBearer(req.headers['authorization'] as string | undefined) ?? '';
       const payload = verifyAccessToken(token);
       // Metriken verraten Interna (Speicher, PID, Routen): nur Admins (#110).
       // Rollenpruefung ueber die vorhandene Guard-Middleware.
-      (req as Request & { user?: { id: string; role?: string } }).user = {
+      (req as Request & { user?: { id: string; role: string | undefined } }).user = {
         id: payload.sub,
-        ...(payload.role ? { role: payload.role } : {}),
+        role: payload.role,
       };
       return requireAnyRole(['admin'])(req, res, next);
     } catch (err: unknown) {
