@@ -87,6 +87,13 @@ export interface CrudPolicy {
   updatedByField?: string;
   /** Anlage über die generische API gesperrt (eigener Ablauf nötig). */
   allowCreate?: boolean;
+  /**
+   * Relation zu einem Modell mit tenantId (z. B. bug -> project): Admins mit
+   * Tenant werden über die Relation auf ihren Tenant begrenzt (#108).
+   */
+  tenantRelation?: string;
+  /** Nur globale Admins (ohne Tenant), z. B. file ohne Tenant-Bezug (#108). */
+  globalAdminOnly?: boolean;
 }
 
 const DEFAULT_PRIVILEGED_ROLES: readonly string[] = ['admin'];
@@ -143,6 +150,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   bug: {
     access: 'admin',
     tenantScoped: false,
+    tenantRelation: 'project',
     omit: [],
     writable: ['title', 'description', 'severity', 'status', 'projectId'],
   },
@@ -192,6 +200,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   developerProgram: {
     access: 'owner',
     ownerField: 'userId',
+    tenantRelation: 'user',
     // Besitzer darf sich bewerben und den eigenen Status lesen, aber nicht freischalten.
     ownerOperations: ['list', 'get', 'create'],
     tenantScoped: false,
@@ -203,6 +212,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     access: 'owner',
     ownerField: 'userId',
     tenantScoped: false,
+    tenantRelation: 'user',
     omit: [],
     writable: ['type', 'itemId', 'metadata'],
     privilegedWritable: ['userId'],
@@ -217,6 +227,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   file: {
     access: 'admin',
     tenantScoped: false,
+    globalAdminOnly: true,
     omit: [],
     // path bleibt dem Upload-Ablauf vorbehalten.
     writable: ['filename', 'url'],
@@ -484,11 +495,19 @@ export function authorize(
   operation: CrudOperation,
 ): AccessDecision {
   if (!principal) return { allowed: false, status: 401 };
+
+  const privileged = isPrivileged(policy, principal);
+  // #108: Nicht-Admins bekommen 403 statt 405 (apiKey/file), damit die
+  // gesperrte Anlage keine Rechte-Informationen ersetzt.
+  if (!privileged && policy.access === 'admin') {
+    return { allowed: false, status: 403 };
+  }
+  if (privileged && policy.globalAdminOnly && principal.tenantId !== null) {
+    return { allowed: false, status: 403 };
+  }
   if (operation === 'create' && policy.allowCreate === false) {
     return { allowed: false, status: 405 };
   }
-
-  const privileged = isPrivileged(policy, principal);
   if (privileged) return { allowed: true, privileged: true };
 
   switch (policy.access) {
@@ -526,6 +545,10 @@ export function buildScopeWhere(
     if (!(privileged && principal.tenantId === null)) {
       scope['tenantId'] = principal.tenantId;
     }
+  }
+
+  if (policy.tenantRelation && !(privileged && principal.tenantId === null)) {
+    scope[policy.tenantRelation] = { tenantId: principal.tenantId };
   }
 
   if (!privileged) {
