@@ -82,18 +82,21 @@ function collectRoleBag(req: Request, allowScopes: boolean): Set<string> {
   const bag = new Set<string>();
 
   const u = req.user as Principal | undefined;
-  if (u?.role) bag.add(String(u.role));
-  if (u?.roles) for (const r of u.roles) if (r) bag.add(String(r));
+  // Rollenvergleich ohne Groß-/Kleinschreibung (#107): Prisma liefert
+  // z. B. ADMIN, Guards fragen 'admin' ab. Scopes bleiben exakt.
+  if (u?.role) bag.add(String(u.role).toLowerCase());
+  if (u?.roles) for (const r of u.roles) if (r) bag.add(String(r).toLowerCase());
   if (allowScopes) {
     if (u?.scopes) for (const s of u.scopes) if (s) bag.add(String(s));
   }
 
   const p = req.auth?.payload;
   if (p) {
-    if (p.role) bag.add(String(p.role));
+    if (p.role) bag.add(String(p.role).toLowerCase());
     const payloadRoles = (p as Record<string, unknown>)['roles'];
     if (Array.isArray(payloadRoles)) {
-      for (const r of payloadRoles) if (typeof r === 'string' && r.length > 0) bag.add(r);
+      for (const r of payloadRoles)
+        if (typeof r === 'string' && r.length > 0) bag.add(r.toLowerCase());
     }
     if (allowScopes) {
       const payloadScopes = (p as Record<string, unknown>)['scopes'];
@@ -108,10 +111,19 @@ function collectRoleBag(req: Request, allowScopes: boolean): Set<string> {
 
 /** Quick membership checks. */
 function hasAny(bag: Set<string>, required: readonly string[]): boolean {
-  for (const r of required) if (bag.has(r)) return true;
+  for (const r of required) if (bag.has(r.toLowerCase())) return true;
   return false;
 }
 function hasAll(bag: Set<string>, required: readonly string[]): boolean {
+  for (const r of required) if (!bag.has(r.toLowerCase())) return false;
+  return true;
+}
+/** Scopes werden exakt verglichen (keine Kleinschreibung). */
+function hasAnyExact(bag: Set<string>, required: readonly string[]): boolean {
+  for (const r of required) if (bag.has(r)) return true;
+  return false;
+}
+function hasAllExact(bag: Set<string>, required: readonly string[]): boolean {
   for (const r of required) if (!bag.has(r)) return false;
   return true;
 }
@@ -126,7 +138,7 @@ function getRankMap(h: RoleHierarchy): Map<string, number> {
   for (let i = 0; i < h.length; i++) {
     const role = h[i];
     if (typeof role === 'string' && role.length > 0) {
-      map.set(role, i);
+      map.set(role.toLowerCase(), i);
     }
   }
 
@@ -219,7 +231,7 @@ export function requireAllRoles(roles: readonly string[], opts?: GuardOptions) {
 export function requireMinRole(minRole: string, hierarchy: RoleHierarchy, opts?: GuardOptions) {
   const allowScopes = opts?.allowScopes ?? true;
   const ranks = getRankMap(hierarchy);
-  const minRank = ranks.get(minRole);
+  const minRank = ranks.get(minRole.toLowerCase());
 
   if (typeof minRank !== 'number') {
     logger.error('[ROLE] requireMinRole: minRole not found in hierarchy', { minRole, hierarchy });
@@ -251,7 +263,7 @@ export function requireAnyScope(scopes: readonly string[], opts?: GuardOptions) 
       return deny(req, res, 'unauth', opts);
     }
     const bag = collectRoleBag(req, /* allowScopes */ true);
-    if (hasAny(bag, scopes)) return next();
+    if (hasAnyExact(bag, scopes)) return next();
 
     logDeny(opts?.log, 'Missing required scope (any)', { path: req.path, required: scopes });
     return deny(req, res, 'forbid', opts);
@@ -266,7 +278,7 @@ export function requireAllScopes(scopes: readonly string[], opts?: GuardOptions)
       return deny(req, res, 'unauth', opts);
     }
     const bag = collectRoleBag(req, /* allowScopes */ true);
-    if (hasAll(bag, scopes)) return next();
+    if (hasAllExact(bag, scopes)) return next();
 
     logDeny(opts?.log, 'Missing required scope (all)', { path: req.path, required: scopes });
     return deny(req, res, 'forbid', opts);

@@ -14,7 +14,8 @@ describe('normalizeMetadata', () => {
     const result = normalizeMetadata(input);
     expect(result).toEqual({ ok: '1' });
     expect(Object.prototype.hasOwnProperty.call(result, '__proto__')).toBe(false);
-    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+    expect(Object.prototype).not.toHaveProperty('polluted');
+    expect(Object.getOwnPropertyNames(Object.prototype)).not.toContain('polluted');
   });
 
   it('returns undefined for empty or non-object input', () => {
@@ -39,6 +40,16 @@ describe('buildMetadata', () => {
       'one_time',
     );
     expect(result).toEqual({ plan: 'pro', intent: 'one_time', userId: 'user-1', userEmail: 'u@example.com' });
+  });
+
+  it('sets tenantId server-side from the user, ignoring client values', () => {
+    const tenantUser = { id: 'user-1', email: 'u@example.com', tenantId: 'tenant-1' } as never;
+    expect(buildMetadata(tenantUser, { tenantId: 't-2' }, 'one_time')).toEqual({
+      intent: 'one_time',
+      userId: 'user-1',
+      userEmail: 'u@example.com',
+      tenantId: 'tenant-1',
+    });
   });
 
   it('drops reserved keys for anonymous checkouts', () => {
