@@ -92,6 +92,9 @@ type RequestWithCookies = Request & { cookies?: Record<string, unknown> };
 const initOnce = new Once<void>();
 const refreshLock = new Mutex();
 
+/** DB-Loader aus initAuthentication, fuer den Token-Refresh (#108). */
+let authUserLoader: AuthInitOptions['getUserById'] | null = null;
+
 // ============================================================
 // Initialization
 // ============================================================
@@ -101,6 +104,7 @@ const refreshLock = new Mutex();
  * Requires passport strategies to be initialized in configs/passport.ts.
  */
 export async function initAuthentication(app: Express, opts: AuthInitOptions): Promise<void> {
+  authUserLoader = opts.getUserById;
   await initOnce.run(async () => {
     const base = opts.routeBase ?? '/auth';
 
@@ -294,17 +298,17 @@ export async function handleTokenRefresh(req: Request): Promise<
 
       const payload: RefreshTokenPayload = verifyRefreshToken(refreshToken);
       const { newRefreshToken, sub } = rotateRefreshToken(refreshToken);
+      void payload;
+
+      // Rolle frisch aus der DB statt aus dem Refresh-Token (#108):
+      // geloeschte Nutzer und Rollenwechsel wirken beim Refresh sofort.
+      if (!authUserLoader) return { ok: false, status: 401, error: 'Invalid refresh token' };
+      const dbUser = await authUserLoader(sub);
+      if (!dbUser) return { ok: false, status: 401, error: 'Invalid refresh token' };
 
       const accessPayload: AccessTokenPayload = { sub };
-      const payloadRole = payload?.['role'];
-      if (typeof payloadRole === 'string') {
-        accessPayload.role = payloadRole;
-      }
-      const payloadScopes = payload?.['scopes'];
-      if (Array.isArray(payloadScopes)) {
-        accessPayload.scopes = payloadScopes.filter(
-          (scope): scope is string => typeof scope === 'string',
-        );
+      if (typeof dbUser.role === 'string' && dbUser.role.length > 0) {
+        accessPayload.role = dbUser.role;
       }
 
       const newAccessToken = signAccessToken(accessPayload);

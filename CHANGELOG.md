@@ -10,6 +10,21 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Security
 
+- Rollen kommen ausschliesslich aus der Datenbank, nicht mehr aus JWT-Claims;
+  Rollenentzug wirkt sofort, Token-Refresh laedt die Rolle frisch und lehnt
+  geloeschte Nutzer ab (#108).
+- Mitglieder lesen Projekte/Organisationen/Gruppen/Chats ueber die
+  Member-Tabellen statt Json-Felder; Json-Mitglieder sind ueber die API nicht
+  mehr setzbar (#107).
+- Kommentare nur auf veroeffentlichte Blogs im eigenen Tenant, Antworten nur
+  auf freigegebene Kommentare (#107).
+- Unbekannte Body-Felder ergeben 400 statt still verworfen zu werden (#107).
+- Developer-Program-Bewerbung fuer Nicht-Mitglieder geoeffnet (eine Bewerbung
+  je Nutzer, Freischaltung nur Admins) (#107).
+- Feedback/Tickets bekommen Besitzerbezug ueber `ownerUserId`/`User.discordId`
+  (Schema-Aenderung vor Deploy auf die Datenbank anwenden) (#107).
+- Produkte und freigegebene Kommentare bleiben fail-closed nicht oeffentlich
+  (#107).
 - API-Pipeline: Rate-Limiter laufen vor der CORS-Prüfung (abgelehnte Origins
   und Preflights werden gezählt), 429-Antworten tragen für erlaubte Origins
   weiterhin `Access-Control-Allow-Origin` (#110, #91).

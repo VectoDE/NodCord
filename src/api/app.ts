@@ -14,7 +14,6 @@ import { initAuthentication, requireAuth } from '@/middlewares/authentication.mi
 import { initPassport } from '@/configs/passport.config';
 import prisma from '@/services/prisma.service';
 import { requireAnyRole } from '@/middlewares/role.middleware';
-import { requireDeveloperProgram } from '@/middlewares/developerProgram.middleware';
 import { requireApiKey } from '@/middlewares/apiKeyMiddleware';
 import { startMonitor } from '@/services/monitor.service';
 import logger from '@/services/logger.service';
@@ -112,7 +111,19 @@ app.get('/api/v1/csrf-token', sendCsrfToken());
 
 const crudRoutePolicies: Record<string, () => RequestHandler[]> = {
   '/api/v1/api-keys': () => [requireAnyRole(['admin'])],
-  '/api/v1/developer-programs': () => [requireDeveloperProgram({ keyCanBypassJwt: false })],
+  // Bewerbungsweg (#107): Angemeldete duerfen sich bewerben (POST) und
+  // den eigenen Status lesen (GET, Owner-Policy); Freischaltung und
+  // Loeschung nur durch Admins. requireDeveloperProgram wuerde
+  // Nicht-Mitglieder schon vor der Bewerbung aussperren.
+  '/api/v1/developer-programs': () => [
+    (req, res, next) => {
+      if (req.method === 'POST' || req.method === 'GET') {
+        next();
+        return;
+      }
+      void requireAnyRole(['admin'])(req, res, next);
+    },
+  ],
   '/api/v1/logs': () => [requireAnyRole(['admin']), requireApiKey()],
   '/api/v1/roles': () => [requireAnyRole(['admin'])],
   '/api/v1/orders': () => [requireAnyRole(['admin', 'manager'])],

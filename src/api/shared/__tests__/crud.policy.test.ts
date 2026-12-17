@@ -4,6 +4,7 @@ import {
   buildScopeWhere,
   buildWriteData,
   crudPolicies,
+  findUnknownFields,
   resolvePrincipal,
   stripOmitted,
   type CrudPolicy,
@@ -155,7 +156,16 @@ describe('buildScopeWhere', () => {
   it('Nutzer ohne Tenant sieht nur Datensätze ohne Tenant', () => {
     const p = resolvePrincipal({ id: 'u1' });
     if (!p) throw new Error('principal');
+    // Lesen: Besitzer oder Chat-Teilnehmer (#107), Tenant bleibt null.
     expect(buildScopeWhere(crudPolicies.chat, p, false)).toEqual({
+      tenantId: null,
+      OR: [
+        { createdById: 'u1' },
+        { participantRecords: { some: { userId: 'u1', leftAt: null } } },
+      ],
+    });
+    // Schreiben: nur Besitzer.
+    expect(buildScopeWhere(crudPolicies.chat, p, false, 'update')).toEqual({
       tenantId: null,
       createdById: 'u1',
     });
@@ -265,5 +275,79 @@ describe('stripOmitted', () => {
       refreshToken: 'r',
     });
     expect(out).toEqual({ id: 'u1', email: 'a@example.test' });
+  });
+});
+
+
+describe('Security-Reste #107/#108', () => {
+  const user = resolvePrincipal({ id: 'u1', role: 'user' });
+
+  it('member-Ressourcen: Lesen erlaubt, Schreiben nur Admin', () => {
+    expect(authorize(crudPolicies.project, user, 'list')).toEqual({
+      allowed: true,
+      privileged: false,
+    });
+    expect(authorize(crudPolicies.organization, user, 'get')).toEqual({
+      allowed: true,
+      privileged: false,
+    });
+    expect(authorize(crudPolicies.project, user, 'update')).toEqual({
+      allowed: false,
+      status: 403,
+    });
+    expect(crudPolicies.project.writable).not.toContain('members');
+    expect(crudPolicies.organization.writable).not.toContain('members');
+    expect(crudPolicies.group.writable).not.toContain('members');
+    expect(crudPolicies.chat.writable).not.toContain('participants');
+  });
+
+  it('Member-Scope nutzt die Member-Tabelle mit leftAt null', () => {
+    if (!user) throw new Error('principal');
+    expect(buildScopeWhere(crudPolicies.project, user, false, 'list')).toEqual({
+      tenantId: null,
+      memberRecords: { some: { userId: 'u1', leftAt: null } },
+    });
+    expect(buildScopeWhere(crudPolicies.group, user, false, 'get')).toEqual({
+      tenantId: null,
+      OR: [
+        { createdById: 'u1' },
+        { memberRecords: { some: { userId: 'u1', leftAt: null } } },
+      ],
+    });
+    // Schreib-Scope ohne OR: nur Besitzer.
+    expect(buildScopeWhere(crudPolicies.group, user, false, 'update')).toEqual({
+      tenantId: null,
+      createdById: 'u1',
+    });
+  });
+
+  it('feedback/ticket haben Besitzerbezug ueber ownerUserId', () => {
+    expect(crudPolicies.feedback.access).toBe('owner');
+    expect(crudPolicies.feedback.ownerField).toBe('ownerUserId');
+    expect(crudPolicies.ticket.ownerField).toBe('ownerUserId');
+    expect(authorize(crudPolicies.feedback, user, 'delete')).toEqual({
+      allowed: false,
+      status: 403,
+    });
+    expect(crudPolicies.ticket.writable).not.toContain('status');
+  });
+
+  it('Produkte und Kommentare sind nicht oeffentlich (fail-closed)', () => {
+    expect(crudPolicies.product.access).toBe('admin');
+    expect(crudPolicies.comment.access).toBe('owner');
+  });
+
+  it('unbekannte Felder werden benannt, erlaubte nicht', () => {
+    expect(
+      findUnknownFields(crudPolicies.favorite, false, { type: 'BLOG', role: 'ADMIN' }, 'create'),
+    ).toEqual(['role']);
+    expect(findUnknownFields(crudPolicies.favorite, false, { type: 'BLOG' }, 'create')).toEqual(
+      [],
+    );
+    // Privilegierte Felder nur fuer Admins.
+    expect(findUnknownFields(crudPolicies.user, false, { role: 'ADMIN' }, 'update')).toEqual([
+      'role',
+    ]);
+    expect(findUnknownFields(crudPolicies.user, true, { role: 'ADMIN' }, 'update')).toEqual([]);
   });
 });
