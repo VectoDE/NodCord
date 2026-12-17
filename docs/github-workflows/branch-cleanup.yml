@@ -1,0 +1,74 @@
+name: Branch Cleanup
+
+# Goal: only the default branch (main) remains. This workflow deletes a
+# branch ONLY with proof it was merged: a merged pull request whose head
+# is this branch in this repository AND whose head SHA still equals the
+# branch tip (no new commits after the merge). It never deletes the
+# default branch, protected branches, branches with an open pull request,
+# or any unmerged branch.
+
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Delete provably merged branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete merged branches (never main, protected or unmerged)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_MERGED: ${{ github.event.pull_request.merged }}
+          EVENT_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          EVENT_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          cat > /tmp/cleanup.py << 'PY'
+          import json, os, subprocess, urllib.parse
+          repo = os.environ["REPO"]
+          def gh(*args):
+              return subprocess.check_output(["gh", *args], text=True)
+          default = gh("api", f"repos/{repo}", "--jq", ".default_branch").strip()
+          branches = json.loads(gh("api", "--paginate", f"repos/{repo}/branches?per_page=100",
+                                   "--slurp", "--jq", "add // []"))
+          open_heads = set(json.loads(gh("api", "--paginate",
+              f"repos/{repo}/pulls?state=open&per_page=100", "--slurp", "--jq",
+              "[add // [] | .[] | select(.head.repo.full_name == \"" + repo + "\") | .head.ref]")))
+          merged = {}
+          for pr in json.loads(gh("api", "--paginate",
+              f"repos/{repo}/pulls?state=closed&per_page=100", "--slurp", "--jq", "add // []")):
+              if pr.get("merged_at") and (pr.get("head", {}).get("repo") or {}).get("full_name") == repo:
+                  merged.setdefault(pr["head"]["ref"], set()).add(pr["head"]["sha"])
+          # Event fast path is covered by the same proof check below.
+          for b in branches:
+              name, sha = b["name"], b["commit"]["sha"]
+              if name == default or name == "main":
+                  print(f"keep {name}: default/main branch"); continue
+              if b.get("protected"):
+                  print(f"keep {name}: protected"); continue
+              if name in open_heads:
+                  print(f"keep {name}: open pull request"); continue
+              if sha not in merged.get(name, set()):
+                  print(f"keep {name}: no merged PR with this exact tip SHA (unmerged or changed since merge)")
+                  continue
+              ref = urllib.parse.quote(name, safe="")
+              gh("api", "-X", "DELETE", f"repos/{repo}/git/refs/heads/{ref}")
+              print(f"deleted {name}: merged PR proof, tip {sha[:8]} unchanged since merge")
+          PY
+          python3 /tmp/cleanup.py
