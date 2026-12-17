@@ -32,6 +32,7 @@ export interface TranslationResult {
 type Env = Record<string, string | undefined>;
 
 const REQUEST_TIMEOUT_MS = 10_000;
+const MAX_RESPONSE_BYTES = 64 * 1024;
 const DEEPL_FREE_ENDPOINT = 'https://api-free.deepl.com/v2/translate';
 const DEEPL_PRO_ENDPOINT = 'https://api.deepl.com/v2/translate';
 
@@ -61,10 +62,54 @@ function parseLibreUrl(raw: string): URL {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
     throw new TranslationFailedError('LIBRETRANSLATE_URL must use http or https');
   }
+  if (url.username || url.password) {
+    throw new TranslationFailedError('LIBRETRANSLATE_URL must not contain credentials');
+  }
+  // Klartext nur zu lokal/intern gehostetem LibreTranslate; oeffentliche
+  // Ziele muessen https nutzen, damit Text und API-Key nicht im Klartext
+  // ueber das Netz gehen (#104).
+  if (url.protocol === 'http:' && !isLocalOrPrivateHost(url.hostname)) {
+    throw new TranslationFailedError(
+      'LIBRETRANSLATE_URL must use https for non-local hosts',
+    );
+  }
   url.pathname = `${url.pathname.replace(/\/+$/, '')}/translate`;
   url.search = '';
   url.hash = '';
   return url;
+}
+
+function isLocalOrPrivateHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) {
+    return true;
+  }
+  if (host === '::1' || host.startsWith('fe80:') || host.startsWith('fc') || host.startsWith('fd')) {
+    return true;
+  }
+  const parts = host.split('.');
+  if (parts.length !== 4 || parts.some((p) => !/^\d{1,3}$/.test(p))) return false;
+  const [a, b] = parts.map(Number) as [number, number, number, number];
+  return (
+    a === 127 ||
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254)
+  );
+}
+
+/** Antwort-Body begrenzen, bevor JSON geparst wird (#104). */
+async function readJsonLimited(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (new TextEncoder().encode(text).length > MAX_RESPONSE_BYTES) {
+    throw new TranslationFailedError('Translation response too large');
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new TranslationFailedError('Translation response is not valid JSON');
+  }
 }
 
 async function translateWithLibre(text: string, target: string, env: Env): Promise<string> {
@@ -88,7 +133,7 @@ async function translateWithLibre(text: string, target: string, env: Env): Promi
   if (!response.ok) {
     throw new TranslationFailedError(`LibreTranslate responded with ${response.status}`);
   }
-  const data = (await response.json()) as { translatedText?: unknown };
+  const data = (await readJsonLimited(response)) as { translatedText?: unknown };
   if (typeof data.translatedText !== 'string') {
     throw new TranslationFailedError('LibreTranslate returned no text');
   }
@@ -117,7 +162,7 @@ async function translateWithDeepl(text: string, target: string, env: Env): Promi
   if (!response.ok) {
     throw new TranslationFailedError(`DeepL responded with ${response.status}`);
   }
-  const data = (await response.json()) as { translations?: Array<{ text?: unknown }> };
+  const data = (await readJsonLimited(response)) as { translations?: Array<{ text?: unknown }> };
   const translated = data.translations?.[0]?.text;
   if (typeof translated !== 'string') {
     throw new TranslationFailedError('DeepL returned no text');
