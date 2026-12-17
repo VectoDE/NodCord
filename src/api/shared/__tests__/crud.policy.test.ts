@@ -156,7 +156,16 @@ describe('buildScopeWhere', () => {
   it('Nutzer ohne Tenant sieht nur Datensätze ohne Tenant', () => {
     const p = resolvePrincipal({ id: 'u1' });
     if (!p) throw new Error('principal');
+    // Lesen: Besitzer oder Chat-Teilnehmer (#107), Tenant bleibt null.
     expect(buildScopeWhere(crudPolicies.chat, p, false)).toEqual({
+      tenantId: null,
+      OR: [
+        { createdById: 'u1' },
+        { participantRecords: { some: { userId: 'u1', leftAt: null } } },
+      ],
+    });
+    // Schreiben: nur Besitzer.
+    expect(buildScopeWhere(crudPolicies.chat, p, false, 'update')).toEqual({
       tenantId: null,
       createdById: 'u1',
     });
