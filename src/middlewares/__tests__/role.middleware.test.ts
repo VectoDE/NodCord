@@ -2,6 +2,16 @@ import type { NextFunction, Request, Response } from 'express';
 
 import { requireAnyRole } from '@/middlewares/role.middleware';
 
+jest.mock('@/services/logger.service', () => ({
+  __esModule: true,
+  default: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() },
+}));
+
+interface FakeRes {
+  status(code: number): FakeRes;
+  json(body: unknown): FakeRes;
+}
+
 async function run(
   user: unknown,
   payload: unknown,
@@ -9,7 +19,7 @@ async function run(
   let status: number | null = null;
   let nextCalled = false;
   const req = { user, auth: { payload }, path: '/test' } as unknown as Request;
-  const res = {
+  const res: FakeRes = {
     status(code: number) {
       status = code;
       return res;
@@ -17,11 +27,11 @@ async function run(
     json() {
       return res;
     },
-  } as unknown as Response;
+  };
   const next = (() => {
     nextCalled = true;
   }) as NextFunction;
-  await requireAnyRole(['admin'])(req, res, next);
+  await requireAnyRole(['admin'])(req, res as unknown as Response, next);
   return { status, nextCalled };
 }
 
