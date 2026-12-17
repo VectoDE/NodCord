@@ -20,8 +20,9 @@
 import os from 'os';
 import process from 'process';
 import { createRequire } from 'module';
-import type { Express, Request, Response, NextFunction, Application } from 'express';
+import type { Express, IRouter, Request, Response, NextFunction, Application } from 'express';
 
+import { monitorLimiter } from '@/middlewares/httpRateLimit.middleware';
 import logger from '@/services/logger.service';
 
 import { safeAsync } from '@/utils/async.util';
@@ -365,12 +366,15 @@ function jwtGuard(enabled: boolean) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!enabled) return next();
     try {
-      const token = extractBearer(req.headers['authorization'] as string | undefined);
-      if (!token) {
-        standardResponse(res, 401, 'Unauthorized');
+      // Kein user-kontrollierter Bypass: fehlendes/ungueltiges Token laesst
+      // verifyAccessToken werfen und endet im 401-Zweig.
+      const token = extractBearer(req.headers['authorization'] as string | undefined) ?? '';
+      const payload = verifyAccessToken(token);
+      // Metriken verraten Interna (Speicher, PID, Routen): nur Admins (#110).
+      if (payload.role !== 'admin') {
+        standardResponse(res, 403, 'Forbidden');
         return;
       }
-      verifyAccessToken(token);
       return next();
     } catch (err: unknown) {
       const e = err instanceof Error ? err : new Error(String(err));
@@ -585,7 +589,13 @@ export async function getCloudNetStatus(): Promise<CloudNetStatusSummary> {
 // Bootstrap / Wiring
 // ============================================================
 
-export async function startMonitor(app: Express, options?: MonitorOptions): Promise<void> {
+/**
+ * Startet die Metrik-Erfassung und registriert /health, /ready und /metrics
+ * auf `app`. `app` kann ein Router sein, der schon vor dem 404-Handler
+ * eingehängt ist; Routen auf der App selbst nach dem 404-Handler wären
+ * nicht erreichbar.
+ */
+export async function startMonitor(app: IRouter, options?: MonitorOptions): Promise<void> {
   await startOnce.run(async () => {
     const cfg = {
       routePrefix: options?.routePrefix ?? DEFAULTS.routePrefix,
@@ -608,6 +618,7 @@ export async function startMonitor(app: Express, options?: MonitorOptions): Prom
 
     app.get(
       `${base}/health`,
+      monitorLimiter,
       safeAsync(async (_req: Request, res: Response) => {
         const data = await getLiveness();
         standardResponse(res, 200, data);
@@ -616,17 +627,26 @@ export async function startMonitor(app: Express, options?: MonitorOptions): Prom
 
     app.get(
       `${base}/ready`,
+      monitorLimiter,
       safeAsync(async (_req: Request, res: Response) => {
         const data = await getReadiness();
         if (!data) {
           throw new Error('[MONITOR] Unable to compute readiness snapshot');
         }
-        standardResponse(res, data.ok ? 200 : 503, data);
+        // Anonyme Clients bekommen nur ok/Latenz je Abhängigkeit; die
+        // info-Details (inkl. Fehlertexten) bleiben intern (#110).
+        const dependencies: Record<string, { ok: boolean; latencyMs?: number }> = {};
+        for (const [name, dep] of Object.entries(data.dependencies)) {
+          dependencies[name] =
+            dep.latencyMs === undefined ? { ok: dep.ok } : { ok: dep.ok, latencyMs: dep.latencyMs };
+        }
+        standardResponse(res, data.ok ? 200 : 503, { ok: data.ok, dependencies });
       }),
     );
 
     app.get(
       `${base}/metrics`,
+      monitorLimiter,
       jwtGuard(cfg.protectMetrics),
       safeAsync(async (req: Request, res: Response) => {
         const snap = lastSnapshot ?? (await collectMetrics());
@@ -678,6 +698,8 @@ export async function stopMonitor(): Promise<void> {
   await stopOnce.run(async () => {
     if (metricsTimer) clearInterval(metricsTimer);
     metricsTimer = null;
+    if (lagTimer) clearInterval(lagTimer);
+    lagTimer = null;
     stopLagSampler();
     logger.info('[MONITOR] Service stopped');
   });
