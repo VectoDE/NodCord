@@ -32,6 +32,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { performance } from 'node:perf_hooks';
 import logger from '@/services/logger.service';
 import { safeAsync } from '@/utils/async.util';
+import { resolveClientIp } from '@/utils/clientIp.util';
 import { Once } from '@/utils/sync.util';
 
 // ============================================================
@@ -46,7 +47,7 @@ export interface RateLimiterOptions {
 
   /**
    * Derive a limiter key from the request.
-   * Default: apiKeyAuth.keyId -> user.id/sub -> client IP (X-Forwarded-For first hop -> remoteAddress)
+   * Default: apiKeyAuth.keyId -> user.id/sub -> client IP (req.ip gemäß `trust proxy`/TRUST_PROXY_HOPS -> remoteAddress)
    */
   keyFn?: ((req: Request) => string | null | undefined) | undefined;
 
@@ -190,13 +191,9 @@ function defaultKeyFn(req: Request): string | null | undefined {
   const sub = (req as any).auth?.payload?.sub as string | undefined;
   if (sub) return `u:${sub}`;
 
-  // 3) IP (trust first XFF hop if present)
-  const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.length > 0) {
-    const first = fwd.split(',')[0]?.trim();
-    if (first) return `ip:${first}`;
-  }
-  const ip = req.socket.remoteAddress;
+  // 3) IP: req.ip wertet X-Forwarded-For nur gemäß `trust proxy` aus
+  //    (TRUST_PROXY_HOPS). Der linke XFF-Eintrag ist vom Client frei setzbar.
+  const ip = resolveClientIp(req);
   if (ip) return `ip:${ip}`;
 
   // 4) Fallback (should not happen)
@@ -234,7 +231,8 @@ function startSweeper(
       logger.debug('[RATE] GC', { ns, removed, size: reg.size });
     }
   }, cadenceSec * 1000);
-  // Node won't keep process alive for active interval by default in Node >= 11
+  // Der Sweeper soll den Prozess nicht am Beenden hindern.
+  timer.unref();
   sweepers.set(ns, timer);
 }
 
@@ -281,7 +279,9 @@ export function rateLimiterMiddleware(options?: RateLimiterOptions) {
     }
 
     if (cfg.allowlist.length && cfg.allowlist.includes(key)) {
-      if (cfg.verboseLog) logger.debug('[RATE] allowlisted', { ns: cfg.namespace, key });
+      if (cfg.verboseLog) {
+        logger.debug('[RATE] allowlisted', { ns: cfg.namespace });
+      }
       return next();
     }
 
@@ -308,7 +308,6 @@ export function rateLimiterMiddleware(options?: RateLimiterOptions) {
         const dur = Math.round(performance.now() - t0);
         logger.debug('[RATE] OK', {
           ns: cfg.namespace,
-          key,
           cost,
           rem: Math.floor(remaining),
           ms: dur,
@@ -328,7 +327,6 @@ export function rateLimiterMiddleware(options?: RateLimiterOptions) {
       const dur = Math.round(performance.now() - t0);
       logger.debug('[RATE] THROTTLE', {
         ns: cfg.namespace,
-        key,
         cost,
         wait: waitSeconds.toFixed(2),
         ms: dur,
