@@ -1,0 +1,68 @@
+name: Branch Cleanup
+
+# Deletes a branch ONLY with proof it was merged: a merged PR whose head
+# is this branch in this repo AND whose head SHA equals the branch tip.
+# Never deletes default, protected, open-PR or unmerged branches.
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list provably merged branches, delete nothing"
+        type: boolean
+        default: true
+permissions: {}
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    name: Delete provably merged branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete merged branches (never main, protected or unmerged)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          cat > /tmp/cleanup.py << 'PY'
+          import json, os, subprocess, urllib.parse
+          repo = os.environ["REPO"]
+          dry_run = os.environ.get("DRY_RUN", "") == "true"
+          def gh(*args):
+              return subprocess.check_output(["gh", *args], text=True)
+          def gh_list(path):
+              pages = json.loads(gh("api", "--paginate", "--slurp", path))
+              return [item for page in pages for item in page]
+          default = gh("api", f"repos/{repo}", "--jq", ".default_branch").strip()
+          branches = gh_list(f"repos/{repo}/branches?per_page=100")
+          open_heads = {pr["head"]["ref"] for pr in gh_list(f"repos/{repo}/pulls?state=open&per_page=100")
+                        if (pr.get("head", {}).get("repo") or {}).get("full_name") == repo}
+          merged = {}
+          for pr in gh_list(f"repos/{repo}/pulls?state=closed&per_page=100"):
+              if pr.get("merged_at") and (pr.get("head", {}).get("repo") or {}).get("full_name") == repo:
+                  merged.setdefault(pr["head"]["ref"], set()).add(pr["head"]["sha"])
+          deleted = kept = 0
+          for branch in branches:
+              name, sha = branch["name"], branch["commit"]["sha"]
+              if name == default or branch.get("protected") or name in open_heads or sha not in merged.get(name, set()):
+                  kept += 1
+                  continue
+              if dry_run:
+                  print(f"dry-run: would delete {name} at {sha}")
+              else:
+                  subprocess.check_call(["gh", "api", "-X", "DELETE", f"repos/{repo}/git/refs/heads/{urllib.parse.quote(name, safe='')}"])
+                  print(f"deleted {name} at {sha}")
+              deleted += 1
+          print(f"done: {deleted} deleted, {kept} kept, default={default}, dry_run={dry_run}")
+          PY
+          python3 /tmp/cleanup.py
