@@ -23,6 +23,7 @@ import { resolveClientPublicUrl } from '@/utils/clientUrl.util';
 
 import indexRoutes from '@/client/routers/index.router';
 import { normalizeOrigin, parseOriginList } from '@/utils/origin.util';
+import { validateStartupSecrets } from '@/utils/startupSecrets.util';
 
 function resolveClientPath(...segments: string[]): string {
   const distPath = path.join(process.cwd(), 'dist', 'client', ...segments);
@@ -110,6 +111,9 @@ let securityStack: ClientSecurityStack | null = null;
 
 export function initClientSecurity(): ClientSecurityStack {
   if (securityStack) return securityStack;
+
+  // #116: alle Secrets vor dem Start prüfen (fail-closed in Produktion).
+  validateStartupSecrets();
 
   const trustedOrigins = resolveTrustedOrigins();
 
