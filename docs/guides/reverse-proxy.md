@@ -92,4 +92,25 @@ server {
 
 An IP allow list only proves that a request came from Cloudflare, not from your Cloudflare zone: any Cloudflare customer can point traffic at your origin IP. For stronger protection, add [Authenticated Origin Pulls](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/) (mTLS between Cloudflare and your proxy) or run [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) so the origin has no open inbound port.
 
+## Cloudflare Tunnel hop count
+
+With [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+(`cloudflared`) there is no open inbound port on the origin, so the
+Cloudflare IP allow list above is not needed. The hop count still has to
+match the proxies that append to `X-Forwarded-For` between the client and
+NodCord:
+
+| Setup | `TRUST_PROXY_HOPS` |
+| --- | --- |
+| Cloudflare Tunnel straight to NodCord (`cloudflared` -> app) | `1` |
+| Cloudflare Tunnel to your own reverse proxy, then NodCord | `2` |
+| Cloudflare (proxied DNS) to your own reverse proxy, then NodCord | `2` |
+
+Count every hop that appends an address: Cloudflare's edge adds the client
+IP, and each following proxy (tunnel connector or nginx) appends the
+previous hop. If the value is too high, clients can forge their IP; too
+low, and rate limits bucket by the proxy address. Verify after setup by
+checking the client IP in the access log against your real address, and
+keep NodCord's ports reachable only from `cloudflared`/your proxy.
+
 Do not combine this with nginx's `real_ip` module (`set_real_ip_from`, `real_ip_header`). It rewrites the address nginx appends, so the hop count NodCord expects no longer matches.

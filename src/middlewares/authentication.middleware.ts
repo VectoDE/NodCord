@@ -57,6 +57,7 @@ export interface AuthUser {
   id: string;
   email?: string;
   role?: string;
+  tenantId?: string | null;
   roles?: string[];
   scopes?: string[];
   [key: string]: unknown;
@@ -242,10 +243,13 @@ export function handleDiscordCallback() {
 
 /** Require at least one matching role */
 export function requireRole(roles: readonly string[]) {
-  const set = new Set(roles);
+  // Rollenvergleich ohne Groß-/Kleinschreibung (#107).
+  const set = new Set(roles.map((r) => r.toLowerCase()));
   return (req: Request, res: Response, next: NextFunction) => {
     const u = req.user as AuthUser | undefined;
-    const all = new Set([u?.role, ...(u?.roles ?? [])].filter(Boolean) as string[]);
+    const all = new Set(
+      ([u?.role, ...(u?.roles ?? [])].filter(Boolean) as string[]).map((r) => r.toLowerCase()),
+    );
     for (const r of set) if (all.has(r)) return next();
     return standardResponse(res, 403, 'Forbidden');
   };

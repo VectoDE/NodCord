@@ -10,6 +10,14 @@ export type { CrudResource } from '@/api/shared/crud.policy';
 
 const delegate = (value: unknown): CrudDelegate => value as CrudDelegate;
 
+type FindFirst = (args: unknown) => Promise<unknown>;
+const findFirst = (value: unknown): FindFirst =>
+  (value as { findFirst: FindFirst }).findFirst.bind(value);
+
+/** Tenant-Bedingung: globaler Admin ohne Tenant sieht alles (#107/#108). */
+const tenantWhere = (tenantId: string | null, privileged: boolean) =>
+  privileged && tenantId === null ? {} : { tenantId };
+
 const controllers: Record<CrudResource, CrudController> = {
   apiKey: createCrudController({
     resource: 'apiKey',
@@ -31,6 +39,16 @@ const controllers: Record<CrudResource, CrudController> = {
     delegate: delegate(prisma.bug),
     policy: crudPolicies.bug,
     defaultOrderBy: { id: 'desc' },
+    // Projekt muss im Tenant-Ausschnitt liegen (#108).
+    validateCreate: async (data, principal, privileged) => {
+      const projectId = data['projectId'];
+      if (typeof projectId !== 'string' || !projectId) return 'projectId is required';
+      const project = await findFirst(prisma.project)({
+        where: { id: projectId, ...tenantWhere(principal.tenantId, privileged) },
+        select: { id: true },
+      });
+      return project ? null : 'Referenced project not found';
+    },
   }),
   category: createCrudController({
     resource: 'category',
@@ -52,6 +70,31 @@ const controllers: Record<CrudResource, CrudController> = {
     delegate: delegate(prisma.comment),
     policy: crudPolicies.comment,
     defaultOrderBy: { id: 'desc' },
+    // blogId/parentId müssen im lesbaren Tenant-Ausschnitt liegen (#108);
+    // unbekannte IDs ergeben 400 statt 500.
+    validateCreate: async (data, principal, privileged) => {
+      const blogId = data['blogId'];
+      if (typeof blogId !== 'string' || !blogId) return 'blogId is required';
+      const blog = await findFirst(prisma.blog)({
+        where: { id: blogId, ...tenantWhere(principal.tenantId, privileged) },
+        select: { id: true },
+      });
+      if (!blog) return 'Referenced blog not found';
+      const parentId = data['parentId'];
+      if (parentId !== undefined && parentId !== null) {
+        if (typeof parentId !== 'string' || !parentId) return 'parentId is invalid';
+        const parent = await findFirst(prisma.comment)({
+          where: {
+            id: parentId,
+            blogId,
+            ...tenantWhere(principal.tenantId, privileged),
+          },
+          select: { id: true },
+        });
+        if (!parent) return 'Referenced parent comment not found';
+      }
+      return null;
+    },
   }),
   company: createCrudController({
     resource: 'company',

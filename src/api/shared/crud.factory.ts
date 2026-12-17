@@ -69,6 +69,15 @@ export interface CrudControllerOptions<TRecord = Record<string, unknown>> {
   readOnly?: boolean;
   /** Disable deletions explicitly. */
   allowDelete?: boolean;
+  /**
+   * Prüft Bezüge vor dem Anlegen (z. B. comment: blogId/parentId im
+   * lesbaren Ausschnitt, #108). Rückgabe: Fehlermeldung (400) oder null.
+   */
+  validateCreate?: (
+    data: Record<string, unknown>,
+    principal: CrudPrincipal,
+    privileged: boolean,
+  ) => Promise<string | null>;
 }
 
 export interface CrudController {
@@ -98,7 +107,11 @@ function isRecordNotFound(err: unknown): boolean {
   return !!err && typeof err === 'object' && (err as Record<string, unknown>)['code'] === 'P2025';
 }
 
-/** Nur include und ähnliches durchlassen; select würde omit aushebeln. */
+/**
+ * Keine Zusatz-Argumente durchlassen, die omit/Scope aushebeln könnten:
+ * select/omit/where und include (verschachtelte Relationen ohne omit,
+ * #108) werden entfernt.
+ */
 function sanitizeExtraArgs(
   extra: Record<string, unknown> | undefined,
 ): Record<string, unknown> | undefined {
@@ -107,6 +120,7 @@ function sanitizeExtraArgs(
   delete rest['select'];
   delete rest['omit'];
   delete rest['where'];
+  delete rest['include'];
   return rest;
 }
 
@@ -138,6 +152,7 @@ export function createCrudController<TRecord = Record<string, unknown>>(
     where,
     readOnly = false,
     allowDelete = true,
+    validateCreate,
   } = opts;
 
   if (!policy) {
@@ -279,8 +294,29 @@ export function createCrudController<TRecord = Record<string, unknown>>(
 
       const body = ensureObject(req.body);
       const data = buildWriteData(policy, ctx.principal, ctx.privileged, body, 'create');
-      const created = await delegate.create(withOmit({ data }) as unknown);
-      return standardResponse(res, 201, stripOmitted(policy, created), `${resourceLabel} created`);
+      if (validateCreate) {
+        const problem = await validateCreate(data, ctx.principal, ctx.privileged);
+        if (problem) {
+          return standardResponse(res, 400, { error: problem }, problem);
+        }
+      }
+      try {
+        const created = await delegate.create(withOmit({ data }) as unknown);
+        return standardResponse(res, 201, stripOmitted(policy, created), `${resourceLabel} created`);
+      } catch (err) {
+        // Unbekannte Fremdschlüssel-ID ist ein Client-Fehler, kein 500 (#108).
+        const code =
+          err && typeof err === 'object' ? (err as Record<string, unknown>)['code'] : undefined;
+        if (code === 'P2003' || code === 'P2025') {
+          return standardResponse(
+            res,
+            400,
+            { error: 'Referenced record not found' },
+            'Referenced record not found',
+          );
+        }
+        throw err;
+      }
     },
     { label: `${resource}#create` },
   ) as Handler;
