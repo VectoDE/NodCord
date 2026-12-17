@@ -32,6 +32,23 @@ describe('applyCorsAndRateLimits (#91)', () => {
     server.close(() => done());
   });
 
+
+  it('rejects a foreign origin with 403 and without ACAO (#110)', async () => {
+    const res = await request(server)
+      .get('/ping')
+      .set('Origin', 'https://evil.example');
+    expect(res.status).toBe(403);
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('answers a preflight for an allowed origin with ACAO (#110)', async () => {
+    const res = await request(server)
+      .options('/ping')
+      .set('Origin', ORIGIN)
+      .set('Access-Control-Request-Method', 'GET');
+    expect(res.status).toBe(204);
+    expect(res.headers['access-control-allow-origin']).toBe(ORIGIN);
+  });
   it('sends Access-Control-Allow-Origin on 429 for an allowed origin', async () => {
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     let throttled: request.Response | undefined;
