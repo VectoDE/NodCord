@@ -547,7 +547,9 @@ export function buildScopeWhere(
     }
   }
 
-  if (policy.tenantRelation && !(privileged && principal.tenantId === null)) {
+  // Nur privilegierte Nutzer mit Tenant werden über die Relation begrenzt;
+  // Besitzer sind bereits über ownerField begrenzt, globale Admins sehen alles.
+  if (policy.tenantRelation && privileged && principal.tenantId !== null) {
     scope[policy.tenantRelation] = { tenantId: principal.tenantId };
   }
 
