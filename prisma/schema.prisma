@@ -1228,7 +1228,9 @@ model Feature {
 
 model Feedback {
   id           String   @id @default(uuid())
+  // Discord-ID des Erstellers; ownerUserId verknuepft sie mit User (#107).
   userId       String
+  ownerUserId  String?
   guildId      String
   feedbackText String @db.Text
   tenantId     String?
@@ -1239,8 +1241,10 @@ model Feedback {
   updatedAt    DateTime @updatedAt
 
   tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  owner  User?   @relation("FeedbackOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
   metadataRecords FeedbackMetadata[]
 
+  @@index([ownerUserId])
   @@index([guildId])
   @@index([tenantId])
   @@index([createdAt])
@@ -3170,7 +3174,9 @@ model TeamMemberHistory {
 model Ticket {
   id          String       @id @default(uuid())
   guildId     String
+  // Discord-ID des Erstellers; ownerUserId verknuepft sie mit User (#107).
   userId      String
+  ownerUserId String?
   title       String
   description String @db.Text
   status      TicketStatus @default(OPEN)
@@ -3187,6 +3193,7 @@ model Ticket {
   updatedAt   DateTime     @updatedAt
 
   assignedTo User?           @relation("TicketAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  owner      User?           @relation("TicketOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
   tenant     Tenant?         @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   responses  TicketResponse[]
   messageRecords TicketMessage[]
@@ -3194,6 +3201,7 @@ model Ticket {
 
   @@index([guildId])
   @@index([userId])
+  @@index([ownerUserId])
   @@index([tenantId])
   @@index([assignedToId])
   @@index([status])
@@ -3398,6 +3406,8 @@ model User {
   termsAccepted            Boolean   @default(false)
   termsAcceptedAt          DateTime?
   tenantId                 String?
+  // Verknuepfte Discord-ID fuer feedback/ticket-Besitzerbezug (#107).
+  discordId                String?   @unique
   passwordChangedAt        DateTime?
   loginAttempts            Int       @default(0)
   mfaEnabled               Boolean   @default(false)
@@ -3455,6 +3465,8 @@ model User {
   tagsCreated Tag[] @relation("TagCreatedBy")
   tagsUpdated Tag[] @relation("TagUpdatedBy")
   ticketsAssigned Ticket[] @relation("TicketAssignedTo")
+  feedbackOwned   Feedback[] @relation("FeedbackOwner")
+  ticketsOwned    Ticket[]   @relation("TicketOwner")
   triviaQuestionsCreated TriviaQuestion[] @relation("TriviaQuestionCreatedBy")
   triviaQuestionsUpdated TriviaQuestion[] @relation("TriviaQuestionUpdatedBy")
   warnsModerated Warn[] @relation("WarnModerator")

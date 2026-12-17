@@ -5,7 +5,7 @@
  *
  * Features:
  * - Ultra-fast, allocation-light role/scope guards (any/all/min)
- * - Works with `req.user` (from passport) and optional `req.auth.payload`
+ * - Works with `req.user` only (DB-loaded by the auth layer, #108)
  * - Optional role hierarchy (e.g., admin > moderator > user)
  * - Configurable deny behavior & status codes
  * - Safe, strict TypeScript (TS 5+, exactOptionalPropertyTypes-safe)
@@ -90,22 +90,9 @@ function collectRoleBag(req: Request, allowScopes: boolean): Set<string> {
     if (u?.scopes) for (const s of u.scopes) if (s) bag.add(String(s));
   }
 
-  const p = req.auth?.payload;
-  if (p) {
-    if (p.role) bag.add(String(p.role).toLowerCase());
-    const payloadRoles = (p as Record<string, unknown>)['roles'];
-    if (Array.isArray(payloadRoles)) {
-      for (const r of payloadRoles)
-        if (typeof r === 'string' && r.length > 0) bag.add(r.toLowerCase());
-    }
-    if (allowScopes) {
-      const payloadScopes = (p as Record<string, unknown>)['scopes'];
-      if (Array.isArray(payloadScopes)) {
-        for (const s of payloadScopes) if (typeof s === 'string' && s.length > 0) bag.add(s);
-      }
-    }
-  }
-
+  // JWT-Claims zaehlen bewusst nicht als Rollen (#108): Massgeblich ist
+  // nur req.user, das der Auth-Layer frisch aus der DB laedt. So wirkt
+  // ein Rollenentzug sofort, auch mit noch gueltigem Token.
   return bag;
 }
 

@@ -1,4 +1,4 @@
-﻿import prisma from '@/services/prisma.service';
+import prisma from '@/services/prisma.service';
 import {
   createCrudController,
   type CrudController,
@@ -17,6 +17,40 @@ const findFirst = (value: unknown): FindFirst =>
 /** Tenant-Bedingung: globaler Admin ohne Tenant sieht alles (#107/#108). */
 const tenantWhere = (tenantId: string | null, privileged: boolean) =>
   privileged && tenantId === null ? {} : { tenantId };
+
+/**
+ * Discord-ID (feedback/ticket.userId) mit dem User verknuepfen (#107):
+ * Besitzer-Anlage setzt userId aus User.discordId, Admin-Anlage loest
+ * die angegebene Discord-ID auf ownerUserId auf. Ohne Verknuepfung
+ * bleibt ownerUserId leer und nur Admins sehen den Datensatz.
+ */
+const resolveDiscordOwner = async (
+  data: Record<string, unknown>,
+  principal: { id: string },
+  privileged: boolean,
+): Promise<string | null> => {
+  if (data['metadata'] === undefined) data['metadata'] = {};
+  if (!privileged) {
+    const me = (await findFirst(prisma.user)({
+      where: { id: principal.id },
+      select: { discordId: true },
+    })) as { discordId: string | null } | null;
+    if (!me?.discordId) return 'Discord account is not linked';
+    data['userId'] = me.discordId;
+    data['ownerUserId'] = principal.id;
+    return null;
+  }
+  const discordId = data['userId'];
+  if (typeof discordId !== 'string' || !discordId) return 'userId (Discord ID) is required';
+  if (typeof data['ownerUserId'] !== 'string' || !data['ownerUserId']) {
+    const owner = (await findFirst(prisma.user)({
+      where: { discordId },
+      select: { id: true },
+    })) as { id: string } | null;
+    if (owner) data['ownerUserId'] = owner.id;
+  }
+  return null;
+};
 
 const controllers: Record<CrudResource, CrudController> = {
   apiKey: createCrudController({
@@ -70,16 +104,26 @@ const controllers: Record<CrudResource, CrudController> = {
     delegate: delegate(prisma.comment),
     policy: crudPolicies.comment,
     defaultOrderBy: { id: 'desc' },
-    // blogId/parentId müssen im lesbaren Tenant-Ausschnitt liegen (#108);
-    // unbekannte IDs ergeben 400 statt 500.
+    // blogId/parentId muessen veroeffentlicht und im selben Tenant
+    // liegen (#107/#108); unbekannte IDs ergeben 400 statt 500.
     validateCreate: async (data, principal, privileged) => {
       const blogId = data['blogId'];
       if (typeof blogId !== 'string' || !blogId) return 'blogId is required';
-      const blog = await findFirst(prisma.blog)({
+      const blog = (await findFirst(prisma.blog)({
         where: { id: blogId, ...tenantWhere(principal.tenantId, privileged) },
-        select: { id: true },
-      });
+        select: { id: true, tenantId: true, publishedAt: true, isArchived: true, deletedAt: true },
+      })) as {
+        tenantId: string | null;
+        publishedAt: Date | null;
+        isArchived: boolean;
+        deletedAt: Date | null;
+      } | null;
       if (!blog) return 'Referenced blog not found';
+      if (!blog.publishedAt || blog.isArchived || blog.deletedAt) {
+        return 'Referenced blog is not published';
+      }
+      // Kommentar erbt den Tenant des Blogs (auch beim globalen Admin).
+      data['tenantId'] = blog.tenantId;
       const parentId = data['parentId'];
       if (parentId !== undefined && parentId !== null) {
         if (typeof parentId !== 'string' || !parentId) return 'parentId is invalid';
@@ -87,7 +131,9 @@ const controllers: Record<CrudResource, CrudController> = {
           where: {
             id: parentId,
             blogId,
-            ...tenantWhere(principal.tenantId, privileged),
+            tenantId: blog.tenantId,
+            // Antworten nur auf freigegebene Kommentare (#107).
+            status: 'APPROVED',
           },
           select: { id: true },
         });
@@ -109,6 +155,17 @@ const controllers: Record<CrudResource, CrudController> = {
     delegate: delegate(prisma.developerProgram),
     policy: crudPolicies.developerProgram,
     defaultOrderBy: { id: 'desc' },
+    // Bewerbungsweg fuer Nicht-Mitglieder (#107): genau eine Bewerbung
+    // je Nutzer, Freischaltung (isActive) nur durch Admins.
+    validateCreate: async (data, principal, privileged) => {
+      const userId =
+        privileged && typeof data['userId'] === 'string' ? data['userId'] : principal.id;
+      const existing = await findFirst(prisma.developerProgram)({
+        where: { userId },
+        select: { id: true },
+      });
+      return existing ? 'Developer program application already exists' : null;
+    },
   }),
   favorite: createCrudController({
     resource: 'favorite',
@@ -123,6 +180,7 @@ const controllers: Record<CrudResource, CrudController> = {
     delegate: delegate(prisma.feedback),
     policy: crudPolicies.feedback,
     defaultOrderBy: { id: 'desc' },
+    validateCreate: resolveDiscordOwner,
   }),
   file: createCrudController({
     resource: 'file',
@@ -237,6 +295,10 @@ const controllers: Record<CrudResource, CrudController> = {
     delegate: delegate(prisma.ticket),
     policy: crudPolicies.ticket,
     defaultOrderBy: { id: 'desc' },
+    validateCreate: async (data, principal, privileged) => {
+      if (data['messages'] === undefined) data['messages'] = [];
+      return resolveDiscordOwner(data, principal, privileged);
+    },
   }),
   user: createCrudController({
     resource: 'user',

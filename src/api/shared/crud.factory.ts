@@ -27,6 +27,7 @@ import {
   buildOmitArg,
   buildScopeWhere,
   buildWriteData,
+  findUnknownFields,
   resolvePrincipal,
   stripOmitted,
   type CrudOperation,
@@ -222,7 +223,7 @@ export function createCrudController<TRecord = Record<string, unknown>>(
       const limit = parsePositiveInt(req.query['limit'], 25, 1, 250);
       const skip = (page - 1) * limit;
 
-      const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged);
+      const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged, 'list');
       const whereClause = combineWhere(buildWhere(req), scope);
       const extra = sanitizeExtraArgs(listQueryArgs ? listQueryArgs(req) : undefined);
 
@@ -263,7 +264,7 @@ export function createCrudController<TRecord = Record<string, unknown>>(
       if (!ctx) return;
 
       const id = getId(req);
-      const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged);
+      const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged, 'get');
       const extra = sanitizeExtraArgs(detailQueryArgs ? detailQueryArgs(req) : undefined);
       const record = await delegate.findFirst(
         withOmit({
@@ -293,6 +294,12 @@ export function createCrudController<TRecord = Record<string, unknown>>(
       }
 
       const body = ensureObject(req.body);
+      // Unbekannte Felder: 400 statt still verwerfen (#107).
+      const unknownCreate = findUnknownFields(policy, ctx.privileged, body, 'create');
+      if (unknownCreate.length > 0) {
+        const message = `Unknown fields: ${unknownCreate.join(', ')}`;
+        return standardResponse(res, 400, { error: message }, message);
+      }
       const data = buildWriteData(policy, ctx.principal, ctx.privileged, body, 'create');
       if (validateCreate) {
         const problem = await validateCreate(data, ctx.principal, ctx.privileged);
@@ -336,7 +343,12 @@ export function createCrudController<TRecord = Record<string, unknown>>(
 
       const id = getId(req);
       const body = ensureObject(req.body);
-      const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged);
+      const unknownUpdate = findUnknownFields(policy, ctx.privileged, body, 'update');
+      if (unknownUpdate.length > 0) {
+        const message = `Unknown fields: ${unknownUpdate.join(', ')}`;
+        return standardResponse(res, 400, { error: message }, message);
+      }
+      const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged, 'update');
 
       const existing = await findScoped(id, scope);
       if (!existing) return notFound(res, id);
@@ -371,7 +383,7 @@ export function createCrudController<TRecord = Record<string, unknown>>(
       }
 
       const id = getId(req);
-      const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged);
+      const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged, 'delete');
 
       const existing = await findScoped(id, scope);
       if (!existing) return notFound(res, id);
