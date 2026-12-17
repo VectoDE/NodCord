@@ -5,10 +5,10 @@ import http from 'node:http';
 import passport from 'passport';
 
 import { compressionMiddleware } from '@/middlewares/compression.middleware';
-import { corsMiddleware } from '@/middlewares/cors.middleware';
 import { csrfIssueToken, csrfVerify, sendCsrfToken } from '@/middlewares/csrf.middleware';
+import { resolveTrustProxyHops } from '@/utils/trustProxy.util';
+import { routerLimiter } from '@/middlewares/httpRateLimit.middleware';
 import { loggingMiddleware } from '@/middlewares/logging.middleware';
-import { rateLimiterMiddleware } from '@/middlewares/rateLimiter.middleware';
 import { securityHeaderMiddleware } from '@/middlewares/securityHeader.middleware';
 import { requireAuth } from '@/middlewares/authentication.middleware';
 import { requireAnyRole } from '@/middlewares/role.middleware';
@@ -21,6 +21,7 @@ import { safeAsync } from '@/utils/async.util';
 import { Once } from '@/utils/sync.util';
 import { standardResponse } from '@/utils/response.util';
 import crudRoutes from '@/api/routers/index';
+import { applyCorsAndRateLimits } from '@/api/pipeline';
 
 import '@/configs/passport.config';
 
@@ -31,7 +32,7 @@ const initOnce = new Once<void>();
 
 const isProd = process.env['NODE_ENV'] === 'production';
 
-app.set('trust proxy', 1);
+app.set('trust proxy', resolveTrustProxyHops());
 app.disable('x-powered-by');
 
 app.use(
@@ -63,14 +64,17 @@ if (isProd) {
 }
 
 app.use(loggingMiddleware());
-app.use(rateLimiterMiddleware({ tokensPerSecond: 10, burst: 30 }));
-app.use(corsMiddleware({ origin: ['https://nodcord.hauknetz.de', 'http://localhost:3000'] }));
+const apiCorsOrigins = ['https://nodcord.hauknetz.de', 'http://localhost:3000'];
+applyCorsAndRateLimits(app, {
+  corsOrigins: apiCorsOrigins,
+});
 app.use(securityHeaderMiddleware());
 app.use(compressionMiddleware({ minSize: 1024 }));
 app.use(csrfIssueToken());
 app.use(
   csrfVerify({
     exclude: [/^\/api\/v1\/payments\/webhook$/],
+    trustedOrigins: apiCorsOrigins,
   }),
 );
 app.use(passport.initialize());
@@ -101,9 +105,16 @@ crudRoutes.forEach(({ path, router }) => {
     return;
   }
 
+  // Eigenes Router-Limit vor der Anmeldung: begrenzt auch Versuche mit
+  // ungültigen Tokens (zusätzlich zum globalen Limit).
   const guards = crudRoutePolicies[path]?.() ?? [];
-  app.use(path, requireAuth(), ...guards, router);
+  app.use(path, routerLimiter, requireAuth(), ...guards, router);
 });
+
+// Monitoring-Routen (/system/*) registriert startMonitor() erst beim Start.
+// Der Router hängt deshalb schon hier vor dem 404-Handler (#89).
+const monitorRouter = express.Router();
+app.use(monitorRouter);
 
 app.use((_req, res) => standardResponse(res, 404, { error: 'Not Found' }, 'Not Found'));
 
@@ -111,7 +122,13 @@ app.use(
   (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error('[GLOBAL ERROR]', { error: msg });
-    return standardResponse(res, 500, { error: msg }, 'Internal Server Error');
+    // Interne Fehlermeldungen bleiben im Log und gehen nicht an den Client.
+    return standardResponse(
+      res,
+      500,
+      { error: 'Internal Server Error' },
+      'Internal Server Error',
+    );
   },
 );
 
@@ -123,7 +140,7 @@ export const createServer = safeAsync(async () => {
 
   await initOnce.run(async () => {
     logger.info('[APP] Starting API Server...', { port: PORT, env: ENV });
-    await startMonitor(app, { routePrefix: '/system', protectMetrics: true });
+    await startMonitor(monitorRouter, { routePrefix: '/system', protectMetrics: true });
   });
 
   await new Promise<void>((resolve) => server.listen(PORT, resolve));
