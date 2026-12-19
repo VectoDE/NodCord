@@ -226,4 +226,36 @@ describe('translation.service', () => {
       await expect(readLimitedBody(new Response('abc'), 3)).resolves.toBe('abc');
     });
   });
+  it('rejects http LibreTranslate URLs for public hosts (#104)', async () => {
+    await expect(
+      translateText('Hallo', 'en', { LIBRETRANSLATE_URL: 'http://lt.example.com' }),
+    ).rejects.toBeInstanceOf(TranslationFailedError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('allows http LibreTranslate URLs for localhost (#104)', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ translatedText: 'Hello' }));
+    const result = await translateText('Hallo', 'en', {
+      LIBRETRANSLATE_URL: 'http://localhost:5000',
+    });
+    expect(result).toEqual({ text: 'Hello', provider: 'libretranslate' });
+  });
+
+  it('rejects LibreTranslate URLs with credentials (#104)', async () => {
+    await expect(
+      translateText('Hallo', 'en', {
+        LIBRETRANSLATE_URL: 'https://user:pass@lt.example.com',
+      }),
+    ).rejects.toBeInstanceOf(TranslationFailedError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects oversized translation responses (#104)', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ translatedText: 'x'.repeat(70 * 1024) }),
+    );
+    await expect(
+      translateText('Hallo', 'en', { LIBRETRANSLATE_URL: 'https://lt.example' }),
+    ).rejects.toBeInstanceOf(TranslationFailedError);
+  });
 });

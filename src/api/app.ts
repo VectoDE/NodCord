@@ -10,9 +10,10 @@ import { resolveTrustProxyHops } from '@/utils/trustProxy.util';
 import { routerLimiter } from '@/middlewares/httpRateLimit.middleware';
 import { loggingMiddleware } from '@/middlewares/logging.middleware';
 import { securityHeaderMiddleware } from '@/middlewares/securityHeader.middleware';
-import { requireAuth } from '@/middlewares/authentication.middleware';
+import { initAuthentication, requireAuth } from '@/middlewares/authentication.middleware';
+import { initPassport } from '@/configs/passport.config';
+import prisma from '@/services/prisma.service';
 import { requireAnyRole } from '@/middlewares/role.middleware';
-import { requireDeveloperProgram } from '@/middlewares/developerProgram.middleware';
 import { requireApiKey } from '@/middlewares/apiKeyMiddleware';
 import { startMonitor } from '@/services/monitor.service';
 import logger from '@/services/logger.service';
@@ -64,7 +65,10 @@ if (isProd) {
 }
 
 app.use(loggingMiddleware());
-const apiCorsOrigins = ['https://nodcord.hauknetz.de', 'http://localhost:3000'];
+// http://localhost:3000 nur außerhalb von Produktion (#116).
+const apiCorsOrigins = isProd
+  ? ['https://nodcord.hauknetz.de']
+  : ['https://nodcord.hauknetz.de', 'http://localhost:3000'];
 applyCorsAndRateLimits(app, {
   corsOrigins: apiCorsOrigins,
 });
@@ -79,11 +83,47 @@ app.use(
 );
 app.use(passport.initialize());
 
+// Auth verdrahten (#108/#107): JWT-Strategie registrieren und Nutzer mit
+// role + tenantId aus der DB laden (nicht nur aus dem Token), damit
+// Rollen-/Tenant-Wechsel ohne neues Token wirken.
+const loadAuthUser = async (id: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, email: true, role: true, tenantId: true },
+  });
+  return user ? { ...user, role: String(user.role) } : null;
+};
+void initPassport(app, { getUserById: loadAuthUser }).catch((error: unknown) => {
+  logger.error('[APP] initPassport failed', {
+    error: error instanceof Error ? error.message : String(error),
+  });
+});
+void initAuthentication(app, {
+  getUserById: loadAuthUser,
+  mountTokenRoutes: false,
+}).catch((error: unknown) => {
+  logger.error('[APP] initAuthentication failed', {
+    error: error instanceof Error ? error.message : String(error),
+  });
+});
+
 app.get('/api/v1/csrf-token', sendCsrfToken());
 
 const crudRoutePolicies: Record<string, () => RequestHandler[]> = {
   '/api/v1/api-keys': () => [requireAnyRole(['admin'])],
-  '/api/v1/developer-programs': () => [requireDeveloperProgram({ keyCanBypassJwt: false })],
+  // Bewerbungsweg (#107): Angemeldete duerfen sich bewerben (POST) und
+  // den eigenen Status lesen (GET, Owner-Policy); Freischaltung und
+  // Loeschung nur durch Admins. requireDeveloperProgram wuerde
+  // Nicht-Mitglieder schon vor der Bewerbung aussperren.
+  '/api/v1/developer-programs': () => [
+    (req, res, next) => {
+      if (req.method === 'POST' || req.method === 'GET') {
+        next();
+        return;
+      }
+      void requireAnyRole(['admin'])(req, res, next);
+    },
+  ],
   '/api/v1/logs': () => [requireAnyRole(['admin']), requireApiKey()],
   '/api/v1/roles': () => [requireAnyRole(['admin'])],
   '/api/v1/orders': () => [requireAnyRole(['admin', 'manager'])],

@@ -54,6 +54,16 @@ describe('isAllowedMutationSource', () => {
     expect(check(undefined, undefined, false)).toBe(true);
   });
 
+  it('rejects suffix hosts, userinfo tricks and scheme/port mismatches', () => {
+    expect(check('https://app.example.com.evil.example', undefined)).toBe(false);
+    expect(check('https://evilapp.example.com', undefined)).toBe(false);
+    expect(check('https://app.example.com@evil.example', undefined)).toBe(false);
+    expect(check('https://user:pass@app.example.com@evil.example', undefined)).toBe(false);
+    expect(check('http://app.example.com', undefined)).toBe(false);
+    expect(check('https://app.example.com:8443', undefined)).toBe(false);
+    expect(check('https://app.example.com:443', undefined)).toBe(true);
+  });
+
   it('is fail-closed with an empty allowlist', () => {
     expect(
       isAllowedMutationSource({ origin: TRUSTED, referer: undefined, hasCookie: true, allowed: new Set() }),

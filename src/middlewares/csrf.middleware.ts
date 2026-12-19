@@ -6,7 +6,7 @@
  * Model:
  * - Double-Submit Cookie with HMAC integrity (no server storage)
  * - Strict Same-Origin checks (Origin/Referer) for cookie-auth requests
- * - Fast path for safe methods (GET/HEAD/OPTIONS/TRACE)
+ * - Fast path for safe methods (GET/HEAD/OPTIONS; TRACE is verified)
  * - Token auto-issue/rotate via lightweight preflight middleware
  * - Fail-closed verification for state-changing requests
  *
@@ -25,7 +25,8 @@
  *   app.get('/csrf-token', sendCsrfToken());
  *
  * Security Notes:
- * - Cookie name: "csrf_token" (NOT httpOnly, SameSite=Strict/Lax, Secure in prod)
+ * - Cookie name: "__Host-csrf_token" in production, "csrf_token" otherwise
+ *   (NOT httpOnly, SameSite=Strict/Lax, Secure in prod)
  * - Header name: "x-csrf-token" (case-insensitive)
  * - Token: base64url(random|timestamp|hmac) -> 16|8|32 bytes
  * - HMAC binds token to ua+salt+ts; expiration enforced (default 2 hours)
@@ -45,10 +46,16 @@ import { Once, Mutex } from '@/utils/sync.util';
 // ============================================================
 
 const CSRF_COOKIE = 'csrf_token';
+const CSRF_COOKIE_PROD = '__Host-csrf_token';
+
+/** __Host- prefix (Secure, Path=/, no Domain) in production (#116). */
+function defaultCsrfCookieName(): string {
+  return process.env['NODE_ENV'] === 'production' ? CSRF_COOKIE_PROD : CSRF_COOKIE;
+}
 const CSRF_HEADER = 'x-csrf-token';
 
 const DEFAULT_MAX_AGE_MS = 2 * 60 * 60 * 1000; // 2h
-const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'TRACE']);
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 const secretInitOnce = new Once<void>();
 const secretLock = new Mutex(); // rotation safety if ever exposed
@@ -216,7 +223,7 @@ export interface CsrfVerifyOptions {
  * Preflight middleware – issues CSRF cookie when missing or invalid.
  * Lightweight and idempotent (runs for all requests).
  */
-export function csrfIssueToken(cookieName = CSRF_COOKIE) {
+export function csrfIssueToken(cookieName: string = defaultCsrfCookieName()) {
   return safeAsync(async (req: Request, res: Response, next: NextFunction) => {
     await initSecret();
 
@@ -255,7 +262,7 @@ export function csrfVerify(opts?: CsrfVerifyOptions) {
   const maxAge = opts?.maxAgeMs ?? DEFAULT_MAX_AGE_MS;
   const enforceSO = opts?.enforceSameOrigin ?? true;
   const headerName = (opts?.headerName ?? CSRF_HEADER).toLowerCase();
-  const cookieName = opts?.cookieName ?? CSRF_COOKIE;
+  const cookieName = opts?.cookieName ?? defaultCsrfCookieName();
   const trusted = new Set(
     (opts?.trustedOrigins ?? [])
       .map((o) => normalizeOrigin(o))
@@ -321,7 +328,7 @@ export function csrfVerify(opts?: CsrfVerifyOptions) {
  * Small helper endpoint to return the current token (for SPAs).
  * If token is invalid/missing, it issues a new one and returns it.
  */
-export function sendCsrfToken(cookieName = CSRF_COOKIE) {
+export function sendCsrfToken(cookieName: string = defaultCsrfCookieName()) {
   return safeAsync(async (req: Request, res: Response) => {
     await initSecret();
     let token = req.cookies?.[cookieName] as string | undefined;

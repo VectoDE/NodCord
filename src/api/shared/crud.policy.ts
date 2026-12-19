@@ -17,6 +17,10 @@
  * - access 'public-read': jeder angemeldete Nutzer darf lesen, aber nur
  *                         Datensätze, die publicWhere erfüllen. Schreiben
  *                         nur für privilegierte Rollen.
+ * - access 'member':      Mitglieder (Member-Tabelle, #107) dürfen lesen,
+ *                         Schreiben nur für privilegierte Rollen. Bei
+ *                         'owner' mit memberRelation dürfen Mitglieder
+ *                         zusätzlich zum Besitzer lesen.
  * - Tenant-Scope: Modelle mit tenantId werden auf den Tenant des Nutzers
  *   eingeschränkt. Ein privilegierter Nutzer ohne Tenant gilt als global.
  * - Ausgabefilter: omit-Felder (Passwörter, Tokens, Schlüssel) verlassen
@@ -57,7 +61,7 @@ export type CrudResource =
   | 'ticket'
   | 'user';
 
-export type CrudAccess = 'admin' | 'owner' | 'public-read';
+export type CrudAccess = 'admin' | 'owner' | 'public-read' | 'member';
 
 export type CrudOperation = 'list' | 'get' | 'create' | 'update' | 'delete';
 
@@ -87,6 +91,19 @@ export interface CrudPolicy {
   updatedByField?: string;
   /** Anlage über die generische API gesperrt (eigener Ablauf nötig). */
   allowCreate?: boolean;
+  /**
+   * Relation zu einem Modell mit tenantId (z. B. bug -> project): Admins mit
+   * Tenant werden über die Relation auf ihren Tenant begrenzt (#108).
+   */
+  tenantRelation?: string;
+  /** Nur globale Admins (ohne Tenant), z. B. file ohne Tenant-Bezug (#108). */
+  globalAdminOnly?: boolean;
+  /**
+   * Member-Tabelle fuer Lesezugriff von Mitgliedern (#107), z. B.
+   * project -> memberRecords (ProjectMember). Das Json-Feld members ist
+   * damit nicht mehr massgeblich und nicht mehr ueber die API setzbar.
+   */
+  memberRelation?: string;
 }
 
 const DEFAULT_PRIVILEGED_ROLES: readonly string[] = ['admin'];
@@ -143,6 +160,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   bug: {
     access: 'admin',
     tenantScoped: false,
+    tenantRelation: 'project',
     omit: [],
     writable: ['title', 'description', 'severity', 'status', 'projectId'],
   },
@@ -158,12 +176,17 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   chat: {
     access: 'owner',
     ownerField: 'createdById',
+    memberRelation: 'participantRecords',
     tenantScoped: true,
     omit: [],
-    writable: ['participants', 'type', 'title', 'topic', 'isArchived', 'archivedAt', 'metadata'],
+    // participants (Json) ist Legacy; massgeblich ist ChatParticipant (#107).
+    writable: ['type', 'title', 'topic', 'isArchived', 'archivedAt', 'metadata'],
     updatedByField: 'updatedById',
   },
   comment: {
+    // Entscheidung #107 (fail-closed): Auch freigegebene Kommentare sind
+    // NICHT oeffentlich lesbar; Lesen bleibt Besitzer/Admin vorbehalten,
+    // bis der Inhaber Oeffentlichkeit ausdruecklich freigibt.
     access: 'owner',
     ownerField: 'authorId',
     tenantScoped: true,
@@ -192,6 +215,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   developerProgram: {
     access: 'owner',
     ownerField: 'userId',
+    tenantRelation: 'user',
     // Besitzer darf sich bewerben und den eigenen Status lesen, aber nicht freischalten.
     ownerOperations: ['list', 'get', 'create'],
     tenantScoped: false,
@@ -203,20 +227,26 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     access: 'owner',
     ownerField: 'userId',
     tenantScoped: false,
+    tenantRelation: 'user',
     omit: [],
     writable: ['type', 'itemId', 'metadata'],
     privilegedWritable: ['userId'],
   },
   feedback: {
-    // userId ist hier eine Discord-ID ohne Relation zu User, daher kein Besitzerbezug.
-    access: 'admin',
+    // Besitzerbezug ueber ownerUserId (Discord-ID in userId wird beim
+    // Anlegen auf User.discordId aufgeloest, #107).
+    access: 'owner',
+    ownerField: 'ownerUserId',
+    ownerOperations: ['list', 'get', 'create'],
     tenantScoped: true,
     omit: [],
-    writable: ['userId', 'guildId', 'feedbackText', 'category', 'metadata', 'resolvedAt'],
+    writable: ['guildId', 'feedbackText', 'category', 'metadata'],
+    privilegedWritable: ['userId', 'resolvedAt', 'ownerUserId'],
   },
   file: {
     access: 'admin',
     tenantScoped: false,
+    globalAdminOnly: true,
     omit: [],
     // path bleibt dem Upload-Ablauf vorbehalten.
     writable: ['filename', 'url'],
@@ -225,9 +255,11 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   group: {
     access: 'owner',
     ownerField: 'createdById',
+    memberRelation: 'memberRecords',
     tenantScoped: true,
     omit: [],
-    writable: ['name', 'description', 'members', 'visibility', 'isArchived', 'metadata'],
+    // members (Json) ist Legacy; massgeblich ist GroupMember (#107).
+    writable: ['name', 'description', 'visibility', 'isArchived', 'metadata'],
     updatedByField: 'updatedById',
   },
   invoice: {
@@ -280,10 +312,12 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     ],
   },
   organization: {
-    access: 'admin',
+    access: 'member',
+    memberRelation: 'memberRecords',
     tenantScoped: true,
     omit: [],
-    writable: ['name', 'description', 'foundedDate', 'members', 'isArchived', 'metadata'],
+    // members (Json) ist Legacy; massgeblich ist OrganizationMember (#107).
+    writable: ['name', 'description', 'foundedDate', 'isArchived', 'metadata'],
   },
   payment: {
     access: 'admin',
@@ -304,6 +338,8 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     ],
   },
   product: {
+    // Entscheidung #107 (fail-closed): Produkte sind NICHT oeffentlich
+    // lesbar, solange der Inhaber das nicht ausdruecklich freigibt.
     access: 'admin',
     tenantScoped: true,
     omit: [],
@@ -322,9 +358,11 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     ],
   },
   project: {
-    access: 'admin',
+    access: 'member',
+    memberRelation: 'memberRecords',
     tenantScoped: true,
     omit: [],
+    // members (Json) ist Legacy; massgeblich ist ProjectMember (#107).
     writable: [
       'picture',
       'title',
@@ -333,7 +371,6 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
       'status',
       'startDate',
       'endDate',
-      'members',
       'tags',
       'isArchived',
       'metadata',
@@ -395,23 +432,24 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     privilegedWritable: ['ownerId'],
   },
   ticket: {
-    // userId ist eine Discord-ID ohne Relation zu User, daher kein Besitzerbezug.
-    access: 'admin',
+    // Besitzerbezug ueber ownerUserId (Discord-ID in userId wird beim
+    // Anlegen auf User.discordId aufgeloest, #107). Besitzer duerfen
+    // lesen, anlegen und eigene Angaben pflegen; Status/Zuweisung nur Admin.
+    access: 'owner',
+    ownerField: 'ownerUserId',
+    ownerOperations: ['list', 'get', 'create', 'update'],
     tenantScoped: true,
     omit: [],
-    writable: [
-      'guildId',
+    writable: ['guildId', 'title', 'description', 'category', 'metadata'],
+    privilegedWritable: [
       'userId',
-      'title',
-      'description',
       'status',
       'messages',
       'assignedToId',
       'priority',
-      'category',
       'slaDueAt',
       'isArchived',
-      'metadata',
+      'ownerUserId',
     ],
   },
   user: {
@@ -484,17 +522,26 @@ export function authorize(
   operation: CrudOperation,
 ): AccessDecision {
   if (!principal) return { allowed: false, status: 401 };
+
+  const privileged = isPrivileged(policy, principal);
+  // #108: Nicht-Admins bekommen 403 statt 405 (apiKey/file), damit die
+  // gesperrte Anlage keine Rechte-Informationen ersetzt.
+  if (!privileged && policy.access === 'admin') {
+    return { allowed: false, status: 403 };
+  }
+  if (privileged && policy.globalAdminOnly && principal.tenantId !== null) {
+    return { allowed: false, status: 403 };
+  }
   if (operation === 'create' && policy.allowCreate === false) {
     return { allowed: false, status: 405 };
   }
-
-  const privileged = isPrivileged(policy, principal);
   if (privileged) return { allowed: true, privileged: true };
 
   switch (policy.access) {
     case 'admin':
       return { allowed: false, status: 403 };
     case 'public-read':
+    case 'member':
       return operation === 'list' || operation === 'get'
         ? { allowed: true, privileged: false }
         : { allowed: false, status: 403 };
@@ -517,6 +564,7 @@ export function buildScopeWhere(
   policy: CrudPolicy,
   principal: CrudPrincipal,
   privileged: boolean,
+  operation: CrudOperation = 'get',
 ): Record<string, unknown> {
   const scope: Record<string, unknown> = {};
 
@@ -528,9 +576,33 @@ export function buildScopeWhere(
     }
   }
 
+  // Nur privilegierte Nutzer mit Tenant werden über die Relation begrenzt;
+  // Besitzer sind bereits über ownerField begrenzt, globale Admins sehen alles.
+  if (policy.tenantRelation && privileged && principal.tenantId !== null) {
+    scope[policy.tenantRelation] = { tenantId: principal.tenantId };
+  }
+
   if (!privileged) {
-    if (policy.access === 'owner' && policy.ownerField) {
-      scope[policy.ownerField] = principal.id;
+    const isRead = operation === 'list' || operation === 'get';
+    // Mitglieder lesen ueber die Member-Tabelle (#107); Schreiben bleibt
+    // Besitzer/Admin vorbehalten, daher kein OR im Schreib-Scope (Prisma
+    // erlaubt kein OR im Unique-Where von update/delete).
+    const memberWhere = policy.memberRelation
+      ? {
+          [policy.memberRelation]: {
+            some: { userId: principal.id, leftAt: null },
+          },
+        }
+      : null;
+    if (policy.access === 'member') {
+      if (memberWhere) Object.assign(scope, memberWhere);
+      else scope['id'] = '__no_member_relation__';
+    } else if (policy.access === 'owner' && policy.ownerField) {
+      if (isRead && memberWhere) {
+        scope['OR'] = [{ [policy.ownerField]: principal.id }, memberWhere];
+      } else {
+        scope[policy.ownerField] = principal.id;
+      }
     }
     if (policy.access === 'public-read' && policy.publicWhere) {
       Object.assign(scope, policy.publicWhere);
@@ -581,6 +653,34 @@ export function buildWriteData(
   }
 
   return data;
+}
+
+/** Erlaubte Body-Felder fuer eine Operation (Allowlist inkl. Privilegien). */
+export function allowedWriteFields(
+  policy: CrudPolicy,
+  privileged: boolean,
+  operation: 'create' | 'update',
+): ReadonlySet<string> {
+  const allowed = new Set<string>(policy.writable);
+  if (operation === 'create') for (const f of policy.createOnly ?? []) allowed.add(f);
+  if (privileged) for (const f of policy.privilegedWritable ?? []) allowed.add(f);
+  for (const f of SERVER_CONTROLLED_FIELDS) allowed.delete(f);
+  return allowed;
+}
+
+/**
+ * Entscheidung #107: Unbekannte Felder werden mit 400 abgelehnt statt
+ * still verworfen, damit Tippfehler und Mass-Assignment-Versuche
+ * sichtbar werden. Liefert die Feldnamen (nie Werte).
+ */
+export function findUnknownFields(
+  policy: CrudPolicy,
+  privileged: boolean,
+  body: Record<string, unknown>,
+  operation: 'create' | 'update',
+): string[] {
+  const allowed = allowedWriteFields(policy, privileged, operation);
+  return Object.keys(body).filter((field) => !allowed.has(field));
 }
 
 /** Prisma-omit-Argument oder undefined, wenn nichts auszublenden ist. */

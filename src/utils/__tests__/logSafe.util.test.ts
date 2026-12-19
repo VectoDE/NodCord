@@ -6,6 +6,10 @@ describe('logSafe', () => {
     expect(logSafe('x\u0000y\u001b[31mz\u2028')).toBe('xy[31mz');
   });
 
+  it('removes bidi and zero-width characters', () => {
+    expect(logSafe('a\u200bb\u200fc\u202ed\u2066e\u2069f\ufeffg')).toBe('abcdefg');
+  });
+
   it('stringifies non-strings and handles nullish values', () => {
     expect(logSafe(42)).toBe('42');
     expect(logSafe(undefined)).toBe('');

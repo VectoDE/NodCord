@@ -21,6 +21,23 @@ function matches(row: Row, where: unknown): boolean {
       if (!(cond as unknown[]).every((part) => matches(row, part))) return false;
       continue;
     }
+    if (key === 'OR') {
+      if (!(cond as unknown[]).some((part) => matches(row, part))) return false;
+      continue;
+    }
+    if (
+      cond !== null &&
+      typeof cond === 'object' &&
+      'some' in (cond as Row) &&
+      Array.isArray(row[key])
+    ) {
+      const some = (cond as Row)['some'] as Row;
+      const hit = (row[key] as Row[]).some((entry) =>
+        Object.entries(some).every(([k, v]) => (entry[k] ?? null) === v),
+      );
+      if (!hit) return false;
+      continue;
+    }
     if (cond !== null && typeof cond === 'object' && 'not' in (cond as Row)) {
       if (row[key] === (cond as Row)['not'] || (row[key] ?? null) === (cond as Row)['not']) {
         return false;
@@ -239,7 +256,7 @@ describe('CRUD factory: IDOR bei owner-Ressourcen', () => {
 });
 
 describe('CRUD factory: Mass Assignment', () => {
-  it('create ignoriert role, tenantId, userId und unbekannte Felder', async () => {
+  it('create lehnt role, tenantId, userId und unbekannte Felder mit 400 ab (#107)', async () => {
     const db = memoryDelegate([]);
     const ctrl = controllerFor('favorite', crudPolicies.favorite, db);
     const out = await run(
@@ -258,23 +275,81 @@ describe('CRUD factory: Mass Assignment', () => {
         },
       }),
     );
-    expect(out.status).toBe(201);
+    expect(out.status).toBe(400);
+    expect(db.create).not.toHaveBeenCalled();
+
+    const ok = await run(
+      ctrl.create,
+      makeReq({ user: userA, body: { type: 'BLOG', itemId: '5', metadata: {} } }),
+    );
+    expect(ok.status).toBe(201);
     expect(db.create).toHaveBeenCalledWith({
       data: { type: 'BLOG', itemId: '5', metadata: {}, userId: 'user-a' },
     });
   });
 
-  it('update kann Besitzer nicht umhängen', async () => {
+  it('update kann Besitzer nicht umhängen (400 bei ownerId/tenantId)', async () => {
     const db = memoryDelegate([
       { id: 'team-1', ownerId: 'user-a', name: 'A', tenantId: null },
     ]);
     const ctrl = controllerFor('team', crudPolicies.team, db);
-    await run(
+    const rejected = await run(
       ctrl.update,
       makeReq({ user: userA, id: 'team-1', body: { name: 'B', ownerId: 'user-b', tenantId: 't9' } }),
     );
+    expect(rejected.status).toBe(400);
+    expect(db.update).not.toHaveBeenCalled();
+    expect(db.rows[0]).toMatchObject({ ownerId: 'user-a', name: 'A', tenantId: null });
+
+    const ok = await run(ctrl.update, makeReq({ user: userA, id: 'team-1', body: { name: 'B' } }));
+    expect(ok.status).toBe(200);
     expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ data: { name: 'B' } }));
-    expect(db.rows[0]).toMatchObject({ ownerId: 'user-a', name: 'B', tenantId: null });
+  });
+
+  it('Mitglieder lesen Projekte ueber die Member-Tabelle, Fremde nicht (#107)', async () => {
+    const db = memoryDelegate([
+      {
+        id: 'p1',
+        title: 'A',
+        tenantId: null,
+        memberRecords: [{ userId: 'user-a', leftAt: null }],
+      },
+      {
+        id: 'p2',
+        title: 'B',
+        tenantId: null,
+        memberRecords: [{ userId: 'user-a', leftAt: '2026-01-01' }],
+      },
+      { id: 'p3', title: 'C', tenantId: null, memberRecords: [] },
+    ]);
+    const ctrl = controllerFor('project', crudPolicies.project, db);
+    const out = await run(ctrl.list, makeReq({ user: userA }));
+    const items = (out.body.data as { items: Row[] }).items;
+    expect(items.map((r) => r['id'])).toEqual(['p1']);
+    expect((await run(ctrl.get, makeReq({ user: userA, id: 'p3' }))).status).toBe(404);
+    // Schreiben bleibt Admins vorbehalten.
+    expect(
+      (await run(ctrl.update, makeReq({ user: userA, id: 'p1', body: { title: 'X' } }))).status,
+    ).toBe(403);
+    expect(db.update).not.toHaveBeenCalled();
+  });
+
+  it('Gruppen-Mitglieder lesen, aber nur der Besitzer schreibt (#107)', async () => {
+    const db = memoryDelegate([
+      {
+        id: 'g1',
+        name: 'G',
+        tenantId: null,
+        createdById: 'user-b',
+        memberRecords: [{ userId: 'user-a', leftAt: null }],
+      },
+    ]);
+    const ctrl = controllerFor('group', crudPolicies.group, db);
+    expect((await run(ctrl.get, makeReq({ user: userA, id: 'g1' }))).status).toBe(200);
+    expect(
+      (await run(ctrl.update, makeReq({ user: userA, id: 'g1', body: { name: 'X' } }))).status,
+    ).toBe(404);
+    expect(db.update).not.toHaveBeenCalled();
   });
 });
 
@@ -295,13 +370,19 @@ describe('CRUD factory: Ausgabefilter (omit)', () => {
 
     const listed = await run(ctrl.list, makeReq({ user: admin }));
     const got = await run(ctrl.get, makeReq({ user: admin, id: 'u1' }));
-    const updated = await run(
+    // Passwort im Body ist ein unbekanntes Feld: 400, kein Schreiben (#107).
+    const rejected = await run(
       ctrl.update,
       makeReq({ user: admin, id: 'u1', body: { fullname: 'N', password: 'plain' } }),
     );
+    expect(rejected.status).toBe(400);
+    const updated = await run(
+      ctrl.update,
+      makeReq({ user: admin, id: 'u1', body: { fullname: 'N' } }),
+    );
     const created = await run(
       ctrl.create,
-      makeReq({ user: admin, body: { fullname: 'C', email: 'c@example.test', password: 'p' } }),
+      makeReq({ user: admin, body: { fullname: 'C', email: 'c@example.test' } }),
     );
 
     const serialized = JSON.stringify([listed.body, got.body, updated.body, created.body]);
@@ -316,7 +397,6 @@ describe('CRUD factory: Ausgabefilter (omit)', () => {
     expect(db.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ omit: expect.objectContaining({ password: true }) }),
     );
-    // Passwort aus dem Body wird nicht gespeichert.
     expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ data: { fullname: 'N' } }));
   });
 });
@@ -341,12 +421,18 @@ describe('CRUD factory: Tenant-Scope', () => {
     expect((await run(ctrl.get, makeReq({ user: tenantUser, id: 'tag-3' }))).status).toBe(404);
   });
 
-  it('create setzt den Tenant des Nutzers, nicht den aus dem Body', async () => {
+  it('create setzt den Tenant des Nutzers; tenantId im Body ist 400 (#107)', async () => {
     const db = memoryDelegate([]);
     const ctrl = controllerFor('team', crudPolicies.team, db);
-    await run(
+    const rejected = await run(
       ctrl.create,
       makeReq({ user: tenantUser, body: { name: 'T', description: 'D', members: [], tenantId: 'tenant-2' } }),
+    );
+    expect(rejected.status).toBe(400);
+    expect(db.create).not.toHaveBeenCalled();
+    await run(
+      ctrl.create,
+      makeReq({ user: tenantUser, body: { name: 'T', description: 'D', members: [] } }),
     );
     expect(db.create).toHaveBeenCalledWith({
       data: { name: 'T', description: 'D', members: [], ownerId: 'user-a', tenantId: 'tenant-1' },
