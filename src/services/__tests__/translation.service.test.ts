@@ -227,9 +227,10 @@ describe('translation.service', () => {
     });
   });
   it('rejects http LibreTranslate URLs for public hosts (#104)', async () => {
+    // Ungültige Konfiguration wird fail-closed als "nicht konfiguriert" abgelehnt.
     await expect(
       translateText('Hallo', 'en', { LIBRETRANSLATE_URL: 'http://lt.example.com' }),
-    ).rejects.toBeInstanceOf(TranslationFailedError);
+    ).rejects.toBeInstanceOf(TranslationNotConfiguredError);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -238,7 +239,7 @@ describe('translation.service', () => {
     const result = await translateText('Hallo', 'en', {
       LIBRETRANSLATE_URL: 'http://localhost:5000',
     });
-    expect(result).toEqual({ text: 'Hello', provider: 'libretranslate' });
+    expect(result).toEqual({ text: 'Hello' });
   });
 
   it('rejects LibreTranslate URLs with credentials (#104)', async () => {
@@ -246,7 +247,7 @@ describe('translation.service', () => {
       translateText('Hallo', 'en', {
         LIBRETRANSLATE_URL: 'https://user:pass@lt.example.com',
       }),
-    ).rejects.toBeInstanceOf(TranslationFailedError);
+    ).rejects.toBeInstanceOf(TranslationNotConfiguredError);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
