@@ -5,14 +5,15 @@ import http from 'node:http';
 import passport from 'passport';
 
 import { compressionMiddleware } from '@/middlewares/compression.middleware';
-import { corsMiddleware } from '@/middlewares/cors.middleware';
 import { csrfIssueToken, csrfVerify, sendCsrfToken } from '@/middlewares/csrf.middleware';
+import { resolveTrustProxyHops } from '@/utils/trustProxy.util';
+import { routerLimiter } from '@/middlewares/httpRateLimit.middleware';
 import { loggingMiddleware } from '@/middlewares/logging.middleware';
-import { rateLimiterMiddleware } from '@/middlewares/rateLimiter.middleware';
 import { securityHeaderMiddleware } from '@/middlewares/securityHeader.middleware';
-import { requireAuth } from '@/middlewares/authentication.middleware';
+import { initAuthentication, requireAuth } from '@/middlewares/authentication.middleware';
+import { initPassport } from '@/configs/passport.config';
+import prisma from '@/services/prisma.service';
 import { requireAnyRole } from '@/middlewares/role.middleware';
-import { requireDeveloperProgram } from '@/middlewares/developerProgram.middleware';
 import { requireApiKey } from '@/middlewares/apiKeyMiddleware';
 import { startMonitor } from '@/services/monitor.service';
 import logger from '@/services/logger.service';
@@ -21,6 +22,7 @@ import { safeAsync } from '@/utils/async.util';
 import { Once } from '@/utils/sync.util';
 import { standardResponse } from '@/utils/response.util';
 import crudRoutes from '@/api/routers/index';
+import { applyCorsAndRateLimits } from '@/api/pipeline';
 
 import '@/configs/passport.config';
 
@@ -31,7 +33,7 @@ const initOnce = new Once<void>();
 
 const isProd = process.env['NODE_ENV'] === 'production';
 
-app.set('trust proxy', 1);
+app.set('trust proxy', resolveTrustProxyHops());
 app.disable('x-powered-by');
 
 app.use(
@@ -63,23 +65,65 @@ if (isProd) {
 }
 
 app.use(loggingMiddleware());
-app.use(rateLimiterMiddleware({ tokensPerSecond: 10, burst: 30 }));
-app.use(corsMiddleware({ origin: ['https://nodcord.hauknetz.de', 'http://localhost:3000'] }));
+// http://localhost:3000 nur außerhalb von Produktion (#116).
+const apiCorsOrigins = isProd
+  ? ['https://nodcord.hauknetz.de']
+  : ['https://nodcord.hauknetz.de', 'http://localhost:3000'];
+applyCorsAndRateLimits(app, {
+  corsOrigins: apiCorsOrigins,
+});
 app.use(securityHeaderMiddleware());
 app.use(compressionMiddleware({ minSize: 1024 }));
 app.use(csrfIssueToken());
 app.use(
   csrfVerify({
     exclude: [/^\/api\/v1\/payments\/webhook$/],
+    trustedOrigins: apiCorsOrigins,
   }),
 );
 app.use(passport.initialize());
+
+// Auth verdrahten (#108/#107): JWT-Strategie registrieren und Nutzer mit
+// role + tenantId aus der DB laden (nicht nur aus dem Token), damit
+// Rollen-/Tenant-Wechsel ohne neues Token wirken.
+const loadAuthUser = async (id: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { id: true, email: true, role: true, tenantId: true },
+  });
+  return user ? { ...user, role: String(user.role) } : null;
+};
+void initPassport(app, { getUserById: loadAuthUser }).catch((error: unknown) => {
+  logger.error('[APP] initPassport failed', {
+    error: error instanceof Error ? error.message : String(error),
+  });
+});
+void initAuthentication(app, {
+  getUserById: loadAuthUser,
+  mountTokenRoutes: false,
+}).catch((error: unknown) => {
+  logger.error('[APP] initAuthentication failed', {
+    error: error instanceof Error ? error.message : String(error),
+  });
+});
 
 app.get('/api/v1/csrf-token', sendCsrfToken());
 
 const crudRoutePolicies: Record<string, () => RequestHandler[]> = {
   '/api/v1/api-keys': () => [requireAnyRole(['admin'])],
-  '/api/v1/developer-programs': () => [requireDeveloperProgram({ keyCanBypassJwt: false })],
+  // Bewerbungsweg (#107): Angemeldete duerfen sich bewerben (POST) und
+  // den eigenen Status lesen (GET, Owner-Policy); Freischaltung und
+  // Loeschung nur durch Admins. requireDeveloperProgram wuerde
+  // Nicht-Mitglieder schon vor der Bewerbung aussperren.
+  '/api/v1/developer-programs': () => [
+    (req, res, next) => {
+      if (req.method === 'POST' || req.method === 'GET') {
+        next();
+        return;
+      }
+      void requireAnyRole(['admin'])(req, res, next);
+    },
+  ],
   '/api/v1/logs': () => [requireAnyRole(['admin']), requireApiKey()],
   '/api/v1/roles': () => [requireAnyRole(['admin'])],
   '/api/v1/orders': () => [requireAnyRole(['admin', 'manager'])],
@@ -101,9 +145,16 @@ crudRoutes.forEach(({ path, router }) => {
     return;
   }
 
+  // Eigenes Router-Limit vor der Anmeldung: begrenzt auch Versuche mit
+  // ungültigen Tokens (zusätzlich zum globalen Limit).
   const guards = crudRoutePolicies[path]?.() ?? [];
-  app.use(path, requireAuth(), ...guards, router);
+  app.use(path, routerLimiter, requireAuth(), ...guards, router);
 });
+
+// Monitoring-Routen (/system/*) registriert startMonitor() erst beim Start.
+// Der Router hängt deshalb schon hier vor dem 404-Handler (#89).
+const monitorRouter = express.Router();
+app.use(monitorRouter);
 
 app.use((_req, res) => standardResponse(res, 404, { error: 'Not Found' }, 'Not Found'));
 
@@ -111,7 +162,13 @@ app.use(
   (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const msg = err instanceof Error ? err.message : String(err);
     logger.error('[GLOBAL ERROR]', { error: msg });
-    return standardResponse(res, 500, { error: msg }, 'Internal Server Error');
+    // Interne Fehlermeldungen bleiben im Log und gehen nicht an den Client.
+    return standardResponse(
+      res,
+      500,
+      { error: 'Internal Server Error' },
+      'Internal Server Error',
+    );
   },
 );
 
@@ -123,7 +180,7 @@ export const createServer = safeAsync(async () => {
 
   await initOnce.run(async () => {
     logger.info('[APP] Starting API Server...', { port: PORT, env: ENV });
-    await startMonitor(app, { routePrefix: '/system', protectMetrics: true });
+    await startMonitor(monitorRouter, { routePrefix: '/system', protectMetrics: true });
   });
 
   await new Promise<void>((resolve) => server.listen(PORT, resolve));

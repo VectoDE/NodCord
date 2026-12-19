@@ -1,0 +1,7 @@
+package-lock.json
+dist/
+coverage/
+reports/
+uploads/
+prisma/migrations/
+**/*.ejs

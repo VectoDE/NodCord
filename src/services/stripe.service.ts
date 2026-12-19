@@ -40,7 +40,7 @@ let stripeClient: Stripe | null = null;
 
 if (stripeSecretKey) {
   stripeClient = new Stripe(stripeSecretKey, {
-    apiVersion: '2025-09-30.clover',
+    apiVersion: '2025-10-29.clover',
     typescript: true,
   });
   logger.info('[STRIPE] Stripe service initialized successfully.');
@@ -398,7 +398,13 @@ export const handleStripeWebhook = async (req: Request, res: Response): Promise<
   let event: Stripe.Event;
 
   try {
-    const rawBody = (req as any).rawBody || JSON.stringify(req.body);
+    // Hart ablehnen ohne Raw-Body (#111): Die Signatur gilt für die
+    // unveränderten Bytes; ein neu serialisierter Body wäre nicht prüfbar.
+    const rawBody = (req as { rawBody?: unknown }).rawBody;
+    if (!Buffer.isBuffer(rawBody) || rawBody.length === 0 || typeof sig !== 'string' || !sig) {
+      standardResponse(res, 400, { error: 'Webhook Error: missing raw body or signature' }, 'Webhook Error');
+      return;
+    }
     event = stripeClient.webhooks.constructEvent(rawBody, sig as string, webhookSecret);
   } catch (error) {
     const err = error instanceof Error ? error : new Error(String(error));
