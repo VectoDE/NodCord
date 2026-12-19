@@ -6,7 +6,7 @@
  * Model:
  * - Double-Submit Cookie with HMAC integrity (no server storage)
  * - Strict Same-Origin checks (Origin/Referer) for cookie-auth requests
- * - Fast path for safe methods (GET/HEAD/OPTIONS/TRACE)
+ * - Fast path for safe methods (GET/HEAD/OPTIONS; TRACE is verified)
  * - Token auto-issue/rotate via lightweight preflight middleware
  * - Fail-closed verification for state-changing requests
  *
@@ -15,7 +15,7 @@
  * - async.util           : safeAsync
  * - response.util        : standardResponse
  * - sync.util            : Once, Mutex (secret init & rotation safety)
- * - baseUrl.util (opt.)  : getBaseUrl() for domain scoping
+ * - origin.util          : Origin-Normalisierung und Herkunftsprüfung
  *
  * Usage (Express 5):
  *   app.use(csrfIssueToken());              // sets/refreshes CSRF cookie & exposes res.locals.csrfToken
@@ -25,7 +25,8 @@
  *   app.get('/csrf-token', sendCsrfToken());
  *
  * Security Notes:
- * - Cookie name: "csrf_token" (NOT httpOnly, SameSite=Strict/Lax, Secure in prod)
+ * - Cookie name: "__Host-csrf_token" in production, "csrf_token" otherwise
+ *   (NOT httpOnly, SameSite=Strict/Lax, Secure in prod)
  * - Header name: "x-csrf-token" (case-insensitive)
  * - Token: base64url(random|timestamp|hmac) -> 16|8|32 bytes
  * - HMAC binds token to ua+salt+ts; expiration enforced (default 2 hours)
@@ -36,27 +37,25 @@ import type { Request, Response, NextFunction } from 'express';
 import logger from '@/services/logger.service';
 
 import { safeAsync } from '@/utils/async.util';
+import { isAllowedMutationSource, normalizeOrigin, parseOriginList } from '@/utils/origin.util';
 import { standardResponse } from '@/utils/response.util';
 import { Once, Mutex } from '@/utils/sync.util';
-
-// Optional base URL util (best-effort)
-let getBaseUrlSafe: (() => string) | null = null;
-try {
-  const mod = require('@/utils/baseUrl.util');
-  if (typeof mod.getBaseUrl === 'function') getBaseUrlSafe = mod.getBaseUrl as () => string;
-} catch {
-  /* noop */
-}
 
 // ============================================================
 // Constants & Config
 // ============================================================
 
 const CSRF_COOKIE = 'csrf_token';
+const CSRF_COOKIE_PROD = '__Host-csrf_token';
+
+/** __Host- prefix (Secure, Path=/, no Domain) in production (#116). */
+function defaultCsrfCookieName(): string {
+  return process.env['NODE_ENV'] === 'production' ? CSRF_COOKIE_PROD : CSRF_COOKIE;
+}
 const CSRF_HEADER = 'x-csrf-token';
 
 const DEFAULT_MAX_AGE_MS = 2 * 60 * 60 * 1000; // 2h
-const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'TRACE']);
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 const secretInitOnce = new Once<void>();
 const secretLock = new Mutex(); // rotation safety if ever exposed
@@ -86,48 +85,33 @@ function timingSafeEq(a: Buffer, b: Buffer): boolean {
   return crypto.timingSafeEqual(a, b);
 }
 
-function getBaseHost(): string | null {
-  try {
-    if (getBaseUrlSafe) {
-      const u = new URL(getBaseUrlSafe());
-      return u.host.toLowerCase();
-    }
-    const envUrl = process.env['BASE_URL'];
-    if (envUrl) {
-      const u = new URL(envUrl);
-      return u.host.toLowerCase();
-    }
-    const h = process.env['CLIENT_BASE_URL'] ?? 'localhost';
-    const p = process.env['CLIENT_PORT'] ?? '3000';
-    return `${h}${p ? `:${p}` : ''}`.toLowerCase();
-  } catch {
-    return null;
+/**
+ * Origins, die zustandsändernde Anfragen schicken dürfen: der eigene Origin
+ * (aus Host-Header und Protokoll, `trust proxy` beachtet), BASE_URL,
+ * API_BASE_URL, CLIENT_BASE_URL (jeweils nur als vollständige URL),
+ * CLIENT_TRUSTED_ORIGINS und die übergebenen `trustedOrigins`.
+ */
+function allowedOrigins(req: Request, trusted: ReadonlySet<string>): Set<string> {
+  const allowed = new Set(trusted);
+  for (const key of ['BASE_URL', 'API_BASE_URL', 'CLIENT_BASE_URL']) {
+    const origin = normalizeOrigin(process.env[key]);
+    if (origin) allowed.add(origin);
   }
+  for (const origin of parseOriginList(process.env['CLIENT_TRUSTED_ORIGINS'])) allowed.add(origin);
+  const host = req.get('host');
+  const self = host ? normalizeOrigin(`${req.protocol}://${host}`) : null;
+  if (self) allowed.add(self);
+  return allowed;
 }
 
-/** Strict same-origin check for cookie-credentialed requests. */
-function isSameOrigin(req: Request): boolean {
-  const origin = (req.headers['origin'] as string | undefined)?.toLowerCase();
-  const referer = (req.headers['referer'] as string | undefined)?.toLowerCase();
-  const hostHdr = (req.headers['host'] as string | undefined)?.toLowerCase();
-  const baseHost = getBaseHost();
-
-  // If no Origin/Referer, we can't prove cross-origin; allow by host match (server-to-server)
-  if (!origin && !referer) return !baseHost || (hostHdr ? hostHdr === baseHost : true);
-
-  const ref =
-    origin ??
-    (referer
-      ? (() => {
-          try {
-            return new URL(referer).host.toLowerCase();
-          } catch {
-            return '';
-          }
-        })()
-      : '');
-  if (!ref) return false;
-  return !baseHost || ref === baseHost;
+/** Herkunftsprüfung für zustandsändernde Anfragen (fail-closed). */
+function isSameOrigin(req: Request, trusted: ReadonlySet<string>): boolean {
+  return isAllowedMutationSource({
+    origin: req.get('origin') ?? undefined,
+    referer: req.get('referer') ?? undefined,
+    hasCookie: Boolean(req.get('cookie')),
+    allowed: allowedOrigins(req, trusted),
+  });
 }
 
 // ============================================================
@@ -227,6 +211,8 @@ export interface CsrfVerifyOptions {
   maxAgeMs?: number | undefined;
   /** Enforce Origin/Referer same-origin for cookie credentialed requests (default true) */
   enforceSameOrigin?: boolean | undefined;
+  /** Zusätzlich erlaubte Origins (z. B. die CORS-Allowlist des Frontends) */
+  trustedOrigins?: readonly string[] | undefined;
   /** Header override (default x-csrf-token) */
   headerName?: string | undefined;
   /** Cookie override (default csrf_token) */
@@ -237,7 +223,7 @@ export interface CsrfVerifyOptions {
  * Preflight middleware – issues CSRF cookie when missing or invalid.
  * Lightweight and idempotent (runs for all requests).
  */
-export function csrfIssueToken(cookieName = CSRF_COOKIE) {
+export function csrfIssueToken(cookieName: string = defaultCsrfCookieName()) {
   return safeAsync(async (req: Request, res: Response, next: NextFunction) => {
     await initSecret();
 
@@ -269,14 +255,19 @@ export function csrfIssueToken(cookieName = CSRF_COOKIE) {
  * Validates:
  *  - Method is protected (POST/PUT/PATCH/DELETE by default)
  *  - Token exists in both cookie and header and is valid & fresh
- *  - (optional) Same-origin via Origin/Referer vs server host
+ *  - (optional) Herkunft via Origin/Referer gegen die erlaubten Origins
  */
 export function csrfVerify(opts?: CsrfVerifyOptions) {
   const exclude = opts?.exclude ?? [];
   const maxAge = opts?.maxAgeMs ?? DEFAULT_MAX_AGE_MS;
   const enforceSO = opts?.enforceSameOrigin ?? true;
   const headerName = (opts?.headerName ?? CSRF_HEADER).toLowerCase();
-  const cookieName = opts?.cookieName ?? CSRF_COOKIE;
+  const cookieName = opts?.cookieName ?? defaultCsrfCookieName();
+  const trusted = new Set(
+    (opts?.trustedOrigins ?? [])
+      .map((o) => normalizeOrigin(o))
+      .filter((o): o is string => o !== null),
+  );
 
   return safeAsync(async (req: Request, res: Response, next: NextFunction) => {
     // Fast path: safe methods skip verification but still require token issuance upstream
@@ -293,11 +284,11 @@ export function csrfVerify(opts?: CsrfVerifyOptions) {
     }
 
     // Same-origin (defense-in-depth when cookies are involved)
-    if (enforceSO && !isSameOrigin(req)) {
+    if (enforceSO && !isSameOrigin(req, trusted)) {
       logger.warn('[CSRF] Same-origin check failed.', {
         path,
         origin: req.headers['origin'],
-        referer: req.headers['referer'],
+        hasReferer: Boolean(req.headers['referer']),
       });
       return standardResponse(res, 403, { error: 'CSRF origin check failed' });
     }
@@ -337,7 +328,7 @@ export function csrfVerify(opts?: CsrfVerifyOptions) {
  * Small helper endpoint to return the current token (for SPAs).
  * If token is invalid/missing, it issues a new one and returns it.
  */
-export function sendCsrfToken(cookieName = CSRF_COOKIE) {
+export function sendCsrfToken(cookieName: string = defaultCsrfCookieName()) {
   return safeAsync(async (req: Request, res: Response) => {
     await initSecret();
     let token = req.cookies?.[cookieName] as string | undefined;

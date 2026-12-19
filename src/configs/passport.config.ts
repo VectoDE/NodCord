@@ -25,6 +25,7 @@ export interface AuthUser {
   id: string;
   email?: string;
   role?: string;
+  tenantId?: string | null;
   roles?: string[];
   scopes?: string[];
   username?: string;
@@ -146,28 +147,10 @@ function registerJwtStrategy(
             return done(null, false);
           }
 
-          const payloadRecord = payload as Record<string, unknown>;
-
-          const rawRole = payloadRecord['role'];
-          const derivedRole = typeof rawRole === 'string' ? rawRole : undefined;
-
-          const rawRoles = payloadRecord['roles'];
-          const derivedRoles = Array.isArray(rawRoles)
-            ? rawRoles.filter((entry): entry is string => typeof entry === 'string')
-            : undefined;
-
-          const rawScopes = payloadRecord['scopes'];
-          const derivedScopes = Array.isArray(rawScopes)
-            ? rawScopes.filter((entry): entry is string => typeof entry === 'string')
-            : undefined;
-
-          const merged: AuthUser = { ...user };
-
-          if (!merged.role && derivedRole) merged.role = derivedRole;
-          if (!merged.roles && derivedRoles) merged.roles = derivedRoles;
-          if (!merged.scopes && derivedScopes) merged.scopes = derivedScopes;
-
-          return done(null, merged);
+          // Rollen kommen ausschliesslich aus der DB (#108): Claims im
+          // JWT (role/roles/scopes) werden nicht uebernommen, damit ein
+          // Rollenwechsel oder Entzug ohne Token-Widerruf sofort wirkt.
+          return done(null, { ...user });
         } catch (error) {
           const e = error instanceof Error ? error : new Error(String(error));
           logger.warn('[PASSPORT] JWT verify failed', { error: e.message });

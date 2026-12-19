@@ -19,9 +19,11 @@ import { securityHeaderMiddleware } from '@/middlewares/securityHeader.middlewar
 import { compressionMiddleware } from '@/middlewares/compression.middleware';
 import { loggingMiddleware, errorLoggingMiddleware } from '@/middlewares/logging.middleware';
 import { resolveTrustProxyHops } from '@/utils/trustProxy.util';
+import { resolveClientPublicUrl } from '@/utils/clientUrl.util';
 
 import indexRoutes from '@/client/routers/index.router';
 import { normalizeOrigin, parseOriginList } from '@/utils/origin.util';
+import { validateStartupSecrets } from '@/utils/startupSecrets.util';
 
 function resolveClientPath(...segments: string[]): string {
   const distPath = path.join(process.cwd(), 'dist', 'client', ...segments);
@@ -109,6 +111,9 @@ let securityStack: ClientSecurityStack | null = null;
 
 export function initClientSecurity(): ClientSecurityStack {
   if (securityStack) return securityStack;
+
+  // #116: alle Secrets vor dem Start prüfen (fail-closed in Produktion).
+  validateStartupSecrets();
 
   const trustedOrigins = resolveTrustedOrigins();
 
@@ -257,11 +262,10 @@ export function startClient(): void {
   // Sicherheitskonfiguration vor dem Listen prüfen (wirft in Produktion bei fehlendem Secret)
   initClientSecurity();
 
-  const protocol = process.env['CLIENT_HTTPS'] ?? 'http';
   const port = Number(process.env['CLIENT_PORT'] ?? 4000);
-  const baseURL = process.env['CLIENT_BASE_URL'] ?? 'localhost';
+  const publicUrl = resolveClientPublicUrl(port, process.env);
 
   client.listen(port, () => {
-    logger.info(`[CLIENT] Frontend running at ${protocol}://${baseURL}:${port}`);
+    logger.info(`[CLIENT] Frontend running at ${publicUrl} (port ${port})`);
   });
 }
