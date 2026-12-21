@@ -1,6 +1,6 @@
 # NodCord
 
-![NodCord Logo with Text](https://github.com/user-attachments/assets/f13e96c2-4dff-48f9-8da0-c2acfd49c09b)
+![NodCord Banner](./public/branding/nodcord-banner.svg)
 
 NodCord is a **TypeScript** service platform for Discord automation. The REST API is powered by Express.js, the integrated bot uses discord.js, and all persistence is handled through **Prisma** with a MySQL database. The goal is to provide a unified codebase so that the API, bot, and supporting tools all operate on the same data sources.
 
@@ -175,4 +175,4 @@ Security-relevant information can be found in [SECURITY.md](./SECURITY.md). Repo
 
 This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
 
-![NodCord Logo](https://imgur.com/dCl3Q6H.png)
+![NodCord Logo](./public/nodcord_full_logo.png)
