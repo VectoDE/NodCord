@@ -2,6 +2,12 @@
 
 ![NodCord Banner](./public/branding/nodcord-banner.svg)
 
+[![CI](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-35C5E3.svg)
+![Node.js](https://img.shields.io/badge/node-20.19.0-F5A623)
+![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3.svg)
+
 NodCord is a **TypeScript** service platform for Discord automation. The REST API is powered by Express.js, the integrated bot uses discord.js, and all persistence is handled through **Prisma** with a MySQL database. The goal is to provide a unified codebase so that the API, bot, and supporting tools all operate on the same data sources.
 
 > 💡 The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
