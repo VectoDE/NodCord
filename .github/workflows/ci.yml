@@ -20,8 +20,25 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    services:
+      # Echte Datenbank fuer den Integrationstest (#108).
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: ci
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
     env:
       DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci
+      DATABASE_URL_TEST: mysql://ci:ci@127.0.0.1:3306/ci
       NODE_ENV: test
     steps:
       - name: Checkout
@@ -40,6 +57,9 @@ jobs:
 
       - name: Prisma-Client erzeugen
         run: npx --no-install prisma generate
+
+      - name: Testdatenbank vorbereiten (#108)
+        run: npx --no-install prisma db push --skip-generate
 
       - name: Typecheck
         run: npm run typecheck

@@ -24,7 +24,7 @@ const tenantWhere = (tenantId: string | null, privileged: boolean) =>
  * die angegebene Discord-ID auf ownerUserId auf. Ohne Verknuepfung
  * bleibt ownerUserId leer und nur Admins sehen den Datensatz.
  */
-const resolveDiscordOwner = async (
+export const resolveDiscordOwner = async (
   data: Record<string, unknown>,
   principal: { id: string },
   privileged: boolean,
