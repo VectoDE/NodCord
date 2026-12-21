@@ -35,6 +35,8 @@ This guide walks you through installing NodCord with TypeScript, Prisma, and MyS
    npx prisma db push
    ```
 
+   Prisma 7 note: the CLI reads `DATABASE_URL` from `prisma.config.ts`, and the generated client lives in `src/generated/prisma`.
+
    No Prisma migrations are committed yet, so `prisma migrate deploy` has nothing to apply.
 
 5. Prepare the configuration file:
