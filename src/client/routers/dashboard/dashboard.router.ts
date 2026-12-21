@@ -33,7 +33,6 @@ import tagsRoutes from '@/client/routers/dashboard/tags.router';
 import tasksRoutes from '@/client/routers/dashboard/tasks.router';
 import teamsRoutes from '@/client/routers/dashboard/teams.router';
 import ticketsRoutes from '@/client/routers/dashboard/tickets.router';
-import tournamentsRoutes from '@/client/routers/dashboard/tournaments.router';
 import userRoutes from '@/client/routers/dashboard/users.router';
 import versionsRoutes from '@/client/routers/dashboard/versions.router';
 
@@ -107,7 +106,6 @@ router.use('/tags', tagsRoutes);
 router.use('/tasks', tasksRoutes);
 router.use('/teams', teamsRoutes);
 router.use('/tickets', ticketsRoutes);
-router.use('/tournaments', tournamentsRoutes);
 router.use('/users', userRoutes);
 router.use('/versions', versionsRoutes);
 
