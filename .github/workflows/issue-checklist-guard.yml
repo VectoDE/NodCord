@@ -1,10 +1,3 @@
-# Issue Checklist Guard
-
-Blocker: pushing `.github/workflows/issue-checklist-guard.yml` via the GitHub App/connector failed (see PR description for the exact error, expected 403 workflow permission). The owner must add the workflow file below at that path, or grant the app workflow permission and re-run. Until then this document is the complete, ready-to-install automation.
-
-Rule: no closed issue may contain unchecked task-list items; the guard reopens such issues with a comment listing the open items, on close and in a daily sweep.
-
-```yaml
 name: Issue Checklist Guard
 
 # Rule: no closed issue may contain unchecked task-list items.
@@ -16,7 +9,7 @@ on:
   issues:
     types: [closed]
   schedule:
-    - cron: "17 5 * * *"
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -123,4 +116,3 @@ jobs:
 
           print(f"Done. Reopened {reopened} issue(s).")
           PY
-```
