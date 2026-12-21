@@ -11,11 +11,15 @@ import {
   PrismaClient,
   SocialLinkType,
   UserRole,
-} from '@prisma/client';
+} from '../../src/generated/prisma/client';
 import bcrypt from 'bcrypt';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { parseDatabaseUrl } from '../database-url';
 import logger from '../../src/services/logger.service';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  adapter: new PrismaMariaDb(parseDatabaseUrl(process.env['DATABASE_URL'] ?? '')),
+});
 
 type SocialLinkSeed = {
   type: SocialLinkType;

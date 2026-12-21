@@ -6,14 +6,16 @@
  * funktionieren. Wird uebersprungen, solange DATABASE_URL_TEST nicht
  * gesetzt ist; CI-Anleitung steht in docs/reference/api-access-control.md.
  */
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../../../generated/prisma/client';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { parseDatabaseUrl } from '../../../../prisma/database-url';
 
 const testUrl = process.env['DATABASE_URL_TEST'];
 const describeDb = testUrl ? describe : describe.skip;
 
 describeDb('CRUD Scope gegen echte Datenbank (#108)', () => {
   const prisma = new PrismaClient(
-    testUrl ? { datasources: { db: { url: testUrl } } } : undefined,
+    testUrl ? { adapter: new PrismaMariaDb(parseDatabaseUrl(testUrl)) } : undefined,
   );
   const suffix = `it-${Date.now()}`;
   let tagId = '';

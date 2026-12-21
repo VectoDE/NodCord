@@ -52,6 +52,7 @@ coverage/
 # Prisma artifacts
 prisma/migrations/
 .prisma/
+/src/generated/
 
 # Sentry Config File
 .sentryclirc
