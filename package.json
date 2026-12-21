@@ -103,7 +103,6 @@
     "cli-table3": "^0.6.5",
     "compression": "^1.8.2",
     "connect-flash": "^0.1.1",
-    "connect-mongo": "^5.1.0",
     "connect-redis": "^9.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -122,8 +121,6 @@
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
     "moment": "^2.31.0",
-    "mongodb": "^6.20.0",
-    "mongoose": "^8.19.2",
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
     "mysql2": "^3.15.3",
@@ -199,24 +196,42 @@
     "supertest": "^7.1.4",
     "ts-jest": "^29.4.5",
     "ts-node": "^10.9.2",
-    "ts-node-dev": "^2.0.0",
     "typescript": "^5.9.3"
   },
   "overrides": {
     "@azure/msal-node": {
       "uuid": "^11.1.1"
     },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.10"
+    },
     "eslint-plugin-sonarjs": {
-      "minimatch@10.1.2": "^10.2.6"
+      "minimatch@10.1.2": "11.0.10"
     },
     "get-uri": {
       "basic-ftp": "^6.2.6"
     },
+    "glob": {
+      ".": "14.0.6",
+      "minimatch": "11.0.10"
+    },
     "jest-junit": {
       "uuid": "^11.1.1"
     },
+    "node-html-parser": "9.0.22",
+    "nodemon": {
+      "minimatch": "11.0.10"
+    },
+    "readdir-glob": {
+      "minimatch": "11.0.10"
+    },
+    "semver": "7.8.6",
+    "test-exclude": {
+      "minimatch": "11.0.10"
+    },
     "tsup": {
       "esbuild": "^0.28.2"
-    }
+    },
+    "ws": "8.23.1"
   }
 }
