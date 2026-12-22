@@ -72,7 +72,7 @@ export const CONSENT_NOTICE = [
   '**Before your first translation**',
   `Your text is sent to the ${TRANSLATION_SERVICE_NAME} server that the operator of this bot runs, translated there and shown here. It is not passed on to any other translation service.`,
   'What is transferred: the text you enter and the target language. Your Discord ID is not sent to the translation server.',
-  'What is stored: the bot does not store the text. It stores only that you agreed (your Discord ID, time, notice version) until you withdraw.',
+  'What is stored: the bot does not store the text. It stores only that you agreed (your Discord ID, time, notice version). After you withdraw, this record and the time of withdrawal are kept as proof for a limited time and then deleted.',
   'You can withdraw at any time with `/translate-consent revoke`. Details are in the privacy policy of this bot’s operator.',
 ].join('\n\n');
 

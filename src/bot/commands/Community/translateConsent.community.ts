@@ -20,7 +20,7 @@ export function createTranslateConsentCommand(store: TranslationConsentStore): S
       .addSubcommand((sub) =>
         sub
           .setName('revoke')
-          .setDescription('Withdraw your consent for /translate and delete the stored entry.'),
+          .setDescription('Withdraw your consent for /translate.'),
       ),
     async execute(interaction) {
       const userId = interaction.user.id;
@@ -31,8 +31,8 @@ export function createTranslateConsentCommand(store: TranslationConsentStore): S
           const removed = await store.revoke(userId);
           await interaction.reply({
             content: removed
-              ? 'Your consent for /translate is withdrawn and the entry is deleted. /translate will ask again before it sends anything.'
-              : 'There was no stored consent for you. Nothing to delete.',
+              ? 'Your consent for /translate is withdrawn. /translate will ask again before it sends anything. The record of your earlier consent and of the withdrawal is kept as proof for a limited time and then deleted (details in the privacy policy).'
+              : 'There was no active consent for you. Nothing to withdraw.',
             flags: MessageFlags.Ephemeral,
           });
           return;

@@ -24,19 +24,33 @@ jest.mock('@/services/logger.service', () => ({
 }));
 
 class MemoryConsentStore implements TranslationConsentStore {
-  readonly rows = new Map<string, number>();
+  readonly rows = new Map<string, { version: number; revokedAt: Date | null }>();
 
   async hasConsent(userId: string, version: number) {
     const stored = this.rows.get(userId);
-    return stored !== undefined && stored >= version;
+    return stored !== undefined && stored.revokedAt === null && stored.version >= version;
   }
 
   async grant(userId: string, version: number) {
-    this.rows.set(userId, version);
+    this.rows.set(userId, { version, revokedAt: null });
   }
 
   async revoke(userId: string) {
-    return this.rows.delete(userId);
+    const stored = this.rows.get(userId);
+    if (!stored || stored.revokedAt !== null) return false;
+    stored.revokedAt = new Date();
+    return true;
+  }
+
+  async purgeRevokedBefore(cutoff: Date) {
+    let removed = 0;
+    for (const [userId, row] of this.rows) {
+      if (row.revokedAt !== null && row.revokedAt < cutoff) {
+        this.rows.delete(userId);
+        removed++;
+      }
+    }
+    return removed;
   }
 }
 
@@ -170,7 +184,7 @@ describe('/translate', () => {
     const fake = fakeInteraction({ text: 'Hallo Welt', to: 'en', button: { customId: CONSENT_ACCEPT_ID } });
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
 
-    expect(store.rows.get('user-1')).toBe(TRANSLATION_CONSENT_VERSION);
+    expect(store.rows.get('user-1')?.version).toBe(TRANSLATION_CONSENT_VERSION);
     expect(translate).toHaveBeenCalledWith('Hallo Welt', 'en');
     const followUp = fake.interaction.followUp.mock.calls[0]?.[0];
     expect(embedOf(followUp).footer?.text).toBe(TRANSLATION_FOOTER);
@@ -192,7 +206,7 @@ describe('/translate', () => {
 
   it('asks again when the notice version changed', async () => {
     const { deps, store, translate } = makeDeps();
-    store.rows.set('user-1', TRANSLATION_CONSENT_VERSION - 1);
+    store.rows.set('user-1', { version: TRANSLATION_CONSENT_VERSION - 1, revokedAt: null });
     const fake = fakeInteraction({ button: 'timeout' });
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
     expect(fake.interaction.fetchReply).toHaveBeenCalled();
@@ -221,6 +235,7 @@ describe('/translate', () => {
       },
       grant: async () => undefined,
       revoke: async () => false,
+      purgeRevokedBefore: async () => 0,
     };
     const { deps, translate } = makeDeps({ consentStore: failing });
     const fake = fakeInteraction();
@@ -259,13 +274,14 @@ describe('/translate', () => {
 });
 
 describe('/translate-consent', () => {
-  it('revoke deletes the stored consent', async () => {
+  it('revoke keeps the row as proof and marks it withdrawn', async () => {
     const store = new MemoryConsentStore();
     await store.grant('user-1', TRANSLATION_CONSENT_VERSION);
     const fake = fakeInteraction({ subcommand: 'revoke' });
     await createTranslateConsentCommand(store).execute(fake.asCommand, {} as never);
 
-    expect(store.rows.has('user-1')).toBe(false);
+    expect(store.rows.has('user-1')).toBe(true);
+    expect(store.rows.get('user-1')?.revokedAt).toBeInstanceOf(Date);
     expect(fake.interaction.reply).toHaveBeenCalledWith(
       expect.objectContaining({ content: expect.stringContaining('withdrawn') }),
     );
