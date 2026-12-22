@@ -1,0 +1,26 @@
+# Discord bot
+
+The bot runs inside the same process as the API and the client (`src/server.ts`) and uses discord.js.
+
+## Commands
+
+Slash commands are grouped under `src/bot/commands` (for example community, moderation, utility). Each command module exports its builder and an `execute` handler; deployment registers them with Discord (a `DEV_GUILD_ID` makes registration instant for a test guild).
+
+## Events and interactions
+
+Event modules live in `src/bot/events`: ready, guild member changes, message and interaction handling. Buttons and modals are handled through the interaction router.
+
+## Shared services
+
+The bot reuses `src/services` (translation, moderation, stripe, tickets, project management) and the same Prisma client as the API. This keeps bot and dashboard consistent.
+
+## Configuration
+
+- `BOT_TOKEN` and `CLIENT_ID` are required to log in.
+- `DEV_GUILD_ID` registers commands to one guild during development.
+- `OWNER_ID` identifies the operator for privileged flows.
+- API calls from the bot use the internal API key (`BOT_API_KEY`).
+
+## `/translate` and consent
+
+Translation is optional and only works against a self-hosted LibreTranslate server. Users must agree once before their first translation; `/translate-consent status|revoke` manages that. Details: [Translation-and-Privacy](Translation-and-Privacy).
