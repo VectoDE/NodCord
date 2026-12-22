@@ -46,6 +46,7 @@ const warnCommand: SlashCommandModule = {
         userId: targetUser.id,
         moderatorId: interaction.user.id,
         reason,
+        metadata: {},
       },
     });
 
