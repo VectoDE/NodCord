@@ -4,10 +4,33 @@ import { prisma } from '@/services/prisma.service';
 import logger from '@/services/logger.service';
 import { safeAsync } from '@/utils/async.util';
 import { standardResponse } from '@/utils/response.util';
+import type { Prisma } from '../../generated/prisma/client';
 
 function generateBetaKey(): string {
   const segment = Math.random().toString(36).slice(2, 10).toUpperCase();
   return `BETA-${segment}`;
+}
+
+/**
+ * Express 5 params can be string or string[]; Prisma ids are strings.
+ * Reject anything that is not a single non-empty string.
+ */
+function readIdParam(value: string | string[] | undefined): string | undefined {
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+/** Request bodies are JSON; only pass JSON-compatible values to Prisma. */
+function toInputJson(value: unknown): Prisma.InputJsonValue | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    typeof value === 'object'
+  ) {
+    return value as Prisma.InputJsonValue;
+  }
+  return undefined;
 }
 
 export const listBetaKeys = safeAsync(
@@ -49,7 +72,7 @@ export const createBetaKey = safeAsync(
 
 export const updateBetaKey = safeAsync(
   async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = readIdParam(req.params['id']);
     if (!id) return standardResponse(res, 400, { error: 'Missing beta key id' }, 'Invalid payload');
 
     const payload = (req.body ?? {}) as Record<string, unknown>;
@@ -76,7 +99,7 @@ export const updateBetaKey = safeAsync(
 
 export const deleteBetaKey = safeAsync(
   async (req: Request, res: Response) => {
-    const { id } = req.params;
+    const id = readIdParam(req.params['id']);
     if (!id) return standardResponse(res, 400, { error: 'Missing beta key id' }, 'Invalid payload');
 
     await prisma.betaKey.delete({ where: { id } });
@@ -121,7 +144,7 @@ export const updateBetaSystem = safeAsync(
       const created = await prisma.betaSystem.create({
         data: {
           isActive: typeof isActive === 'boolean' ? isActive : true,
-          metadata: (updates['metadata'] as Record<string, unknown> | undefined) ?? {},
+          metadata: toInputJson(updates['metadata']) ?? {},
         },
       });
       return standardResponse(res, 201, created, 'Beta system created');

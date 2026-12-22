@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 
 import {
   requestPublicAiCompletion,
@@ -105,6 +105,7 @@ export const createChatCompletion = safeAsync(async (req: Request, res: Response
           ? await tx.aiChatSession.findUnique({ where: { id: sessionId } })
           : null;
 
+      const metadataInput = toInputJson(metadataValue);
       const session = existingSession
         ? await tx.aiChatSession.update({
             where: { id: existingSession.id },
@@ -115,9 +116,7 @@ export const createChatCompletion = safeAsync(async (req: Request, res: Response
               userId: typeof userId === 'string' ? userId : existingSession.userId,
               referenceId:
                 typeof referenceId === 'string' ? referenceId : existingSession.referenceId,
-              ...(metadataValue !== undefined
-                ? { metadata: toInputJson(metadataValue) }
-                : {}),
+              ...(metadataInput !== undefined ? { metadata: metadataInput } : {}),
             },
           })
         : await tx.aiChatSession.create({
@@ -127,7 +126,7 @@ export const createChatCompletion = safeAsync(async (req: Request, res: Response
               channelId: typeof channelId === 'string' ? channelId : null,
               userId: typeof userId === 'string' ? userId : null,
               referenceId: typeof referenceId === 'string' ? referenceId : null,
-              metadata: toInputJson(metadataValue) ?? Prisma.JsonNull,
+              metadata: metadataInput ?? Prisma.JsonNull,
             },
           });
 
