@@ -106,24 +106,9 @@ The writable fields per resource are maintained only in `crud.policy.ts`; tests 
 
 `src/api/shared/__tests__/crud.integration.test.ts` verifies update/delete with
 `tenantId = null` in the Prisma `where` clause against a real MySQL database. It is skipped
-unless `DATABASE_URL_TEST` is set. To run it in CI, the workflow needs a MySQL service and
-that variable, for example:
+unless `DATABASE_URL_TEST` is set.
 
-```yaml
-services:
-  mysql:
-    image: mysql:8.4
-    env:
-      MYSQL_ROOT_PASSWORD: ci
-      MYSQL_DATABASE: nodcord_test
-    ports: ['3306:3306']
-    options: >-
-      --health-cmd="mysqladmin ping -h 127.0.0.1 -pci"
-      --health-interval=5s --health-timeout=3s --health-retries=20
-env:
-  DATABASE_URL_TEST: mysql://root:ci@127.0.0.1:3306/nodcord_test
-```
-
-plus a `prisma db push` step against `DATABASE_URL_TEST` before the test step. Workflow files
-cannot be changed through the current GitHub App integration (no `workflows` permission), so
-this step needs the repository owner or a browser session.
+CI (`.github/workflows/ci.yml`) starts a MySQL 8.4 service, runs
+`prisma db push --skip-generate` against it and sets `DATABASE_URL_TEST`, so the test runs on
+every push and pull request. Locally, start any MySQL instance, point `DATABASE_URL_TEST` at
+it, push the schema (`DATABASE_URL_TEST=... npx prisma db push`) and run `npm test`.
