@@ -29,7 +29,7 @@
     "test": "jest --config jest.config.cjs --passWithNoTests",
     "test:watch": "jest --config jest.config.cjs --watch",
     "test:coverage": "jest --config jest.config.cjs --coverage",
-    "test:ci": "npm run lint \u0026\u0026 npm run typecheck \u0026\u0026 npm run test:coverage",
+    "test:ci": "npm run lint && npm run typecheck && npm run test:coverage",
     "test:api": "jest --config jest.config.cjs --selectProjects api",
     "test:bot": "jest --config jest.config.cjs --selectProjects bot",
     "test:views": "jest --config jest.config.cjs --selectProjects views",
@@ -38,7 +38,7 @@
     "lint:style": "stylelint \"src/assets/css/**/*.css\"",
     "lint:prettier": "prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit \u0026\u0026 tsc --project tsconfig.jest.json --noEmit",
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.jest.json --noEmit",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "prisma:migrate": "prisma migrate deploy",
@@ -52,7 +52,7 @@
   },
   "browserslist": {
     "production": [
-      "\u003e0.2%",
+      ">0.2%",
       "not dead",
       "not op_mini all"
     ],
@@ -80,10 +80,10 @@
     "prisma",
     "mysql"
   ],
-  "author": "VectoDE \u003ctimhauke@uplytech.de\u003e (https://github.com/VectoDE)",
+  "author": "VectoDE <timhauke@uplytech.de> (https://github.com/VectoDE)",
   "contributors": [
-    "Contributor 1 \u003ccontributor1@example.com\u003e (https://github.com/contributor1)",
-    "Contributor 2 \u003ccontributor2@example.com\u003e (https://github.com/contributor2)"
+    "Contributor 1 <contributor1@example.com> (https://github.com/contributor1)",
+    "Contributor 2 <contributor2@example.com> (https://github.com/contributor2)"
   ],
   "funding": {
     "type": "github",
@@ -129,7 +129,7 @@
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
     "mysql2": "^3.15.3",
-"nodemailer": "^10.4.1",
+    "nodemailer": "^10.4.1",
     "passport": "^0.7.0",
     "passport-custom": "1.2.1",
     "passport-discord": "0.1.4",
@@ -199,6 +199,7 @@
     "stylelint-order": "6.0.4",
     "stylelint-prettier": "^5.0.3",
     "supertest": "^7.1.4",
+    "tailwindcss": "3.4.17",
     "ts-jest": "^29.4.5",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
