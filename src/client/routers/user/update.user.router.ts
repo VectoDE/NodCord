@@ -29,7 +29,7 @@ router.post(
     try {
       const user = await prisma.user.findUnique({ where: { username: username ?? '' } });
       if (!user || user.id !== currentUser.id)
-        return res.status(403).render('error', {
+        return res.status(403).render('pages/error', {
           logoImage: '/assets/img/logo.png',
           errortitle: 'Access Denied',
           errormessage: 'You are not authorized to edit this profile.',
@@ -54,7 +54,7 @@ router.post(
       res.redirect(`/user/${username}`);
     } catch (error: any) {
       logger.error('Error updating user profile', { error });
-      res.status(500).render('error', {
+      res.status(500).render('pages/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Internal Server Error',
         errormessage: 'An unexpected error occurred while updating the user profile.',

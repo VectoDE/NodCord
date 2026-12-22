@@ -28,7 +28,7 @@ router.post('/:username/settings', async (req: Request, res: Response) => {
   } catch (error: unknown) {
     logger.error('Error updating settings', { error });
     const message = 'An unexpected error occurred while updating your settings.';
-    res.status(500).render('error', {
+    res.status(500).render('pages/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Internal Server Error',
       errormessage: message,

@@ -15,14 +15,14 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 // 🧱 Neue Website im Wartungsmodus
 router.get('/', (_req: Request, res: Response) => {
   try {
-    res.render('maintenance/maintenanceNewSite', {
+    res.render('pages/maintenance/maintenanceNewSite', {
       discord: 'https://discord.gg/example',
       twitter: 'https://twitter.com/example',
       facebook: 'https://facebook.com/example',
     });
   } catch (error: any) {
     logger.error('Error rendering /maintenance-new-site', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler',
       errormessage: 'Ein Fehler ist beim Laden der Wartungsseite für die neue Website aufgetreten.',

@@ -31,7 +31,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/tickets/tickets', {
+    res.render('pages/dashboard/tickets/tickets', {
       tickets,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -45,7 +45,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching tickets', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Tickets',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -70,7 +70,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { title: 'asc' },
     });
 
-    res.render('dashboard/tickets/createTicket', {
+    res.render('pages/dashboard/tickets/createTicket', {
       users,
       projects,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -85,7 +85,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create ticket form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Ticketformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -109,7 +109,7 @@ router.get('/answer/:id', async (req: Request, res: Response) => {
     });
 
     if (!ticket) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Ticket nicht gefunden',
         errormessage: 'Dieses Ticket existiert nicht.',
@@ -117,7 +117,7 @@ router.get('/answer/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/tickets/answerTicket', {
+    res.render('pages/dashboard/tickets/answerTicket', {
       ticket,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -131,7 +131,7 @@ router.get('/answer/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering ticket answer view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Tickets',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -155,7 +155,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!ticket) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Ticket nicht gefunden',
         errormessage: 'Dieses Ticket existiert nicht.',
@@ -171,7 +171,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       select: { id: true, title: true },
     });
 
-    res.render('dashboard/tickets/editTicket', {
+    res.render('pages/dashboard/tickets/editTicket', {
       ticket,
       users,
       projects,
@@ -187,7 +187,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading ticket edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Tickets',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -206,7 +206,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const ticket = await prisma.ticket.findUnique({ where: { id: ticketId ?? '' } });
 
     if (!ticket) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Ticket nicht gefunden',
         errormessage: 'Dieses Ticket existiert nicht oder wurde bereits gelöscht.',
@@ -219,7 +219,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/tickets');
   } catch (error: any) {
     logger.error('Error deleting ticket', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Tickets',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

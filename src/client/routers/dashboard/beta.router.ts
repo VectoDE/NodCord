@@ -31,7 +31,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/beta/betaOverview', {
+    res.render('pages/dashboard/beta/betaOverview', {
       betaSystem,
       betaKeys,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -46,7 +46,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering Beta overview', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Beta Overview Error',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -66,7 +66,7 @@ router.get('/keys', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/beta/betaKeys/betaKeys', {
+    res.render('pages/dashboard/beta/betaKeys/betaKeys', {
       betaKeys,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -93,7 +93,7 @@ router.get('/keys/create', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/beta/betaKeys/createBetaKey', {
+    res.render('pages/dashboard/beta/betaKeys/createBetaKey', {
       users,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -123,7 +123,7 @@ router.get('/keys/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!betaKey) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Beta Key Not Found',
         errormessage: 'Der angeforderte Beta-Key existiert nicht.',
@@ -131,7 +131,7 @@ router.get('/keys/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/beta/betaKeys/editBetaKey', {
+    res.render('pages/dashboard/beta/betaKeys/editBetaKey', {
       betaKey,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -156,7 +156,7 @@ router.get('/system', async (_req: Request, res: Response) => {
   try {
     const betaSystem = (await prisma.betaSystem.findFirst()) ?? { isActive: false };
 
-    res.render('dashboard/beta/system/betaSystem', {
+    res.render('pages/dashboard/beta/system/betaSystem', {
       betaSystem,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',

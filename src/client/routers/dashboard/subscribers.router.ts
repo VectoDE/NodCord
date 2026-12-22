@@ -28,7 +28,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/subscribers/subscribers', {
+    res.render('pages/dashboard/subscribers/subscribers', {
       subscribers,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -42,7 +42,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching subscribers', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Abonnenten',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -57,7 +57,7 @@ router.get('/', async (_req: Request, res: Response) => {
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
-    res.render('dashboard/subscribers/createSubscriber', {
+    res.render('pages/dashboard/subscribers/createSubscriber', {
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
       currentPage: 'subscribers',
@@ -70,7 +70,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create subscriber form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Abonnentenformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -91,7 +91,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!subscriber) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Abonnent nicht gefunden',
         errormessage: 'Dieser Abonnent existiert nicht.',
@@ -99,7 +99,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/subscribers/editSubscriber', {
+    res.render('pages/dashboard/subscribers/editSubscriber', {
       subscriber,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -113,7 +113,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading subscriber edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Abonnenten',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -132,7 +132,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const subscriber = await prisma.subscriber.findUnique({ where: { id: subscriberId ?? '' } });
 
     if (!subscriber) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Abonnent nicht gefunden',
         errormessage: 'Dieser Abonnent existiert nicht oder wurde bereits gelöscht.',
@@ -145,7 +145,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/subscribers');
   } catch (error: any) {
     logger.error('Error deleting subscriber', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Abonnenten',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

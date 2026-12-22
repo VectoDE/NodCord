@@ -29,7 +29,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/api/overviewApi', {
+    res.render('pages/dashboard/api/overviewApi', {
       apiSystem,
       apiKeys,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -44,7 +44,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering API overview', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'API Overview Error',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -63,7 +63,7 @@ router.get('/keys', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/api/apiKey/apiKeys', {
+    res.render('pages/dashboard/api/apiKey/apiKeys', {
       apiKeys,
       logoImage: '/assets/img/logo.png',
       errorstack: null,
@@ -86,7 +86,7 @@ router.get('/keys', async (_req: Request, res: Response) => {
 // ------------------------------------------------------------
 router.get('/keys/create', async (_req: Request, res: Response) => {
   try {
-    res.render('dashboard/api/apiKey/createApiKey', {
+    res.render('pages/dashboard/api/apiKey/createApiKey', {
       logoImage: '/assets/img/logo.png',
       errorstack: null,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -115,7 +115,7 @@ router.get('/keys/update/:id', async (req: Request, res: Response) => {
     const apiKey = await prisma.apiKey.findUnique({ where: { id: recordId } });
 
     if (!apiKey) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'API Key Not Found',
         errormessage: 'Der angeforderte API-Schlüssel existiert nicht.',
@@ -123,7 +123,7 @@ router.get('/keys/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/api/apiKey/editApiKey', {
+    res.render('pages/dashboard/api/apiKey/editApiKey', {
       apiKey,
       logoImage: '/assets/img/logo.png',
       errorstack: null,
@@ -148,7 +148,7 @@ router.get('/system', async (_req: Request, res: Response) => {
   try {
     const apiSystem = await prisma.apiSystem.findFirst();
 
-    res.render('dashboard/api/system/apiSystem', {
+    res.render('pages/dashboard/api/system/apiSystem', {
       apiSystem,
       logoImage: '/assets/img/logo.png',
       errorstack: null,

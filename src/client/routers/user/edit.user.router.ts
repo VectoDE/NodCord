@@ -15,14 +15,14 @@ router.get('/:username/edit', async (req: Request, res: Response) => {
   try {
     const user = await prisma.user.findUnique({ where: { username: username ?? '' } });
     if (!user || user.id !== currentUser.id)
-      return res.status(403).render('error', {
+      return res.status(403).render('pages/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Access Denied',
         errormessage: 'You are not authorized to edit this profile.',
         errorstatus: 403,
       });
 
-    res.render('userprofile/editProfile', {
+    res.render('pages/userprofile/editProfile', {
       user,
       isAuthenticated,
       logoImage: '/assets/img/logo.png',
@@ -35,7 +35,7 @@ router.get('/:username/edit', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching profile for editing', { error });
-    res.status(500).render('error', {
+    res.status(500).render('pages/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Internal Server Error',
       errormessage: 'An unexpected error occurred while fetching the profile for editing.',

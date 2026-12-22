@@ -29,7 +29,7 @@ router.get('/', async (_req: Request, res: Response) => {
       include: { project: true },
     });
 
-    res.render('dashboard/bugs/bugs', {
+    res.render('pages/dashboard/bugs/bugs', {
       bugs,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -43,7 +43,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching bugs for dashboard', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Bugs Übersicht Fehler',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -62,7 +62,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { createdDate: 'desc' },
     });
 
-    res.render('dashboard/bugs/createBug', {
+    res.render('pages/dashboard/bugs/createBug', {
       projects,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -76,7 +76,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create bug form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Bug-Erstellung',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -99,7 +99,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!bug) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Bug nicht gefunden',
         errormessage: 'Der angeforderte Bug existiert nicht.',
@@ -107,7 +107,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/bugs/editBug', {
+    res.render('pages/dashboard/bugs/editBug', {
       bug,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -121,7 +121,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering edit bug form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Bugs',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -140,7 +140,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const bug = await prisma.bug.findUnique({ where: { id: bugId ?? '' } });
 
     if (!bug) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Bug nicht gefunden',
         errormessage: 'Der zu löschende Bug existiert nicht.',
@@ -157,7 +157,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/bugs');
   } catch (error: any) {
     logger.error('Error deleting bug', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Bugs',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

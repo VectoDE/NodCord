@@ -37,7 +37,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/returns/returns', {
+    res.render('pages/dashboard/returns/returns', {
       returns,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -51,7 +51,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching returns', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Rücksendungen',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -74,7 +74,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/returns/createReturn', {
+    res.render('pages/dashboard/returns/createReturn', {
       orders,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -88,7 +88,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create return form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Rücksendeformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -118,7 +118,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!returnItem) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Rücksendung nicht gefunden',
         errormessage: 'Diese Rücksendung existiert nicht.',
@@ -130,7 +130,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       select: { id: true, status: true },
     });
 
-    res.render('dashboard/returns/editReturn', {
+    res.render('pages/dashboard/returns/editReturn', {
       returnItem,
       orders,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -145,7 +145,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading return edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Rücksendung',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -164,7 +164,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const returnItem = await prisma.return.findUnique({ where: { id: returnId ?? '' } });
 
     if (!returnItem) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Rücksendung nicht gefunden',
         errormessage: 'Diese Rücksendung existiert nicht oder wurde bereits gelöscht.',
@@ -177,7 +177,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/returns');
   } catch (error: any) {
     logger.error('Error deleting return', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen der Rücksendung',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

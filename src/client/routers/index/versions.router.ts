@@ -19,14 +19,14 @@ router.get('/', async (_req: Request, res: Response) => {
         developerRecords: true,
       },
     });
-    res.render('index/versions', {
+    res.render('pages/index/versions', {
       versions,
       logoImage: '/assets/img/logo.png',
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
     });
   } catch (error: any) {
     logger.error('Error fetching versions', { error });
-    res.status(500).render('index/versions', {
+    res.status(500).render('pages/index/versions', {
       versions: [],
       logoImage: '/assets/img/logo.png',
       errorstack: null,

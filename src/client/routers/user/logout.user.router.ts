@@ -12,7 +12,7 @@ router.get('/:username/logout-all-sessions', (req: Request, res: Response) => {
     if (error) {
       logger.error('Error logging out', { error });
       const message = 'An unexpected error occurred while logging out.';
-      res.status(500).render('error', {
+      res.status(500).render('pages/error', {
         errortitle: 'Logout Error',
         errormessage: message,
         errorstack: null,

@@ -36,7 +36,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/versions/versions', {
+    res.render('pages/dashboard/versions/versions', {
       versions,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -50,7 +50,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching versions', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Versionen',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -70,7 +70,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { title: 'asc' },
     });
 
-    res.render('dashboard/versions/createVersion', {
+    res.render('pages/dashboard/versions/createVersion', {
       versionTags,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -84,7 +84,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create version form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Formulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -113,7 +113,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!version) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Version nicht gefunden',
         errormessage: 'Diese Version existiert nicht.',
@@ -125,7 +125,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       select: { id: true, title: true },
     });
 
-    res.render('dashboard/versions/editVersion', {
+    res.render('pages/dashboard/versions/editVersion', {
       version,
       versionTags,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -140,7 +140,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading version edit form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Version',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -159,7 +159,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const version = await prisma.version.findUnique({ where: { id: versionId ?? '' } });
 
     if (!version) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Version nicht gefunden',
         errormessage: 'Diese Version existiert nicht oder wurde bereits gelöscht.',
@@ -172,7 +172,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/versions');
   } catch (error: any) {
     logger.error('Error deleting version', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen der Version',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -192,7 +192,7 @@ router.get('/tags', async (_req: Request, res: Response) => {
       include: { versions: true },
     });
 
-    res.render('dashboard/versions/tags/versionTags', {
+    res.render('pages/dashboard/versions/tags/versionTags', {
       versionTags,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -222,7 +222,7 @@ router.get('/developers', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/versions/developers/versionDevelopers', {
+    res.render('pages/dashboard/versions/developers/versionDevelopers', {
       developers,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',

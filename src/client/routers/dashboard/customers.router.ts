@@ -31,7 +31,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/customers/customers', {
+    res.render('pages/dashboard/customers/customers', {
       customers,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -45,7 +45,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching customers', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Kunden konnten nicht geladen werden',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -60,7 +60,7 @@ router.get('/', async (_req: Request, res: Response) => {
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
-    res.render('dashboard/customers/createCustomer', {
+    res.render('pages/dashboard/customers/createCustomer', {
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
       currentPage: 'customers',
@@ -73,7 +73,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create customer form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Formulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -98,7 +98,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!customer) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Kunde nicht gefunden',
         errormessage: 'Dieser Kunde existiert nicht.',
@@ -106,7 +106,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/customers/editCustomer', {
+    res.render('pages/dashboard/customers/editCustomer', {
       customer,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -120,7 +120,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading customer edit form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Kunden',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -140,7 +140,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const customer = await prisma.customer.findUnique({ where: { id: customerId ?? '' } });
 
     if (!customer) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Kunde nicht gefunden',
         errormessage: 'Dieser Kunde existiert nicht oder wurde bereits gelöscht.',
@@ -154,7 +154,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/customers');
   } catch (error: any) {
     logger.error('Error deleting customer', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Kunden',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
