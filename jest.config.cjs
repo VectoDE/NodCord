@@ -91,6 +91,11 @@ module.exports = {
       testEnvironment: 'node',
       roots: ['<rootDir>/src'],
     }),
+    createProject({
+      displayName: 'views',
+      testEnvironment: 'node',
+      roots: ['<rootDir>/src/client/views'],
+    }),
   ].filter(Boolean),
 };
 
