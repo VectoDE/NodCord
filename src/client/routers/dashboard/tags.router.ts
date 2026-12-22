@@ -91,7 +91,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const tagId = (req.params as Record<string, string>)['id'];
     const tag = await prisma.tag.findUnique({
-      where: { id: tagId },
+      where: { id: tagId ?? '' },
       include: {
         projects: { select: { id: true, title: true } },
         blogs: { select: { id: true, title: true } },
@@ -137,7 +137,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const tagId = (req.params as Record<string, string>)['id'];
-    const tag = await prisma.tag.findUnique({ where: { id: tagId } });
+    const tag = await prisma.tag.findUnique({ where: { id: tagId ?? '' } });
 
     if (!tag) {
       return res.status(404).render('index/error', {
@@ -148,7 +148,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.tag.delete({ where: { id: tagId } });
+    await prisma.tag.delete({ where: { id: tagId ?? '' } });
     logger.info(`Tag "${tag.name}" wurde gelöscht.`);
     res.redirect('/dashboard/tags');
   } catch (error: any) {

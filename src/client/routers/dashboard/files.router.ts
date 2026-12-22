@@ -130,7 +130,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const fileId = (req.params as Record<string, string>)['id'];
     const file = await prisma.file.findUnique({
-      where: { id: fileId },
+      where: { id: fileId ?? '' },
     });
 
     if (!file) {
@@ -172,7 +172,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const fileId = (req.params as Record<string, string>)['id'];
-    const file = await prisma.file.findUnique({ where: { id: fileId } });
+    const file = await prisma.file.findUnique({ where: { id: fileId ?? '' } });
 
     if (!file) {
       return res.status(404).render('index/error', {
@@ -183,7 +183,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.file.delete({ where: { id: fileId } });
+    await prisma.file.delete({ where: { id: fileId ?? '' } });
 
     logger.info(`Datei ${file.filename} wurde gelöscht.`);
     res.redirect('/dashboard/files');

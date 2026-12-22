@@ -96,7 +96,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const gameId = (req.params as Record<string, string>)['id'];
     const game = await prisma.game.findUnique({
-      where: { id: gameId },
+      where: { id: gameId ?? '' },
       include: {
         projects: { select: { id: true, title: true } },
         categories: { select: { id: true, name: true } },
@@ -142,7 +142,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const gameId = (req.params as Record<string, string>)['id'];
-    const game = await prisma.game.findUnique({ where: { id: gameId } });
+    const game = await prisma.game.findUnique({ where: { id: gameId ?? '' } });
 
     if (!game) {
       return res.status(404).render('index/error', {
@@ -153,7 +153,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.game.delete({ where: { id: gameId } });
+    await prisma.game.delete({ where: { id: gameId ?? '' } });
     logger.info(`Game "${game.title}" wurde gelöscht.`);
     res.redirect('/dashboard/games');
   } catch (error: any) {

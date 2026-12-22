@@ -104,7 +104,7 @@ router.get('/answer/:id', async (req: Request, res: Response) => {
   try {
     const ticketId = (req.params as Record<string, string>)['id'];
     const ticket = await prisma.ticket.findUnique({
-      where: { id: ticketId },
+      where: { id: ticketId ?? '' },
       include: {
         user: { select: { id: true, username: true, email: true } },
         assignedTo: { select: { id: true, username: true } },
@@ -152,7 +152,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const ticketId = (req.params as Record<string, string>)['id'];
     const ticket = await prisma.ticket.findUnique({
-      where: { id: ticketId },
+      where: { id: ticketId ?? '' },
       include: {
         user: { select: { id: true, username: true } },
         assignedTo: { select: { id: true, username: true } },
@@ -209,7 +209,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const ticketId = (req.params as Record<string, string>)['id'];
-    const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+    const ticket = await prisma.ticket.findUnique({ where: { id: ticketId ?? '' } });
 
     if (!ticket) {
       return res.status(404).render('index/error', {
@@ -220,7 +220,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.ticket.delete({ where: { id: ticketId } });
+    await prisma.ticket.delete({ where: { id: ticketId ?? '' } });
     logger.info(`Ticket "${ticket.title}" wurde gelöscht.`);
     res.redirect('/dashboard/tickets');
   } catch (error: any) {

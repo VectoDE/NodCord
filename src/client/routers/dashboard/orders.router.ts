@@ -101,7 +101,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const orderId = (req.params as Record<string, string>)['id'];
     const order = await prisma.order.findUnique({
-      where: { id: orderId },
+      where: { id: orderId ?? '' },
       include: {
         customer: true,
         items: true,
@@ -157,7 +157,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const orderId = (req.params as Record<string, string>)['id'];
-    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    const order = await prisma.order.findUnique({ where: { id: orderId ?? '' } });
 
     if (!order) {
       return res.status(404).render('index/error', {
@@ -168,7 +168,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.order.delete({ where: { id: orderId } });
+    await prisma.order.delete({ where: { id: orderId ?? '' } });
     logger.info(`Order #${order.id} wurde gelöscht.`);
     res.redirect('/dashboard/orders');
   } catch (error: any) {

@@ -104,7 +104,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const feedbackId = (req.params as Record<string, string>)['id'];
 
     const feedback = await prisma.feedback.findUnique({
-      where: { id: feedbackId },
+      where: { id: feedbackId ?? '' },
       include: {
         user: { select: { id: true, username: true } },
         project: { select: { id: true, title: true } },
@@ -164,7 +164,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const feedbackId = (req.params as Record<string, string>)['id'];
 
     const feedback = await prisma.feedback.findUnique({
-      where: { id: feedbackId },
+      where: { id: feedbackId ?? '' },
       include: { project: { select: { title: true } } },
     });
 
@@ -177,7 +177,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.feedback.delete({ where: { id: feedbackId } });
+    await prisma.feedback.delete({ where: { id: feedbackId ?? '' } });
     logger.info(`Feedback von User "${feedback.userId}" gelöscht`);
 
     res.redirect('/dashboard/feedbacks');

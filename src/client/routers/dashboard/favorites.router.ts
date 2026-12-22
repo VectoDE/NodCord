@@ -104,7 +104,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const favoriteId = (req.params as Record<string, string>)['id'];
 
     const favorite = await prisma.favorite.findUnique({
-      where: { id: favoriteId },
+      where: { id: favoriteId ?? '' },
       include: {
         user: { select: { id: true, username: true } },
         project: { select: { id: true, title: true } },
@@ -164,7 +164,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const favoriteId = (req.params as Record<string, string>)['id'];
 
     const favorite = await prisma.favorite.findUnique({
-      where: { id: favoriteId },
+      where: { id: favoriteId ?? '' },
       include: { project: { select: { title: true } } },
     });
 
@@ -177,7 +177,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.favorite.delete({ where: { id: favoriteId } });
+    await prisma.favorite.delete({ where: { id: favoriteId ?? '' } });
     logger.info(`Favorit für Projekt "${favorite.project?.title}" wurde gelöscht`);
 
     res.redirect('/dashboard/favorites');

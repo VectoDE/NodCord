@@ -15,7 +15,7 @@ router.get('/:username', async (req: Request, res: Response) => {
 
   try {
     const user = await prisma.user.findUnique({
-      where: { username },
+      where: { username: username ?? '' },
       include: {
         postRecords: true,
         portfolioProjects: true,

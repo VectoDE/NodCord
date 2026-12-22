@@ -91,7 +91,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const companyId = (req.params as Record<string, string>)['id'];
     const company = await prisma.company.findUnique({
-      where: { id: companyId },
+      where: { id: companyId ?? '' },
       include: {
         projects: { select: { id: true, title: true } },
         users: { select: { id: true, username: true } },
@@ -137,7 +137,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const companyId = (req.params as Record<string, string>)['id'];
-    const company = await prisma.company.findUnique({ where: { id: companyId } });
+    const company = await prisma.company.findUnique({ where: { id: companyId ?? '' } });
 
     if (!company) {
       return res.status(404).render('index/error', {
@@ -148,7 +148,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.company.delete({ where: { id: companyId } });
+    await prisma.company.delete({ where: { id: companyId ?? '' } });
 
     logger.info(`Company "${company.name}" wurde gelöscht.`);
     res.redirect('/dashboard/companies');

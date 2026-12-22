@@ -101,7 +101,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const paymentId = (req.params as Record<string, string>)['id'];
     const payment = await prisma.payment.findUnique({
-      where: { id: paymentId },
+      where: { id: paymentId ?? '' },
       include: {
         user: { select: { id: true, username: true, email: true } },
         order: { select: { id: true, total: true, status: true } },
@@ -156,7 +156,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const paymentId = (req.params as Record<string, string>)['id'];
-    const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
+    const payment = await prisma.payment.findUnique({ where: { id: paymentId ?? '' } });
 
     if (!payment) {
       return res.status(404).render('index/error', {
@@ -167,7 +167,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.payment.delete({ where: { id: paymentId } });
+    await prisma.payment.delete({ where: { id: paymentId ?? '' } });
     logger.info(`Payment #${payment.id} wurde gelöscht.`);
     res.redirect('/dashboard/payments');
   } catch (error: any) {

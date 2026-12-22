@@ -25,9 +25,8 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 router.get('/', async (_req: Request, res: Response) => {
   try {
     const bugs = await prisma.bug.findMany({
-      where: { isArchived: false },
       orderBy: { createdAt: 'desc' },
-      include: { project: true, tenant: true },
+      include: { project: true },
     });
 
     res.render('dashboard/bugs/bugs', {
@@ -60,7 +59,7 @@ router.get('/', async (_req: Request, res: Response) => {
 router.get('/create', async (_req: Request, res: Response) => {
   try {
     const projects = await prisma.project.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdDate: 'desc' },
     });
 
     res.render('dashboard/bugs/createBug', {
@@ -95,8 +94,8 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const bugId = (req.params as Record<string, string>)['id'];
 
     const bug = await prisma.bug.findUnique({
-      where: { id: bugId },
-      include: { project: true, tenant: true },
+      where: { id: bugId ?? '' },
+      include: { project: true },
     });
 
     if (!bug) {
@@ -138,7 +137,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const bugId = (req.params as Record<string, string>)['id'];
-    const bug = await prisma.bug.findUnique({ where: { id: bugId } });
+    const bug = await prisma.bug.findUnique({ where: { id: bugId ?? '' } });
 
     if (!bug) {
       return res.status(404).render('index/error', {
@@ -150,8 +149,8 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     }
 
     await prisma.bug.update({
-      where: { id: bugId },
-      data: { isArchived: true, deletedAt: new Date() },
+      where: { id: bugId ?? '' },
+      data: { status: 'CLOSED' },
     });
 
     logger.info(`Bug '${bug.title}' wurde archiviert.`);

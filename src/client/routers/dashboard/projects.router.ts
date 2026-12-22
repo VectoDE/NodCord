@@ -107,7 +107,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const projectId = (req.params as Record<string, string>)['id'];
     const project = await prisma.project.findUnique({
-      where: { id: projectId },
+      where: { id: projectId ?? '' },
       include: {
         owner: true,
         team: true,
@@ -161,7 +161,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const projectId = (req.params as Record<string, string>)['id'];
-    const project = await prisma.project.findUnique({ where: { id: projectId } });
+    const project = await prisma.project.findUnique({ where: { id: projectId ?? '' } });
 
     if (!project) {
       return res.status(404).render('index/error', {
@@ -172,7 +172,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.project.delete({ where: { id: projectId } });
+    await prisma.project.delete({ where: { id: projectId ?? '' } });
     logger.info(`Projekt "${project.title}" wurde gelöscht.`);
     res.redirect('/dashboard/projects');
   } catch (error: any) {

@@ -90,7 +90,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const categoryId = (req.params as Record<string, string>)['id'];
 
     const category = await prisma.category.findUnique({
-      where: { id: categoryId },
+      where: { id: categoryId ?? '' },
       include: { tenant: true },
     });
 
@@ -135,7 +135,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const categoryId = (req.params as Record<string, string>)['id'];
 
     const category = await prisma.category.findUnique({
-      where: { id: categoryId },
+      where: { id: categoryId ?? '' },
     });
 
     if (!category) {
@@ -148,7 +148,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     }
 
     await prisma.category.update({
-      where: { id: categoryId },
+      where: { id: categoryId ?? '' },
       data: { isArchived: true, deletedAt: new Date() },
     });
 

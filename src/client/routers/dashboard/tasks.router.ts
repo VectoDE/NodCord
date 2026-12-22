@@ -103,7 +103,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const taskId = (req.params as Record<string, string>)['id'];
     const task = await prisma.task.findUnique({
-      where: { id: taskId },
+      where: { id: taskId ?? '' },
       include: {
         assignedTo: { select: { id: true, username: true } },
         project: { select: { id: true, title: true } },
@@ -159,7 +159,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const taskId = (req.params as Record<string, string>)['id'];
-    const task = await prisma.task.findUnique({ where: { id: taskId } });
+    const task = await prisma.task.findUnique({ where: { id: taskId ?? '' } });
 
     if (!task) {
       return res.status(404).render('index/error', {
@@ -170,7 +170,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.task.delete({ where: { id: taskId } });
+    await prisma.task.delete({ where: { id: taskId ?? '' } });
     logger.info(`Task "${task.title}" wurde gelöscht.`);
     res.redirect('/dashboard/tasks');
   } catch (error: any) {
