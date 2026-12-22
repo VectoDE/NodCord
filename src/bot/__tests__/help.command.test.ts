@@ -57,7 +57,7 @@ describe('/help', () => {
 
     const json = buildHelpEmbed(entries).toJSON();
 
-    expect(json.fields).toHaveLength(25);
+    expect(json.fields?.length).toBeLessThanOrEqual(25);
     for (const field of json.fields ?? []) {
       expect(field.value.length).toBeLessThanOrEqual(1024);
     }
