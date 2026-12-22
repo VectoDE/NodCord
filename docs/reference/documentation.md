@@ -8,7 +8,7 @@ NodCord is an Express-based API with an integrated Discord bot written in TypeSc
 
 ### Requirements
 
-- Node.js 20.17.0 (see `engines` in `package.json` and `.nvmrc`)
+- Node.js 20.19.0 (see `engines` in `package.json` and `.nvmrc`)
 - npm 11.6.2
 - Access to a MySQL 8.x or compatible instance
 - Optional: Redis for sessions/caching
@@ -79,7 +79,7 @@ NodCord is an Express-based API with an integrated Discord bot written in TypeSc
 
 ## API Reference (short overview)
 
-Controllers and routers live under `src/api` (`src/api/controllers`, `src/api/routers`); the app is assembled in `src/api/app.ts` and served under `/api/v1`. The endpoints that are documented formally (health, metrics, docs, CSRF token, API keys) are described in [`docs/openapi.yml`](../openapi.yml).
+Controllers and routers live under `src/api` (`src/api/controllers`, `src/api/routers`); the app is assembled in `src/api/app.ts` and served under `/api/v1`. [`docs/openapi.yml`](../openapi.yml) describes every mounted API route (CRUD resources, AI, AFK, payments, CSRF and the `/system/*` probes) with the shared response envelope and security schemes. A drift guard (`src/api/__tests__/openapi.test.ts`) fails when the spec and `src/api/routers/index.ts` diverge, so new routers must be documented in the same change.
 
 Additional modules (auth, commerce, tickets, integrations) are gradually migrating to Prisma-based services.
 
