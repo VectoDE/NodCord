@@ -156,10 +156,14 @@ let cachedBotModule: BotModule | null | undefined;
 function resolveBotModule(): BotModule | null {
   if (cachedBotModule !== undefined) return cachedBotModule;
 
-  // Explizite Kandidaten relativ zum Projektverzeichnis: Produktion laeuft aus
-  // dist/, Entwicklung (ts-node) aus src/.
+  // Explizite Kandidaten relativ zum Projektverzeichnis, Reihenfolge je
+  // Umgebung: Produktion laeuft aus dist/, Entwicklung (ts-node) aus src/.
+  const candidates =
+    process.env['NODE_ENV'] === 'production'
+      ? ['dist/src/bot/bot', 'src/bot/bot']
+      : ['src/bot/bot', 'dist/src/bot/bot'];
   let lastError: string | undefined;
-  for (const candidate of ['dist/src/bot/bot', 'src/bot/bot']) {
+  for (const candidate of candidates) {
     try {
       cachedBotModule = projectRequire(path.join(process.cwd(), candidate)) as BotModule;
       logger.debug('[MONITOR] Discord bot module loaded', { candidate });
