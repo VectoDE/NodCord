@@ -1,0 +1,3 @@
+# Einheitliche Zeilenenden im Repo und im Checkout (Windows wie Linux),
+# damit Prettier/Stylelint nicht an CRLF scheitern (#127).
+* text=auto eol=lf

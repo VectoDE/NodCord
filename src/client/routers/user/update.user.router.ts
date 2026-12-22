@@ -27,7 +27,7 @@ router.post(
     if (!isAuthenticated || !currentUser) return res.redirect('/login');
 
     try {
-      const user = await prisma.user.findUnique({ where: { username } });
+      const user = await prisma.user.findUnique({ where: { username: username ?? '' } });
       if (!user || user.id !== currentUser.id)
         return res.status(403).render('error', {
           logoImage: '/assets/img/logo.png',
@@ -36,14 +36,19 @@ router.post(
           errorstatus: 403,
         });
 
-      const { fullname, email, bio, socialLinks } = req.body as Record<string, string>;
+      const { fullname, email, bio } = req.body as Record<string, string>;
       const profilePicture = req.file
         ? `/uploads/profilePictures/${req.file.filename}`
         : user.profilePicture;
 
       await prisma.user.update({
-        where: { username },
-        data: { fullname, email, bio, socialLinks, profilePicture },
+        where: { username: username ?? '' },
+        data: {
+          ...(fullname !== undefined ? { fullname } : {}),
+          ...(email !== undefined ? { email } : {}),
+          ...(bio !== undefined ? { bio } : {}),
+          profilePicture,
+        },
       });
 
       res.redirect(`/user/${username}`);

@@ -116,6 +116,7 @@ const banWordCommand: SlashCommandModule = {
       data: {
         guildId,
         word: wordInput,
+        metadata: {},
       },
     });
 

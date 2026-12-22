@@ -103,7 +103,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const commentId = (req.params as Record<string, string>)['id'];
 
     const comment = await prisma.comment.findUnique({
-      where: { id: commentId },
+      where: { id: commentId ?? '' },
       include: {
         blog: { select: { id: true, title: true } },
         author: { select: { id: true, username: true } },
@@ -151,7 +151,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const commentId = (req.params as Record<string, string>)['id'];
 
     const comment = await prisma.comment.findUnique({
-      where: { id: commentId },
+      where: { id: commentId ?? '' },
       include: { blog: { select: { title: true } } },
     });
 
@@ -164,7 +164,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.comment.delete({ where: { id: commentId } });
+    await prisma.comment.delete({ where: { id: commentId ?? '' } });
 
     logger.info(`Kommentar zu Blog "${comment.blog?.title}" gelöscht`);
     res.redirect('/dashboard/comments');

@@ -4,7 +4,7 @@ This guide walks you through installing NodCord with TypeScript, Prisma, and MyS
 
 ### Requirements
 
-- Node.js 20.17.0 and npm 11.6.2 (as declared in `engines` in `package.json`)
+- Node.js 20.19.0 and npm 11.6.2 (as declared in `engines` in `package.json`)
 - MySQL 8.x or compatible (e.g. MariaDB ≥ 10.6)
 - Git
 
@@ -35,6 +35,8 @@ This guide walks you through installing NodCord with TypeScript, Prisma, and MyS
    npx prisma db push
    ```
 
+   Prisma 7 note: the CLI reads `DATABASE_URL` from `prisma.config.ts`, and the generated client lives in `src/generated/prisma`.
+
    No Prisma migrations are committed yet, so `prisma migrate deploy` has nothing to apply.
 
 5. Prepare the configuration file:
@@ -46,5 +48,9 @@ This guide walks you through installing NodCord with TypeScript, Prisma, and MyS
    ```sh
    npm run dev
    ```
+
+   When you change EJS views or their classes, run `npm run dev:css` in a second
+   terminal so Tailwind rebuilds `public/assets/css/tailwind.css` (see
+   [client-assets.md](client-assets.md)).
 
 The API listens on the port from `PORT` (default `8080`), the dashboard client on `CLIENT_PORT` (default `4000`). For production environments, run `npm run build` first and then launch `npm start`.
