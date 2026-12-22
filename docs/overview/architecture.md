@@ -6,7 +6,7 @@ This document outlines the architecture of NodCord and explains the most importa
 
 - **Express server:** Handles HTTP requests and exposes the API endpoints. Requests are processed with strong typing inside `src/api`; cross-cutting concerns live in `src/middlewares`.
 - **Discord bot:** Runs alongside the API server and relies on the same services and Prisma repositories for data access.
-- **Prisma layer:** Central data access through `prisma/schema.prisma`, `prisma/client.ts`, and the generated Prisma Client. The Mongoose models are gone from `src/`; the `mongoose` package is still a dependency until the migration is finished.
+- **Prisma layer:** Central data access through `prisma/schema.prisma`, `prisma/client.ts`, and the generated Prisma Client. The Mongoose models are gone from `src/` and the `mongoose` package has been removed from the dependencies.
 - **Service layer:** `src/services` contains business logic and orchestrates API, bot, and external integrations (e.g. OAuth, payment providers).
 - **Dashboard client:** `src/client` serves the EJS dashboard on its own port (`CLIENT_PORT`). `src/server.ts` starts API, bot, and client together.
 
