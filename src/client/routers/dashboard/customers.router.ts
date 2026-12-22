@@ -91,7 +91,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const customerId = (req.params as Record<string, string>)['id'];
 
     const customer = await prisma.customer.findUnique({
-      where: { id: customerId },
+      where: { id: customerId ?? '' },
       include: {
         orders: true,
       },
@@ -137,7 +137,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const customerId = (req.params as Record<string, string>)['id'];
 
-    const customer = await prisma.customer.findUnique({ where: { id: customerId } });
+    const customer = await prisma.customer.findUnique({ where: { id: customerId ?? '' } });
 
     if (!customer) {
       return res.status(404).render('index/error', {
@@ -148,7 +148,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.customer.delete({ where: { id: customerId } });
+    await prisma.customer.delete({ where: { id: customerId ?? '' } });
     logger.info(`Customer "${customer.name}" wurde gelöscht`);
 
     res.redirect('/dashboard/customers');

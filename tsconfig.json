@@ -45,6 +45,7 @@
   "include": [
     "src/**/*",
     "prisma/**/*",
+    "prisma.config.ts",
     "types/**/*.d.ts",
     "keys/**/*",
     "public/**/*",

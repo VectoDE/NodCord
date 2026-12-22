@@ -1,9 +1,10 @@
-import { createRequire } from "node:module";
+import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { parseDatabaseUrl } from "./database-url";
 
-const require = createRequire(import.meta.url);
 const PRISMA_DISABLED = process.env["DISABLE_PRISMA"] === "true";
 
-function createStubClient() {
+function createStubClient(): PrismaClient {
   const noopAsync = async () => undefined;
 
   return new Proxy(
@@ -22,18 +23,23 @@ function createStubClient() {
         });
       }
     }
-  );
+  ) as unknown as PrismaClient;
 }
 
-function initPrismaClient() {
+function initPrismaClient(): PrismaClient {
   if (PRISMA_DISABLED) {
     console.warn('[Prisma] DISABLE_PRISMA is set. Returning stub client.');
     return createStubClient();
   }
 
   try {
-    const { PrismaClient } = require('@prisma/client');
+    const databaseUrl = process.env["DATABASE_URL"];
+    if (!databaseUrl) {
+      throw new Error("DATABASE_URL is not set");
+    }
+    const adapter = new PrismaMariaDb(parseDatabaseUrl(databaseUrl));
     return new PrismaClient({
+      adapter,
       log: process.env['NODE_ENV'] === 'development' ? ['query', 'info', 'warn', 'error'] : ['error']
     });
   } catch (error) {

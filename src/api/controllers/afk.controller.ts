@@ -33,16 +33,17 @@ export const upsertAfkStatus = safeAsync(async (req: Request, res: Response) => 
   const normalizedMessage = sanitizeMessage(rawMessage || DEFAULT_MESSAGE);
 
   try {
-    const entry = await prisma.afkStatus.upsert({
-      where: { guildId_userId: { guildId, userId } },
+    const entry = await prisma.afk.upsert({
+      where: { guild_user: { guild: guildId, user: userId } },
       update: {
         message: normalizedMessage,
-        setAt: new Date(),
+        status: 'ACTIVE',
       },
       create: {
-        guildId,
-        userId,
+        guild: guildId,
+        user: userId,
         message: normalizedMessage,
+        metadata: {},
       },
     });
 
@@ -66,8 +67,8 @@ export const deleteAfkStatus = safeAsync(async (req: Request, res: Response) => 
   }
 
   try {
-    const existing = await prisma.afkStatus.findUnique({
-      where: { guildId_userId: { guildId, userId } },
+    const existing = await prisma.afk.findUnique({
+      where: { guild_user: { guild: guildId, user: userId } },
     });
 
     if (!existing) {
@@ -75,7 +76,7 @@ export const deleteAfkStatus = safeAsync(async (req: Request, res: Response) => 
       return;
     }
 
-    await prisma.afkStatus.delete({ where: { guildId_userId: { guildId, userId } } });
+    await prisma.afk.delete({ where: { guild_user: { guild: guildId, user: userId } } });
     logger.info('[AFK] Status cleared', { guildId, userId });
     standardResponse(res, 200, { guildId, userId }, 'AFK status cleared');
   } catch (error) {
@@ -96,8 +97,8 @@ export const getAfkStatus = safeAsync(async (req: Request, res: Response) => {
   }
 
   try {
-    const entry = await prisma.afkStatus.findUnique({
-      where: { guildId_userId: { guildId, userId } },
+    const entry = await prisma.afk.findUnique({
+      where: { guild_user: { guild: guildId, user: userId } },
     });
 
     if (!entry) {
@@ -131,9 +132,9 @@ export const listGuildAfkStatuses = safeAsync(async (req: Request, res: Response
   }
 
   try {
-    const entries = await prisma.afkStatus.findMany({
-      where: { guildId },
-      orderBy: { setAt: 'desc' },
+    const entries = await prisma.afk.findMany({
+      where: { guild: guildId },
+      orderBy: { updatedAt: 'desc' },
       take: safeLimit,
     });
 

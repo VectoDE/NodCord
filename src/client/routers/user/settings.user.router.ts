@@ -13,7 +13,7 @@ router.get('/:username/settings', async (req: Request, res: Response) => {
   if (!isAuthenticated) return res.redirect('/login');
 
   try {
-    const user = await prisma.user.findUnique({ where: { username } });
+    const user = await prisma.user.findUnique({ where: { username: username ?? '' } });
     if (!user) return res.status(404).send('User not found');
 
     res.render('userprofile/settings', {

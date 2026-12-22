@@ -87,7 +87,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const subscriberId = (req.params as Record<string, string>)['id'];
     const subscriber = await prisma.subscriber.findUnique({
-      where: { id: subscriberId },
+      where: { id: subscriberId ?? '' },
     });
 
     if (!subscriber) {
@@ -129,7 +129,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const subscriberId = (req.params as Record<string, string>)['id'];
-    const subscriber = await prisma.subscriber.findUnique({ where: { id: subscriberId } });
+    const subscriber = await prisma.subscriber.findUnique({ where: { id: subscriberId ?? '' } });
 
     if (!subscriber) {
       return res.status(404).render('index/error', {
@@ -140,7 +140,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.subscriber.delete({ where: { id: subscriberId } });
+    await prisma.subscriber.delete({ where: { id: subscriberId ?? '' } });
     logger.info(`Subscriber ${subscriber.email} wurde gelöscht.`);
     res.redirect('/dashboard/subscribers');
   } catch (error: any) {

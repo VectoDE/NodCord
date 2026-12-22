@@ -26,10 +26,6 @@ router.get('/', async (_req: Request, res: Response) => {
   try {
     const groups = await prisma.group.findMany({
       orderBy: { createdAt: 'desc' },
-      include: {
-        members: { select: { id: true, username: true } },
-        projects: { select: { id: true, title: true } },
-      },
     });
 
     res.render('dashboard/groups/groups', {
@@ -97,11 +93,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const groupId = (req.params as Record<string, string>)['id'];
     const group = await prisma.group.findUnique({
-      where: { id: groupId },
-      include: {
-        members: { select: { id: true, username: true, email: true } },
-        projects: { select: { id: true, title: true } },
-      },
+      where: { id: groupId ?? '' },
     });
 
     if (!group) {
@@ -143,7 +135,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const groupId = (req.params as Record<string, string>)['id'];
-    const group = await prisma.group.findUnique({ where: { id: groupId } });
+    const group = await prisma.group.findUnique({ where: { id: groupId ?? '' } });
 
     if (!group) {
       return res.status(404).render('index/error', {
@@ -154,7 +146,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.group.delete({ where: { id: groupId } });
+    await prisma.group.delete({ where: { id: groupId ?? '' } });
     logger.info(`Group "${group.name}" wurde gelöscht.`);
     res.redirect('/dashboard/groups');
   } catch (error: any) {

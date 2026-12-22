@@ -69,7 +69,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
    ```bash
    npm install
    ```
-4. Generate the Prisma Client (creates `node_modules/@prisma/client` based on the schema; also runs automatically after `npm install`):
+4. Generate the Prisma Client (writes the generated client to `src/generated/prisma` based on the schema; also runs automatically after `npm install`):
    ```bash
    npx prisma generate
    ```
