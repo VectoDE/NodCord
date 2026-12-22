@@ -17,9 +17,9 @@ router.get('/:username', async (req: Request, res: Response) => {
     const user = await prisma.user.findUnique({
       where: { username },
       include: {
-        posts: true,
-        projects: true,
-        friends: { include: { follower: true, followed: true } },
+        postRecords: true,
+        portfolioProjects: true,
+        followerRelations: { include: { followed: true } },
       },
     });
 
@@ -32,9 +32,9 @@ router.get('/:username', async (req: Request, res: Response) => {
         currentUser,
       });
 
-    const posts = currentTab === 'posts' ? (user.posts ?? []) : [];
-    const projects = currentTab === 'projects' ? (user.projects ?? []) : [];
-    const friends = currentTab === 'friends' ? user.friends.map((f: any) => f.followed) : [];
+    const posts = currentTab === 'posts' ? (user.postRecords ?? []) : [];
+    const projects = currentTab === 'projects' ? (user.portfolioProjects ?? []) : [];
+    const friends = currentTab === 'friends' ? user.followerRelations.map((f) => f.followed) : [];
 
     res.render('userprofile/profile', {
       user,

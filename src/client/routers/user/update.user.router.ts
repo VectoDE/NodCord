@@ -36,14 +36,14 @@ router.post(
           errorstatus: 403,
         });
 
-      const { fullname, email, bio, socialLinks } = req.body as Record<string, string>;
+      const { fullname, email, bio } = req.body as Record<string, string>;
       const profilePicture = req.file
         ? `/uploads/profilePictures/${req.file.filename}`
         : user.profilePicture;
 
       await prisma.user.update({
         where: { username },
-        data: { fullname, email, bio, socialLinks, profilePicture },
+        data: { fullname, email, bio, profilePicture },
       });
 
       res.redirect(`/user/${username}`);
