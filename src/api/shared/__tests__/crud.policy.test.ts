@@ -19,14 +19,11 @@ describe('crudPolicies (Rechtematrix)', () => {
   });
 
   it('jede owner-Ressource hat ein Besitzerfeld', () => {
-    for (const [name, policy] of entries) {
-      if (policy.access === 'owner') {
-        expect({ name, ownerField: policy.ownerField }).toEqual({
-          name,
-          ownerField: expect.any(String),
-        });
-      }
-    }
+    const missingOwnerField = entries
+      .filter(([, policy]) => policy.access === 'owner')
+      .filter(([, policy]) => typeof policy.ownerField !== 'string' || policy.ownerField === '')
+      .map(([name]) => name);
+    expect(missingOwnerField).toEqual([]);
   });
 
   it('keine Allowlist enthält serverseitige Felder', () => {

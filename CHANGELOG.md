@@ -35,8 +35,10 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
-- Release-Automatisierung: Release-Workflow bei Tags `vX.Y.Z`, generierte
-  Release Notes, PR-Template, dieses Changelog (#124).
+- Release-Automatisierung: Release-Workflow bei Tags `vX.Y.Z`
+  (Version-Prüfung gegen `package.json`, Typecheck/Tests/Build, npm-Paket als
+  Release-Artefakt), generierte Release Notes, PR-Template, Releases-Doku,
+  dieses Changelog (#124).
 
 ### Changed
 

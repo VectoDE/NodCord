@@ -16,7 +16,7 @@ NodCord is a template. It does not run a bot or a translation server for you. Wh
   - the URL contains a user name or password;
   - the host is a known public LibreTranslate instance or a subdomain of one (list below), or ends in `.onion` or `.i2p`.
 - Before a user's first translation the bot shows an ephemeral notice (only that user sees it) with **Agree and translate** and **Decline**. Nothing is sent before the user agrees. The consent is stored in the table `translation_consent` (Discord user ID, time, notice version). When the notice text changes, the version in `src/services/translationConsent.service.ts` is raised and every user is asked again.
-- `/translate-consent revoke` withdraws the consent and deletes the stored entry. `/translate-consent status` shows the current state.
+- `/translate-consent revoke` withdraws the consent. The row stays as proof of the consent that existed before (Art. 7(1) GDPR) and is deleted after `TRANSLATION_CONSENT_RETENTION_DAYS` days (default 1095). `/translate-consent status` shows the current state.
 - Every translation reply carries the footer "Translated via this bot's own LibreTranslate server."
 - Limits: text up to 1000 characters, server response up to 64 KiB, one translation per user every 10 seconds.
 - Failures are logged with the error name and HTTP status only. The entered text and the API key never appear in the bot's logs.
@@ -47,7 +47,7 @@ The list is a guard against misconfiguration. It does not detect every public se
 | --- | --- | --- |
 | Text entered in `/translate` and the target language | Sent to your LibreTranslate server, translation sent back | Not stored by the bot. Your server must not log request bodies (check reverse proxy and LibreTranslate settings). |
 | Original and translation | Shown in the Discord channel (or only to the user with `hidden`) | As long as the Discord message exists, under Discord's terms |
-| Discord user ID, time of consent, notice version | Bot database, table `translation_consent` | Until the user withdraws (`/translate-consent revoke`) |
+| Discord user ID, time of consent, notice version | Bot database, table `translation_consent` | Until withdrawal, then the row (with the time of withdrawal) is kept as proof for `TRANSLATION_CONSENT_RETENTION_DAYS` days (default 1095) and deleted |
 
 The Discord user ID is not sent to the translation server. The text itself can contain personal data, because users type whatever they want.
 
@@ -61,6 +61,7 @@ The Discord user ID is not sent to the translation server. The text itself can c
 6. Add an entry to your record of processing activities (Art. 30 GDPR): purpose, categories of data, recipients (none besides your own server and hosting provider), retention, technical and organisational measures.
 7. Add the text below to your privacy notice and link it where your users can find it (bot profile, server rules, website).
 8. When you change the consent notice in the code, raise `TRANSLATION_CONSENT_VERSION`.
+9. Agree the retention period for withdrawn consents (`TRANSLATION_CONSENT_RETENTION_DAYS`, default 1095 days) with your lawyer. The row is kept as proof of the consent that existed before withdrawal (Art. 7(1) GDPR); the bot deletes it after that period.
 
 ## Sample text for your privacy notice
 
@@ -74,7 +75,7 @@ Replace the parts in angle brackets. Have it checked by a lawyer before use.
 >
 > Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO, die Sie vor der ersten Übersetzung im Bot erteilen. Sie können die Einwilligung jederzeit mit `/translate-consent revoke` widerrufen. Der Widerruf gilt für die Zukunft; die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt unberührt.
 >
-> Den zu übersetzenden Text speichern wir nicht; er wird nur für die Dauer der Anfrage verarbeitet. Original und Übersetzung erscheinen als Nachricht in Discord und bleiben dort, bis sie gelöscht wird. Gespeichert wird nur, dass Sie eingewilligt haben (Discord-ID, Zeitpunkt, Version des Hinweistexts), und zwar bis zu Ihrem Widerruf.
+> Den zu übersetzenden Text speichern wir nicht; er wird nur für die Dauer der Anfrage verarbeitet. Original und Übersetzung erscheinen als Nachricht in Discord und bleiben dort, bis sie gelöscht wird. Gespeichert wird nur, dass Sie eingewilligt haben (Discord-ID, Zeitpunkt, Version des Hinweistexts). Nach einem Widerruf bleibt dieser Nachweis mit dem Widerrufszeitpunkt bis zu <Aufbewahrungszeit> gespeichert und wird danach gelöscht.
 >
 > Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20 DSGVO) sowie das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77 DSGVO). Kontakt: <Verantwortlicher, Anschrift, E-Mail>.
 
@@ -86,7 +87,7 @@ Replace the parts in angle brackets. Have it checked by a lawyer before use.
 >
 > The legal basis is your consent under Art. 6(1)(a) GDPR, which you give in the bot before your first translation. You can withdraw it at any time with `/translate-consent revoke`. Withdrawal applies to the future; processing carried out before it remains lawful.
 >
-> We do not store the text you want translated; it is processed only for the duration of the request. The original and the translation appear as a Discord message and remain there until deleted. We store only the fact that you consented (Discord ID, time, version of the notice) until you withdraw.
+> We do not store the text you want translated; it is processed only for the duration of the request. The original and the translation appear as a Discord message and remain there until deleted. We store only the fact that you consented (Discord ID, time, version of the notice). After withdrawal this record, together with the time of withdrawal, is kept as proof for <retention period> and then deleted.
 >
 > You have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18) and data portability (Art. 20 GDPR), and the right to lodge a complaint with a supervisory authority (Art. 77 GDPR). Contact: <controller, address, email>.
 

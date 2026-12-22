@@ -17,16 +17,19 @@ jest.mock('@/services/prisma.service', () => {
 describe('/api/v1/auth Rate-Limit (#88)', () => {
   it('liefert nach Ueberschreitung des Auth-Limits 429', async () => {
     let last: request.Response | undefined;
+    const statuses: number[] = [];
 
     // authLimiter: 30 Anfragen pro 15 Minuten. 25 ms Abstand, damit der
     // globale Token-Bucket (10/s, Burst 30) nicht vorher greift.
     for (let i = 0; i < 31; i++) {
       last = await request(app).get('/api/v1/auth/discord');
+      statuses.push(last.status);
       if (i < 30) {
-        expect(last.status).not.toBe(429);
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
     }
+
+    expect(statuses.slice(0, 30).every((status) => status !== 429)).toBe(true);
 
     expect(last?.status).toBe(429);
     // RateLimit-Policy kommt von express-rate-limit (authLimiter: 30/900 s),
