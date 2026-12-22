@@ -47,4 +47,8 @@ This guide walks you through installing NodCord with TypeScript, Prisma, and MyS
    npm run dev
    ```
 
+   When you change EJS views or their classes, run `npm run dev:css` in a second
+   terminal so Tailwind rebuilds `public/assets/css/tailwind.css` (see
+   [client-assets.md](client-assets.md)).
+
 The API listens on the port from `PORT` (default `8080`), the dashboard client on `CLIENT_PORT` (default `4000`). For production environments, run `npm run build` first and then launch `npm start`.
