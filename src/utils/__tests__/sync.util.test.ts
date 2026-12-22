@@ -10,7 +10,7 @@ describe('Once', () => {
     await once.run(async () => {
       calls++;
     });
-    once.run(() => {
+    void once.run(() => {
       calls++;
     });
     expect(calls).toBe(1);
