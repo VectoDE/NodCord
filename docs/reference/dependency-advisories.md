@@ -23,17 +23,18 @@ osv-scanner -L package-lock.json
 | minimatch    | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, GHSA-3924-r96c-gp9w       | `overrides` for `readdir-glob`, `nodemon`, `test-exclude`, `eslint-plugin-sonarjs` and `@typescript-eslint/typescript-estree` to 11.0.10 |
 | deepmerge-ts | GHSA-ggr8-5vv4-36mx (stack exhaustion)                              | `overrides.@prisma/config.deepmerge-ts: ^8.0.3`                                                                                          |
 | effect       | GHSA-7589-6fvf-x4pw (ReDoS)                                         | `overrides.@prisma/config.effect: ^3.22.6`                                                                                               |
-| mysql2       | GHSA-f763-mv98-7rv9 (SQL injection under `NO_BACKSLASH_ESCAPES`)    | `mysql2 ^3.25.0`, lockfile 3.27.0                                                                                                        |
+| mysql2       | GHSA-f763-mv98-7rv9 (SQL injection under `NO_BACKSLASH_ESCAPES`)    | `mysql2 ^3.25.0`, lockfile 3.27.0; `overrides.prisma.mysql2: ^3.27.0` keeps any copy under Prisma on the same version                                   |
 
 MongoDB, Mongoose and connect-mongo were unused in the code base and are no
-longer dependencies, which also clears their advisories.
+longer dependencies, which also clears their advisories. The same applies to
+`puppeteer`, `sharp` and `discord-player`: nothing imports them, and removing
+`discord-player` also removes the `file-type` and `css-what` findings below.
 
 ## Accepted
 
 These findings stay open on purpose. Re-check them whenever the upstream
 package releases a new version.
 
-| Package (parent)                                    | Advisory                                                      | Why accepted                                                                                                                                                                                                                                          |
-| --------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| file-type 16.5.4 (`@discord-player/extractor`)      | GHSA-5v7r-6r5c-r473 (infinite loop in the ASF parser)         | The extractor pins `file-type ^16.5.4`; the fix landed in 21.3.1, which is ESM-only with a different API. Overriding it would break track resolution. The parser only sees media the bot resolves, and malformed input can at most hang that request. |
-| css-what 6.2.2 (`node-html-parser` -> `css-select`) | GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff | Fixed in 8.1.0, which is ESM-only; `css-select` 5 is CommonJS. The selectors come from the extractor's source, not from remote HTML, so an attacker cannot supply a deeply nested selector.                                                           |
+None remain: the two previous entries (`file-type` via
+`@discord-player/extractor`, `css-what` via `node-html-parser`) disappeared
+together with `discord-player`.
