@@ -74,10 +74,7 @@ const antiLinkCommand: SlashCommandModule = {
     }
 
     const subcommand = interaction.options.getSubcommand() as
-      | 'setup'
-      | 'disable'
-      | 'check'
-      | 'edit';
+      'setup' | 'disable' | 'check' | 'edit';
     const guildId = interaction.guild.id;
 
     switch (subcommand) {

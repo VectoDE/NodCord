@@ -25,29 +25,29 @@ NodCord is a template. It does not run a bot or a translation server for you. Wh
 
 The list is a guard against misconfiguration. It does not detect every public server, and it does not replace your own check of where your server runs.
 
-| Host (subdomains included) | Source |
-| --- | --- |
-| `libretranslate.com` | Current mirror list, docs.libretranslate.com |
-| `translate.cutie.dating` | Current mirror list |
-| `translate.fedilab.app` | Current mirror list |
-| `*.onion`, `*.i2p` | Current mirror list (Tor/I2P mirrors) |
-| `libretranslate.de` | LibreTranslate README, mirror list in tag v1.2.9 |
-| `translate.argosopentech.com` | README mirror lists v1.2.9 to v1.5.0 |
-| `libretranslate.pussthecat.org` | README v1.2.9 |
-| `translate.api.skitzen.com` | README v1.2.9 |
-| `translate.fortytwo-it.com` | README v1.2.9 |
-| `translate.terraprint.co` | README v1.2.9 to v1.6.0 |
-| `translate.foxhaven.cyou` | README v1.3.11, v1.5.0 |
-| `libretranslate.eownerdead.dedyn.io` | README v1.5.0, v1.6.0 |
-| `trans.zillyhuhn.com` | README v1.5.0, v1.6.0 |
+| Host (subdomains included)           | Source                                           |
+| ------------------------------------ | ------------------------------------------------ |
+| `libretranslate.com`                 | Current mirror list, docs.libretranslate.com     |
+| `translate.cutie.dating`             | Current mirror list                              |
+| `translate.fedilab.app`              | Current mirror list                              |
+| `*.onion`, `*.i2p`                   | Current mirror list (Tor/I2P mirrors)            |
+| `libretranslate.de`                  | LibreTranslate README, mirror list in tag v1.2.9 |
+| `translate.argosopentech.com`        | README mirror lists v1.2.9 to v1.5.0             |
+| `libretranslate.pussthecat.org`      | README v1.2.9                                    |
+| `translate.api.skitzen.com`          | README v1.2.9                                    |
+| `translate.fortytwo-it.com`          | README v1.2.9                                    |
+| `translate.terraprint.co`            | README v1.2.9 to v1.6.0                          |
+| `translate.foxhaven.cyou`            | README v1.3.11, v1.5.0                           |
+| `libretranslate.eownerdead.dedyn.io` | README v1.5.0, v1.6.0                            |
+| `trans.zillyhuhn.com`                | README v1.5.0, v1.6.0                            |
 
 ## What is processed
 
-| Data | Where | How long |
-| --- | --- | --- |
-| Text entered in `/translate` and the target language | Sent to your LibreTranslate server, translation sent back | Not stored by the bot. Your server must not log request bodies (check reverse proxy and LibreTranslate settings). |
-| Original and translation | Shown in the Discord channel (or only to the user with `hidden`) | As long as the Discord message exists, under Discord's terms |
-| Discord user ID, time of consent, notice version | Bot database, table `translation_consent` | Until withdrawal, then the row (with the time of withdrawal) is kept as proof for `TRANSLATION_CONSENT_RETENTION_DAYS` days (default 1095) and deleted |
+| Data                                                 | Where                                                            | How long                                                                                                                                               |
+| ---------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Text entered in `/translate` and the target language | Sent to your LibreTranslate server, translation sent back        | Not stored by the bot. Your server must not log request bodies (check reverse proxy and LibreTranslate settings).                                      |
+| Original and translation                             | Shown in the Discord channel (or only to the user with `hidden`) | As long as the Discord message exists, under Discord's terms                                                                                           |
+| Discord user ID, time of consent, notice version     | Bot database, table `translation_consent`                        | Until withdrawal, then the row (with the time of withdrawal) is kept as proof for `TRANSLATION_CONSENT_RETENTION_DAYS` days (default 1095) and deleted |
 
 The Discord user ID is not sent to the translation server. The text itself can contain personal data, because users type whatever they want.
 

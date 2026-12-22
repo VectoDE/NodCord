@@ -4,18 +4,18 @@ NodCord is configured through environment variables. Copy `.env.example` to `.en
 
 ## Groups
 
-| Area | Variables |
-| --- | --- |
-| Core runtime | `NODE_ENV`, `TZ`, `SERVICE_NAME`, `API_VERSION`, `API_STATUS` |
-| Server and API | `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY` |
-| Databases | `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DATABASE_STATUS`, `DISABLE_PRISMA` |
-| Security | `SESSION_SECRET`, `JWT_*`, `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET` |
-| Client | `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS` |
-| Reverse proxy | `TRUST_PROXY_HOPS` |
-| Discord bot | `BOT_TOKEN`, `DISCORD_*`, `DEV_GUILD_ID`, `CLIENT_ID`, `OWNER_ID` |
-| Payments | `STRIPE_*` |
-| Mail, SMS, contact | `SMTP_*`, `CONTACT_EMAIL`, `CONTACT_SMTP_*`, `SMS_*` |
-| Translation | `LIBRETRANSLATE_URL`, `LIBRETRANSLATE_API_KEY`, optional `TRANSLATION_CONSENT_RETENTION_DAYS` |
+| Area               | Variables                                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Core runtime       | `NODE_ENV`, `TZ`, `SERVICE_NAME`, `API_VERSION`, `API_STATUS`                                                                             |
+| Server and API     | `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`                                                     |
+| Databases          | `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DATABASE_STATUS`, `DISABLE_PRISMA` |
+| Security           | `SESSION_SECRET`, `JWT_*`, `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`                                         |
+| Client             | `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`                                                                |
+| Reverse proxy      | `TRUST_PROXY_HOPS`                                                                                                                        |
+| Discord bot        | `BOT_TOKEN`, `DISCORD_*`, `DEV_GUILD_ID`, `CLIENT_ID`, `OWNER_ID`                                                                         |
+| Payments           | `STRIPE_*`                                                                                                                                |
+| Mail, SMS, contact | `SMTP_*`, `CONTACT_EMAIL`, `CONTACT_SMTP_*`, `SMS_*`                                                                                      |
+| Translation        | `LIBRETRANSLATE_URL`, `LIBRETRANSLATE_API_KEY`, optional `TRANSLATION_CONSENT_RETENTION_DAYS`                                             |
 
 ## Required in production
 

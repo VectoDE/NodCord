@@ -122,9 +122,9 @@ export default function registerCommandHandler(client: NodCordClient): void {
     const rest = new REST({ version: '10' }).setToken(botConfig.token);
 
     try {
-      const existing = (await rest.get(
-        Routes.applicationCommands(botConfig.clientId),
-      )) as Array<Record<string, unknown>>;
+      const existing = (await rest.get(Routes.applicationCommands(botConfig.clientId))) as Array<
+        Record<string, unknown>
+      >;
 
       const { payload, removed } = reconcileApplicationCommands(
         existing,

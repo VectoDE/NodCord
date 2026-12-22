@@ -73,7 +73,7 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
   }
 
   if (target.id === message.author.id) {
-    await channel.send("❌ You cannot mute yourself.");
+    await channel.send('❌ You cannot mute yourself.');
     return;
   }
 
@@ -113,7 +113,9 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
 
   const embed = new EmbedBuilder()
     .setColor(0xf97316)
-    .setDescription(`🔇 Muted **${target.user.tag}** until <t:${Math.floor(expiresAt.getTime() / 1000)}:R>.`)
+    .setDescription(
+      `🔇 Muted **${target.user.tag}** until <t:${Math.floor(expiresAt.getTime() / 1000)}:R>.`,
+    )
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp();
 

@@ -58,10 +58,7 @@ describe('reconcileApplicationCommands', () => {
   });
 
   it('publishes an empty list when no command is implemented', () => {
-    const { payload, removed } = reconcileApplicationCommands(
-      [{ name: 'ping', type: 1 }],
-      [],
-    );
+    const { payload, removed } = reconcileApplicationCommands([{ name: 'ping', type: 1 }], []);
 
     expect(payload).toEqual([]);
     expect(removed).toEqual(['ping']);

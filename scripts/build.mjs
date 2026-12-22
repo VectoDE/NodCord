@@ -1,13 +1,5 @@
 import { constants } from 'node:fs';
-import {
-  access,
-  copyFile,
-  mkdir,
-  readdir,
-  rm,
-  readFile,
-  writeFile,
-} from 'node:fs/promises';
+import { access, copyFile, mkdir, readdir, rm, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 

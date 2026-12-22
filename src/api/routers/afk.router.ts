@@ -6,11 +6,7 @@ import {
   getAfkStatus,
   listGuildAfkStatuses,
 } from '@/api/controllers/afk.controller';
-import {
-  validationMiddleware,
-  v,
-  type ValidatorFn,
-} from '@/middlewares/validation.middleware';
+import { validationMiddleware, v, type ValidatorFn } from '@/middlewares/validation.middleware';
 
 const router = Router();
 
@@ -32,7 +28,9 @@ const bodyValidator = validationMiddleware({
   },
 });
 
-const optionalNumberString: ValidatorFn<string | undefined> = (value): value is string | undefined =>
+const optionalNumberString: ValidatorFn<string | undefined> = (
+  value,
+): value is string | undefined =>
   value === undefined || (typeof value === 'string' && /^\d+$/.test(value));
 
 const listValidator = validationMiddleware({

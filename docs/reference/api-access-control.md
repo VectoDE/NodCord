@@ -6,13 +6,13 @@ table in `src/api/shared/crud.policy.ts`. Without a policy the controller cannot
 
 ## Rules
 
-| Situation                                      | Response                         |
-| ---------------------------------------------- | -------------------------------- |
-| No authenticated user (`req.user` without id)  | `401 Unauthorized`               |
-| Role does not permit the operation             | `403 Forbidden`                  |
-| Record outside the caller's scope (owner, tenant, public filter) | `404 Not Found` (existence is not revealed) |
-| Operation disabled for the resource            | `405 Method Not Allowed`         |
-| Unknown body field on create/update            | `400 Bad Request` (field names listed, decision #107) |
+| Situation                                                        | Response                                              |
+| ---------------------------------------------------------------- | ----------------------------------------------------- |
+| No authenticated user (`req.user` without id)                    | `401 Unauthorized`                                    |
+| Role does not permit the operation                               | `403 Forbidden`                                       |
+| Record outside the caller's scope (owner, tenant, public filter) | `404 Not Found` (existence is not revealed)           |
+| Operation disabled for the resource                              | `405 Method Not Allowed`                              |
+| Unknown body field on create/update                              | `400 Bad Request` (field names listed, decision #107) |
 
 - **Roles** come from the database: the auth layer loads `role` and `tenantId` fresh for every
   request (`loadAuthUser` in `src/api/app.ts`). JWT claims (`role`/`roles`/`scopes`) are never
@@ -61,35 +61,35 @@ table in `src/api/shared/crud.policy.ts`. Without a policy the controller cannot
 
 ## Matrix
 
-| Resource          | Access      | Privileged roles  | Owner field    | Tenant | Omitted fields                                              |
-| ----------------- | ----------- | ----------------- | -------------- | ------ | ----------------------------------------------------------- |
-| apiKey            | admin       | admin             | –              | yes    | key (create disabled, keys need a dedicated issuing flow)   |
-| blog              | public-read | admin             | –              | yes    | – (public: published, not archived, not deleted)            |
-| bug               | admin       | admin             | –              | no     | –                                                           |
-| category          | public-read | admin             | –              | yes    | – (public: active)                                          |
-| chat              | owner       | admin             | createdById    | yes    | – (members via ChatParticipant may read)                    |
-| comment           | owner       | admin             | authorId       | yes    | – (status only for admins)                                  |
-| company           | admin       | admin             | –              | yes    | –                                                           |
-| developerProgram  | owner       | admin             | userId         | no     | – (owner: list, get, create; activation only by admins)     |
-| favorite          | owner       | admin             | userId         | no     | –                                                           |
-| feedback          | owner       | admin             | ownerUserId    | yes    | – (owner: list, get, create; Discord link via discordId)    |
-| file              | admin       | admin             | –              | no     | – (create disabled, path is set by the upload flow)         |
-| group             | owner       | admin             | createdById    | yes    | – (members via GroupMember may read)                        |
-| invoice           | admin       | admin             | –              | yes    | –                                                           |
-| log               | admin       | admin             | –              | yes    | – (read only)                                               |
-| newsletter        | admin       | admin             | –              | yes    | –                                                           |
-| order             | admin       | admin, manager    | –              | yes    | –                                                           |
-| organization      | member      | admin             | –              | yes    | – (members via OrganizationMember may read)                 |
-| payment           | admin       | admin, finance    | –              | yes    | –                                                           |
-| product           | admin       | admin             | –              | yes    | – (not public, fail-closed decision #107)                   |
-| project           | member      | admin             | –              | yes    | – (members via ProjectMember may read)                      |
-| role              | admin       | admin             | –              | yes    | – (isSystem is server-only)                                 |
-| subscriber        | admin       | admin             | –              | yes    | –                                                           |
-| tag               | public-read | admin             | –              | yes    | – (public: active)                                          |
-| task              | owner       | admin             | assignedToId   | yes    | – (owner: list, get, update of status)                      |
-| team              | owner       | admin             | ownerId        | yes    | –                                                           |
-| ticket            | owner       | admin             | ownerUserId    | yes    | – (owner: list, get, create, update own text)               |
-| user              | admin       | admin             | –              | yes    | password, verificationToken, accessToken, refreshToken      |
+| Resource         | Access      | Privileged roles | Owner field  | Tenant | Omitted fields                                            |
+| ---------------- | ----------- | ---------------- | ------------ | ------ | --------------------------------------------------------- |
+| apiKey           | admin       | admin            | –            | yes    | key (create disabled, keys need a dedicated issuing flow) |
+| blog             | public-read | admin            | –            | yes    | – (public: published, not archived, not deleted)          |
+| bug              | admin       | admin            | –            | no     | –                                                         |
+| category         | public-read | admin            | –            | yes    | – (public: active)                                        |
+| chat             | owner       | admin            | createdById  | yes    | – (members via ChatParticipant may read)                  |
+| comment          | owner       | admin            | authorId     | yes    | – (status only for admins)                                |
+| company          | admin       | admin            | –            | yes    | –                                                         |
+| developerProgram | owner       | admin            | userId       | no     | – (owner: list, get, create; activation only by admins)   |
+| favorite         | owner       | admin            | userId       | no     | –                                                         |
+| feedback         | owner       | admin            | ownerUserId  | yes    | – (owner: list, get, create; Discord link via discordId)  |
+| file             | admin       | admin            | –            | no     | – (create disabled, path is set by the upload flow)       |
+| group            | owner       | admin            | createdById  | yes    | – (members via GroupMember may read)                      |
+| invoice          | admin       | admin            | –            | yes    | –                                                         |
+| log              | admin       | admin            | –            | yes    | – (read only)                                             |
+| newsletter       | admin       | admin            | –            | yes    | –                                                         |
+| order            | admin       | admin, manager   | –            | yes    | –                                                         |
+| organization     | member      | admin            | –            | yes    | – (members via OrganizationMember may read)               |
+| payment          | admin       | admin, finance   | –            | yes    | –                                                         |
+| product          | admin       | admin            | –            | yes    | – (not public, fail-closed decision #107)                 |
+| project          | member      | admin            | –            | yes    | – (members via ProjectMember may read)                    |
+| role             | admin       | admin            | –            | yes    | – (isSystem is server-only)                               |
+| subscriber       | admin       | admin            | –            | yes    | –                                                         |
+| tag              | public-read | admin            | –            | yes    | – (public: active)                                        |
+| task             | owner       | admin            | assignedToId | yes    | – (owner: list, get, update of status)                    |
+| team             | owner       | admin            | ownerId      | yes    | –                                                         |
+| ticket           | owner       | admin            | ownerUserId  | yes    | – (owner: list, get, create, update own text)             |
+| user             | admin       | admin            | –            | yes    | password, verificationToken, accessToken, refreshToken    |
 
 The writable fields per resource are maintained only in `crud.policy.ts`; tests in
 `src/api/shared/__tests__/` check that no allowlist contains server-controlled fields.

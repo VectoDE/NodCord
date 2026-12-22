@@ -3,8 +3,7 @@ import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
 
 const COLOR_PRIMARY = 0x5865f2;
-const URL_REGEX =
-  /^(https?:\/\/)([\w-]+\.)+[\w-]+(\/[\w-./?%&=]*)?$/i;
+const URL_REGEX = /^(https?:\/\/)([\w-]+\.)+[\w-]+(\/[\w-./?%&=]*)?$/i;
 
 const DISCORD_CDN_BASE = 'https://cdn.discordapp.com/emojis/';
 

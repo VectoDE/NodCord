@@ -90,7 +90,9 @@ function fakeInteraction(opts: FakeOptions = {}) {
       return state.deferred;
     },
     options: {
-      getString: jest.fn((name: string) => (name === 'text' ? (opts.text ?? 'Hallo') : (opts.to ?? 'en'))),
+      getString: jest.fn((name: string) =>
+        name === 'text' ? (opts.text ?? 'Hallo') : (opts.to ?? 'en'),
+      ),
       getBoolean: jest.fn(() => opts.hidden ?? null),
       getSubcommand: jest.fn(() => opts.subcommand ?? 'status'),
     },
@@ -188,7 +190,11 @@ describe('/translate', () => {
 
   it('stores consent and translates after "agree", with the service footer', async () => {
     const { deps, store, translate } = makeDeps();
-    const fake = fakeInteraction({ text: 'Hallo Welt', to: 'en', button: { customId: CONSENT_ACCEPT_ID } });
+    const fake = fakeInteraction({
+      text: 'Hallo Welt',
+      to: 'en',
+      button: { customId: CONSENT_ACCEPT_ID },
+    });
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
 
     expect(store.rows.get('user-1')?.version).toBe(TRANSLATION_CONSENT_VERSION);

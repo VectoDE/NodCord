@@ -36,10 +36,7 @@ function resolveChannelFromArgs(
   return { channel: message.channel as GuildTextBasedChannel, remaining: args };
 }
 
-async function resolveUser(
-  ctx: PrefixCommandContext,
-  identifier?: string,
-): Promise<User | null> {
+async function resolveUser(ctx: PrefixCommandContext, identifier?: string): Promise<User | null> {
   if (!identifier) {
     const mentioned = ctx.message.mentions.users.first();
     return mentioned ?? null;

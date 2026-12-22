@@ -40,12 +40,7 @@ export const createOneTimeCheckout = safeAsync(
     >;
 
     if (typeof priceId !== 'string' || priceId.length === 0) {
-      return standardResponse(
-        res,
-        400,
-        { error: 'Missing priceId' },
-        'priceId is required',
-      );
+      return standardResponse(res, 400, { error: 'Missing priceId' }, 'priceId is required');
     }
 
     const email = (customerEmail as string | undefined) ?? user?.email;
@@ -100,12 +95,7 @@ export const createSubscriptionCheckout = safeAsync(
     >;
 
     if (typeof priceId !== 'string' || priceId.length === 0) {
-      return standardResponse(
-        res,
-        400,
-        { error: 'Missing priceId' },
-        'priceId is required',
-      );
+      return standardResponse(res, 400, { error: 'Missing priceId' }, 'priceId is required');
     }
 
     const email = (customerEmail as string | undefined) ?? user?.email;

@@ -50,12 +50,12 @@ describe('modalSubmit event helpers', () => {
   });
 
   it('rejects an invalid colour and empty texts', () => {
-    expect(
-      buildEmbedFromModal({ title: 'a', description: 'b', color: 'red' }).error,
-    ).toMatch(/hex/i);
-    expect(
-      buildEmbedFromModal({ title: ' ', description: 'b', color: '#000000' }).error,
-    ).toMatch(/empty/i);
+    expect(buildEmbedFromModal({ title: 'a', description: 'b', color: 'red' }).error).toMatch(
+      /hex/i,
+    );
+    expect(buildEmbedFromModal({ title: ' ', description: 'b', color: '#000000' }).error).toMatch(
+      /empty/i,
+    );
   });
 });
 

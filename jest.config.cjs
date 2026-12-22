@@ -1,4 +1,3 @@
-/* eslint-env node */
 /* global __dirname, process */
 /**
  * Jest multi-project configuration for NodCord.
@@ -101,6 +100,3 @@ module.exports = {
     }),
   ].filter(Boolean),
 };
-
-
-

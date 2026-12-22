@@ -309,7 +309,12 @@ export function createCrudController<TRecord = Record<string, unknown>>(
       }
       try {
         const created = await delegate.create(withOmit({ data }) as unknown);
-        return standardResponse(res, 201, stripOmitted(policy, created), `${resourceLabel} created`);
+        return standardResponse(
+          res,
+          201,
+          stripOmitted(policy, created),
+          `${resourceLabel} created`,
+        );
       } catch (err) {
         // Unbekannte Fremdschlüssel-ID ist ein Client-Fehler, kein 500 (#108).
         const code =
@@ -360,7 +365,12 @@ export function createCrudController<TRecord = Record<string, unknown>>(
         const updated = await delegate.update(
           withOmit({ where: { ...scope, [idField]: id }, data }) as unknown,
         );
-        return standardResponse(res, 200, stripOmitted(policy, updated), `${resourceLabel} updated`);
+        return standardResponse(
+          res,
+          200,
+          stripOmitted(policy, updated),
+          `${resourceLabel} updated`,
+        );
       } catch (err) {
         if (isRecordNotFound(err)) return notFound(res, id);
         throw err;

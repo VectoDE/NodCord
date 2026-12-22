@@ -49,7 +49,7 @@ async function handleKickSingle(ctx: PrefixCommandContext): Promise<void> {
   }
 
   if (member.id === message.author.id) {
-    await channel.send("❌ You cannot kick yourself.");
+    await channel.send('❌ You cannot kick yourself.');
     return;
   }
 
@@ -102,13 +102,17 @@ async function handleKickPrune(ctx: PrefixCommandContext): Promise<void> {
   try {
     removed = await guild.members.prune({ days, reason, dry: false, count: true });
   } catch {
-    await message.reply('⚠️ I was unable to prune inactive members. Do I have the correct permissions?');
+    await message.reply(
+      '⚠️ I was unable to prune inactive members. Do I have the correct permissions?',
+    );
     return;
   }
 
   const embed = new EmbedBuilder()
     .setColor(0xe67e22)
-    .setDescription(`🧹 Pruned **${removed}** inactive member(s) not seen in the past ${days} day(s).`)
+    .setDescription(
+      `🧹 Pruned **${removed}** inactive member(s) not seen in the past ${days} day(s).`,
+    )
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp();
 

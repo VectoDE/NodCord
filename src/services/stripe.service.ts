@@ -230,8 +230,7 @@ async function upsertPaymentFromSession(session: Stripe.Checkout.Session): Promi
   const transactionId = extractStripeId(session.payment_intent);
   const subscriptionId = extractStripeId(session.subscription);
   const customerId = extractStripeId(session.customer);
-  const status =
-    session.mode === 'subscription' ? PaymentStatus.PENDING : PaymentStatus.COMPLETED;
+  const status = session.mode === 'subscription' ? PaymentStatus.PENDING : PaymentStatus.COMPLETED;
   const processedAt = status === PaymentStatus.COMPLETED ? new Date() : undefined;
   const amount = toDecimal(session.amount_total ?? session.amount_subtotal);
 
@@ -311,11 +310,11 @@ async function persistInvoicePayment(
       const { count } = await prisma.payment.updateMany({
         where: { transactionId },
         data: {
-        amount,
-        status,
-        metadata: payload,
-        ...(processedAt ? { processedAt } : {}),
-      },
+          amount,
+          status,
+          metadata: payload,
+          ...(processedAt ? { processedAt } : {}),
+        },
       });
       if (count > 0) {
         return;
@@ -402,7 +401,12 @@ export const handleStripeWebhook = async (req: Request, res: Response): Promise<
     // unveränderten Bytes; ein neu serialisierter Body wäre nicht prüfbar.
     const rawBody = (req as { rawBody?: unknown }).rawBody;
     if (!Buffer.isBuffer(rawBody) || rawBody.length === 0 || typeof sig !== 'string' || !sig) {
-      standardResponse(res, 400, { error: 'Webhook Error: missing raw body or signature' }, 'Webhook Error');
+      standardResponse(
+        res,
+        400,
+        { error: 'Webhook Error: missing raw body or signature' },
+        'Webhook Error',
+      );
       return;
     }
     event = stripeClient.webhooks.constructEvent(rawBody, sig as string, webhookSecret);

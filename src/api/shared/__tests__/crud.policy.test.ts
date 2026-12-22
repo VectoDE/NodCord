@@ -156,10 +156,7 @@ describe('buildScopeWhere', () => {
     // Lesen: Besitzer oder Chat-Teilnehmer (#107), Tenant bleibt null.
     expect(buildScopeWhere(crudPolicies.chat, p, false)).toEqual({
       tenantId: null,
-      OR: [
-        { createdById: 'u1' },
-        { participantRecords: { some: { userId: 'u1', leftAt: null } } },
-      ],
+      OR: [{ createdById: 'u1' }, { participantRecords: { some: { userId: 'u1', leftAt: null } } }],
     });
     // Schreiben: nur Besitzer.
     expect(buildScopeWhere(crudPolicies.chat, p, false, 'update')).toEqual({
@@ -198,7 +195,15 @@ describe('buildWriteData', () => {
       crudPolicies.favorite,
       p,
       false,
-      { type: 'BLOG', itemId: 'i1', metadata: {}, userId: 'u2', tenantId: 't2', role: 'admin', id: 'x' },
+      {
+        type: 'BLOG',
+        itemId: 'i1',
+        metadata: {},
+        userId: 'u2',
+        tenantId: 't2',
+        role: 'admin',
+        id: 'x',
+      },
       'create',
     );
     expect(data).toEqual({ type: 'BLOG', itemId: 'i1', metadata: {}, userId: 'u1' });
@@ -213,12 +218,24 @@ describe('buildWriteData', () => {
       { name: 'A', description: 'B', members: [], tenantId: 't2', ownerId: 'u2' },
       'create',
     );
-    expect(data).toEqual({ name: 'A', description: 'B', members: [], ownerId: 'u1', tenantId: 't1' });
+    expect(data).toEqual({
+      name: 'A',
+      description: 'B',
+      members: [],
+      ownerId: 'u1',
+      tenantId: 't1',
+    });
   });
 
   it('Besitzer kann Besitzerfeld beim Update nicht ändern', () => {
     if (!p) throw new Error('principal');
-    const data = buildWriteData(crudPolicies.team, p, false, { name: 'N', ownerId: 'u2' }, 'update');
+    const data = buildWriteData(
+      crudPolicies.team,
+      p,
+      false,
+      { name: 'N', ownerId: 'u2' },
+      'update',
+    );
     expect(data).toEqual({ name: 'N' });
   });
 
@@ -233,13 +250,25 @@ describe('buildWriteData', () => {
     );
     expect(data).toEqual({ content: 'c', blogId: 'b1', authorId: 'u9', tenantId: 't1' });
 
-    const upd = buildWriteData(crudPolicies.role, admin, true, { name: 'r', isSystem: true }, 'update');
+    const upd = buildWriteData(
+      crudPolicies.role,
+      admin,
+      true,
+      { name: 'r', isSystem: true },
+      'update',
+    );
     expect(upd).toEqual({ name: 'r', updatedById: 'a1' });
   });
 
   it('createOnly-Felder gelten nicht beim Update', () => {
     if (!p) throw new Error('principal');
-    const data = buildWriteData(crudPolicies.comment, p, false, { content: 'c', blogId: 'b2' }, 'update');
+    const data = buildWriteData(
+      crudPolicies.comment,
+      p,
+      false,
+      { content: 'c', blogId: 'b2' },
+      'update',
+    );
     expect(data).toEqual({ content: 'c', updatedById: 'u1' });
   });
 
@@ -275,7 +304,6 @@ describe('stripOmitted', () => {
   });
 });
 
-
 describe('Security-Reste #107/#108', () => {
   const user = resolvePrincipal({ id: 'u1', role: 'user' });
 
@@ -306,10 +334,7 @@ describe('Security-Reste #107/#108', () => {
     });
     expect(buildScopeWhere(crudPolicies.group, user, false, 'get')).toEqual({
       tenantId: null,
-      OR: [
-        { createdById: 'u1' },
-        { memberRecords: { some: { userId: 'u1', leftAt: null } } },
-      ],
+      OR: [{ createdById: 'u1' }, { memberRecords: { some: { userId: 'u1', leftAt: null } } }],
     });
     expect(buildScopeWhere(crudPolicies.organization, user, false, 'list')).toEqual({
       tenantId: null,
@@ -317,10 +342,7 @@ describe('Security-Reste #107/#108', () => {
     });
     expect(buildScopeWhere(crudPolicies.chat, user, false, 'get')).toEqual({
       tenantId: null,
-      OR: [
-        { createdById: 'u1' },
-        { participantRecords: { some: { userId: 'u1', leftAt: null } } },
-      ],
+      OR: [{ createdById: 'u1' }, { participantRecords: { some: { userId: 'u1', leftAt: null } } }],
     });
     // Schreib-Scope ohne OR: nur Besitzer.
     expect(buildScopeWhere(crudPolicies.group, user, false, 'update')).toEqual({
@@ -349,9 +371,7 @@ describe('Security-Reste #107/#108', () => {
     expect(
       findUnknownFields(crudPolicies.favorite, false, { type: 'BLOG', role: 'ADMIN' }, 'create'),
     ).toEqual(['role']);
-    expect(findUnknownFields(crudPolicies.favorite, false, { type: 'BLOG' }, 'create')).toEqual(
-      [],
-    );
+    expect(findUnknownFields(crudPolicies.favorite, false, { type: 'BLOG' }, 'create')).toEqual([]);
     // Privilegierte Felder nur fuer Admins.
     expect(findUnknownFields(crudPolicies.user, false, { role: 'ADMIN' }, 'update')).toEqual([
       'role',

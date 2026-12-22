@@ -252,9 +252,7 @@ describe('translation.service', () => {
   });
 
   it('rejects oversized translation responses (#104)', async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse({ translatedText: 'x'.repeat(70 * 1024) }),
-    );
+    fetchMock.mockResolvedValue(jsonResponse({ translatedText: 'x'.repeat(70 * 1024) }));
     await expect(
       translateText('Hallo', 'en', { LIBRETRANSLATE_URL: 'https://lt.example' }),
     ).rejects.toBeInstanceOf(TranslationFailedError);

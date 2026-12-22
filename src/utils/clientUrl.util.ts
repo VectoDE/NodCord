@@ -16,6 +16,10 @@ export function resolveClientPublicUrl(
   const httpsFlag = env['CLIENT_HTTPS']?.trim().toLowerCase();
   const protocol = httpsFlag === 'true' || httpsFlag === 'https' ? 'https' : 'http';
   // Nur der Hostname: Benutzerdaten, Pfad und ein mitgegebener Port fallen weg.
-  const host = rawBase.replace(/^.*@/, '').replace(/[/?#].*$/, '').replace(/:\d+$/, '') || 'localhost';
+  const host =
+    rawBase
+      .replace(/^.*@/, '')
+      .replace(/[/?#].*$/, '')
+      .replace(/:\d+$/, '') || 'localhost';
   return `${protocol}://${host}:${port}`;
 }

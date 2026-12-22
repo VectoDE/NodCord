@@ -6,12 +6,7 @@
  * - Supports environment-based credential overrides
  */
 
-import {
-  Prisma,
-  PrismaClient,
-  SocialLinkType,
-  UserRole,
-} from '../../src/generated/prisma/client';
+import { Prisma, PrismaClient, SocialLinkType, UserRole } from '../../src/generated/prisma/client';
 import bcrypt from 'bcrypt';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import { parseDatabaseUrl } from '../database-url';
@@ -53,8 +48,7 @@ type UserSeedDefinition = {
 };
 
 const DEFAULT_TERMS_ACCEPTED_AT = '2024-01-01T00:00:00.000Z';
-const DEFAULT_PASSWORD_FALLBACK =
-  process.env['SEED_DEFAULT_USER_PASSWORD'] ?? 'ChangeMe123!';
+const DEFAULT_PASSWORD_FALLBACK = process.env['SEED_DEFAULT_USER_PASSWORD'] ?? 'ChangeMe123!';
 const RAW_BCRYPT_COST = Number(process.env['SEED_BCRYPT_COST'] ?? '12');
 const BCRYPT_COST =
   Number.isInteger(RAW_BCRYPT_COST) && RAW_BCRYPT_COST >= 4 && RAW_BCRYPT_COST <= 14
@@ -137,9 +131,7 @@ const USER_SEEDS: ReadonlyArray<UserSeedDefinition> = [
 ] as const;
 
 const resolvePassword = (seed: UserSeedDefinition): string => {
-  const envPassword = seed.passwordEnvVar
-    ? process.env[seed.passwordEnvVar]
-    : undefined;
+  const envPassword = seed.passwordEnvVar ? process.env[seed.passwordEnvVar] : undefined;
 
   if (envPassword && envPassword.length > 0) {
     return envPassword;
@@ -164,12 +156,9 @@ const resolvePassword = (seed: UserSeedDefinition): string => {
   );
 };
 
-const normaliseUsername = (username: string): string =>
-  username.trim().toLowerCase();
+const normaliseUsername = (username: string): string => username.trim().toLowerCase();
 
-const uniqueSocialLinks = (
-  socialLinks: SocialLinkSeed[] = [],
-): SocialLinkSeed[] => {
+const uniqueSocialLinks = (socialLinks: SocialLinkSeed[] = []): SocialLinkSeed[] => {
   const seen = new Set<SocialLinkType>();
   const result: SocialLinkSeed[] = [];
 

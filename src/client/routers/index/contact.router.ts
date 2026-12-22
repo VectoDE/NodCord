@@ -12,7 +12,9 @@ const CONTACT_USER = process.env['CONTACT_SMTP_USER'] ?? '';
 const CONTACT_PASS = process.env['CONTACT_SMTP_PASS'] ?? '';
 const CONTACT_EMAIL = process.env['CONTACT_EMAIL'] ?? '';
 
-const contactMailerConfigured = Boolean(CONTACT_HOST && CONTACT_USER && CONTACT_PASS && CONTACT_EMAIL);
+const contactMailerConfigured = Boolean(
+  CONTACT_HOST && CONTACT_USER && CONTACT_PASS && CONTACT_EMAIL,
+);
 
 const transporter = contactMailerConfigured
   ? nodemailer.createTransport({

@@ -23,7 +23,7 @@ osv-scanner -L package-lock.json
 | minimatch    | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, GHSA-3924-r96c-gp9w       | `overrides` for `readdir-glob`, `nodemon`, `test-exclude`, `eslint-plugin-sonarjs` and `@typescript-eslint/typescript-estree` to 11.0.10 |
 | deepmerge-ts | GHSA-ggr8-5vv4-36mx (stack exhaustion)                              | `overrides.@prisma/config.deepmerge-ts: ^8.0.3`                                                                                          |
 | effect       | GHSA-7589-6fvf-x4pw (ReDoS)                                         | `overrides.@prisma/config.effect: ^3.22.6`                                                                                               |
-| mysql2       | GHSA-f763-mv98-7rv9 (SQL injection under `NO_BACKSLASH_ESCAPES`)    | `mysql2 ^3.25.0`, lockfile 3.27.0; `overrides.prisma.mysql2: ^3.27.0` keeps any copy under Prisma on the same version                                   |
+| mysql2       | GHSA-f763-mv98-7rv9 (SQL injection under `NO_BACKSLASH_ESCAPES`)    | `mysql2 ^3.25.0`, lockfile 3.27.0; `overrides.prisma.mysql2: ^3.27.0` keeps any copy under Prisma on the same version                    |
 
 MongoDB, Mongoose and connect-mongo were unused in the code base and are no
 longer dependencies, which also clears their advisories. The same applies to

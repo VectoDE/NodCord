@@ -9,9 +9,7 @@ router.get('/:username', async (req: Request, res: Response) => {
   const username = (req.params as Record<string, string>)['username'];
   const currentUser = req.user;
   const currentTab = ((req.query as Record<string, string>)['tab'] ?? 'posts') as
-    | 'posts'
-    | 'projects'
-    | 'friends';
+    'posts' | 'projects' | 'friends';
 
   try {
     const user = await prisma.user.findUnique({

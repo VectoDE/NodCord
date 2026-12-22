@@ -160,7 +160,8 @@ const clearCommand: PrefixCommandModule = {
   name: 'clear',
   description: 'Bulk delete messages with advanced filtering.',
   aliases: ['purge'],
-  usage: 'clear <amount>\nclear bots [amount]\nclear user @user [amount]\nclear attachments [amount]',
+  usage:
+    'clear <amount>\nclear bots [amount]\nclear user @user [amount]\nclear attachments [amount]',
   requiredPermissions: [PermissionsBitField.Flags.ManageMessages],
   default: handleClearSimple,
   subcommands: [

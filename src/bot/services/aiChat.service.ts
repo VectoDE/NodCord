@@ -95,7 +95,9 @@ export async function createAiChat(request: AiChatRequest): Promise<AiChatRespon
   }
 }
 
-export async function fetchAiSession(sessionId: string): Promise<AiChatSession & { messages: AiChatMessage[] }> {
+export async function fetchAiSession(
+  sessionId: string,
+): Promise<AiChatSession & { messages: AiChatMessage[] }> {
   const response = await http.get<AiChatSession & { messages: AiChatMessage[] }>(
     `/api/v1/ai/sessions/${sessionId}`,
   );

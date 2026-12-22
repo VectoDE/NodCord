@@ -129,9 +129,11 @@ function resolveDocsFile(name: string): string {
 
 // API documentation (#39): the OpenAPI spec is already public in the
 // repository, so it is served as-is and Swagger UI parses the YAML in the
-// browser (no YAML dependency on the server).
+// browser (no YAML dependency on the server). The file is read once.
+let openApiSpec: string | undefined;
 app.get('/api/v1/openapi.yaml', (_req, res) => {
-  res.type('application/yaml').sendFile(resolveDocsFile('openapi.yml'));
+  openApiSpec ??= fs.readFileSync(resolveDocsFile('openapi.yml'), 'utf8');
+  res.type('application/yaml').send(openApiSpec);
 });
 app.use(
   '/api/v1/docs',
@@ -202,12 +204,7 @@ app.use(
     const msg = err instanceof Error ? err.message : String(err);
     logger.error('[GLOBAL ERROR]', { error: msg });
     // Interne Fehlermeldungen bleiben im Log und gehen nicht an den Client.
-    return standardResponse(
-      res,
-      500,
-      { error: 'Internal Server Error' },
-      'Internal Server Error',
-    );
+    return standardResponse(res, 500, { error: 'Internal Server Error' }, 'Internal Server Error');
   },
 );
 

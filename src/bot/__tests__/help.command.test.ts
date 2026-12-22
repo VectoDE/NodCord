@@ -31,7 +31,10 @@ describe('/help', () => {
 
     await helpCommand.execute({ reply } as never, client);
 
-    const payload = reply.mock.calls[0]?.[0] as { embeds: Array<{ toJSON: () => Record<string, unknown> }>; ephemeral?: boolean };
+    const payload = reply.mock.calls[0]?.[0] as {
+      embeds: Array<{ toJSON: () => Record<string, unknown> }>;
+      ephemeral?: boolean;
+    };
     expect(payload.ephemeral).toBe(true);
     const embed = payload.embeds[0]?.toJSON() as {
       title?: string;

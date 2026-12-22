@@ -19,7 +19,10 @@ const sanitizeMessage = (value: string): string =>
   value.replace(/\s+/g, ' ').trim().slice(0, MAX_MESSAGE_LENGTH);
 
 export const upsertAfkStatus = safeAsync(async (req: Request, res: Response) => {
-  const { guildId: guildParam, userId: userParam } = req.params as Record<string, string | undefined>;
+  const { guildId: guildParam, userId: userParam } = req.params as Record<
+    string,
+    string | undefined
+  >;
   const guildId = sanitizeId(guildParam);
   const userId = sanitizeId(userParam);
   const body = req.body as { message?: string } | undefined;
@@ -57,7 +60,10 @@ export const upsertAfkStatus = safeAsync(async (req: Request, res: Response) => 
 });
 
 export const deleteAfkStatus = safeAsync(async (req: Request, res: Response) => {
-  const { guildId: guildParam, userId: userParam } = req.params as Record<string, string | undefined>;
+  const { guildId: guildParam, userId: userParam } = req.params as Record<
+    string,
+    string | undefined
+  >;
   const guildId = sanitizeId(guildParam);
   const userId = sanitizeId(userParam);
 
@@ -87,7 +93,10 @@ export const deleteAfkStatus = safeAsync(async (req: Request, res: Response) => 
 });
 
 export const getAfkStatus = safeAsync(async (req: Request, res: Response) => {
-  const { guildId: guildParam, userId: userParam } = req.params as Record<string, string | undefined>;
+  const { guildId: guildParam, userId: userParam } = req.params as Record<
+    string,
+    string | undefined
+  >;
   const guildId = sanitizeId(guildParam);
   const userId = sanitizeId(userParam);
 

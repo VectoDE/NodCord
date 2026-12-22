@@ -6,11 +6,7 @@ import {
   listChatSessions,
 } from '@/api/controllers/ai.controller';
 import { requireApiKey } from '@/middlewares/apiKeyMiddleware';
-import {
-  type ValidatorFn,
-  validationMiddleware,
-  v,
-} from '@/middlewares/validation.middleware';
+import { type ValidatorFn, validationMiddleware, v } from '@/middlewares/validation.middleware';
 
 const router = Router();
 
@@ -19,14 +15,15 @@ const optional =
   (value): value is T | undefined =>
     value === undefined || validator(value);
 
-const optionalNullableJson: ValidatorFn =
-  (value): value is Record<string, unknown> | unknown[] | string | number | boolean | null | undefined =>
-    value === undefined ||
-    value === null ||
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean' ||
-    (typeof value === 'object' && value !== null);
+const optionalNullableJson: ValidatorFn = (
+  value,
+): value is Record<string, unknown> | unknown[] | string | number | boolean | null | undefined =>
+  value === undefined ||
+  value === null ||
+  typeof value === 'string' ||
+  typeof value === 'number' ||
+  typeof value === 'boolean' ||
+  (typeof value === 'object' && value !== null);
 
 const numberString: ValidatorFn<string> = (value): value is string =>
   typeof value === 'string' && /^\d+$/.test(value);

@@ -45,6 +45,7 @@ This guide walks you through installing NodCord with TypeScript, Prisma, and MyS
    - Set `DATABASE_URL` to a MySQL URL (`mysql://user:password@localhost:3306/nodcord`); the example value in `.env.example` points to PostgreSQL.
 
 6. Start the development server:
+
    ```sh
    npm run dev
    ```

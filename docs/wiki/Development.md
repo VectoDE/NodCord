@@ -15,17 +15,17 @@ npm run dev
 
 ## Scripts
 
-| Script | Purpose |
-| --- | --- |
-| `npm run dev` | nodemon with `nodemon.json` |
-| `npm run build` | compile to `dist/` |
-| `npm run typecheck` | `tsc --noEmit` for app and Jest config |
-| `npm test` | all Jest projects |
-| `npm run test:api` / `test:bot` / `test:views` | one project |
-| `npm run lint` | ESLint, Stylelint, Prettier |
-| `npm run format` | Prettier write |
-| `npm run prisma:push` | sync schema to the database |
-| `npm run prisma:studio` | inspect data |
+| Script                                         | Purpose                                |
+| ---------------------------------------------- | -------------------------------------- |
+| `npm run dev`                                  | nodemon with `nodemon.json`            |
+| `npm run build`                                | compile to `dist/`                     |
+| `npm run typecheck`                            | `tsc --noEmit` for app and Jest config |
+| `npm test`                                     | all Jest projects                      |
+| `npm run test:api` / `test:bot` / `test:views` | one project                            |
+| `npm run lint`                                 | ESLint, Stylelint, Prettier            |
+| `npm run format`                               | Prettier write                         |
+| `npm run prisma:push`                          | sync schema to the database            |
+| `npm run prisma:studio`                        | inspect data                           |
 
 ## Branches and commits
 

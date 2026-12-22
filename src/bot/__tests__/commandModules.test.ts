@@ -12,14 +12,12 @@ interface LoadedCommand {
 }
 
 function collectCommandFiles(directory: string): string[] {
-  return fs
-    .readdirSync(directory, { withFileTypes: true })
-    .flatMap((entry) => {
-      const fullPath = path.join(directory, entry.name);
-      if (entry.isDirectory()) return collectCommandFiles(fullPath);
-      const isCommand = entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts');
-      return isCommand ? [fullPath] : [];
-    });
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) return collectCommandFiles(fullPath);
+    const isCommand = entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts');
+    return isCommand ? [fullPath] : [];
+  });
 }
 
 function importSpecifier(file: string): string {
@@ -48,7 +46,9 @@ describe('command modules', () => {
 
   it('every implemented command exports valid data and an execute function', async () => {
     const loaded = await Promise.all(files.map(loadCommand));
-    const implemented = loaded.filter((command) => !command.source.trimStart().startsWith(PLANNED_MARKER));
+    const implemented = loaded.filter(
+      (command) => !command.source.trimStart().startsWith(PLANNED_MARKER),
+    );
     const problems: string[] = [];
     const names = new Map<string, string>();
 
@@ -73,7 +73,9 @@ describe('command modules', () => {
 
   it('every planned placeholder is marked and exports nothing', async () => {
     const loaded = await Promise.all(files.map(loadCommand));
-    const planned = loaded.filter((command) => command.source.trimStart().startsWith(PLANNED_MARKER));
+    const planned = loaded.filter((command) =>
+      command.source.trimStart().startsWith(PLANNED_MARKER),
+    );
     const problems: string[] = [];
 
     for (const command of planned) {
@@ -88,7 +90,9 @@ describe('command modules', () => {
   it('every command file is either implemented or marked as planned', async () => {
     const loaded = await Promise.all(files.map(loadCommand));
     const unclassified = loaded
-      .filter((command) => !command.source.trimStart().startsWith(PLANNED_MARKER) && !command.data?.name)
+      .filter(
+        (command) => !command.source.trimStart().startsWith(PLANNED_MARKER) && !command.data?.name,
+      )
       .map((command) => command.file);
 
     expect(unclassified).toEqual([]);
