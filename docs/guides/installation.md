@@ -4,7 +4,7 @@ This guide walks you through installing NodCord with TypeScript, Prisma, and MyS
 
 ### Requirements
 
-- Node.js 20.17.0 and npm 11.6.2 (as declared in `engines` in `package.json`)
+- Node.js 20.19.0 and npm 11.6.2 (as declared in `engines` in `package.json`)
 - MySQL 8.x or compatible (e.g. MariaDB ≥ 10.6)
 - Git
 
