@@ -22,7 +22,9 @@
   ],
   "scripts": {
     "dev": "nodemon --config nodemon.json",
-    "build": "node scripts/build.mjs",
+    "dev:css": "tailwindcss -i ./src/assets/css/tailwind.css -o ./public/assets/css/tailwind.css --watch",
+    "build": "npm run build:css && node scripts/build.mjs",
+    "build:css": "tailwindcss -i ./src/assets/css/tailwind.css -o ./public/assets/css/tailwind.css --minify",
     "start": "node --import ./scripts/register-alias-loader.mjs dist/src/server.js",
     "test": "jest --config jest.config.cjs --passWithNoTests",
     "test:watch": "jest --config jest.config.cjs --watch",
