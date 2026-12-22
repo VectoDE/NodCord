@@ -29,7 +29,15 @@ import {
 
 import type { SlashCommandModule } from '@/bot/types';
 
-/** Zielsprachen mit den Codes von LibreTranslate (GET /languages), max. 25 Discord-Choices. */
+/**
+ * Zielsprachen in den ISO-Codes, die LibreTranslate seit PR #780 (April 2025)
+ * über GET /languages liefert (u. a. `zh-Hans`, `zh-Hant`, `pt-BR`). Ältere
+ * Versionen kennen nur `zh`, `zt` und `pb`: Der Server lehnt solche Anfragen ab,
+ * der Nutzer bekommt dann die eigene Fehlermeldung zu HTTP 400. Welche Sprachen
+ * tatsächlich verfügbar sind, bestimmen die installierten Modelle des Servers
+ * (siehe docs.libretranslate.com/guides/supported_languages/).
+ * Max. 25 Discord-Choices.
+ */
 export const LANGUAGE_CHOICES = [
   { name: 'English', value: 'en' },
   { name: 'German', value: 'de' },
@@ -132,14 +140,18 @@ export function buildResultEmbed(original: string, translated: string): EmbedBui
     .setFooter({ text: TRANSLATION_FOOTER });
 }
 
+/**
+ * Loggt nur Name und ggf. HTTP-Status des Fehlers, nie die Meldung: die kann
+ * Serverantworten oder Konfigurationsteile enthalten. Der API-Key wird nie
+ * geloggt.
+ */
 function logFailure(error: unknown): void {
-  if (error instanceof TranslationFailedError) {
-    logger.warn('[BOT] /translate failed', { error: error.name, status: error.status });
-  } else if (error instanceof Error) {
-    logger.warn('[BOT] /translate failed', { error: error.name });
-  } else {
-    logger.warn('[BOT] /translate failed', { error: 'unknown' });
-  }
+  const name = error instanceof Error ? error.name : 'unknown';
+  const status = (error as { status?: unknown } | null | undefined)?.status;
+  logger.warn('[BOT] /translate failed', {
+    error: name,
+    ...(typeof status === 'number' ? { status } : {}),
+  });
 }
 
 function failureMessage(error: unknown): string {
