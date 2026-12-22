@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: Wörterkette-Spiel (letzter Buchstabe → neuer Anfang)
+// Planned command, not implemented yet: Word chain.
 export {};
