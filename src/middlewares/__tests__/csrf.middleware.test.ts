@@ -30,6 +30,38 @@ function buildApp(): express.Express {
   return app;
 }
 
+async function startApp(): Promise<{ server: Server; selfOrigin: string }> {
+  const server = await new Promise<Server>((resolve) => {
+    const s = buildApp().listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const { port } = server.address() as AddressInfo;
+  return { server, selfOrigin: `http://127.0.0.1:${port}` };
+}
+
+async function issueToken(server: Server): Promise<string> {
+  const res = await request(server).get('/token').set('User-Agent', UA);
+  return (res.body as { token: string }).token;
+}
+
+async function post(
+  server: Server,
+  headers: { origin?: string; referer?: string } = {},
+): Promise<number> {
+  const token = await issueToken(server);
+  let req = request(server)
+    .post('/action')
+    .set('User-Agent', UA)
+    .set('Cookie', `csrf_token=${token}`)
+    .set('x-csrf-token', token);
+  if (headers.origin !== undefined) req = req.set('Origin', headers.origin);
+  if (headers.referer !== undefined) req = req.set('Referer', headers.referer);
+  return (await req).status;
+}
+
+function closeServer(server: Server): Promise<void> {
+  return new Promise((resolve) => server.close(() => resolve()));
+}
+
 describe('isAllowedMutationSource', () => {
   const allowed = new Set(['https://api.example.com', TRUSTED]);
   const check = (origin: string | undefined, referer: string | undefined, hasCookie = true) =>
@@ -66,7 +98,12 @@ describe('isAllowedMutationSource', () => {
 
   it('is fail-closed with an empty allowlist', () => {
     expect(
-      isAllowedMutationSource({ origin: TRUSTED, referer: undefined, hasCookie: true, allowed: new Set() }),
+      isAllowedMutationSource({
+        origin: TRUSTED,
+        referer: undefined,
+        hasCookie: true,
+        allowed: new Set(),
+      }),
     ).toBe(false);
   });
 });
@@ -75,46 +112,87 @@ describe('csrfVerify origin check', () => {
   let server: Server;
   let selfOrigin: string;
 
-  beforeAll((done) => {
-    server = buildApp().listen(0, '127.0.0.1', () => {
-      selfOrigin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-      done();
-    });
+  beforeAll(async () => {
+    ({ server, selfOrigin } = await startApp());
   });
 
-  afterAll((done) => {
-    server.close(() => done());
+  afterAll(async () => {
+    await closeServer(server);
   });
-
-  async function post(origin?: string): Promise<number> {
-    const tokenRes = await request(server).get('/token').set('User-Agent', UA);
-    const token = (tokenRes.body as { token: string }).token;
-    let req = request(server)
-      .post('/action')
-      .set('User-Agent', UA)
-      .set('Cookie', `csrf_token=${token}`)
-      .set('x-csrf-token', token);
-    if (origin !== undefined) req = req.set('Origin', origin);
-    return (await req).status;
-  }
 
   it('passes a same-origin request with a valid token', async () => {
-    expect(await post(selfOrigin)).toBe(204);
+    expect(await post(server, { origin: selfOrigin })).toBe(204);
   });
 
   it('passes a trusted cross origin with a valid token', async () => {
-    expect(await post(TRUSTED)).toBe(204);
+    expect(await post(server, { origin: TRUSTED })).toBe(204);
   });
 
   it('rejects a foreign origin even with a valid token', async () => {
-    expect(await post('https://evil.example')).toBe(403);
+    expect(await post(server, { origin: 'https://evil.example' })).toBe(403);
   });
 
   it('rejects the "null" origin', async () => {
-    expect(await post('null')).toBe(403);
+    expect(await post(server, { origin: 'null' })).toBe(403);
   });
 
   it('rejects a cookie request without Origin and Referer', async () => {
-    expect(await post()).toBe(403);
+    expect(await post(server)).toBe(403);
+  });
+});
+
+describe('csrfVerify origin configuration', () => {
+  const ENV_KEYS = [
+    'BASE_URL',
+    'API_BASE_URL',
+    'CLIENT_BASE_URL',
+    'CLIENT_TRUSTED_ORIGINS',
+  ] as const;
+  let server: Server;
+  let selfOrigin: string;
+  let saved: Record<string, string | undefined>;
+
+  beforeAll(async () => {
+    ({ server, selfOrigin } = await startApp());
+  });
+
+  afterAll(async () => {
+    await closeServer(server);
+  });
+
+  beforeEach(() => {
+    saved = {};
+    for (const key of ENV_KEYS) {
+      saved[key] = process.env[key];
+      delete process.env[key];
+    }
+  });
+
+  afterEach(() => {
+    for (const key of ENV_KEYS) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+  });
+
+  it('parses CLIENT_BASE_URL with scheme and does not duplicate the port', async () => {
+    process.env['CLIENT_BASE_URL'] = 'http://localhost:4000';
+    expect(await post(server, { origin: 'http://localhost:4000' })).toBe(204);
+  });
+
+  it('rejects a foreign origin when BASE_URL is invalid (fail-closed)', async () => {
+    process.env['BASE_URL'] = 'not-a-valid-url';
+    expect(await post(server, { origin: 'https://evil.example' })).toBe(403);
+  });
+
+  it('rejects the "null" origin when BASE_URL is invalid', async () => {
+    process.env['BASE_URL'] = 'not-a-valid-url';
+    expect(await post(server, { origin: 'null' })).toBe(403);
+  });
+
+  it('rejects an origin that differs only in port', async () => {
+    const other = new URL(selfOrigin);
+    other.port = String(Number(other.port) + 1);
+    expect(await post(server, { origin: other.origin })).toBe(403);
   });
 });

@@ -12,7 +12,7 @@ This plan complements the high-level roadmap in [`todo.md`](./todo.md) and descr
 
 ## 2. Data Model & Persistence
 
-- [ ] **Extend the Prisma schema:** Verify that every former Mongoose model is covered by `prisma/schema.prisma` (including relations, enums, and default values); `src/models` no longer exists. Remove the `mongoose` dependency afterwards.
+- [ ] **Extend the Prisma schema:** Verify that every former Mongoose model is covered by `prisma/schema.prisma` (including relations, enums, and default values); `src/models` no longer exists. The `mongoose` dependency has already been removed.
 - [ ] **Migration strategy:** Create dedicated migrations for each module (auth, commerce, tickets, developer program, analytics, integrations). Plan the historical data migration (Mongo → MySQL).
 - [ ] **Prisma Client integration:** Use the central instance (`prisma/client.ts`, `src/services/prisma.service.ts`), inject it into API/bot services, and add lifecycle hooks (shutdown, error handling).
 - [ ] **Repository layer:** Build abstractions for recurring queries (e.g. `UserRepository`, `ProjectRepository`) and use them consistently.
