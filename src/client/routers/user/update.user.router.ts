@@ -43,7 +43,12 @@ router.post(
 
       await prisma.user.update({
         where: { username: username ?? '' },
-        data: { fullname, email, bio, profilePicture },
+        data: {
+          ...(fullname !== undefined ? { fullname } : {}),
+          ...(email !== undefined ? { email } : {}),
+          ...(bio !== undefined ? { bio } : {}),
+          profilePicture,
+        },
       });
 
       res.redirect(`/user/${username}`);

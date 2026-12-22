@@ -28,7 +28,6 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
       include: {
         customer: { select: { id: true, name: true, email: true } },
-        payments: { select: { id: true, amount: true, status: true, method: true } },
       },
     });
 
@@ -103,7 +102,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       where: { id: orderId ?? '' },
       include: {
         customer: true,
-        payments: true,
       },
     });
 

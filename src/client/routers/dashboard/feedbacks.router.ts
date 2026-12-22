@@ -26,9 +26,6 @@ router.get('/', async (_req: Request, res: Response) => {
   try {
     const feedbacks = await prisma.feedback.findMany({
       orderBy: { createdAt: 'desc' },
-      include: {
-        project: { select: { id: true, title: true } },
-      },
     });
 
     res.render('dashboard/feedbacks/feedbacks', {
@@ -104,9 +101,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 
     const feedback = await prisma.feedback.findUnique({
       where: { id: feedbackId ?? '' },
-      include: {
-        project: { select: { id: true, title: true } },
-      },
     });
 
     if (!feedback) {

@@ -26,9 +26,6 @@ router.get('/', async (_req: Request, res: Response) => {
   try {
     const companies = await prisma.company.findMany({
       orderBy: { createdAt: 'desc' },
-      include: {
-        users: { select: { id: true, username: true, email: true } },
-      },
     });
 
     res.render('dashboard/companies/companies', {
@@ -91,9 +88,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const companyId = (req.params as Record<string, string>)['id'];
     const company = await prisma.company.findUnique({
       where: { id: companyId ?? '' },
-      include: {
-        users: { select: { id: true, username: true } },
-      },
     });
 
     if (!company) {

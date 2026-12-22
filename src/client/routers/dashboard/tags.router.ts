@@ -26,9 +26,6 @@ router.get('/', async (_req: Request, res: Response) => {
   try {
     const tags = await prisma.tag.findMany({
       orderBy: { createdAt: 'desc' },
-      include: {
-        blogs: { select: { id: true, title: true } },
-      },
     });
 
     res.render('dashboard/tags/tags', {
@@ -91,9 +88,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const tagId = (req.params as Record<string, string>)['id'];
     const tag = await prisma.tag.findUnique({
       where: { id: tagId ?? '' },
-      include: {
-        blogs: { select: { id: true, title: true } },
-      },
     });
 
     if (!tag) {

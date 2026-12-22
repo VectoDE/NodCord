@@ -202,10 +202,6 @@ router.get('/view/:id', async (req: Request, res: Response) => {
     const userId = (req.params as Record<string, string>)['id'];
     const user = await prisma.user.findUnique({
       where: { id: userId ?? '' },
-      include: {
-        teams: true,
-        tickets: true,
-      },
     });
 
     if (!user) {
