@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: „Würdest du eher...?“ Fragen
+// Planned command, not implemented yet: Would you rather.
 export {};

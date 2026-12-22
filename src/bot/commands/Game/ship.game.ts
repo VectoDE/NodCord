@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: vergleicht zwei User und zeigt “Kompatibilität”
+// Planned command, not implemented yet: Ship two users.
 export {};

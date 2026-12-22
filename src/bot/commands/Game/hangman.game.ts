@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: Wörter erraten mit begrenzten Versuchen
+// Planned command, not implemented yet: Hangman.
 export {};
