@@ -103,7 +103,6 @@
     "cli-table3": "^0.6.5",
     "compression": "^1.8.2",
     "connect-flash": "^0.1.1",
-    "connect-mongo": "^5.1.0",
     "connect-redis": "^9.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -122,8 +121,6 @@
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
     "moment": "^2.31.0",
-    "mongodb": "^6.20.0",
-    "mongoose": "^8.19.2",
     "morgan": "^1.10.1",
     "multer": "^2.0.2",
     "mysql2": "^3.15.3",
@@ -206,14 +203,28 @@
     "@azure/msal-node": {
       "uuid": "^11.1.1"
     },
+    "@pm2/io": {
+      "semver": "^7.8.6"
+    },
+    "@prisma/config": {
+      "deepmerge-ts": "^8.0.3",
+      "effect": "^3.22.6"
+    },
     "eslint-plugin-sonarjs": {
-      "minimatch@10.1.2": "^10.2.6"
+      "minimatch@10.1.2": "^10.2.6",
+      "semver": "^7.8.6"
     },
     "get-uri": {
       "basic-ftp": "^6.2.6"
     },
     "jest-junit": {
       "uuid": "^11.1.1"
+    },
+    "pm2": {
+      "semver": "^7.8.6"
+    },
+    "readdir-glob": {
+      "minimatch": "^11.0.20"
     },
     "tsup": {
       "esbuild": "^0.28.2"
