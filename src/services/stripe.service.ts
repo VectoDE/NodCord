@@ -19,7 +19,7 @@
  */
 
 import Stripe from 'stripe';
-import { Prisma, PaymentMethod, PaymentStatus } from '@prisma/client';
+import { Prisma, PaymentMethod, PaymentStatus } from '../generated/prisma/client';
 import logger from '@/services/logger.service';
 import { safeAsync } from '@/utils/async.util';
 import { toCurrency } from '@/utils/number.util';
@@ -237,7 +237,7 @@ async function upsertPaymentFromSession(session: Stripe.Checkout.Session): Promi
 
   const invoiceId = extractStripeId(session.invoice as unknown);
 
-  const payload: Prisma.JsonValue = {
+  const payload: Prisma.InputJsonValue = {
     stripeSessionId: session.id,
     mode: session.mode,
     customerId,
@@ -252,20 +252,20 @@ async function upsertPaymentFromSession(session: Stripe.Checkout.Session): Promi
       create: {
         id: session.id,
         userId,
-        tenantId: typeof tenantId === 'string' ? tenantId : undefined,
+        tenantId: typeof tenantId === 'string' ? tenantId : null,
         amount,
         method: PaymentMethod.STRIPE,
         status,
         transactionId,
         metadata: payload,
-        processedAt,
+        processedAt: processedAt ?? null,
       },
       update: {
         amount,
         status,
         transactionId,
         metadata: payload,
-        processedAt,
+        ...(processedAt ? { processedAt } : {}),
       },
     });
   } catch (error) {
@@ -299,7 +299,7 @@ async function persistInvoicePayment(
   const processedAt = status === PaymentStatus.COMPLETED ? new Date() : undefined;
   const subscriptionId = extractStripeId(invoice.subscription);
 
-  const payload: Prisma.JsonValue = {
+  const payload: Prisma.InputJsonValue = {
     stripeInvoiceId: invoice.id,
     subscriptionId,
     metadata,
@@ -314,7 +314,7 @@ async function persistInvoicePayment(
         amount,
         status,
         metadata: payload,
-        processedAt,
+        ...(processedAt ? { processedAt } : {}),
       },
       });
       if (count > 0) {
@@ -327,20 +327,20 @@ async function persistInvoicePayment(
       create: {
         id: invoice.id,
         userId,
-        tenantId: typeof tenantId === 'string' ? tenantId : undefined,
+        tenantId: typeof tenantId === 'string' ? tenantId : null,
         amount,
         method: PaymentMethod.STRIPE,
         status,
         transactionId,
         metadata: payload,
-        processedAt,
+        processedAt: processedAt ?? null,
       },
       update: {
         amount,
         status,
         transactionId,
         metadata: payload,
-        processedAt,
+        ...(processedAt ? { processedAt } : {}),
       },
     });
   } catch (error) {

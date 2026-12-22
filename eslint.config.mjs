@@ -23,6 +23,7 @@ const IGNORE_PATTERNS = [
   '*.log',
   'prisma/migrations/**',
   'prisma/seeds/**',
+  'src/generated/**',
 
   '**/*.d.ts',
   '.build/**',

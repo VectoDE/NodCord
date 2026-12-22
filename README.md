@@ -39,7 +39,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 | Area       | Stack                                                                               |
 | ---------- | ----------------------------------------------------------------------------------- |
-| Runtime    | Node.js 20.17.0 (npm 11.6.2)                                                        |
+| Runtime    | Node.js 20.19.0 (npm 11.6.2)                                                        |
 | Language   | TypeScript (strict mode)                                                            |
 | Framework  | Express.js                                                                          |
 | Database   | MySQL 8.x or compatible (MariaDB ≥ 10.6 verified)                                   |
@@ -51,7 +51,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 ### Requirements
 
-- Node.js **20.17.0** and npm **11.6.2** (as declared in `engines` in `package.json`; `.nvmrc` matches)
+- Node.js **20.19.0** and npm **11.6.2** (as declared in `engines` in `package.json`; `.nvmrc` matches)
 - Running MySQL instance (e.g. Docker: `docker run --name nodcord-mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8`)
 - Git
 
@@ -69,7 +69,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
    ```bash
    npm install
    ```
-4. Generate the Prisma Client (creates `node_modules/@prisma/client` based on the schema; also runs automatically after `npm install`):
+4. Generate the Prisma Client (writes the generated client to `src/generated/prisma` based on the schema; also runs automatically after `npm install`):
    ```bash
    npx prisma generate
    ```

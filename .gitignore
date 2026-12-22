@@ -22,6 +22,7 @@ tmp/
 /.tmp/
 coverage/
 .nyc_output/
+/public/assets/css/tailwind.css
 
 # Dependency directories
 /node_modules/
@@ -52,6 +53,7 @@ coverage/
 # Prisma artifacts
 prisma/migrations/
 .prisma/
+/src/generated/
 
 # Sentry Config File
 .sentryclirc

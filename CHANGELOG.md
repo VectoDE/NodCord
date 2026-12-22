@@ -40,6 +40,13 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   Release-Artefakt), generierte Release Notes, PR-Template, Releases-Doku,
   dieses Changelog (#124).
 
+### Changed
+
+- Prisma ORM 6 auf 7 migriert: `@prisma/client`/`prisma` 7.10.1,
+  MariaDB-Driver-Adapter für MySQL, `prisma.config.ts` statt
+  Datasource-URL im Schema, Generator `prisma-client` mit Ausgabe nach
+  `src/generated/prisma` (#57). Node-Mindestversion steigt auf 20.19.0.
+
 ## [0.4.7] - Basislinie
 
 - Stand vor Einführung dieses Changelogs (package.json-Version 0.4.7).

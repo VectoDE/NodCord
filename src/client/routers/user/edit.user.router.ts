@@ -13,7 +13,7 @@ router.get('/:username/edit', async (req: Request, res: Response) => {
   if (!isAuthenticated || !currentUser) return res.redirect('/login');
 
   try {
-    const user = await prisma.user.findUnique({ where: { username } });
+    const user = await prisma.user.findUnique({ where: { username: username ?? '' } });
     if (!user || user.id !== currentUser.id)
       return res.status(403).render('error', {
         logoImage: '/assets/img/logo.png',

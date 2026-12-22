@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 
 import {
   requestPublicAiCompletion,
@@ -26,6 +26,15 @@ const toJsonValue = (value: unknown): JsonInput | undefined => {
     return value as JsonInput;
   }
   return undefined;
+};
+
+/** Converts a read-side JSON value into a Prisma JSON input value. */
+const toInputJson = (
+  value: JsonInput | undefined,
+): Prisma.InputJsonValue | typeof Prisma.JsonNull | undefined => {
+  if (value === undefined) return undefined;
+  if (value === null) return Prisma.JsonNull;
+  return value as Prisma.InputJsonValue;
 };
 
 const estimateTokens = (text: string): number => {
@@ -88,7 +97,7 @@ export const createChatCompletion = safeAsync(async (req: Request, res: Response
 
     const promptTokens = estimateTokens(promptText);
 
-    const data = await prisma.$transaction(async (tx: typeof prisma) => {
+    const data = await prisma.$transaction(async (tx) => {
       const metadataValue = toJsonValue(metadata);
 
       const existingSession =
@@ -96,6 +105,7 @@ export const createChatCompletion = safeAsync(async (req: Request, res: Response
           ? await tx.aiChatSession.findUnique({ where: { id: sessionId } })
           : null;
 
+      const metadataInput = toInputJson(metadataValue);
       const session = existingSession
         ? await tx.aiChatSession.update({
             where: { id: existingSession.id },
@@ -106,7 +116,7 @@ export const createChatCompletion = safeAsync(async (req: Request, res: Response
               userId: typeof userId === 'string' ? userId : existingSession.userId,
               referenceId:
                 typeof referenceId === 'string' ? referenceId : existingSession.referenceId,
-              metadata: metadataValue !== undefined ? metadataValue : existingSession.metadata,
+              ...(metadataInput !== undefined ? { metadata: metadataInput } : {}),
             },
           })
         : await tx.aiChatSession.create({
@@ -116,7 +126,7 @@ export const createChatCompletion = safeAsync(async (req: Request, res: Response
               channelId: typeof channelId === 'string' ? channelId : null,
               userId: typeof userId === 'string' ? userId : null,
               referenceId: typeof referenceId === 'string' ? referenceId : null,
-              metadata: metadataValue ?? null,
+              metadata: metadataInput ?? Prisma.JsonNull,
             },
           });
 
@@ -183,7 +193,8 @@ export const createChatCompletion = safeAsync(async (req: Request, res: Response
 });
 
 export const getChatSession = safeAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
+  const rawId = req.params['id'];
+  const id = typeof rawId === 'string' ? rawId : undefined;
 
   if (!id) {
     standardResponse(res, 400, { error: 'Session ID is required' }, 'Invalid request');
@@ -215,8 +226,8 @@ export const listChatSessions = safeAsync(async (req: Request, res: Response) =>
 
   const sessions = await prisma.aiChatSession.findMany({
     where: {
-      guildId: guildId ?? undefined,
-      userId: userId ?? undefined,
+      ...(guildId ? { guildId } : {}),
+      ...(userId ? { userId } : {}),
     },
     orderBy: { updatedAt: 'desc' },
     take,

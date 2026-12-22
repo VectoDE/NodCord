@@ -19,6 +19,7 @@ NodCord is a template. It does not run a bot or a translation server for you. Wh
 - `/translate-consent revoke` withdraws the consent. The row stays as proof of the consent that existed before (Art. 7(1) GDPR) and is deleted after `TRANSLATION_CONSENT_RETENTION_DAYS` days (default 1095). `/translate-consent status` shows the current state.
 - Every translation reply carries the footer "Translated via this bot's own LibreTranslate server."
 - Limits: text up to 1000 characters, server response up to 64 KiB, one translation per user every 10 seconds.
+- Failures are logged with the error name and HTTP status only. The entered text and the API key never appear in the bot's logs.
 
 ### Blocked public instances
 

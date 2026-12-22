@@ -1,0 +1,5 @@
+name: NodCord CodeQL config
+# Selbst gehostete Fremdbibliotheken werden nicht als eigener Code analysiert;
+# Befunde in unveränderten Vendor-Dateien sind nicht Teil dieses Projekts.
+paths-ignore:
+  - public/assets/vendor/**

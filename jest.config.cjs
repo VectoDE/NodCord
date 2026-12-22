@@ -74,6 +74,7 @@ module.exports = {
     '!src/**/*.d.ts',
     '!src/**/index.ts',
     '!src/**/__tests__/**',
+    '!src/generated/**',
   ],
   coverageDirectory: '<rootDir>/coverage',
   coverageReporters: ['text', 'text-summary', 'lcov', 'cobertura'],
@@ -92,6 +93,11 @@ module.exports = {
       displayName: 'core',
       testEnvironment: 'node',
       roots: ['<rootDir>/src'],
+    }),
+    createProject({
+      displayName: 'views',
+      testEnvironment: 'node',
+      roots: ['<rootDir>/src/client/views'],
     }),
   ].filter(Boolean),
 };

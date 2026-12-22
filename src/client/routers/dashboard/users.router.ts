@@ -88,7 +88,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const userId = (req.params as Record<string, string>)['id'];
     const user = await prisma.user.findUnique({
-      where: { id: userId },
+      where: { id: userId ?? '' },
       select: {
         id: true,
         username: true,
@@ -144,7 +144,7 @@ router.post('/update/:id/password', async (req: Request, res: Response) => {
 
     const hashed = await bcrypt.hash(newPassword, 10);
     await prisma.user.update({
-      where: { id: userId },
+      where: { id: userId ?? '' },
       data: { password: hashed },
     });
 
@@ -168,7 +168,7 @@ router.post('/update/:id/password', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const userId = (req.params as Record<string, string>)['id'];
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await prisma.user.findUnique({ where: { id: userId ?? '' } });
 
     if (!user) {
       return res.status(404).render('index/error', {
@@ -179,7 +179,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.user.delete({ where: { id: userId } });
+    await prisma.user.delete({ where: { id: userId ?? '' } });
     logger.info(`User "${user.username}" wurde gelöscht.`);
     res.redirect('/dashboard/users');
   } catch (error: any) {
@@ -201,12 +201,7 @@ router.get('/view/:id', async (req: Request, res: Response) => {
   try {
     const userId = (req.params as Record<string, string>)['id'];
     const user = await prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        projects: true,
-        teams: true,
-        tickets: true,
-      },
+      where: { id: userId ?? '' },
     });
 
     if (!user) {

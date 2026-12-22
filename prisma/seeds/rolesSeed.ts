@@ -4,10 +4,14 @@
  * Ensures core roles exist without mutating manually managed records.
  */
 
-import { Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '../../src/generated/prisma/client';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { parseDatabaseUrl } from '../database-url';
 import logger from '../../src/services/logger.service';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  adapter: new PrismaMariaDb(parseDatabaseUrl(process.env['DATABASE_URL'] ?? '')),
+});
 
 type RoleSeedDefinition = {
   name: string;

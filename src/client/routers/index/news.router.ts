@@ -34,7 +34,7 @@ router.get('/:id', async (req: Request, res: Response) => {
   try {
     const blogId = (req.params as Record<string, string>)['id'];
     const blog = await prisma.blog.findUnique({
-      where: { id: blogId },
+      where: { id: blogId ?? '' },
       include: { comments: true, tagRecords: true, metadataRecords: true },
     });
 
