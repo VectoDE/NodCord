@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: Schere, Stein, Papier (User vs. User oder User vs. Bot)
+// Planned command, not implemented yet: Rock, paper, scissors.
 export {};

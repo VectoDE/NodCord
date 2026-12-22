@@ -13,7 +13,7 @@ async function ensureAutoresponder(guildId: string) {
   return prisma.autoresponder.upsert({
     where: { guildId },
     update: {},
-    create: { guildId },
+    create: { guildId, autoresponses: [], metadata: {} },
   });
 }
 
@@ -123,6 +123,7 @@ const autoResponderCommand: SlashCommandModule = {
             autoresponderId: autoresponder.id,
             trigger,
             response,
+            metadata: {},
           },
         });
 

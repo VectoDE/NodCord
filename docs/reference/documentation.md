@@ -84,7 +84,7 @@ Additional modules (auth, commerce, tickets, integrations) are gradually migrati
 
 ## Discord Bot
 
-The bot currently starts via `src/bot/index.ts` (called from `src/server.ts`) and reuses shared services. Commands and events are managed under `src/bot/commands` and `src/bot/events`.
+The bot currently starts via `src/bot/index.ts` (called from `src/server.ts`) and reuses shared services. Commands and events are managed under `src/bot/commands` and `src/bot/events`. The status of every command (implemented or planned placeholder) is documented in [`bot-commands.md`](bot-commands.md).
 
 ## Prisma Schema & Data Models
 

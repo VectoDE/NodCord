@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: Vier gewinnt
+// Planned command, not implemented yet: Connect Four.
 export {};

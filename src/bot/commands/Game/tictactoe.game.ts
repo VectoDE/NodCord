@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: klassisches X/O-Spiel gegen andere User oder den Bot
+// Planned command, not implemented yet: Tic-tac-toe.
 export {};
