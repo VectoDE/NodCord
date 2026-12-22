@@ -3,6 +3,13 @@ import request from 'supertest';
 import { client } from '@/client/client';
 import { initPassport } from '@/configs/passport.config';
 
+// pm2.service uses import.meta.url, which Jest cannot load in this runtime;
+// the view test does not need the real PM2 telemetry.
+jest.mock('@/services/pm2.service', () => ({
+  __esModule: true,
+  default: { listProcesses: jest.fn().mockResolvedValue([]) },
+}));
+
 describe('Client views', () => {
   beforeAll(async () => {
     // Beim echten Start initialisiert die API die geteilten Passport-Strategien.
