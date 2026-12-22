@@ -10,7 +10,7 @@ const router = Router();
 router.use(routerLimiter);
 
 router.post(
-  '/profile',
+  '/',
   requireAuth(),
   validationMiddleware({
     body: { displayName: v.string(2, 100), bio: v.string(0, 250) },

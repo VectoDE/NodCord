@@ -18,6 +18,7 @@
  */
 
 import os from 'os';
+import path from 'node:path';
 import process from 'process';
 import { createRequire } from 'module';
 import type { Express, IRouter, Request, Response, NextFunction, Application } from 'express';
@@ -147,22 +148,34 @@ let lagTimer: NodeJS.Timeout | null = null;
 const LAG_INTERVAL = 250;
 const LAG_ALPHA = 0.2;
 
-const require = createRequire(import.meta.url);
+// createRequire ueber den Projektpfad statt import.meta.url: import.meta ist
+// in der Jest-CommonJS-Transformation nicht ausfuehrbar.
+const projectRequire = createRequire(path.join(process.cwd(), 'package.json'));
 let cachedBotModule: BotModule | null | undefined;
 
 function resolveBotModule(): BotModule | null {
   if (cachedBotModule !== undefined) return cachedBotModule;
 
-  try {
-    cachedBotModule = require('../bot/bot') as BotModule;
-    logger.debug('[MONITOR] Discord bot module loaded');
-    return cachedBotModule;
-  } catch (error) {
-    const err = error instanceof Error ? error : new Error(String(error));
-    logger.warn('[MONITOR] Discord bot module unavailable', { error: err.message });
-    cachedBotModule = null;
-    return null;
+  // Explizite Kandidaten relativ zum Projektverzeichnis, Reihenfolge je
+  // Umgebung: Produktion laeuft aus dist/, Entwicklung (ts-node) aus src/.
+  const candidates =
+    process.env['NODE_ENV'] === 'production'
+      ? ['dist/src/bot/bot', 'src/bot/bot']
+      : ['src/bot/bot', 'dist/src/bot/bot'];
+  let lastError: string | undefined;
+  for (const candidate of candidates) {
+    try {
+      cachedBotModule = projectRequire(path.join(process.cwd(), candidate)) as BotModule;
+      logger.debug('[MONITOR] Discord bot module loaded', { candidate });
+      return cachedBotModule;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+    }
   }
+
+  logger.warn('[MONITOR] Discord bot module unavailable', { error: lastError });
+  cachedBotModule = null;
+  return null;
 }
 
 function parseCloudNetEnv<T>(key: string, fallback: T): T {

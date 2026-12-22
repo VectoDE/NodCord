@@ -10,17 +10,21 @@ import {
 } from '@/api/controllers/beta.controller';
 import { routerLimiter } from '@/middlewares/httpRateLimit.middleware';
 import { requireAuth } from '@/middlewares/authentication.middleware';
+import { requireAnyRole } from '@/middlewares/role.middleware';
 
 const router = Router();
 
 router.use(routerLimiter);
+// Beta-Schluessel und globale Beta-Einstellungen sind Verwaltungsdaten:
+// wie im Dashboard nur fuer Admins (Review zu #152).
+router.use(requireAuth(), requireAnyRole(['admin']));
 
-router.get('/keys', requireAuth(), listBetaKeys);
-router.post('/keys', requireAuth(), createBetaKey);
-router.patch('/keys/:id', requireAuth(), updateBetaKey);
-router.delete('/keys/:id', requireAuth(), deleteBetaKey);
+router.get('/keys', listBetaKeys);
+router.post('/keys', createBetaKey);
+router.patch('/keys/:id', updateBetaKey);
+router.delete('/keys/:id', deleteBetaKey);
 
-router.get('/system', requireAuth(), getBetaSystem);
-router.patch('/system', requireAuth(), updateBetaSystem);
+router.get('/system', getBetaSystem);
+router.patch('/system', updateBetaSystem);
 
 export default router;
