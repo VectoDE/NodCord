@@ -6,7 +6,7 @@ const router = express.Router();
 // Root Index Page
 router.get('/', (req: Request, res: Response) => {
   const currentUser = req.user;
-  res.render('index/index', {
+  res.render('pages/index/index', {
     isAuthenticated: res.locals['isAuthenticated'] ?? false,
     logoImage: '/assets/img/logo.png',
     errorstack: null,

@@ -11,7 +11,7 @@ router.get('/', async (req: Request, res: Response) => {
     const monitor = await monitorService.getStatusSummary(req.app);
     const processes = await pm2Service.listProcesses();
 
-    res.render('index/status', {
+    res.render('pages/index/status', {
       logoImage: '/assets/img/logo.png',
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       monitor,

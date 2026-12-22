@@ -28,7 +28,7 @@ router.get('/', async (req: Request, res: Response) => {
     const monitor = await monitorService.getStatusSummary(req.app);
     const processes = await pm2Service.listProcesses();
 
-    res.render('dashboard/client/overviewClient', {
+    res.render('pages/dashboard/client/overviewClient', {
       monitor,
       processes,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -43,7 +43,7 @@ router.get('/', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching client overview data', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Client-Dashboards',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -61,7 +61,7 @@ router.get('/status', async (req: Request, res: Response) => {
     const monitor = await monitorService.getStatusSummary(req.app);
     const processes = await pm2Service.listProcesses();
 
-    res.render('dashboard/client/clientStatus', {
+    res.render('pages/dashboard/client/clientStatus', {
       monitor,
       processes,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -76,7 +76,7 @@ router.get('/status', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching client status', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Client Status Error',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -93,7 +93,7 @@ router.get('/processes', async (_req: Request, res: Response) => {
   try {
     const processes = await pm2Service.listProcesses();
 
-    res.render('dashboard/client/processes', {
+    res.render('pages/dashboard/client/processes', {
       processes,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -107,7 +107,7 @@ router.get('/processes', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching PM2 processes', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Abrufen der PM2-Prozesse',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

@@ -15,7 +15,7 @@ router.get(':username/send-verification', async (req: Request, res: Response) =>
 
   try {
     const user = await prisma.user.findUnique({ where: { id: currentUser.id } });
-    if (!user) return res.status(404).render('error', { errortitle: 'User not found' });
+    if (!user) return res.status(404).render('pages/error', { errortitle: 'User not found' });
 
     if (user.isVerified) {
       return res.redirect(`/user/${user.username}/settings`);
@@ -35,7 +35,7 @@ router.get(':username/send-verification', async (req: Request, res: Response) =>
   } catch (error: unknown) {
     logger.error('Error sending verification email', { error });
     const message = 'Failed to send verification email.';
-    res.status(500).render('error', {
+    res.status(500).render('pages/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Error',
       errormessage: message,

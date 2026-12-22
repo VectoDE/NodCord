@@ -28,7 +28,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdDate: 'desc' },
     });
 
-    res.render('dashboard/companies/companies', {
+    res.render('pages/dashboard/companies/companies', {
       companies,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -42,7 +42,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching companies', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Unternehmen',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -57,7 +57,7 @@ router.get('/', async (_req: Request, res: Response) => {
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
-    res.render('dashboard/companies/createCompany', {
+    res.render('pages/dashboard/companies/createCompany', {
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
       currentPage: 'companies',
@@ -70,7 +70,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create company form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Formulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -91,7 +91,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!company) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Unternehmen nicht gefunden',
         errormessage: 'Dieses Unternehmen existiert nicht.',
@@ -99,7 +99,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/companies/editCompany', {
+    res.render('pages/dashboard/companies/editCompany', {
       company,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -113,7 +113,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading company edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Unternehmens',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -132,7 +132,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const company = await prisma.company.findUnique({ where: { id: companyId ?? '' } });
 
     if (!company) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Unternehmen nicht gefunden',
         errormessage: 'Dieses Unternehmen existiert nicht oder wurde bereits gelöscht.',
@@ -146,7 +146,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/companies');
   } catch (error: any) {
     logger.error('Error deleting company', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Unternehmens',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

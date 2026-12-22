@@ -38,7 +38,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { uploadedAt: 'desc' },
     });
 
-    res.render('dashboard/files/files', {
+    res.render('pages/dashboard/files/files', {
       files,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -52,7 +52,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching file list', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Dateien',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -67,7 +67,7 @@ router.get('/', async (_req: Request, res: Response) => {
 // ------------------------------------------------------------
 router.get('/create', (_req: Request, res: Response) => {
   try {
-    res.render('dashboard/files/createFile', {
+    res.render('pages/dashboard/files/createFile', {
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
       errorstack: null,
@@ -80,7 +80,7 @@ router.get('/create', (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering file upload form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Upload-Formulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -113,7 +113,7 @@ router.post('/create', upload.single('file'), async (req: Request, res: Response
     res.redirect('/dashboard/files');
   } catch (error: any) {
     logger.error('Error uploading file', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Hochladen der Datei',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -134,7 +134,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!file) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Datei nicht gefunden',
         errormessage: 'Diese Datei existiert nicht.',
@@ -142,7 +142,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/files/editFile', {
+    res.render('pages/dashboard/files/editFile', {
       file,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -156,7 +156,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading file edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Datei',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -175,7 +175,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const file = await prisma.file.findUnique({ where: { id: fileId ?? '' } });
 
     if (!file) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Datei nicht gefunden',
         errormessage: 'Diese Datei existiert nicht oder wurde bereits gelöscht.',
@@ -189,7 +189,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/files');
   } catch (error: any) {
     logger.error('Error deleting file', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen der Datei',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

@@ -31,7 +31,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/payments/payments', {
+    res.render('pages/dashboard/payments/payments', {
       payments,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -45,7 +45,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching payments', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Zahlungen',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -68,7 +68,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       select: { id: true, status: true },
     });
 
-    res.render('dashboard/payments/createPayment', {
+    res.render('pages/dashboard/payments/createPayment', {
       users,
       orders,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -83,7 +83,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create payment form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Zahlungsformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -107,7 +107,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!payment) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Zahlung nicht gefunden',
         errormessage: 'Diese Zahlung existiert nicht.',
@@ -122,7 +122,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       select: { id: true },
     });
 
-    res.render('dashboard/payments/editPayment', {
+    res.render('pages/dashboard/payments/editPayment', {
       payment,
       users,
       orders,
@@ -138,7 +138,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading payment edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Zahlung',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -157,7 +157,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const payment = await prisma.payment.findUnique({ where: { id: paymentId ?? '' } });
 
     if (!payment) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Zahlung nicht gefunden',
         errormessage: 'Diese Zahlung existiert nicht oder wurde bereits gelöscht.',
@@ -170,7 +170,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/payments');
   } catch (error: any) {
     logger.error('Error deleting payment', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen der Zahlung',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

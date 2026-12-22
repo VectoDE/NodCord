@@ -15,13 +15,13 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 // 🛠️ Interne Seite zur Erstellung neuer Wartungsseiten
 router.get('/', (_req: Request, res: Response) => {
   try {
-    res.render('maintenance/maintenanceCreate', {
+    res.render('pages/maintenance/maintenanceCreate', {
       logoImage: '/assets/img/logo.png',
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
     });
   } catch (error: any) {
     logger.error('Error rendering /maintenance-create', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler',
       errormessage: 'Fehler beim Laden der Wartungserstellungsseite.',

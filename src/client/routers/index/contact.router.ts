@@ -68,7 +68,7 @@ router.get('/', (req: Request, res: Response) => {
       ? 'Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es später erneut.'
       : null;
 
-  res.render('index/contact', {
+  res.render('pages/index/contact', {
     successMessage,
     errorMessage,
     logoImage: '/assets/img/logo.png',

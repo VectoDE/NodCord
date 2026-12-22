@@ -31,7 +31,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/features/features', {
+    res.render('pages/dashboard/features/features', {
       features,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -45,7 +45,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching features', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Features konnten nicht geladen werden',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -65,7 +65,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { title: 'asc' },
     });
 
-    res.render('dashboard/features/createFeature', {
+    res.render('pages/dashboard/features/createFeature', {
       projects,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -79,7 +79,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create feature form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Formulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -104,7 +104,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!feature) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Feature nicht gefunden',
         errormessage: 'Dieses Feature existiert nicht.',
@@ -117,7 +117,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       orderBy: { title: 'asc' },
     });
 
-    res.render('dashboard/features/editFeature', {
+    res.render('pages/dashboard/features/editFeature', {
       feature,
       projects,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -132,7 +132,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading feature edit form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Features',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -155,7 +155,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     });
 
     if (!feature) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Feature nicht gefunden',
         errormessage: 'Dieses Feature existiert nicht oder wurde bereits gelöscht.',
@@ -169,7 +169,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/features');
   } catch (error: any) {
     logger.error('Error deleting feature', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Features',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

@@ -24,7 +24,7 @@ router.get('/:username', async (req: Request, res: Response) => {
     });
 
     if (!user)
-      return res.status(404).render('error', {
+      return res.status(404).render('pages/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'User Not Found',
         errormessage: 'The user you are looking for does not exist.',
@@ -36,7 +36,7 @@ router.get('/:username', async (req: Request, res: Response) => {
     const projects = currentTab === 'projects' ? (user.portfolioProjects ?? []) : [];
     const friends = currentTab === 'friends' ? user.followerRelations.map((f) => f.followed) : [];
 
-    res.render('userprofile/profile', {
+    res.render('pages/userprofile/profile', {
       user,
       currentUser,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -48,7 +48,7 @@ router.get('/:username', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching user profile', { error });
-    res.status(500).render('error', {
+    res.status(500).render('pages/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Internal Server Error',
       errormessage: 'An unexpected error occurred while fetching the user profile.',

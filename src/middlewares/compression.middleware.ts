@@ -133,103 +133,76 @@ export function compressionMiddleware(options?: CompressionOptions) {
 
   return safeAsync(async (req: Request, res: Response, next: NextFunction) => {
     const encoding = negotiateEncoding(req, opts);
-    if (!encoding) return next(); // client doesn’t support compression
+    if (!encoding) return next(); // client does not support compression
 
-    // Override res.write/res.end to inject compression stream dynamically
+    const originalWrite = res.write.bind(res);
+    const originalEnd = res.end.bind(res);
     let compressor: zlib.BrotliCompress | zlib.Gzip | zlib.Deflate | null = null;
-    const _write = res.write.bind(res);
-    const _end = res.end.bind(res);
+    let started = false;
 
-    const totalWritten = 0;
-    const start = performance.now();
-
-    function initCompressor(): void {
+    const startCompressor = (): void => {
       if (compressor) return;
 
       switch (encoding) {
         case 'br':
           compressor = zlib.createBrotliCompress({
-            params: {
-              [zlib.constants.BROTLI_PARAM_QUALITY]: opts.brotliLevel,
-            },
+            params: { [zlib.constants.BROTLI_PARAM_QUALITY]: opts.brotliLevel },
           });
-          res.setHeader('Content-Encoding', 'br');
           break;
         case 'gzip':
           compressor = zlib.createGzip({ level: opts.gzipLevel });
-          res.setHeader('Content-Encoding', 'gzip');
           break;
         case 'deflate':
           compressor = zlib.createDeflate();
-          res.setHeader('Content-Encoding', 'deflate');
           break;
       }
 
-      // Remove content-length (unknown after compression)
+      res.setHeader('Content-Encoding', encoding);
+      // The compressed length is unknown until the stream ends.
       res.removeHeader('Content-Length');
 
-      // Pipe compressor to original write/end
-      res.write = function (chunk: any, ...args: any[]): boolean {
-        if (!shouldCompress(res, opts)) return _write(chunk, ...args);
-        if (!compressor) initCompressor();
-        const c = compressor;
-        if (!c) return _write(chunk, ...args); // fallback (sollte nicht vorkommen)
-        return c.write(chunk);
-      };
-
-      res.end = function (chunk?: any, ...args: any[]): Response {
-        if (chunk && !shouldCompress(res, opts)) return _end(chunk, ...args);
-        if (!compressor) initCompressor();
-        const c = compressor;
-        if (!c) return _end(chunk, ...args); // fallback safety guard
-
-        if (chunk) c.end(chunk);
-        else c.end();
-
-        if (opts.verboseLog) {
-          const dur = performance.now() - start;
-          logger.debug('[COMPRESS]', {
-            encoding,
-            bytes: totalWritten,
-            ms: Math.round(dur),
-            path: req.originalUrl,
-          });
-        }
-
-        return res;
-      } as any;
-    }
-
-    res.write = function (chunk: any, ...args: any[]): boolean {
-      if (!shouldCompress(res, opts)) return _write(chunk, ...args);
-      if (!compressor) initCompressor();
-      return compressor!.write(chunk);
+      // Forward the compressed output to the real response. Without this
+      // wiring the client waits forever for a body (client startup bug, #38).
+      compressor.on('data', (chunk: Buffer) => originalWrite(chunk));
+      compressor.on('end', () => originalEnd());
+      compressor.on('error', (error: Error) => {
+        logger.warn('[COMPRESS] Stream failed', { error: error.name });
+        originalEnd();
+      });
     };
 
-    res.end = function (chunk?: any, ...args: any[]): Response {
-      if (chunk && !shouldCompress(res, opts)) return _end(chunk, ...args);
-      if (!compressor) initCompressor();
-      if (chunk) compressor!.end(chunk);
-      else compressor!.end();
+    const shouldCompressResponse = (): boolean => shouldCompress(res, opts);
 
-      if (opts.verboseLog) {
-        const dur = performance.now() - start;
-        logger.debug('[COMPRESS]', {
-          encoding,
-          bytes: totalWritten,
-          ms: Math.round(dur),
-          path: req.originalUrl,
-        });
+    res.write = function (chunk: unknown, ...args: unknown[]): boolean {
+      if (!started) {
+        if (!shouldCompressResponse()) {
+          return originalWrite(chunk, ...(args as []));
+        }
+        startCompressor();
+        started = true;
       }
+      return compressor!.write(chunk);
+    } as typeof res.write;
 
+    res.end = function (chunk?: unknown, ...args: unknown[]): Response {
+      if (!started) {
+        if (!shouldCompressResponse()) {
+          return originalEnd(chunk, ...(args as []));
+        }
+        startCompressor();
+        started = true;
+      }
+      compressor!.end(chunk);
+      if (opts.verboseLog) {
+        logger.debug('[COMPRESS]', { encoding, path: req.originalUrl });
+      }
       return res;
-    } as any;
+    } as typeof res.end;
 
     return next();
   });
 }
 
-// ============================================================
 // Default export
 // ============================================================
 

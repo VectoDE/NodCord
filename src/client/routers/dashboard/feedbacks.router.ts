@@ -28,7 +28,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/feedbacks/feedbacks', {
+    res.render('pages/dashboard/feedbacks/feedbacks', {
       feedbacks,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -42,7 +42,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching feedback list', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Feedbacks',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -67,7 +67,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { title: 'asc' },
     });
 
-    res.render('dashboard/feedbacks/createFeedback', {
+    res.render('pages/dashboard/feedbacks/createFeedback', {
       users,
       projects,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -82,7 +82,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create feedback form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Formulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -104,7 +104,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!feedback) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Feedback nicht gefunden',
         errormessage: 'Dieses Feedback existiert nicht.',
@@ -122,7 +122,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       orderBy: { title: 'asc' },
     });
 
-    res.render('dashboard/feedbacks/editFeedback', {
+    res.render('pages/dashboard/feedbacks/editFeedback', {
       feedback,
       users,
       projects,
@@ -138,7 +138,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading feedback edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Feedbacks',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -160,7 +160,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     });
 
     if (!feedback) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Feedback nicht gefunden',
         errormessage: 'Dieses Feedback existiert nicht oder wurde bereits gelöscht.',
@@ -174,7 +174,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/feedbacks');
   } catch (error: any) {
     logger.error('Error deleting feedback', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Feedbacks',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

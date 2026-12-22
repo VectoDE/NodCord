@@ -30,7 +30,7 @@ router.get('/', async (req: Request, res: Response) => {
     const monitor = await monitorService.getStatusSummary(req.app);
     const processes = await pm2Service.listProcesses();
 
-    res.render('dashboard/cloudnet/overviewCloudNet', {
+    res.render('pages/dashboard/cloudnet/overviewCloudNet', {
       cloudnetStatus,
       monitor,
       processes,
@@ -46,7 +46,7 @@ router.get('/', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading CloudNet overview', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'CloudNet Übersicht Fehler',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -64,7 +64,7 @@ router.get('/nodes', async (req: Request, res: Response) => {
     const cloudnetNodes = await monitorService.getCloudNetNodes();
     const monitor = await monitorService.getStatusSummary(req.app);
 
-    res.render('dashboard/cloudnet/nodes', {
+    res.render('pages/dashboard/cloudnet/nodes', {
       nodes: cloudnetNodes,
       monitor,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -79,7 +79,7 @@ router.get('/nodes', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading CloudNet nodes', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der CloudNet-Nodes',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -97,7 +97,7 @@ router.get('/services', async (req: Request, res: Response) => {
     const cloudnetServices = await monitorService.getCloudNetServices();
     const monitor = await monitorService.getStatusSummary(req.app);
 
-    res.render('dashboard/cloudnet/services', {
+    res.render('pages/dashboard/cloudnet/services', {
       services: cloudnetServices,
       monitor,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -112,7 +112,7 @@ router.get('/services', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading CloudNet services', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der CloudNet-Services',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -129,7 +129,7 @@ router.get('/services/:name', async (req: Request, res: Response) => {
   try {
     const { name: serviceName } = req.params as { name?: string };
     if (!serviceName) {
-      return res.status(400).render('index/error', {
+      return res.status(400).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Ungültige Anfrage',
         errormessage: 'Es wurde kein Service-Name angegeben.',
@@ -140,7 +140,7 @@ router.get('/services/:name', async (req: Request, res: Response) => {
     const serviceDetails = await monitorService.getCloudNetServiceByName(serviceName);
 
     if (!serviceDetails) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'CloudNet Service nicht gefunden',
         errormessage: `Kein CloudNet Service mit dem Namen "${serviceName}" gefunden.`,
@@ -148,7 +148,7 @@ router.get('/services/:name', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/cloudnet/serviceDetails', {
+    res.render('pages/dashboard/cloudnet/serviceDetails', {
       service: serviceDetails,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -162,7 +162,7 @@ router.get('/services/:name', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading CloudNet service details', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Service-Details',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

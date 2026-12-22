@@ -15,7 +15,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 // 🚀 Release-Wartung mit vollständigen Informationen
 router.get('/', (_req: Request, res: Response) => {
   try {
-    res.render('maintenance/maintenanceRelease', {
+    res.render('pages/maintenance/maintenanceRelease', {
       title: 'Release-Wartung',
       description: 'Wir führen Wartungsarbeiten für unser nächstes großes Release durch.',
       startDate: '25. August 2024',
@@ -30,7 +30,7 @@ router.get('/', (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering /maintenance-release', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler',
       errormessage: 'Ein Fehler ist beim Laden der Seite für die Release-Wartung aufgetreten.',

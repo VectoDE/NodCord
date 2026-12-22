@@ -13,7 +13,7 @@ router.get('/', async (req: Request, res: Response) => {
     const apiInfo = await infoService.getApiInfo();
     const monitor = await monitorService.getStatusSummary(req.app);
 
-    res.render('index/info', {
+    res.render('pages/index/info', {
       bot: botInfo,
       system: systemInfo,
       api: apiInfo,

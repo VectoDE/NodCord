@@ -30,7 +30,7 @@ router.get('/', async (_req: Request, res: Response) => {
       include: { tagRecords: true, metadataRecords: true, project: true },
     });
 
-    res.render('dashboard/blogs/blogs', {
+    res.render('pages/dashboard/blogs/blogs', {
       blogs,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -44,7 +44,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching blogs for dashboard', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Blog Übersicht Fehler',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -63,7 +63,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { createdDate: 'desc' },
     });
 
-    res.render('dashboard/blogs/createBlog', {
+    res.render('pages/dashboard/blogs/createBlog', {
       projects,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -77,7 +77,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create blog form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Blog-Erstellung',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -100,7 +100,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!blog) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Blog nicht gefunden',
         errormessage: 'Der angeforderte Blog existiert nicht.',
@@ -108,7 +108,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/blogs/editBlog', {
+    res.render('pages/dashboard/blogs/editBlog', {
       blog,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -122,7 +122,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering edit blog form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Blog Bearbeitungsfehler',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -141,7 +141,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const blog = await prisma.blog.findUnique({ where: { id: blogId ?? '' } });
 
     if (!blog) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Blog nicht gefunden',
         errormessage: 'Der zu löschende Blog existiert nicht.',
@@ -158,7 +158,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/blogs');
   } catch (error: any) {
     logger.error('Error deleting blog', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Blog Löschfehler',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
