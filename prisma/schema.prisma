@@ -1,8 +1,11 @@
 // Prisma Schema for NodCord
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  // CJS, damit Jest (CommonJS-Runtime) den Client laden kann; ESM-Apps
+  // importieren das Modul weiterhin problemlos.
+  moduleFormat = "cjs"
 }
 
 datasource db {
