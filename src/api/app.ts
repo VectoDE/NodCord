@@ -60,7 +60,6 @@ app.use(
     },
   }),
 );
-app.use(cookieParser());
 
 if (isProd) {
   app.use(helmet());
@@ -78,6 +77,10 @@ applyCorsAndRateLimits(app, {
 });
 app.use(securityHeaderMiddleware());
 app.use(compressionMiddleware({ minSize: 1024 }));
+// Cookies direkt vor der CSRF-Prüfung einlesen: jede Route, die Cookies sieht,
+// läuft danach durch csrfIssueToken/csrfVerify (CodeQL erkennt sonst die
+// Reihenfolge nicht, siehe Alert js/missing-token-validation).
+app.use(cookieParser());
 app.use(csrfIssueToken());
 app.use(
   csrfVerify({
