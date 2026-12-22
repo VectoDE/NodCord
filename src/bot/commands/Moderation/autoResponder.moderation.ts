@@ -4,11 +4,6 @@ import prisma from '@/services/prisma.service';
 
 import type { SlashCommandModule } from '@/bot/types';
 
-interface AutoResponseEntry {
-  trigger: string;
-  response: string;
-}
-
 async function ensureAutoresponder(guildId: string) {
   return prisma.autoresponder.upsert({
     where: { guildId },
@@ -26,7 +21,7 @@ async function syncAutoresponderSnapshot(guildId: string, autoresponderId: strin
 
   await prisma.autoresponder.update({
     where: { id: autoresponderId },
-    data: { autoresponses: entries as unknown as AutoResponseEntry[] },
+    data: { autoresponses: entries },
   });
 
   return entries;

@@ -30,7 +30,6 @@ router.get('/', async (_req: Request, res: Response) => {
         order: {
           select: {
             id: true,
-            total: true,
             status: true,
             customer: { select: { id: true, name: true, email: true } },
           },
@@ -70,7 +69,6 @@ router.get('/create', async (_req: Request, res: Response) => {
     const orders = await prisma.order.findMany({
       select: {
         id: true,
-        total: true,
         status: true,
         customer: { select: { name: true } },
       },
@@ -107,12 +105,11 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const returnId = (req.params as Record<string, string>)['id'];
     const returnItem = await prisma.return.findUnique({
-      where: { id: returnId },
+      where: { id: returnId ?? '' },
       include: {
         order: {
           select: {
             id: true,
-            total: true,
             status: true,
             customer: { select: { id: true, name: true } },
           },
@@ -130,7 +127,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     }
 
     const orders = await prisma.order.findMany({
-      select: { id: true, total: true, status: true },
+      select: { id: true, status: true },
     });
 
     res.render('dashboard/returns/editReturn', {
@@ -164,7 +161,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const returnId = (req.params as Record<string, string>)['id'];
-    const returnItem = await prisma.return.findUnique({ where: { id: returnId } });
+    const returnItem = await prisma.return.findUnique({ where: { id: returnId ?? '' } });
 
     if (!returnItem) {
       return res.status(404).render('index/error', {
@@ -175,7 +172,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.return.delete({ where: { id: returnId } });
+    await prisma.return.delete({ where: { id: returnId ?? '' } });
     logger.info(`Return #${returnItem.id} wurde gelöscht.`);
     res.redirect('/dashboard/returns');
   } catch (error: any) {

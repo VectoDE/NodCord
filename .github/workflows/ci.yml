@@ -59,7 +59,7 @@ jobs:
         run: npx --no-install prisma generate
 
       - name: Testdatenbank vorbereiten (#108)
-        run: npx --no-install prisma db push --skip-generate
+        run: npx --no-install prisma db push
 
       - name: Typecheck
         run: npm run typecheck
