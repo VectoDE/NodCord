@@ -25,7 +25,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 router.get('/', async (_req: Request, res: Response) => {
   try {
     const payments = await prisma.payment.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdDate: 'desc' },
       include: {
         user: { select: { id: true, username: true, email: true } },
       },

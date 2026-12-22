@@ -25,7 +25,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 router.get('/', async (_req: Request, res: Response) => {
   try {
     const categories = await prisma.category.findMany({
-      where: { isArchived: false },
+      where: { isActive: true },
       orderBy: { createdAt: 'desc' },
       include: { tenant: true },
     });
@@ -149,10 +149,10 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
 
     await prisma.category.update({
       where: { id: categoryId ?? '' },
-      data: { isArchived: true, deletedAt: new Date() },
+      data: { isActive: false },
     });
 
-    logger.info(`Kategorie '${category.title}' wurde archiviert.`);
+    logger.info(`Kategorie '${category.name}' wurde archiviert.`);
     res.redirect('/dashboard/categories');
   } catch (error: any) {
     logger.error('Error deleting category', { error });

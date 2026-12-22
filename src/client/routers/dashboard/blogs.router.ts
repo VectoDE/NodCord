@@ -60,7 +60,7 @@ router.get('/', async (_req: Request, res: Response) => {
 router.get('/create', async (_req: Request, res: Response) => {
   try {
     const projects = await prisma.project.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdDate: 'desc' },
     });
 
     res.render('dashboard/blogs/createBlog', {

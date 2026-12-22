@@ -25,7 +25,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 router.get('/', async (_req: Request, res: Response) => {
   try {
     const companies = await prisma.company.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdDate: 'desc' },
     });
 
     res.render('dashboard/companies/companies', {
