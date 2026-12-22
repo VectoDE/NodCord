@@ -314,6 +314,17 @@ describe('Security-Reste #107/#108', () => {
         { memberRecords: { some: { userId: 'u1', leftAt: null } } },
       ],
     });
+    expect(buildScopeWhere(crudPolicies.organization, user, false, 'list')).toEqual({
+      tenantId: null,
+      memberRecords: { some: { userId: 'u1', leftAt: null } },
+    });
+    expect(buildScopeWhere(crudPolicies.chat, user, false, 'get')).toEqual({
+      tenantId: null,
+      OR: [
+        { createdById: 'u1' },
+        { participantRecords: { some: { userId: 'u1', leftAt: null } } },
+      ],
+    });
     // Schreib-Scope ohne OR: nur Besitzer.
     expect(buildScopeWhere(crudPolicies.group, user, false, 'update')).toEqual({
       tenantId: null,
