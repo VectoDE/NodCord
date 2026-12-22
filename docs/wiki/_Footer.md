@@ -1,0 +1,1 @@
+NodCord is MIT licensed. [Repository](https://github.com/VectoDE/NodCord) · [Issues](https://github.com/VectoDE/NodCord/issues) · [Discussions](https://github.com/VectoDE/NodCord/discussions) · [Security policy](https://github.com/VectoDE/NodCord/blob/main/SECURITY.md)

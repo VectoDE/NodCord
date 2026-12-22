@@ -180,5 +180,3 @@ Security-relevant information can be found in [SECURITY.md](./SECURITY.md). Repo
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
-
-![NodCord Logo](./public/nodcord_full_logo.png)

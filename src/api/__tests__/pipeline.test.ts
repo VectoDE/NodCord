@@ -18,18 +18,21 @@ const NAMESPACE = 'test-pipeline';
 describe('applyCorsAndRateLimits (#91)', () => {
   let server: Server;
 
-  beforeAll((done) => {
+  beforeAll(async () => {
     const app = express();
     applyCorsAndRateLimits(app, { corsOrigins: [ORIGIN], rateLimiterNamespace: NAMESPACE });
     app.get('/ping', (_req, res) => {
       res.json({ ok: true });
     });
-    server = app.listen(0, '127.0.0.1', () => done());
+    server = app.listen(0, '127.0.0.1');
+    await new Promise<void>((resolve) => server.once('listening', resolve));
   });
 
-  afterAll((done) => {
+  afterAll(async () => {
     stopRateLimiterSweeper(NAMESPACE);
-    server.close(() => done());
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
   });
 
 
@@ -53,11 +56,13 @@ describe('applyCorsAndRateLimits (#91)', () => {
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     let throttled: request.Response | undefined;
     // Burst des Token-Buckets ist 30; spätestens danach kommt 429.
+    const beforeThrottle: number[] = [];
     for (let i = 0; i < 40 && !throttled; i++) {
       const res = await request(base).get('/ping').set('Origin', ORIGIN);
       if (res.status === 429) throttled = res;
-      else expect(res.status).toBe(200);
+      else beforeThrottle.push(res.status);
     }
+    expect(beforeThrottle.every((status) => status === 200)).toBe(true);
     expect(throttled).toBeDefined();
     expect(throttled?.headers['access-control-allow-origin']).toBe(ORIGIN);
   });

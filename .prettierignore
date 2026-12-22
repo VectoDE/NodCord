@@ -1,3 +1,4 @@
+# Generiert / nicht von Prettier formatiert (siehe #127, keine Massenformatierung)
 package-lock.json
 dist/
 coverage/

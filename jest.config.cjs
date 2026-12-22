@@ -12,6 +12,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const sharedModuleNameMapper = {
+  // ESM-Style-Imports mit .js-Endung auf die TypeScript-Quelle abbilden.
+  '^(\\.{1,2}/.*)\\.js$': '$1',
   '^@/(.*)$': '<rootDir>/src/$1',
   '@configs/(.*)$': '<rootDir>/src/configs/$1',
   '@middlewares/(.*)$': '<rootDir>/src/middlewares/$1',

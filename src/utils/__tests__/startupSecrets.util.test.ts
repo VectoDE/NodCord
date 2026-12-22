@@ -33,11 +33,15 @@ describe('validateStartupSecrets', () => {
   });
 
   it('never includes secret values in the error', () => {
-    try {
+    const run = () =>
       validateStartupSecrets({ ...full, CSRF_SECRET: 'tiny-value', NODE_ENV: 'production' });
-      throw new Error('should have thrown');
+    expect(run).toThrow();
+    let message = '';
+    try {
+      run();
     } catch (error) {
-      expect(String(error)).not.toContain('tiny-value');
+      message = String(error);
     }
+    expect(message).not.toContain('tiny-value');
   });
 });

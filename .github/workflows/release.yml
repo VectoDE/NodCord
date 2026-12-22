@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tests, Build, Paket und GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    services:
+      # Echte Datenbank fuer den Integrationstest (#108), wie in der CI.
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: ci
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci
+      DATABASE_URL_TEST: mysql://ci:ci@127.0.0.1:3306/ci
+      NODE_ENV: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node einrichten
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: Version gegen Tag prüfen
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} passt nicht zu package.json (${version})."
+            exit 1
+          fi
+
+      - name: Abhängigkeiten installieren (ohne Install-Skripte)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Prisma-Client erzeugen
+        run: npx --no-install prisma generate
+
+      - name: Testdatenbank vorbereiten
+        run: npx --no-install prisma db push --skip-generate
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test -- --ci --maxWorkers=2
+
+      - name: Build
+        run: npm run build
+
+      - name: npm-Paket erzeugen
+        id: pack
+        run: |
+          mkdir -p artifacts
+          npm pack --pack-destination artifacts
+          echo "tarball=$(ls artifacts/*.tgz)" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "${{ steps.pack.outputs.tarball }}" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag
