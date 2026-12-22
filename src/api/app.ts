@@ -22,6 +22,10 @@ import { safeAsync } from '@/utils/async.util';
 import { Once } from '@/utils/sync.util';
 import { standardResponse } from '@/utils/response.util';
 import crudRoutes from '@/api/routers/index';
+import authenticationRouter from '@/api/routers/authentication.router';
+import betaRouter from '@/api/routers/beta.router';
+import controllingRouter from '@/api/routers/controlling.router';
+import profileRouter from '@/api/routers/profile.router';
 import { applyCorsAndRateLimits } from '@/api/pipeline';
 
 import '@/configs/passport.config';
@@ -151,9 +155,18 @@ crudRoutes.forEach(({ path, router }) => {
   app.use(path, routerLimiter, requireAuth(), ...guards, router);
 });
 
+// Feature-Router ohne CRUD-Factory (#88): Jeder Router bringt seine eigenen
+// Limiter mit (routerLimiter bzw. authLimiter), die vor requireAuth() laufen.
+// Die Pfade entsprechen den Routen in den Routern (/session, /discord, ...;
+// /keys, /system; /summary, /liveness, ...; /).
+app.use('/api/v1/auth', authenticationRouter);
+app.use('/api/v1/beta', betaRouter);
+app.use('/api/v1/controlling', controllingRouter);
+app.use('/api/v1/profile', profileRouter);
+
 // Monitoring-Routen (/system/*) registriert startMonitor() erst beim Start.
 // Der Router hängt deshalb schon hier vor dem 404-Handler (#89).
-const monitorRouter = express.Router();
+export const monitorRouter = express.Router();
 app.use(monitorRouter);
 
 app.use((_req, res) => standardResponse(res, 404, { error: 'Not Found' }, 'Not Found'));
