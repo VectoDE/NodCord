@@ -101,7 +101,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const versionId = (req.params as Record<string, string>)['id'];
     const version = await prisma.version.findUnique({
-      where: { id: versionId },
+      where: { id: versionId ?? '' },
       include: {
         versionTag: true,
         featureRecords: true,
@@ -156,7 +156,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const versionId = (req.params as Record<string, string>)['id'];
-    const version = await prisma.version.findUnique({ where: { id: versionId } });
+    const version = await prisma.version.findUnique({ where: { id: versionId ?? '' } });
 
     if (!version) {
       return res.status(404).render('index/error', {
@@ -167,7 +167,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.version.delete({ where: { id: versionId } });
+    await prisma.version.delete({ where: { id: versionId ?? '' } });
     logger.info(`Version "${version.title}" wurde gelöscht.`);
     res.redirect('/dashboard/versions');
   } catch (error: any) {

@@ -60,7 +60,7 @@ router.get('/', async (_req: Request, res: Response) => {
 router.get('/create', async (_req: Request, res: Response) => {
   try {
     const projects = await prisma.project.findMany({
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdDate: 'desc' },
     });
 
     res.render('dashboard/blogs/createBlog', {
@@ -95,7 +95,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const blogId = (req.params as Record<string, string>)['id'];
 
     const blog = await prisma.blog.findUnique({
-      where: { id: blogId },
+      where: { id: blogId ?? '' },
       include: { tagRecords: true, metadataRecords: true, project: true },
     });
 
@@ -138,7 +138,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const blogId = (req.params as Record<string, string>)['id'];
-    const blog = await prisma.blog.findUnique({ where: { id: blogId } });
+    const blog = await prisma.blog.findUnique({ where: { id: blogId ?? '' } });
 
     if (!blog) {
       return res.status(404).render('index/error', {
@@ -150,7 +150,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     }
 
     await prisma.blog.update({
-      where: { id: blogId },
+      where: { id: blogId ?? '' },
       data: { isArchived: true, deletedAt: new Date() },
     });
 

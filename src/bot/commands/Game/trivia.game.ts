@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: Quizfragen aus Kategorien (z. B. Allgemeinwissen, Technik, Anime)
+// Planned command, not implemented yet: Trivia quiz.
 export {};

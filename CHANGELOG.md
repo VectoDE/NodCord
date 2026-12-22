@@ -35,8 +35,17 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
-- Release-Automatisierung: Release-Workflow bei Tags `vX.Y.Z`, generierte
-  Release Notes, PR-Template, dieses Changelog (#124).
+- Release-Automatisierung: Release-Workflow bei Tags `vX.Y.Z`
+  (Version-Prüfung gegen `package.json`, Typecheck/Tests/Build, npm-Paket als
+  Release-Artefakt), generierte Release Notes, PR-Template, Releases-Doku,
+  dieses Changelog (#124).
+
+### Changed
+
+- Prisma ORM 6 auf 7 migriert: `@prisma/client`/`prisma` 7.10.1,
+  MariaDB-Driver-Adapter für MySQL, `prisma.config.ts` statt
+  Datasource-URL im Schema, Generator `prisma-client` mit Ausgabe nach
+  `src/generated/prisma` (#57). Node-Mindestversion steigt auf 20.19.0.
 
 ## [0.4.7] - Basislinie
 

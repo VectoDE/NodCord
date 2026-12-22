@@ -5,20 +5,30 @@
  * (Scope fuer Nutzer ohne Tenant) gegen die echte Datenbank
  * funktionieren. Wird uebersprungen, solange DATABASE_URL_TEST nicht
  * gesetzt ist; CI-Anleitung steht in docs/reference/api-access-control.md.
+ *
+ * Der Prisma-Client wird erst in beforeAll geladen: das generierte
+ * Prisma-7-Client-Modul ist ESM und laesst sich von der CJS-Jest-Runtime
+ * nicht schon beim Einsammeln des (uebersprungenen) Tests laden.
  */
-import { PrismaClient } from '@prisma/client';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { parseDatabaseUrl } from '../../../../prisma/database-url';
+import type { PrismaClient } from '../../../generated/prisma/client';
 
 const testUrl = process.env['DATABASE_URL_TEST'];
 const describeDb = testUrl ? describe : describe.skip;
 
 describeDb('CRUD Scope gegen echte Datenbank (#108)', () => {
-  const prisma = new PrismaClient(
-    testUrl ? { datasources: { db: { url: testUrl } } } : undefined,
-  );
+  let prisma: PrismaClient;
   const suffix = `it-${Date.now()}`;
   let tagId = '';
 
   beforeAll(async () => {
+    if (!testUrl) throw new Error('DATABASE_URL_TEST is required for this suite');
+    const { PrismaClient: PrismaClientImpl } = await import('../../../generated/prisma/client');
+    prisma = new PrismaClientImpl({
+      adapter: new PrismaMariaDb(parseDatabaseUrl(testUrl)),
+    });
+
     const tag = await prisma.tag.create({
       data: {
         name: suffix,

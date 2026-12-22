@@ -118,7 +118,7 @@ router.get('/keys/update/:id', async (req: Request, res: Response) => {
   try {
     const keyId = (req.params as Record<string, string>)['id'];
     const betaKey = await prisma.betaKey.findUnique({
-      where: { id: keyId },
+      where: { id: keyId ?? '' },
       include: { user: true },
     });
 

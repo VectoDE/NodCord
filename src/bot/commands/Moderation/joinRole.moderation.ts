@@ -65,6 +65,7 @@ const joinRoleCommand: SlashCommandModule = {
         roleId: role.id,
         roleName: role.name,
         isActive: true,
+        metadata: {},
       },
     });
 

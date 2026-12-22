@@ -25,6 +25,14 @@ const common = {
   message: { error: 'Too Many Requests' },
 } as const;
 
+/**
+ * Store der Zaehler (#91): express-rate-limit nutzt standardmaessig einen
+ * MemoryStore je Prozess. Die API laeuft als eine PM2-Instanz
+ * (scripts/start.sh), damit ist das Limit je Client konsistent. Bei mehreren
+ * Instanzen muessen die Limiter einen gemeinsamen Store (z. B. Redis) teilen,
+ * sonst gilt das Limit je Instanz. Details: docs/reference/rate-limiting.md.
+ */
+
 /** Globales Limit: 300 Anfragen pro Minute und IP. */
 export const globalApiLimiter = rateLimit({
   ...common,

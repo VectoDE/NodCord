@@ -1,3 +1,4 @@
+# Generiert / nicht von Prettier formatiert (siehe #127, keine Massenformatierung)
 package-lock.json
 dist/
 coverage/
@@ -5,3 +6,5 @@ reports/
 uploads/
 prisma/migrations/
 **/*.ejs
+public/assets/vendor/
+public/assets/css/tailwind.css

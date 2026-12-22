@@ -12,6 +12,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const sharedModuleNameMapper = {
+  // ESM-Style-Imports mit .js-Endung auf die TypeScript-Quelle abbilden.
+  '^(\\.{1,2}/.*)\\.js$': '$1',
   '^@/(.*)$': '<rootDir>/src/$1',
   '@configs/(.*)$': '<rootDir>/src/configs/$1',
   '@middlewares/(.*)$': '<rootDir>/src/middlewares/$1',
@@ -72,6 +74,7 @@ module.exports = {
     '!src/**/*.d.ts',
     '!src/**/index.ts',
     '!src/**/__tests__/**',
+    '!src/generated/**',
   ],
   coverageDirectory: '<rootDir>/coverage',
   coverageReporters: ['text', 'text-summary', 'lcov', 'cobertura'],
@@ -90,6 +93,11 @@ module.exports = {
       displayName: 'core',
       testEnvironment: 'node',
       roots: ['<rootDir>/src'],
+    }),
+    createProject({
+      displayName: 'views',
+      testEnvironment: 'node',
+      roots: ['<rootDir>/src/client/views'],
     }),
   ].filter(Boolean),
 };

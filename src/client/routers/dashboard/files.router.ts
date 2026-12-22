@@ -34,11 +34,8 @@ const upload = multerService.init(uploadDir, ['application/pdf', 'image/png', 'i
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
-    const files = await prisma.fileUpload.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: {
-        uploader: { select: { id: true, username: true, email: true } },
-      },
+    const files = await prisma.file.findMany({
+      orderBy: { uploadedAt: 'desc' },
     });
 
     res.render('dashboard/files/files', {
@@ -103,16 +100,12 @@ router.post('/create', upload.single('file'), async (req: Request, res: Response
       throw new Error('Keine Datei hochgeladen.');
     }
 
-    const uploader = req.user;
-
-    await prisma.fileUpload.create({
+    await prisma.file.create({
       data: {
         filename: file.filename,
-        originalName: file.originalname,
         mimetype: file.mimetype,
         size: file.size,
         path: `/uploads/files/${file.filename}`,
-        uploaderId: uploader?.id ?? null,
       },
     });
 
@@ -136,11 +129,8 @@ router.post('/create', upload.single('file'), async (req: Request, res: Response
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
     const fileId = (req.params as Record<string, string>)['id'];
-    const file = await prisma.fileUpload.findUnique({
-      where: { id: fileId },
-      include: {
-        uploader: { select: { username: true, email: true } },
-      },
+    const file = await prisma.file.findUnique({
+      where: { id: fileId ?? '' },
     });
 
     if (!file) {
@@ -182,7 +172,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
     const fileId = (req.params as Record<string, string>)['id'];
-    const file = await prisma.fileUpload.findUnique({ where: { id: fileId } });
+    const file = await prisma.file.findUnique({ where: { id: fileId ?? '' } });
 
     if (!file) {
       return res.status(404).render('index/error', {
@@ -193,7 +183,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.fileUpload.delete({ where: { id: fileId } });
+    await prisma.file.delete({ where: { id: fileId ?? '' } });
 
     logger.info(`Datei ${file.filename} wurde gelöscht.`);
     res.redirect('/dashboard/files');

@@ -97,7 +97,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const featureId = (req.params as Record<string, string>)['id'];
 
     const feature = await prisma.feature.findUnique({
-      where: { id: featureId },
+      where: { id: featureId ?? '' },
       include: {
         project: { select: { id: true, title: true } },
       },
@@ -150,7 +150,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const featureId = (req.params as Record<string, string>)['id'];
 
     const feature = await prisma.feature.findUnique({
-      where: { id: featureId },
+      where: { id: featureId ?? '' },
       include: { project: { select: { title: true } } },
     });
 
@@ -163,7 +163,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
       });
     }
 
-    await prisma.feature.delete({ where: { id: featureId } });
+    await prisma.feature.delete({ where: { id: featureId ?? '' } });
     logger.info(`Feature "${feature.title}" wurde gelöscht`);
 
     res.redirect('/dashboard/features');

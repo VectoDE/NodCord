@@ -87,7 +87,7 @@ const antiLinkCommand: SlashCommandModule = {
         await prisma.antilink.upsert({
           where: { guild: guildId },
           update: { perms: permission, isEnabled: true },
-          create: { guild: guildId, perms: permission, isEnabled: true },
+          create: { guild: guildId, perms: permission, isEnabled: true, metadata: {} },
         });
 
         const embed = new EmbedBuilder()
