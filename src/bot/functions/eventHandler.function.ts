@@ -26,8 +26,10 @@ export default function registerEventHandler(client: NodCordClient): void {
     for (const file of eventFiles) {
       const absolutePath = path.join(basePath, file);
       const event = await loadEventModule(absolutePath);
-      if (!event) {
-        logger.warn('[BOT] Skipping event without default export', { file });
+      if (!event || !event.name || typeof event.execute !== 'function') {
+        // Empty placeholder files (planned events) export nothing useful. They
+        // must not be registered, otherwise the client listens on "undefined".
+        logger.debug('[BOT] Skipping event without name or execute function', { file });
         continue;
       }
 

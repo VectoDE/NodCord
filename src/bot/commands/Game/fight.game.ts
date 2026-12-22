@@ -1,2 +1,2 @@
-// Geplantes Spiel, noch nicht umgesetzt: Mini-Battlesystem (mit Animation oder Textkampf)
+// Planned command, not implemented yet: Fight between two users.
 export {};
