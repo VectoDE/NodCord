@@ -96,7 +96,8 @@ export default [
     languageOptions: {
       parser,
       parserOptions: {
-        project: './tsconfig.json',
+        // Tests liegen nur im Jest-Projekt, daher beide Projekte anbieten (#127).
+        project: ['./tsconfig.json', './tsconfig.jest.json'],
         tsconfigRootDir,
         sourceType: 'module',
       },

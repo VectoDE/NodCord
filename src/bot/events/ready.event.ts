@@ -2,6 +2,7 @@ import { ActivityType, Events, type Client } from 'discord.js';
 
 import logger from '@/services/logger.service';
 import { getTranslationConfig } from '@/services/translation.service';
+import { startConsentRetentionJob } from '@/services/translationConsent.service';
 
 import type { BotEventModule, NodCordClient } from '@/bot/types';
 
@@ -36,6 +37,8 @@ const readyEvent: BotEventModule<'clientReady'> = {
     const username = activeClient.user?.username ?? 'Unknown Bot';
     logger.info(`[BOT] Logged in as ${username}`);
     logTranslationStatus();
+    // Auch bei abgeschaltetem /translate: alte widerrufene Einträge müssen weg.
+    startConsentRetentionJob();
 
     if (!activeClient.user) return;
 

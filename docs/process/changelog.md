@@ -1,5 +1,9 @@
 # CHANGELOG
 
+> Historischer Stand. Das aktuelle Changelog steht in
+> [CHANGELOG.md](../../CHANGELOG.md) (Keep a Changelog) und wird mit jedem
+> Release gepflegt.
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).

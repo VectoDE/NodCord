@@ -3996,14 +3996,18 @@ model AiChatMessage {
 }
 
 /// Einwilligung eines Discord-Nutzers in /translate (Art. 6 Abs. 1 lit. a DSGVO).
-/// Wird bei Widerruf (/translate-consent revoke) gelöscht.
+/// Widerruf (/translate-consent revoke) setzt revokedAt (Nachweis nach Art. 7 Abs. 1 DSGVO);
+/// gelöscht wird nach TRANSLATION_CONSENT_RETENTION_DAYS. Schema per `prisma db push`.
 model TranslationConsent {
-  id            String   @id @default(cuid())
-  discordUserId String   @unique
+  id            String    @id @default(cuid())
+  discordUserId String    @unique
   /// Version des Hinweistexts, dem zugestimmt wurde (TRANSLATION_CONSENT_VERSION).
   version       Int
-  consentedAt   DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  consentedAt   DateTime  @default(now())
+  /// Zeitpunkt des Widerrufs; null = Einwilligung aktiv.
+  revokedAt     DateTime?
+  updatedAt     DateTime  @updatedAt
 
+  @@index([revokedAt], map: "idx_translation_consent_revoked")
   @@map("translation_consent")
 }
