@@ -42,4 +42,4 @@ NodCord/
     └── server.ts           # Entry point: starts API, bot, and client
 ```
 
-> **Note:** Current work focuses on consolidating the TypeScript code and completing the move from MongoDB/Mongoose to Prisma + MySQL. The Mongoose models are no longer part of `src/`; the `mongoose` package is still listed in `package.json`. Coordinate changes in the `src/` area closely with the maintainer team.
+> **Note:** Current work focuses on consolidating the TypeScript code and completing the move from MongoDB/Mongoose to Prisma + MySQL. The Mongoose models are no longer part of `src/`, and the unused `mongoose`, `mongodb` and `connect-mongo` packages have been removed from `package.json`. Coordinate changes in the `src/` area closely with the maintainer team.
