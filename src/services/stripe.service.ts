@@ -237,7 +237,7 @@ async function upsertPaymentFromSession(session: Stripe.Checkout.Session): Promi
 
   const invoiceId = extractStripeId(session.invoice as unknown);
 
-  const payload: Prisma.JsonValue = {
+  const payload: Prisma.InputJsonValue = {
     stripeSessionId: session.id,
     mode: session.mode,
     customerId,
@@ -299,7 +299,7 @@ async function persistInvoicePayment(
   const processedAt = status === PaymentStatus.COMPLETED ? new Date() : undefined;
   const subscriptionId = extractStripeId(invoice.subscription);
 
-  const payload: Prisma.JsonValue = {
+  const payload: Prisma.InputJsonValue = {
     stripeInvoiceId: invoice.id,
     subscriptionId,
     metadata,
