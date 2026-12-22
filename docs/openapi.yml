@@ -78,12 +78,15 @@ paths:
     get:
       tags: [system]
       summary: 'Runtime metrics snapshot'
-      security: [{ bearerAuth: [] }, { cookieAuth: [] }]
+      description: 'Admin only. Accepts an Authorization bearer token only; cookie sessions are rejected.'
+      security: [{ bearerAuth: [] }]
       responses:
         '200':
           $ref: '#/components/responses/Item200'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/RateLimited'
         '500':
@@ -215,6 +218,8 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '500':
           $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/ai/sessions:
     get:
       tags: [ai]
@@ -287,8 +292,6 @@ paths:
             schema:
               $ref: '#/components/schemas/CrudWriteRequest'
       responses:
-        '201':
-          $ref: '#/components/responses/Created201'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
