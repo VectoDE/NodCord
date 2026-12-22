@@ -102,4 +102,15 @@ describe('API-Pipeline gegen die echte app.ts (#89, #110)', () => {
     expect(session.status).toBe(200);
     expect(session.body.data.authenticated).toBe(false);
   });
+
+  it('liefert OpenAPI-Spec und Swagger-UI aus (#39)', async () => {
+    const spec = await request(app).get('/api/v1/openapi.yaml');
+    expect(spec.status).toBe(200);
+    expect(spec.headers['content-type']).toContain('yaml');
+    expect(spec.text).toContain('openapi:');
+
+    const ui = await request(app).get('/api/v1/docs/');
+    expect(ui.status).toBe(200);
+    expect(ui.headers['content-type']).toContain('text/html');
+  });
 });
