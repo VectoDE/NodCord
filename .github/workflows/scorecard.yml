@@ -28,7 +28,6 @@ jobs:
     # Scorecard only supports the default branch.
     if: ${{ github.event.repository.default_branch == github.ref_name }}
     permissions:
-      security-events: write # Upload the SARIF report to code scanning.
       id-token: write # Sign results published to api.scorecard.dev.
       contents: read # actions/checkout.
       actions: read # Scorecard reads workflow runs (e.g. CI-Tests check).
@@ -55,9 +54,3 @@ jobs:
           name: SARIF file
           path: results.sarif
           retention-days: 5
-
-      - name: Upload to code scanning
-        if: ${{ always() }}
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          sarif_file: results.sarif
