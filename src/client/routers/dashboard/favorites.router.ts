@@ -28,7 +28,6 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
       include: {
         user: { select: { id: true, username: true, email: true } },
-        project: { select: { id: true, title: true } },
       },
     });
 
@@ -107,7 +106,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       where: { id: favoriteId ?? '' },
       include: {
         user: { select: { id: true, username: true } },
-        project: { select: { id: true, title: true } },
       },
     });
 
@@ -165,7 +163,6 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
 
     const favorite = await prisma.favorite.findUnique({
       where: { id: favoriteId ?? '' },
-      include: { project: { select: { title: true } } },
     });
 
     if (!favorite) {
@@ -178,7 +175,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     }
 
     await prisma.favorite.delete({ where: { id: favoriteId ?? '' } });
-    logger.info(`Favorit für Projekt "${favorite.project?.title}" wurde gelöscht`);
+    logger.info(`Favorit ${favorite.id} (${favorite.type}) wurde gelöscht`);
 
     res.redirect('/dashboard/favorites');
   } catch (error: any) {

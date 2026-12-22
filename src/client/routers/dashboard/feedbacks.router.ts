@@ -27,7 +27,6 @@ router.get('/', async (_req: Request, res: Response) => {
     const feedbacks = await prisma.feedback.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        user: { select: { id: true, username: true, email: true } },
         project: { select: { id: true, title: true } },
       },
     });
@@ -106,7 +105,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const feedback = await prisma.feedback.findUnique({
       where: { id: feedbackId ?? '' },
       include: {
-        user: { select: { id: true, username: true } },
         project: { select: { id: true, title: true } },
       },
     });
@@ -165,7 +163,6 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
 
     const feedback = await prisma.feedback.findUnique({
       where: { id: feedbackId ?? '' },
-      include: { project: { select: { title: true } } },
     });
 
     if (!feedback) {

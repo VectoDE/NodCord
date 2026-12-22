@@ -28,7 +28,6 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
       include: {
         assignedTo: { select: { id: true, username: true, email: true } },
-        project: { select: { id: true, title: true } },
       },
     });
 
@@ -106,7 +105,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       where: { id: taskId ?? '' },
       include: {
         assignedTo: { select: { id: true, username: true } },
-        project: { select: { id: true, title: true } },
       },
     });
 

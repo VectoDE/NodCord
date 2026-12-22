@@ -27,7 +27,6 @@ router.get('/', async (_req: Request, res: Response) => {
     const tickets = await prisma.ticket.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        user: { select: { id: true, username: true, email: true } },
         assignedTo: { select: { id: true, username: true } },
         project: { select: { id: true, title: true } },
       },
@@ -106,7 +105,6 @@ router.get('/answer/:id', async (req: Request, res: Response) => {
     const ticket = await prisma.ticket.findUnique({
       where: { id: ticketId ?? '' },
       include: {
-        user: { select: { id: true, username: true, email: true } },
         assignedTo: { select: { id: true, username: true } },
         project: { select: { id: true, title: true } },
       },
@@ -154,7 +152,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const ticket = await prisma.ticket.findUnique({
       where: { id: ticketId ?? '' },
       include: {
-        user: { select: { id: true, username: true } },
         assignedTo: { select: { id: true, username: true } },
         project: { select: { id: true, title: true } },
       },

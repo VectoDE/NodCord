@@ -27,7 +27,6 @@ router.get('/', async (_req: Request, res: Response) => {
     const tags = await prisma.tag.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        projects: { select: { id: true, title: true } },
         blogs: { select: { id: true, title: true } },
       },
     });
@@ -93,7 +92,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const tag = await prisma.tag.findUnique({
       where: { id: tagId ?? '' },
       include: {
-        projects: { select: { id: true, title: true } },
         blogs: { select: { id: true, title: true } },
       },
     });

@@ -28,7 +28,6 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
       include: {
         user: { select: { id: true, username: true, email: true } },
-        order: { select: { id: true, total: true, status: true } },
       },
     });
 
@@ -66,7 +65,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
 
     const orders = await prisma.order.findMany({
-      select: { id: true, total: true, status: true },
+      select: { id: true, status: true },
     });
 
     res.render('dashboard/payments/createPayment', {
@@ -104,7 +103,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       where: { id: paymentId ?? '' },
       include: {
         user: { select: { id: true, username: true, email: true } },
-        order: { select: { id: true, total: true, status: true } },
       },
     });
 
@@ -121,7 +119,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       select: { id: true, username: true },
     });
     const orders = await prisma.order.findMany({
-      select: { id: true, total: true },
+      select: { id: true },
     });
 
     res.render('dashboard/payments/editPayment', {

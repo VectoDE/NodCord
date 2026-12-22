@@ -30,7 +30,6 @@ router.get('/', async (_req: Request, res: Response) => {
         order: {
           select: {
             id: true,
-            total: true,
             status: true,
             customer: { select: { id: true, name: true, email: true } },
           },
@@ -70,7 +69,6 @@ router.get('/create', async (_req: Request, res: Response) => {
     const orders = await prisma.order.findMany({
       select: {
         id: true,
-        total: true,
         status: true,
         customer: { select: { name: true } },
       },
@@ -112,7 +110,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
         order: {
           select: {
             id: true,
-            total: true,
             status: true,
             customer: { select: { id: true, name: true } },
           },
@@ -130,7 +127,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     }
 
     const orders = await prisma.order.findMany({
-      select: { id: true, total: true, status: true },
+      select: { id: true, status: true },
     });
 
     res.render('dashboard/returns/editReturn', {

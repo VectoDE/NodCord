@@ -27,9 +27,6 @@ router.get('/', async (_req: Request, res: Response) => {
     const teams = await prisma.team.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        members: {
-          select: { id: true, username: true, email: true },
-        },
         projects: {
           select: { id: true, title: true },
         },
@@ -109,7 +106,6 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const team = await prisma.team.findUnique({
       where: { id: teamId ?? '' },
       include: {
-        members: { select: { id: true, username: true } },
         projects: { select: { id: true, title: true } },
       },
     });
