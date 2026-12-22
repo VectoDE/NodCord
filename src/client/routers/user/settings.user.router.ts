@@ -16,7 +16,7 @@ router.get('/:username/settings', async (req: Request, res: Response) => {
     const user = await prisma.user.findUnique({ where: { username: username ?? '' } });
     if (!user) return res.status(404).send('User not found');
 
-    res.render('userprofile/settings', {
+    res.render('pages/userprofile/settings', {
       user,
       logoImage: '/assets/img/logo.png',
       isAuthenticated,

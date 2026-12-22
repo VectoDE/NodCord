@@ -31,7 +31,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/tasks/tasks', {
+    res.render('pages/dashboard/tasks/tasks', {
       tasks,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -45,7 +45,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching tasks', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Aufgaben',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -70,7 +70,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { username: 'asc' },
     });
 
-    res.render('dashboard/tasks/createTask', {
+    res.render('pages/dashboard/tasks/createTask', {
       projects,
       users,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -85,7 +85,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create task form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Aufgabenformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -109,7 +109,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!task) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Aufgabe nicht gefunden',
         errormessage: 'Diese Aufgabe existiert nicht.',
@@ -125,7 +125,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       select: { id: true, username: true },
     });
 
-    res.render('dashboard/tasks/editTask', {
+    res.render('pages/dashboard/tasks/editTask', {
       task,
       projects,
       users,
@@ -141,7 +141,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading task edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Aufgabe',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -160,7 +160,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const task = await prisma.task.findUnique({ where: { id: taskId ?? '' } });
 
     if (!task) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Aufgabe nicht gefunden',
         errormessage: 'Diese Aufgabe existiert nicht oder wurde bereits gelöscht.',
@@ -173,7 +173,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/tasks');
   } catch (error: any) {
     logger.error('Error deleting task', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen der Aufgabe',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

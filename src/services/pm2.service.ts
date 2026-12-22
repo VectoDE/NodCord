@@ -19,6 +19,7 @@
 
 import { createRequire } from 'node:module';
 import os from 'os';
+import path from 'node:path';
 
 import pmx from '@pm2/io';
 import pm2 from 'pm2';
@@ -36,8 +37,10 @@ import { bytesToGB, clampPercent } from '@/utils/number.util';
 import responseUtil from '@/utils/response.util';
 import { getBaseUrl } from '@/utils/baseUrl.util';
 
-const require = createRequire(import.meta.url);
-const packageInfo = require('../../package.json') as { version?: string; name?: string };
+// createRequire over the project path: import.meta cannot be executed in
+// Jest's CommonJS transformation (same fix as monitor.service).
+const projectRequire = createRequire(path.join(process.cwd(), 'src', 'services', 'pm2.service.ts'));
+const packageInfo = projectRequire('../../package.json') as { version?: string; name?: string };
 
 // ============================================================
 // Initialize PM2 Context

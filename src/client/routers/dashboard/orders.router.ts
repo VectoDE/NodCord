@@ -31,7 +31,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/orders/orders', {
+    res.render('pages/dashboard/orders/orders', {
       orders,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -45,7 +45,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching orders', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Bestellungen',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -67,7 +67,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       select: { id: true, price: true },
     });
 
-    res.render('dashboard/orders/createOrder', {
+    res.render('pages/dashboard/orders/createOrder', {
       customers,
       products,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -82,7 +82,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create order form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Bestellformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -106,7 +106,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!order) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Bestellung nicht gefunden',
         errormessage: 'Diese Bestellung existiert nicht.',
@@ -121,7 +121,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       select: { id: true },
     });
 
-    res.render('dashboard/orders/editOrder', {
+    res.render('pages/dashboard/orders/editOrder', {
       order,
       customers,
       products,
@@ -137,7 +137,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading order edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Bestellung',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -156,7 +156,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const order = await prisma.order.findUnique({ where: { id: orderId ?? '' } });
 
     if (!order) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Bestellung nicht gefunden',
         errormessage: 'Diese Bestellung existiert nicht oder wurde bereits gelöscht.',
@@ -169,7 +169,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/orders');
   } catch (error: any) {
     logger.error('Error deleting order', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen der Bestellung',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

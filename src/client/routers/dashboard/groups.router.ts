@@ -28,7 +28,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/groups/groups', {
+    res.render('pages/dashboard/groups/groups', {
       groups,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -42,7 +42,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching groups', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Gruppen',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -62,7 +62,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       select: { id: true, username: true },
     });
 
-    res.render('dashboard/groups/createGroup', {
+    res.render('pages/dashboard/groups/createGroup', {
       users,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -76,7 +76,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create group form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Gruppenformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -97,7 +97,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!group) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Gruppe nicht gefunden',
         errormessage: 'Diese Gruppe existiert nicht.',
@@ -105,7 +105,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/groups/editGroup', {
+    res.render('pages/dashboard/groups/editGroup', {
       group,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -119,7 +119,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading group edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Gruppe',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -138,7 +138,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const group = await prisma.group.findUnique({ where: { id: groupId ?? '' } });
 
     if (!group) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Gruppe nicht gefunden',
         errormessage: 'Diese Gruppe existiert nicht oder wurde bereits gelöscht.',
@@ -151,7 +151,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/groups');
   } catch (error: any) {
     logger.error('Error deleting group', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen der Gruppe',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

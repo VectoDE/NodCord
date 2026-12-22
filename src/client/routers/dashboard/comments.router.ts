@@ -36,7 +36,7 @@ router.get('/', async (_req: Request, res: Response) => {
       },
     });
 
-    res.render('dashboard/comments/comments', {
+    res.render('pages/dashboard/comments/comments', {
       comments,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -50,7 +50,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching comments', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Kommentare konnten nicht geladen werden',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -71,7 +71,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/comments/createComment', {
+    res.render('pages/dashboard/comments/createComment', {
       blogs,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -85,7 +85,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create comment form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Formulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -111,7 +111,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!comment) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Kommentar nicht gefunden',
         errormessage: 'Der angeforderte Kommentar existiert nicht.',
@@ -119,7 +119,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/comments/editComment', {
+    res.render('pages/dashboard/comments/editComment', {
       comment,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -133,7 +133,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading comment edit form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Kommentars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -156,7 +156,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     });
 
     if (!comment) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Kommentar nicht gefunden',
         errormessage: 'Der Kommentar existiert nicht oder wurde bereits gelöscht.',
@@ -170,7 +170,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/comments');
   } catch (error: any) {
     logger.error('Error deleting comment', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Kommentars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

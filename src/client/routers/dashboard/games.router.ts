@@ -28,7 +28,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/games/games', {
+    res.render('pages/dashboard/games/games', {
       games,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -42,7 +42,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching games', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Spieleliste',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -61,7 +61,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { name: 'asc' },
     });
 
-    res.render('dashboard/games/createGame', {
+    res.render('pages/dashboard/games/createGame', {
       categories,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -75,7 +75,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create game form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Spiel-Erstellungsformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -96,7 +96,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!game) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Spiel nicht gefunden',
         errormessage: 'Das angeforderte Spiel existiert nicht.',
@@ -104,7 +104,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/games/editGame', {
+    res.render('pages/dashboard/games/editGame', {
       game,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -118,7 +118,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading game edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Spiels',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -137,7 +137,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const game = await prisma.game.findUnique({ where: { id: gameId ?? '' } });
 
     if (!game) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Spiel nicht gefunden',
         errormessage: 'Dieses Spiel existiert nicht oder wurde bereits gelöscht.',
@@ -150,7 +150,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/games');
   } catch (error: any) {
     logger.error('Error deleting game', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Spiels',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

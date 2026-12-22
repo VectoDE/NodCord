@@ -254,7 +254,7 @@ client.use((err: any, req: Request, res: Response, _next: NextFunction) => {
     const { currentUser: _currentUser, ...jsonPayload } = payload;
     return res.json({ error: jsonPayload });
   }
-  return res.render('index/error', payload);
+  return res.render('pages/index/error', payload);
 });
 
 // --------------------------------------------------------

@@ -38,7 +38,7 @@ router.get('/', async (_req: Request, res: Response) => {
     const logs = await logger.getRecentLogs(100);
     const formattedLogs = logs.length > 0 ? logs : buildFallbackLogs();
 
-    res.render('dashboard/logging/logs', {
+    res.render('pages/dashboard/logging/logs', {
       logs: formattedLogs,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -53,7 +53,7 @@ router.get('/', async (_req: Request, res: Response) => {
   } catch (error: unknown) {
     logger.error('Error fetching logs', { error });
     const message = 'Failed to load logs.';
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Logs',
       errormessage: message,
@@ -73,7 +73,7 @@ router.get('/:logId', async (req: Request, res: Response) => {
     const selectedLog = logs.find((log) => log.id === logId);
 
     if (!selectedLog) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Log nicht gefunden',
         errormessage: 'Der angeforderte Log-Eintrag existiert nicht.',
@@ -81,7 +81,7 @@ router.get('/:logId', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/logging/logDetail', {
+    res.render('pages/dashboard/logging/logDetail', {
       log: selectedLog,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -96,7 +96,7 @@ router.get('/:logId', async (req: Request, res: Response) => {
   } catch (error: unknown) {
     logger.error('Error fetching log detail', { error });
     const message = 'Failed to fetch log detail.';
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Abrufen des Log-Eintrags',
       errormessage: message,
@@ -118,7 +118,7 @@ router.get('/clear/all', async (_req: Request, res: Response) => {
   } catch (error: unknown) {
     logger.error('Error clearing logs', { error });
     const message = 'Failed to clear logs.';
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen der Logs',
       errormessage: message,

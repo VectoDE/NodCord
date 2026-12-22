@@ -28,7 +28,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
     });
 
-    res.render('dashboard/teams/teams', {
+    res.render('pages/dashboard/teams/teams', {
       teams,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -42,7 +42,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching teams', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Teams',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -67,7 +67,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       orderBy: { title: 'asc' },
     });
 
-    res.render('dashboard/teams/createTeam', {
+    res.render('pages/dashboard/teams/createTeam', {
       users,
       projects,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -82,7 +82,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create team form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Teamformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -103,7 +103,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!team) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Team nicht gefunden',
         errormessage: 'Dieses Team existiert nicht.',
@@ -119,7 +119,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       select: { id: true, title: true },
     });
 
-    res.render('dashboard/teams/editTeam', {
+    res.render('pages/dashboard/teams/editTeam', {
       team,
       users,
       projects,
@@ -135,7 +135,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading team edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Teams',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -154,7 +154,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const team = await prisma.team.findUnique({ where: { id: teamId ?? '' } });
 
     if (!team) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Team nicht gefunden',
         errormessage: 'Dieses Team existiert nicht oder wurde bereits gelöscht.',
@@ -167,7 +167,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/teams');
   } catch (error: any) {
     logger.error('Error deleting team', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Teams',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

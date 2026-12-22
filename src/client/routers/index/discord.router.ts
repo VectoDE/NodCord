@@ -9,7 +9,7 @@ const router = express.Router();
 router.get('/bots', async (_req: Request, res: Response) => {
   try {
     const { botData } = await monitorService.getBots();
-    res.render('discord/discordbots', {
+    res.render('pages/discord/discordbots', {
       botData,
       botCount: botData.length,
       logoImage: '/assets/img/logo.png',
@@ -25,7 +25,7 @@ router.get('/bots', async (_req: Request, res: Response) => {
 router.get('/members', async (_req: Request, res: Response) => {
   try {
     const { memberData } = await monitorService.getMembers();
-    res.render('discord/discordmembers', {
+    res.render('pages/discord/discordmembers', {
       memberData,
       memberCount: memberData.length,
       logoImage: '/assets/img/logo.png',
@@ -41,7 +41,7 @@ router.get('/members', async (_req: Request, res: Response) => {
 router.get('/servers', async (_req: Request, res: Response) => {
   try {
     const { serverData } = await monitorService.getServers();
-    res.render('discord/discordservers', {
+    res.render('pages/discord/discordservers', {
       serverData,
       serverCount: serverData.length,
       logoImage: '/assets/img/logo.png',

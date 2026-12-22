@@ -15,7 +15,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 router.get('/', (req: Request, res: Response) => {
   try {
     const currentUser = req.user;
-    res.render('legal/cookiePolicy', {
+    res.render('pages/legal/cookiePolicy', {
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
       errorstack: null,
@@ -23,7 +23,7 @@ router.get('/', (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering /legal/cookie-policy', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler',
       errormessage: 'Fehler beim Laden der Cookie-Richtlinie',

@@ -58,7 +58,7 @@ router.get('/', async (req: Request, res: Response) => {
     const monitor = await monitorService.getStatusSummary(req.app);
     const pm2Processes = await pm2Service.listProcesses();
 
-    res.render('dashboard/dashboard', {
+    res.render('pages/dashboard/dashboard', {
       monitor,
       pm2Processes,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
@@ -67,7 +67,7 @@ router.get('/', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading dashboard overview', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Dashboard Error',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

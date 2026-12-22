@@ -13,7 +13,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
       include: { tagRecords: true, metadataRecords: true },
     });
-    res.render('index/blog', {
+    res.render('pages/index/blog', {
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
       blogs,
@@ -21,7 +21,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching blog posts', { error });
-    res.status(500).render('index/blog', {
+    res.status(500).render('pages/index/blog', {
       blogs: [],
       logoImage: '/assets/img/logo.png',
       errorstack: null,
@@ -39,21 +39,21 @@ router.get('/:id', async (req: Request, res: Response) => {
     });
 
     if (!blog) {
-      return res.status(404).render('index/blogPost', {
+      return res.status(404).render('pages/index/blogPost', {
         blog: null,
         logoImage: '/assets/img/logo.png',
         errorstack: 'Blog-Post nicht gefunden.',
       });
     }
 
-    res.render('index/blogPost', {
+    res.render('pages/index/blogPost', {
       blog,
       logoImage: '/assets/img/logo.png',
       errorstack: null,
     });
   } catch (error: any) {
     logger.error('Error fetching blog post', { error });
-    res.status(500).render('index/blogPost', {
+    res.status(500).render('pages/index/blogPost', {
       blog: null,
       logoImage: '/assets/img/logo.png',
       errorstack: 'Fehler beim Abrufen des Blog-Posts.',

@@ -28,7 +28,7 @@ router.get('/', async (_req: Request, res: Response) => {
       orderBy: { createdDate: 'desc' },
     });
 
-    res.render('dashboard/projects/projects', {
+    res.render('pages/dashboard/projects/projects', {
       projects,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -42,7 +42,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching projects', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Projekte',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -69,7 +69,7 @@ router.get('/create', async (_req: Request, res: Response) => {
       select: { id: true, name: true },
     });
 
-    res.render('dashboard/projects/createProject', {
+    res.render('pages/dashboard/projects/createProject', {
       users,
       teams,
       categories,
@@ -85,7 +85,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering create project form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Projektformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -106,7 +106,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!project) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Projekt nicht gefunden',
         errormessage: 'Das angeforderte Projekt existiert nicht.',
@@ -118,7 +118,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     const teams = await prisma.team.findMany({ select: { id: true, name: true } });
     const categories = await prisma.category.findMany({ select: { id: true, name: true } });
 
-    res.render('dashboard/projects/editProject', {
+    res.render('pages/dashboard/projects/editProject', {
       project,
       users,
       teams,
@@ -135,7 +135,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error loading project edit view', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden des Projekts',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -154,7 +154,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     const project = await prisma.project.findUnique({ where: { id: projectId ?? '' } });
 
     if (!project) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Projekt nicht gefunden',
         errormessage: 'Dieses Projekt existiert nicht oder wurde bereits gelöscht.',
@@ -167,7 +167,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/projects');
   } catch (error: any) {
     logger.error('Error deleting project', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Löschen des Projekts',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',

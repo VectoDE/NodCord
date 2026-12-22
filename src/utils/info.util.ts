@@ -15,6 +15,7 @@
  */
 
 import os from 'os';
+import path from 'node:path';
 import { createRequire } from 'module';
 import si from 'systeminformation';
 
@@ -79,14 +80,16 @@ type BotModule = {
 // Internal helpers
 // ============================================================
 
-const require = createRequire(import.meta.url);
+// createRequire over the project path: import.meta cannot be executed in
+// Jest's CommonJS transformation (same fix as monitor.service).
+const projectRequire = createRequire(path.join(process.cwd(), 'src', 'utils', 'info.util.ts'));
 let cachedBotModule: BotModule | null | undefined;
 
 function resolveBotModule(): BotModule | null {
   if (cachedBotModule !== undefined) return cachedBotModule;
 
   try {
-    cachedBotModule = require('../bot/bot') as BotModule;
+    cachedBotModule = projectRequire('../bot/bot') as BotModule;
     logger.debug('[INFO] Discord bot module loaded for info utilities');
     return cachedBotModule;
   } catch (error) {

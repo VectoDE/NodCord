@@ -30,7 +30,7 @@ router.get('/', async (_req: Request, res: Response) => {
       include: { tenant: true },
     });
 
-    res.render('dashboard/categories/categories', {
+    res.render('pages/dashboard/categories/categories', {
       categories,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -44,7 +44,7 @@ router.get('/', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error fetching categories', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Kategorien',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -59,7 +59,7 @@ router.get('/', async (_req: Request, res: Response) => {
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
-    res.render('dashboard/categories/createCategory', {
+    res.render('pages/dashboard/categories/createCategory', {
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
       api: {
@@ -72,7 +72,7 @@ router.get('/create', async (_req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering category creation form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Öffnen des Erstellungsformulars',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -95,7 +95,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
 
     if (!category) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Kategorie nicht gefunden',
         errormessage: 'Die angeforderte Kategorie existiert nicht.',
@@ -103,7 +103,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
       });
     }
 
-    res.render('dashboard/categories/editCategory', {
+    res.render('pages/dashboard/categories/editCategory', {
       category,
       isAuthenticated: res.locals['isAuthenticated'] ?? false,
       logoImage: '/assets/img/logo.png',
@@ -117,7 +117,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     logger.error('Error rendering category edit form', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Laden der Kategorie',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
@@ -139,7 +139,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     });
 
     if (!category) {
-      return res.status(404).render('index/error', {
+      return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Kategorie nicht gefunden',
         errormessage: 'Die zu löschende Kategorie existiert nicht.',
@@ -156,7 +156,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     res.redirect('/dashboard/categories');
   } catch (error: any) {
     logger.error('Error deleting category', { error });
-    res.status(500).render('index/error', {
+    res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Fehler beim Archivieren der Kategorie',
       errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
