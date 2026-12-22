@@ -64,12 +64,14 @@ export function buildEmbedFromModal(fields: EmbedBuilderFields): EmbedBuilderRes
 }
 
 function readFields(interaction: ModalSubmitInteraction): EmbedBuilderFields {
+  const image = interaction.fields.getTextInputValue('image') || undefined;
+  const thumbnail = interaction.fields.getTextInputValue('thumbnail') || undefined;
   return {
     title: interaction.fields.getTextInputValue('title'),
     description: interaction.fields.getTextInputValue('description'),
     color: interaction.fields.getTextInputValue('color'),
-    image: interaction.fields.getTextInputValue('image') || undefined,
-    thumbnail: interaction.fields.getTextInputValue('thumbnail') || undefined,
+    ...(image ? { image } : {}),
+    ...(thumbnail ? { thumbnail } : {}),
   };
 }
 
