@@ -128,16 +128,17 @@ function resolveDocsFile(name: string): string {
   return path.join(process.cwd(), 'docs', name);
 }
 
-// API documentation (#39): the OpenAPI spec is already public in the
-// repository, so it is served as-is and Swagger UI parses the YAML in the
-// browser (no YAML dependency on the server). The file is read once.
+// API documentation (#39): served only to authenticated users (owner
+// decision). Swagger UI parses the YAML in the browser, so the server needs
+// no YAML dependency. The file is read once.
 let openApiSpec: string | undefined;
-app.get('/api/v1/openapi.yaml', (_req, res) => {
+app.get('/api/v1/openapi.yaml', requireAuth(), (_req, res) => {
   openApiSpec ??= fs.readFileSync(resolveDocsFile('openapi.yml'), 'utf8');
   res.type('application/yaml').send(openApiSpec);
 });
 app.use(
   '/api/v1/docs',
+  requireAuth(),
   swaggerUi.serve,
   swaggerUi.setup(undefined, { swaggerOptions: { url: '/api/v1/openapi.yaml' } }),
 );

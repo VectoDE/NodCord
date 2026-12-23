@@ -103,13 +103,34 @@ describe('API-Pipeline gegen die echte app.ts (#89, #110)', () => {
     expect(session.body.data.authenticated).toBe(false);
   });
 
-  it('liefert OpenAPI-Spec und Swagger-UI aus (#39)', async () => {
-    const spec = await request(app).get('/api/v1/openapi.yaml');
+  it('serves the OpenAPI spec and Swagger UI only to authenticated users (#39)', async () => {
+    const anonymousSpec = await request(app).get('/api/v1/openapi.yaml');
+    expect(anonymousSpec.status).toBe(401);
+    const anonymousUi = await request(app).get('/api/v1/docs/');
+    expect(anonymousUi.status).toBe(401);
+
+    // requireAuth loads the user from the database (mocked in this suite).
+    const prismaMock = (await import('@/services/prisma.service')).prisma as unknown as {
+      user: { findUnique: jest.Mock };
+    };
+    prismaMock.user.findUnique.mockResolvedValue({
+      id: 'admin-1',
+      email: 'admin@example.com',
+      role: 'admin',
+      tenantId: null,
+    });
+    const token = signAccessToken({ sub: 'admin-1' });
+
+    const spec = await request(app)
+      .get('/api/v1/openapi.yaml')
+      .set('Authorization', `Bearer ${token}`);
     expect(spec.status).toBe(200);
     expect(spec.headers['content-type']).toContain('yaml');
     expect(spec.text).toContain('openapi:');
 
-    const ui = await request(app).get('/api/v1/docs/');
+    const ui = await request(app)
+      .get('/api/v1/docs/')
+      .set('Authorization', `Bearer ${token}`);
     expect(ui.status).toBe(200);
     expect(ui.headers['content-type']).toContain('text/html');
   });
