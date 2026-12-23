@@ -25,6 +25,12 @@ function matches(row: Row, where: unknown): boolean {
       if (!(cond as unknown[]).some((part) => matches(row, part))) return false;
       continue;
     }
+    if (cond !== null && typeof cond === 'object' && 'contains' in (cond as Row)) {
+      const needle = String((cond as Row)['contains']).toLowerCase();
+      const haystack = row[key];
+      if (typeof haystack !== 'string' || !haystack.toLowerCase().includes(needle)) return false;
+      continue;
+    }
     if (
       cond !== null &&
       typeof cond === 'object' &&
@@ -481,5 +487,58 @@ describe('CRUD factory: gesperrte Operationen', () => {
     expect((await run(ctrl.create, makeReq({ user: admin, body: {} }))).status).toBe(405);
     expect((await run(ctrl.remove, makeReq({ user: admin, id: 'l1' }))).status).toBe(405);
     expect((await run(ctrl.create, makeReq({ user: userA, body: {} }))).status).toBe(403);
+  });
+});
+
+describe('CRUD factory: list filters, search and sorting (#39)', () => {
+  const policy: CrudPolicy = {
+    ...crudPolicies.tag,
+    filterable: ['name'],
+    sortable: ['name', 'createdAt'],
+    searchable: ['name'],
+  };
+  const seed = (): Row[] => [
+    { id: 't1', name: 'Alpha', isActive: true, tenantId: null },
+    { id: 't2', name: 'Beta', isActive: true, tenantId: null },
+    { id: 't3', name: 'Gamma', isActive: false, tenantId: null },
+  ];
+
+  it('filters exactly on an allowlisted field', async () => {
+    const db = memoryDelegate(seed());
+    const ctrl = controllerFor('tag', policy, db);
+    const out = await run(ctrl.list, makeReq({ user: admin, query: { name: 'Beta' } }));
+    const data = out.body.data as { items: Row[] };
+    expect(data.items.map((row) => row['id'])).toEqual(['t2']);
+  });
+
+  it('ignores fields that are not allowlisted', async () => {
+    const db = memoryDelegate(seed());
+    const ctrl = controllerFor('tag', policy, db);
+    const out = await run(ctrl.list, makeReq({ user: admin, query: { isActive: 'false' } }));
+    const data = out.body.data as { items: Row[] };
+    expect(data.items).toHaveLength(3);
+  });
+
+  it('searches across the searchable fields', async () => {
+    const db = memoryDelegate(seed());
+    const ctrl = controllerFor('tag', policy, db);
+    const out = await run(ctrl.list, makeReq({ user: admin, query: { search: 'et' } }));
+    const data = out.body.data as { items: Row[] };
+    expect(data.items.map((row) => row['id'])).toEqual(['t2']);
+  });
+
+  it('sorts on allowlisted fields and rejects unknown ones', async () => {
+    const db = memoryDelegate(seed());
+    const ctrl = controllerFor('tag', policy, db);
+
+    expect(
+      (await run(ctrl.list, makeReq({ user: admin, query: { sort: 'name', order: 'asc' } })))
+        .status,
+    ).toBe(200);
+    const args = db.findMany.mock.calls[0]?.[0] as { orderBy?: unknown };
+    expect(args.orderBy).toEqual({ name: 'asc' });
+
+    const rejected = await run(ctrl.list, makeReq({ user: admin, query: { sort: 'secret' } }));
+    expect(rejected.status).toBe(400);
   });
 });

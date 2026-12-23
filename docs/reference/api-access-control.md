@@ -102,6 +102,21 @@ The writable fields per resource are maintained only in `crud.policy.ts`; tests 
 3. Register the controller in `src/api/controllers/registry.ts` with `policy: crudPolicies.<name>`.
 4. Extend the tests and this matrix.
 
+## List query parameters
+
+`list` accepts `page` and `limit` for every resource. Filtering, sorting and searching
+are opt-in per policy (fail-closed):
+
+| Parameter                       | Policy field | Meaning                                                 |
+| ------------------------------- | ------------ | ------------------------------------------------------- |
+| `?<field>=<value>`              | `filterable` | Exact match on an allowlisted field                     |
+| `?sort=<field>&order=asc\|desc` | `sortable`   | Ordering; unknown fields answer `400`                   |
+| `?search=<term>`                | `searchable` | One `contains`-OR across the allowlisted string columns |
+
+Defaults: no filters and no search, sorting only by `id`. The current allowlists are in
+`crudPolicies` (`src/api/shared/crud.policy.ts`): for example `apiKey` on `name`, `blog`
+on `title`/`publishedAt` and `user` on `email`/`username`.
+
 ## Database integration test (#108)
 
 `src/api/shared/__tests__/crud.integration.test.ts` verifies update/delete with

@@ -136,6 +136,41 @@ function combineWhere(
   return { AND: filled };
 }
 
+interface ListQuery {
+  where: Record<string, unknown>;
+  orderBy?: Record<string, 'asc' | 'desc'>;
+  error?: string;
+}
+
+/**
+ * Filter, search and sort from the query string, limited to the policy
+ * allowlists (fail-closed: unknown fields are ignored, unknown sort is 400).
+ */
+function buildListQuery(req: Request, policy: CrudPolicy): ListQuery {
+  const filterable = policy.filterable ?? [];
+  const sortable = policy.sortable ?? ['id'];
+  const searchable = policy.searchable ?? [];
+
+  const where: Record<string, unknown> = {};
+  for (const field of filterable) {
+    const raw = req.query[field];
+    if (typeof raw === 'string' && raw.length > 0) where[field] = raw;
+  }
+
+  const search = req.query['search'];
+  if (typeof search === 'string' && search.trim().length > 0 && searchable.length > 0) {
+    where['OR'] = searchable.map((field) => ({ [field]: { contains: search.trim() } }));
+  }
+
+  const sort = req.query['sort'];
+  if (typeof sort === 'string' && sort.length > 0) {
+    if (!sortable.includes(sort)) return { where, error: `Cannot sort by "${sort}"` };
+    return { where, orderBy: { [sort]: req.query['order'] === 'asc' ? 'asc' : 'desc' } };
+  }
+
+  return { where };
+}
+
 export function createCrudController<TRecord = Record<string, unknown>>(
   opts: CrudControllerOptions<TRecord>,
 ): CrudController {
@@ -223,14 +258,20 @@ export function createCrudController<TRecord = Record<string, unknown>>(
       const limit = parsePositiveInt(req.query['limit'], 25, 1, 250);
       const skip = (page - 1) * limit;
 
+      const listQuery = buildListQuery(req, policy);
+      if (listQuery.error) {
+        standardResponse(res, 400, { error: listQuery.error }, 'Invalid query');
+        return;
+      }
+
       const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged, 'list');
-      const whereClause = combineWhere(buildWhere(req), scope);
+      const whereClause = combineWhere(buildWhere(req), scope, listQuery.where);
       const extra = sanitizeExtraArgs(listQueryArgs ? listQueryArgs(req) : undefined);
 
       const queryArgs = withOmit({
         ...(extra ?? {}),
         where: whereClause,
-        orderBy: defaultOrderBy,
+        orderBy: listQuery.orderBy ?? defaultOrderBy,
         take: limit,
         skip,
       });

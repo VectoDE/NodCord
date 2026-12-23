@@ -81,6 +81,15 @@ export interface CrudPolicy {
   omit: readonly string[];
   /** Felder, die jeder berechtigte Aufrufer bei create und update setzen darf. */
   writable: readonly string[];
+  /**
+   * List query allowlists (fail-closed, all optional):
+   * filterable (equality), sortable and searchable (contains-OR).
+   * Defaults: filterable/searchable none, sortable only `id`.
+   */
+  filterable?: readonly string[];
+  sortable?: readonly string[];
+  /** String columns for `?search=`: one case-insensitive contains-OR. */
+  searchable?: readonly string[];
   /** Zusätzliche Felder nur bei create (z. B. Bezug auf Elterndatensatz). */
   createOnly?: readonly string[];
   /** Zusätzliche Felder nur für privilegierte Rollen. */
@@ -136,6 +145,9 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     tenantScoped: true,
     omit: ['key'],
     writable: ['name', 'expiresAt', 'metadata'],
+    filterable: ['name'],
+    sortable: ['name', 'createdAt'],
+    searchable: ['name'],
     // Schlüssel müssen serverseitig erzeugt und nur einmal angezeigt werden.
     allowCreate: false,
   },
@@ -143,6 +155,9 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     access: 'public-read',
     tenantScoped: true,
     publicWhere: { publishedAt: { not: null }, isArchived: false, deletedAt: null },
+    filterable: ['title', 'author', 'projectId'],
+    sortable: ['title', 'publishedAt', 'createdAt'],
+    searchable: ['title', 'shortDescription'],
     omit: [],
     writable: [
       'picture',
@@ -473,6 +488,9 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     access: 'admin',
     tenantScoped: true,
     omit: ['password', 'verificationToken', 'accessToken', 'refreshToken'],
+    filterable: ['email', 'username'],
+    sortable: ['email', 'username', 'createdAt'],
+    searchable: ['email', 'username', 'fullname'],
     // Passwörter und Tokens laufen nie über die generische API.
     writable: ['fullname', 'username', 'email', 'bio', 'profilePicture'],
     // Rechte-relevante Felder zusätzlich explizit nur für Admins.
