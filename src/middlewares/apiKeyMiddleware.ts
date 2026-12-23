@@ -36,6 +36,7 @@ import { safeAsync } from '@/utils/async.util';
 import { standardResponse } from '@/utils/response.util';
 import { clamp, roundTo } from '@/utils/number.util';
 import { Mutex } from '@/utils/sync.util';
+import { hashApiKey } from '@/utils/apiKeyHash.util';
 
 // ============================================================
 // Types
@@ -151,10 +152,6 @@ function parseKey(req: Request, opts: NormalizedApiKeyOptions): string | null {
   return null;
 }
 
-function sha256(data: string): string {
-  return crypto.createHash('sha256').update(data).digest('hex');
-}
-
 function secureEquals(a: string, b: string): boolean {
   const ab = Buffer.from(a);
   const bb = Buffer.from(b);
@@ -226,7 +223,7 @@ export function requireApiKey(options?: ApiKeyOptions) {
       const rec = await getCachedKey(keyId, opts);
       if (!rec) return standardResponse(res, 401, 'Invalid API key');
 
-      const providedHash = sha256(providedKey);
+      const providedHash = hashApiKey(providedKey);
       const valid = opts.secureCompare
         ? secureEquals(rec.keyHash, providedHash)
         : rec.keyHash === providedHash;
@@ -292,7 +289,7 @@ export function optionalApiKey(options?: ApiKeyOptions) {
       if (opts.store) {
         const keyId = providedKey.split('.')[0] ?? providedKey;
         const rec = await getCachedKey(keyId, opts);
-        if (rec && rec.active && secureEquals(rec.keyHash, sha256(providedKey))) {
+        if (rec && rec.active && secureEquals(rec.keyHash, hashApiKey(providedKey))) {
           req.apiKeyAuth = {
             keyId: rec.keyId,
             verifiedVia: 'store',

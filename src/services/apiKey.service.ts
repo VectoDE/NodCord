@@ -2,11 +2,10 @@ import crypto from 'node:crypto';
 
 import type { ApiKeyRecord, ApiKeyStore } from '@/middlewares/apiKeyMiddleware';
 import prisma from '@/services/prisma.service';
+import { hashApiKey } from '@/utils/apiKeyHash.util';
 
-/** API keys are stored as sha256 hashes; the plaintext exists only once. */
-export function hashApiKey(key: string): string {
-  return crypto.createHash('sha256').update(key).digest('hex');
-}
+/** Re-exported for callers that only deal with API key storage. */
+export { hashApiKey };
 
 /**
  * Key format: `<id>.<secret>`. The id is the ApiKey row id, so the

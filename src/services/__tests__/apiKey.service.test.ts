@@ -11,10 +11,28 @@ import { createApiKeyMaterial, hashApiKey, prismaApiKeyStore } from '@/services/
 
 const findUnique = prisma.apiKey.findUnique as unknown as jest.Mock;
 
+const PEPPER = 'p'.repeat(32);
+
 describe('apiKey.service', () => {
-  it('hashes keys with sha256', () => {
-    const expected = crypto.createHash('sha256').update('abc').digest('hex');
+  beforeEach(() => {
+    process.env['API_KEY_PEPPER'] = PEPPER;
+  });
+
+  afterEach(() => {
+    delete process.env['API_KEY_PEPPER'];
+  });
+
+  it('hashes keys with HMAC-SHA256 and the pepper', () => {
+    const expected = crypto.createHmac('sha256', PEPPER).update('abc').digest('hex');
     expect(hashApiKey('abc')).toBe(expected);
+  });
+
+  it('refuses to hash without a pepper', () => {
+    delete process.env['API_KEY_PEPPER'];
+    const previous = process.env['SESSION_SECRET'];
+    delete process.env['SESSION_SECRET'];
+    expect(() => hashApiKey('abc')).toThrow(/API_KEY_PEPPER/);
+    if (previous !== undefined) process.env['SESSION_SECRET'] = previous;
   });
 
   it('creates an id-prefixed key whose hash is stored', () => {
