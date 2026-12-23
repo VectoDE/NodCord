@@ -100,6 +100,10 @@ const DEFAULTS: NormalizedSecurityOptions = {
     'default-src': "'self'",
     'script-src': "'self'",
     'style-src': "'self'",
+    // Style attribute values are dynamic (team/tag colours, thumbnails).
+    // CSP3 browsers honour this narrower directive; <style> elements stay
+    // nonce-only. Planned removal is tracked in #174.
+    'style-src-attr': "'unsafe-inline'",
     'img-src': "'self' data:",
     'connect-src': "'self'",
     'font-src': "'self'",

@@ -32,7 +32,10 @@ describe('securityHeaderMiddleware', () => {
 
     const csp = res.headers.get('Content-Security-Policy') ?? '';
     expect(csp).toContain(`'nonce-${nonce as string}'`);
-    expect(csp).not.toContain("'unsafe-inline'");
+    expect(csp).toMatch(/style-src 'self' 'nonce-[^;]+;/);
+    expect(csp).not.toContain("style-src 'self' 'unsafe-inline'");
+    // Inline style attributes keep working through the narrower CSP3 directive.
+    expect(csp).toContain("style-src-attr 'unsafe-inline'");
     expect(csp).toContain("script-src 'self'");
     expect(next).toHaveBeenCalledTimes(1);
   });
