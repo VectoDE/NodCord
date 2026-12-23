@@ -19,6 +19,7 @@ import prisma from '@/services/prisma.service';
 import { requireAnyRole } from '@/middlewares/role.middleware';
 import { requireApiKey } from '@/middlewares/apiKeyMiddleware';
 import { startMonitor } from '@/services/monitor.service';
+import { prismaApiKeyStore } from '@/services/apiKey.service';
 import logger from '@/services/logger.service';
 import { initSocketIOServer } from '@/services/socketio.service';
 import { safeAsync } from '@/utils/async.util';
@@ -156,7 +157,7 @@ const crudRoutePolicies: Record<string, () => RequestHandler[]> = {
       void requireAnyRole(['admin'])(req, res, next);
     },
   ],
-  '/api/v1/logs': () => [requireAnyRole(['admin']), requireApiKey()],
+  '/api/v1/logs': () => [requireAnyRole(['admin']), requireApiKey({ store: prismaApiKeyStore })],
   '/api/v1/roles': () => [requireAnyRole(['admin'])],
   '/api/v1/orders': () => [requireAnyRole(['admin', 'manager'])],
 };
@@ -168,12 +169,12 @@ crudRoutes.forEach(({ path, router }) => {
   }
 
   if (path === '/api/v1/ai') {
-    app.use(path, requireApiKey({ rateLimit: true }), router);
+    app.use(path, requireApiKey({ rateLimit: true, store: prismaApiKeyStore }), router);
     return;
   }
 
   if (path === '/api/v1/afk') {
-    app.use(path, requireApiKey({ rateLimit: true }), router);
+    app.use(path, requireApiKey({ rateLimit: true, store: prismaApiKeyStore }), router);
     return;
   }
 
