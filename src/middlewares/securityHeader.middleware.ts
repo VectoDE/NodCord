@@ -27,6 +27,7 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
+import crypto from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import logger from '@/services/logger.service';
 import { safeAsync } from '@/utils/async.util';
@@ -98,7 +99,11 @@ const DEFAULTS: NormalizedSecurityOptions = {
   cspDirectives: {
     'default-src': "'self'",
     'script-src': "'self'",
-    'style-src': "'self' 'unsafe-inline'",
+    'style-src': "'self'",
+    // Style attribute values are dynamic (team/tag colours, thumbnails).
+    // CSP3 browsers honour this narrower directive; <style> elements stay
+    // nonce-only. Planned removal is tracked in #174.
+    'style-src-attr': "'unsafe-inline'",
     'img-src': "'self' data:",
     'connect-src': "'self'",
     'font-src': "'self'",
@@ -160,7 +165,6 @@ export function securityHeaderMiddleware(options?: SecurityHeaderOptions) {
   const opts = normalize(options);
   const onceInit = new Once<void>();
 
-  const cspHeader = opts.csp ? buildHeaderValue(opts.cspDirectives) : undefined;
   const permissionsHeader = opts.permissionsPolicy
     ? buildHeaderValue(opts.permissionsDirectives)
     : undefined;
@@ -184,8 +188,19 @@ export function securityHeaderMiddleware(options?: SecurityHeaderOptions) {
 
     const t0 = performance.now();
 
-    // CSP
-    if (opts.csp && cspHeader) res.setHeader('Content-Security-Policy', cspHeader);
+    // Per-response CSP nonce: inline <style> blocks in the views receive the
+    // same nonce, so style-src works without 'unsafe-inline' (#167).
+    const nonce = crypto.randomBytes(16).toString('base64');
+    res.locals['cspNonce'] = nonce;
+
+    if (opts.csp) {
+      const directives: Record<string, string> = { ...opts.cspDirectives };
+      const styleSrc = directives['style-src'];
+      if (styleSrc !== undefined) {
+        directives['style-src'] = `${styleSrc} 'nonce-${nonce}'`;
+      }
+      res.setHeader('Content-Security-Policy', buildHeaderValue(directives));
+    }
 
     // HSTS
     if (opts.hsts && req.secure && hstsValue) res.setHeader('Strict-Transport-Security', hstsValue);

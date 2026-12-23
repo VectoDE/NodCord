@@ -106,12 +106,16 @@ const afkCommand: SlashCommandModule = {
       try {
         const existing = await fetchAfkStatus(guildId, userId);
         if (!existing) {
-          await interaction.editReply({ embeds: [buildWarningEmbed('You are not marked as AFK.')] });
+          await interaction.editReply({
+            embeds: [buildWarningEmbed('You are not marked as AFK.')],
+          });
           return;
         }
 
         await clearAfkStatus(guildId, userId);
-        await interaction.editReply({ embeds: [buildSuccessEmbed('AFK removed', 'Welcome back!')] });
+        await interaction.editReply({
+          embeds: [buildSuccessEmbed('AFK removed', 'Welcome back!')],
+        });
       } catch (error) {
         logger.error('[AFK] Failed to clear AFK status', { guildId, userId, error });
         const reason =

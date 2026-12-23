@@ -1,8 +1,11 @@
 import cookieParser from 'cookie-parser';
 import express, { type RequestHandler } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
 import helmet from 'helmet';
 import http from 'node:http';
 import passport from 'passport';
+import swaggerUi from 'swagger-ui-express';
 
 import { compressionMiddleware } from '@/middlewares/compression.middleware';
 import { csrfIssueToken, csrfVerify, sendCsrfToken } from '@/middlewares/csrf.middleware';
@@ -113,6 +116,31 @@ void initAuthentication(app, {
 
 app.get('/api/v1/csrf-token', sendCsrfToken());
 
+/**
+ * Location of a documentation file in development and in the built app.
+ * The build copies `docs/` into `dist/docs/`, so the deployed layout is
+ * checked first.
+ */
+function resolveDocsFile(name: string): string {
+  const distPath = path.join(process.cwd(), 'dist', 'docs', name);
+  if (fs.existsSync(distPath)) return distPath;
+  return path.join(process.cwd(), 'docs', name);
+}
+
+// API documentation (#39): the OpenAPI spec is already public in the
+// repository, so it is served as-is and Swagger UI parses the YAML in the
+// browser (no YAML dependency on the server). The file is read once.
+let openApiSpec: string | undefined;
+app.get('/api/v1/openapi.yaml', (_req, res) => {
+  openApiSpec ??= fs.readFileSync(resolveDocsFile('openapi.yml'), 'utf8');
+  res.type('application/yaml').send(openApiSpec);
+});
+app.use(
+  '/api/v1/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(undefined, { swaggerOptions: { url: '/api/v1/openapi.yaml' } }),
+);
+
 const crudRoutePolicies: Record<string, () => RequestHandler[]> = {
   '/api/v1/api-keys': () => [requireAnyRole(['admin'])],
   // Bewerbungsweg (#107): Angemeldete duerfen sich bewerben (POST) und
@@ -176,12 +204,7 @@ app.use(
     const msg = err instanceof Error ? err.message : String(err);
     logger.error('[GLOBAL ERROR]', { error: msg });
     // Interne Fehlermeldungen bleiben im Log und gehen nicht an den Client.
-    return standardResponse(
-      res,
-      500,
-      { error: 'Internal Server Error' },
-      'Internal Server Error',
-    );
+    return standardResponse(res, 500, { error: 'Internal Server Error' }, 'Internal Server Error');
   },
 );
 

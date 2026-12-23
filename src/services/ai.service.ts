@@ -212,7 +212,9 @@ async function callOpenRouter(
     text: typeof choiceText === 'string' ? choiceText.trim() : '',
     provider: 'openrouter',
     latencyMs,
-    promptTokenEstimate: Number(payload?.usage?.prompt_tokens ?? estimateTokens(JSON.stringify(body))),
+    promptTokenEstimate: Number(
+      payload?.usage?.prompt_tokens ?? estimateTokens(JSON.stringify(body)),
+    ),
     completionTokenEstimate: Number(
       payload?.usage?.completion_tokens ?? estimateTokens(String(choiceText)),
     ),

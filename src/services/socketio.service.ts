@@ -316,8 +316,7 @@ export async function initSocketIOServer(
       'connection',
       safeAsync(async (socket: Socket) => {
         const auth = (socket.data as Record<string, unknown>)['auth'] as
-          | SocketAuthContext
-          | undefined;
+          SocketAuthContext | undefined;
         const uid = auth?.user?.id ?? 'unknown';
 
         // Per-socket limiter

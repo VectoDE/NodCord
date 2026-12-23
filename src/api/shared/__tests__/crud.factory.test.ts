@@ -68,7 +68,9 @@ function memoryDelegate(seed: Row[]): MemoryDelegate {
     rows,
     findMany: jest.fn(async (args?: unknown) => rows.filter((r) => matches(r, argWhere(args)))),
     count: jest.fn(async (args?: unknown) => rows.filter((r) => matches(r, argWhere(args))).length),
-    findFirst: jest.fn(async (args: unknown) => rows.find((r) => matches(r, argWhere(args))) ?? null),
+    findFirst: jest.fn(
+      async (args: unknown) => rows.find((r) => matches(r, argWhere(args))) ?? null,
+    ),
     create: jest.fn(async (args: unknown) => {
       const row = { id: `new-${rows.length + 1}`, ...(args as { data: Row }).data };
       rows.push(row);
@@ -122,10 +124,7 @@ function makeReq(opts: { user?: Row; id?: string; body?: unknown; query?: Row })
   } as unknown as Request;
 }
 
-async function run(
-  handler: CrudController['list'],
-  req: Request,
-): Promise<Captured> {
+async function run(handler: CrudController['list'], req: Request): Promise<Captured> {
   const captured: Partial<Captured> = {};
   interface FakeRes {
     status(code: number): FakeRes;
@@ -289,13 +288,15 @@ describe('CRUD factory: Mass Assignment', () => {
   });
 
   it('update kann Besitzer nicht umhängen (400 bei ownerId/tenantId)', async () => {
-    const db = memoryDelegate([
-      { id: 'team-1', ownerId: 'user-a', name: 'A', tenantId: null },
-    ]);
+    const db = memoryDelegate([{ id: 'team-1', ownerId: 'user-a', name: 'A', tenantId: null }]);
     const ctrl = controllerFor('team', crudPolicies.team, db);
     const rejected = await run(
       ctrl.update,
-      makeReq({ user: userA, id: 'team-1', body: { name: 'B', ownerId: 'user-b', tenantId: 't9' } }),
+      makeReq({
+        user: userA,
+        id: 'team-1',
+        body: { name: 'B', ownerId: 'user-b', tenantId: 't9' },
+      }),
     );
     expect(rejected.status).toBe(400);
     expect(db.update).not.toHaveBeenCalled();
@@ -426,7 +427,10 @@ describe('CRUD factory: Tenant-Scope', () => {
     const ctrl = controllerFor('team', crudPolicies.team, db);
     const rejected = await run(
       ctrl.create,
-      makeReq({ user: tenantUser, body: { name: 'T', description: 'D', members: [], tenantId: 'tenant-2' } }),
+      makeReq({
+        user: tenantUser,
+        body: { name: 'T', description: 'D', members: [], tenantId: 'tenant-2' },
+      }),
     );
     expect(rejected.status).toBe(400);
     expect(db.create).not.toHaveBeenCalled();
@@ -456,14 +460,18 @@ describe('CRUD factory: gesperrte Operationen', () => {
   it('public-read: Schreiben nur für Admins', async () => {
     const db = memoryDelegate([]);
     const ctrl = controllerFor('category', crudPolicies.category, db);
-    expect((await run(ctrl.create, makeReq({ user: userA, body: { name: 'c' } }))).status).toBe(403);
+    expect((await run(ctrl.create, makeReq({ user: userA, body: { name: 'c' } }))).status).toBe(
+      403,
+    );
     expect(db.create).not.toHaveBeenCalled();
   });
 
   it('apiKey-Anlage ist über die generische API gesperrt', async () => {
     const db = memoryDelegate([]);
     const ctrl = controllerFor('apiKey', crudPolicies.apiKey, db);
-    expect((await run(ctrl.create, makeReq({ user: admin, body: { name: 'k' } }))).status).toBe(405);
+    expect((await run(ctrl.create, makeReq({ user: admin, body: { name: 'k' } }))).status).toBe(
+      405,
+    );
     expect(db.create).not.toHaveBeenCalled();
   });
 

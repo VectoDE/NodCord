@@ -83,7 +83,7 @@ async function handleBanAdd(ctx: PrefixCommandContext): Promise<void> {
   }
 
   if (member.id === message.author.id) {
-    await responseChannel.send("❌ You cannot ban yourself.");
+    await responseChannel.send('❌ You cannot ban yourself.');
     return;
   }
 
@@ -101,9 +101,7 @@ async function handleBanAdd(ctx: PrefixCommandContext): Promise<void> {
     )
     .setTimestamp();
 
-  await member
-    .send({ embeds: [dmEmbed] })
-    .catch(() => undefined); // Ignore DM errors
+  await member.send({ embeds: [dmEmbed] }).catch(() => undefined); // Ignore DM errors
 
   try {
     await guild.members.ban(member, { reason });

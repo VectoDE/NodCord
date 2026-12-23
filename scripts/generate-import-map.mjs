@@ -6,8 +6,8 @@ mkdirSync(distDir, { recursive: true });
 
 const importMap = {
   imports: {
-    '@/': './dist/src/'
-  }
+    '@/': './dist/src/',
+  },
 };
 
 writeFileSync(resolve(distDir, 'import-map.json'), JSON.stringify(importMap, null, 2));

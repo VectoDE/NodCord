@@ -45,9 +45,7 @@ export function findWeakSecrets(env: NodeJS.ProcessEnv = process.env): RequiredS
  * Wirft außerhalb von development/test, wenn ein erforderliches Secret
  * fehlt oder zu schwach ist. In development/test nur Warnliste zurückgeben.
  */
-export function validateStartupSecrets(
-  env: NodeJS.ProcessEnv = process.env,
-): RequiredSecret[] {
+export function validateStartupSecrets(env: NodeJS.ProcessEnv = process.env): RequiredSecret[] {
   const weak = findWeakSecrets(env);
   if (weak.length > 0 && !isDevelopmentOrTest(env)) {
     throw new Error(

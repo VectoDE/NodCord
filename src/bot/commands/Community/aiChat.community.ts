@@ -16,7 +16,9 @@ const truncate = (value: string, limit = TRUNCATE_THRESHOLD): string => {
   return `${value.slice(0, limit - 3)}...`;
 };
 
-const formatHistory = (messages: Awaited<ReturnType<typeof fetchAiSession>>['messages']): string => {
+const formatHistory = (
+  messages: Awaited<ReturnType<typeof fetchAiSession>>['messages'],
+): string => {
   const recent = messages.slice(-4);
   return recent
     .map((message) => {
@@ -109,7 +111,8 @@ const aiChatCommand: SlashCommandModule = {
         .setTimestamp(new Date(response.session.updatedAt));
 
       if (response.usage) {
-        const total = response.usage.totalTokens ??
+        const total =
+          response.usage.totalTokens ??
           (response.usage.promptTokens ?? 0) + (response.usage.completionTokens ?? 0);
         embed.addFields({
           name: 'Token Usage',

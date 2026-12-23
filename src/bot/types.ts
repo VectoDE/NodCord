@@ -12,9 +12,7 @@ import type {
 } from 'discord.js';
 
 export type SlashCommandData =
-  | SlashCommandBuilder
-  | SlashCommandSubcommandsOnlyBuilder
-  | SlashCommandOptionsOnlyBuilder;
+  SlashCommandBuilder | SlashCommandSubcommandsOnlyBuilder | SlashCommandOptionsOnlyBuilder;
 
 export interface NodCordClient extends Client {
   commands: Collection<string, SlashCommandModule>;

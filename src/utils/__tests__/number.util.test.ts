@@ -1,10 +1,4 @@
-import {
-  clamp,
-  safeDivide,
-  nearlyEqual,
-  humanizeBytes,
-  percent,
-} from '@/utils/number.util';
+import { clamp, safeDivide, nearlyEqual, humanizeBytes, percent } from '@/utils/number.util';
 
 describe('number.util', () => {
   it('clamps values to the provided range', () => {

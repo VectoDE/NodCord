@@ -17,6 +17,6 @@ export function parseDatabaseUrl(databaseUrl: string): DatabaseConnectionOptions
     port: parsed.port ? Number(parsed.port) : 3306,
     user: decodeURIComponent(parsed.username),
     password: decodeURIComponent(parsed.password),
-    database: parsed.pathname.replace(/^\//, "")
+    database: parsed.pathname.replace(/^\//, ''),
   };
 }

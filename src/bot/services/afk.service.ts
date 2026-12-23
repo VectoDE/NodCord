@@ -23,7 +23,10 @@ if (BOT_API_KEY) {
 }
 
 export class AfkServiceError extends Error {
-  constructor(message: string, public readonly status?: number) {
+  constructor(
+    message: string,
+    public readonly status?: number,
+  ) {
     super(message);
     this.name = 'AfkServiceError';
   }
@@ -52,7 +55,8 @@ function normalizeError(error: unknown, fallback: string): AfkServiceError {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status;
     const payload = error.response?.data as { error?: string; message?: string } | undefined;
-    const detail = payload?.error ?? payload?.message ?? error.response?.statusText ?? error.message;
+    const detail =
+      payload?.error ?? payload?.message ?? error.response?.statusText ?? error.message;
     return new AfkServiceError(detail || fallback, status);
   }
 

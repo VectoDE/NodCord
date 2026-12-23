@@ -11,11 +11,7 @@ import controller, {
 import { paymentLimiter } from '@/middlewares/httpRateLimit.middleware';
 import { requireAuth } from '@/middlewares/authentication.middleware';
 import { requireAnyRole } from '@/middlewares/role.middleware';
-import {
-  validationMiddleware,
-  v,
-  type ValidatorFn,
-} from '@/middlewares/validation.middleware';
+import { validationMiddleware, v, type ValidatorFn } from '@/middlewares/validation.middleware';
 
 const router = Router();
 
@@ -26,7 +22,9 @@ const optional =
   (value): value is T | undefined =>
     value === undefined || validator(value);
 
-const stringRecord: ValidatorFn<Record<string, string>> = (value): value is Record<string, string> =>
+const stringRecord: ValidatorFn<Record<string, string>> = (
+  value,
+): value is Record<string, string> =>
   typeof value === 'object' &&
   value !== null &&
   !Array.isArray(value) &&
@@ -48,12 +46,7 @@ router.get('/products', requireAuth(), listStripeProducts);
 router.get('/prices', requireAuth(), listStripePrices);
 
 router.post('/checkout/one-time', requireAuth(), checkoutValidator, createOneTimeCheckout);
-router.post(
-  '/checkout/subscription',
-  requireAuth(),
-  checkoutValidator,
-  createSubscriptionCheckout,
-);
+router.post('/checkout/subscription', requireAuth(), checkoutValidator, createSubscriptionCheckout);
 
 const adminRouter = Router();
 adminRouter.use(requireAuth(), requireAnyRole(['admin', 'finance']));

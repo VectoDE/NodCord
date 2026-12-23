@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/assets/css/tailwind.css">
   <!-- Quill CSS -->
   <link href="/assets/vendor/quill/quill.snow-1.3.6.css" rel="stylesheet">
-  <style>
+  <style nonce="<%= locals.cspNonce ?? '' %>">
     /* Add custom styles for Quill editor containers */
     #shortDescriptionContainer, #detailedDescriptionContainer {
       min-height: 200px; /* Adjust height as needed */

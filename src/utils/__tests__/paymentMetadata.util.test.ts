@@ -10,7 +10,9 @@ describe('normalizeMetadata', () => {
   });
 
   it('drops prototype-related and malformed keys', () => {
-    const input = JSON.parse('{"__proto__":"yes","constructor":"x","prototype":"y","a b":"z","ok":"1"}');
+    const input = JSON.parse(
+      '{"__proto__":"yes","constructor":"x","prototype":"y","a b":"z","ok":"1"}',
+    );
     const result = normalizeMetadata(input);
     expect(result).toEqual({ ok: '1' });
     expect(Object.prototype.hasOwnProperty.call(result, '__proto__')).toBe(false);
@@ -39,7 +41,12 @@ describe('buildMetadata', () => {
       { userId: 'victim', userEmail: 'v@example.com', tenantId: 't-2', intent: 'x', plan: 'pro' },
       'one_time',
     );
-    expect(result).toEqual({ plan: 'pro', intent: 'one_time', userId: 'user-1', userEmail: 'u@example.com' });
+    expect(result).toEqual({
+      plan: 'pro',
+      intent: 'one_time',
+      userId: 'user-1',
+      userEmail: 'u@example.com',
+    });
   });
 
   it('sets tenantId server-side from the user, ignoring client values', () => {
@@ -53,8 +60,10 @@ describe('buildMetadata', () => {
   });
 
   it('drops reserved keys for anonymous checkouts', () => {
-    expect(buildMetadata(undefined, { userId: 'victim', tenantId: 't-2' }, 'subscription')).toEqual({
-      intent: 'subscription',
-    });
+    expect(buildMetadata(undefined, { userId: 'victim', tenantId: 't-2' }, 'subscription')).toEqual(
+      {
+        intent: 'subscription',
+      },
+    );
   });
 });

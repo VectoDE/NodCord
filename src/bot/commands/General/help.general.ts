@@ -34,10 +34,7 @@ function chunkLines(lines: string[], limit: number): string[] {
 }
 
 export function buildHelpEmbed(entries: HelpEntry[]): EmbedBuilder {
-  const embed = new EmbedBuilder()
-    .setColor(0x5865f2)
-    .setTitle('Slash Commands')
-    .setTimestamp();
+  const embed = new EmbedBuilder().setColor(0x5865f2).setTitle('Slash Commands').setTimestamp();
 
   if (entries.length === 0) {
     return embed.setDescription('No slash commands are registered.');

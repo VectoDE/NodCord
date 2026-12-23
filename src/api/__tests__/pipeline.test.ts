@@ -35,11 +35,8 @@ describe('applyCorsAndRateLimits (#91)', () => {
     );
   });
 
-
   it('rejects a foreign origin with 403 and without ACAO (#110)', async () => {
-    const res = await request(server)
-      .get('/ping')
-      .set('Origin', 'https://evil.example');
+    const res = await request(server).get('/ping').set('Origin', 'https://evil.example');
     expect(res.status).toBe(403);
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
@@ -85,6 +82,10 @@ describe('routes registered later on a router mounted before 404 (#89)', () => {
 
     const res = await request(app).get('/system/health');
     expect(res.status).toBe(200);
-    expect(await request(app).get('/system/unknown').then((r) => r.status)).toBe(404);
+    expect(
+      await request(app)
+        .get('/system/unknown')
+        .then((r) => r.status),
+    ).toBe(404);
   });
 });

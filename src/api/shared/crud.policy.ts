@@ -381,7 +381,15 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     tenantScoped: true,
     omit: [],
     // isSystem bleibt serverseitig, damit Systemrollen nicht über die API entstehen.
-    writable: ['name', 'displayName', 'color', 'description', 'permissions', 'isDefault', 'metadata'],
+    writable: [
+      'name',
+      'displayName',
+      'color',
+      'description',
+      'permissions',
+      'isDefault',
+      'metadata',
+    ],
     createdByField: 'createdById',
     updatedByField: 'updatedById',
   },
@@ -428,7 +436,16 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     ownerField: 'ownerId',
     tenantScoped: true,
     omit: [],
-    writable: ['name', 'description', 'members', 'status', 'type', 'logo', 'isArchived', 'metadata'],
+    writable: [
+      'name',
+      'description',
+      'members',
+      'status',
+      'type',
+      'logo',
+      'isArchived',
+      'metadata',
+    ],
     privilegedWritable: ['ownerId'],
   },
   ticket: {
@@ -513,8 +530,7 @@ export function isPrivileged(policy: CrudPolicy, principal: CrudPrincipal): bool
 // ============================================================
 
 export type AccessDecision =
-  | { allowed: true; privileged: boolean }
-  | { allowed: false; status: 401 | 403 | 405 };
+  { allowed: true; privileged: boolean } | { allowed: false; status: 401 | 403 | 405 };
 
 export function authorize(
   policy: CrudPolicy,

@@ -84,10 +84,7 @@ function buildPaginatorRow(current: number, total: number): ActionRowBuilder<But
       .setEmoji('◀️')
       .setStyle(ButtonStyle.Primary)
       .setDisabled(current === 0),
-    new ButtonBuilder()
-      .setCustomId('help_stop')
-      .setLabel('Close')
-      .setStyle(ButtonStyle.Danger),
+    new ButtonBuilder().setCustomId('help_stop').setLabel('Close').setStyle(ButtonStyle.Danger),
     new ButtonBuilder()
       .setCustomId('help_next')
       .setEmoji('▶️')
@@ -163,7 +160,10 @@ function buildCommandDetailsEmbed(
   }
 
   if (command.aliases?.length) {
-    embed.addFields({ name: 'Aliases', value: command.aliases.map((alias) => `${prefix}${alias}`).join(', ') });
+    embed.addFields({
+      name: 'Aliases',
+      value: command.aliases.map((alias) => `${prefix}${alias}`).join(', '),
+    });
   }
 
   if (command.requiredPermissions?.length) {

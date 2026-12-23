@@ -213,9 +213,7 @@ async function sendGroupUsage(
 
   const entries = group.subcommands.map((sub) => {
     const triggers = [`${prefix}${command.name} ${group.name} ${sub.name}`]
-      .concat(
-        sub.aliases?.map((alias) => `${prefix}${command.name} ${group.name} ${alias}`) ?? [],
-      )
+      .concat(sub.aliases?.map((alias) => `${prefix}${command.name} ${group.name} ${alias}`) ?? [])
       .join('\n');
     return `• **${sub.name}** — ${sub.description ?? 'No description provided.'}\n${triggers}`;
   });
@@ -277,8 +275,7 @@ async function executePrefixCommand(
     }
     const subName = remainingArgs[0] ?? '';
     const finalArgs = remainingArgs.slice(1);
-    const sub =
-      group.subcommands.find((candidate) => matchesName(candidate, subName)) ?? null;
+    const sub = group.subcommands.find((candidate) => matchesName(candidate, subName)) ?? null;
     if (!sub) {
       await sendGroupUsage({ ...ctx, args: remainingArgs }, group);
       return;

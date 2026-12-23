@@ -4,7 +4,6 @@ import 'dotenv/config';
 
 import { createRequire } from 'node:module';
 
-
 import { createServer } from '@/api/app';
 import { startBot } from '@/bot/index';
 import { initClientSecurity, startClient } from '@/client/client';
@@ -30,4 +29,3 @@ async function bootstrap(): Promise<void> {
 }
 
 void bootstrap();
-

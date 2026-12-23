@@ -10,11 +10,11 @@ frontend assets are self-hosted so the Content Security Policy can stay on
 The Tailwind Play CDN (`cdn.tailwindcss.com`) is not meant for production and
 cannot be pinned with SRI. Tailwind is therefore compiled at build time:
 
-| Item       | Path                                  |
-| ---------- | ------------------------------------- |
-| Config     | `tailwind.config.cjs`                 |
-| Input      | `src/assets/css/tailwind.css`          |
-| Output     | `public/assets/css/tailwind.css` (generated, gitignored) |
+| Item   | Path                                                     |
+| ------ | -------------------------------------------------------- |
+| Config | `tailwind.config.cjs`                                    |
+| Input  | `src/assets/css/tailwind.css`                            |
+| Output | `public/assets/css/tailwind.css` (generated, gitignored) |
 
 ```sh
 npm run build:css   # one-off, minified
@@ -31,13 +31,13 @@ still detected as long as they appear as literal strings.
 
 ## Self-hosted libraries
 
-| Library         | Version | File                                                        | Original source                    |
-| --------------- | ------- | ----------------------------------------------------------- | ---------------------------------- |
-| Bootstrap Icons | 1.10.5  | `public/assets/vendor/bootstrap-icons/` (CSS + woff/woff2)   | cdnjs                              |
-| jQuery          | 3.6.0   | `public/assets/vendor/jquery/jquery-3.6.0.min.js`            | code.jquery.com                    |
-| Popper          | 2.11.8  | `public/assets/vendor/popper/popper-2.11.8.min.js`           | cdn.jsdelivr.net (@popperjs/core)   |
-| Bootstrap JS    | 4.6.2   | `public/assets/vendor/bootstrap/bootstrap-4.6.2.min.js`      | cdn.jsdelivr.net (bootstrap)        |
-| Quill           | 1.3.6   | `public/assets/vendor/quill/quill-1.3.6.js`, `.snow-1.3.6.css` | cdn.quilljs.com                    |
+| Library         | Version | File                                                           | Original source                   |
+| --------------- | ------- | -------------------------------------------------------------- | --------------------------------- |
+| Bootstrap Icons | 1.10.5  | `public/assets/vendor/bootstrap-icons/` (CSS + woff/woff2)     | cdnjs                             |
+| jQuery          | 3.6.0   | `public/assets/vendor/jquery/jquery-3.6.0.min.js`              | code.jquery.com                   |
+| Popper          | 2.11.8  | `public/assets/vendor/popper/popper-2.11.8.min.js`             | cdn.jsdelivr.net (@popperjs/core) |
+| Bootstrap JS    | 4.6.2   | `public/assets/vendor/bootstrap/bootstrap-4.6.2.min.js`        | cdn.jsdelivr.net (bootstrap)      |
+| Quill           | 1.3.6   | `public/assets/vendor/quill/quill-1.3.6.js`, `.snow-1.3.6.css` | cdn.quilljs.com                   |
 
 Roboto 400/500/700 (latin and latin-ext subsets) is self-hosted as well:
 `public/assets/fonts/roboto/*.woff2`, declared in `public/assets/css/roboto.css`

@@ -77,7 +77,9 @@ function resolveSessionSecret(): string {
   }
 
   if (secret) {
-    logger.warn('[CLIENT] SESSION_SECRET ist schwach. Außerhalb von development/test würde der Start abgebrochen.');
+    logger.warn(
+      '[CLIENT] SESSION_SECRET ist schwach. Außerhalb von development/test würde der Start abgebrochen.',
+    );
     return secret;
   }
 

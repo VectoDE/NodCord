@@ -20,11 +20,11 @@ X-Forwarded-For: <anything the client sent>, <client IP added by Cloudflare>, <C
 
 Set the value to the real number of proxies, never higher:
 
-| Setup | `TRUST_PROXY_HOPS` |
-| --- | --- |
-| Cloudflare and own reverse proxy (production) | `2` |
-| Own reverse proxy only | `1` |
-| No proxy at all | `0` |
+| Setup                                         | `TRUST_PROXY_HOPS` |
+| --------------------------------------------- | ------------------ |
+| Cloudflare and own reverse proxy (production) | `2`                |
+| Own reverse proxy only                        | `1`                |
+| No proxy at all                               | `0`                |
 
 A value that is too high lets clients choose their own IP and bypass rate limits. A value that is too low counts the proxy's IP, so all users behind the same Cloudflare edge share one rate-limit bucket. Without a valid value the code falls back to `1`.
 
@@ -100,11 +100,11 @@ Cloudflare IP allow list above is not needed. The hop count still has to
 match the proxies that append to `X-Forwarded-For` between the client and
 NodCord:
 
-| Setup | `TRUST_PROXY_HOPS` |
-| --- | --- |
-| Cloudflare Tunnel straight to NodCord (`cloudflared` -> app) | `1` |
-| Cloudflare Tunnel to your own reverse proxy, then NodCord | `2` |
-| Cloudflare (proxied DNS) to your own reverse proxy, then NodCord | `2` |
+| Setup                                                            | `TRUST_PROXY_HOPS` |
+| ---------------------------------------------------------------- | ------------------ |
+| Cloudflare Tunnel straight to NodCord (`cloudflared` -> app)     | `1`                |
+| Cloudflare Tunnel to your own reverse proxy, then NodCord        | `2`                |
+| Cloudflare (proxied DNS) to your own reverse proxy, then NodCord | `2`                |
 
 Count every hop that appends an address: Cloudflare's edge adds the client
 IP, and each following proxy (tunnel connector or nginx) appends the

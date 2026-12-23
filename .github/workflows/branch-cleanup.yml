@@ -7,11 +7,11 @@ on:
   pull_request:
     types: [closed]
   schedule:
-    - cron: "43 5 * * 1"
+    - cron: '43 5 * * 1'
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Only list provably merged branches, delete nothing"
+        description: 'Only list provably merged branches, delete nothing'
         type: boolean
         default: true
 permissions: {}

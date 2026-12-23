@@ -18,9 +18,7 @@ export function createTranslateConsentCommand(store: TranslationConsentStore): S
         sub.setName('status').setDescription('Show whether you have agreed to /translate.'),
       )
       .addSubcommand((sub) =>
-        sub
-          .setName('revoke')
-          .setDescription('Withdraw your consent for /translate.'),
+        sub.setName('revoke').setDescription('Withdraw your consent for /translate.'),
       ),
     async execute(interaction) {
       const userId = interaction.user.id;
