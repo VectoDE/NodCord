@@ -41,6 +41,16 @@ export const BOT_SETTING_DEFAULTS: Readonly<Record<string, unknown>> = {
   defaultLocale: 'en',
   defaultPrefix: '!',
   guildPrefixCacheTtlMs: 60_000,
+  aiProvider: 'huggingface',
+  aiModel: 'mistralai/Mistral-7B-Instruct-v0.2',
+  aiEndpoint: '',
+  aiTimeoutMs: 25_000,
+  smsProvider: 'twilio',
+  smsBaseUrl: 'https://api.twilio.com',
+  smsFrom: '',
+  smsMaxRetries: 3,
+  smsRetryDelayMs: 300,
+  smsRateLimitMs: 500,
 };
 
 const cache = new Map<string, unknown>();

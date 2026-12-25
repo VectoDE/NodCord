@@ -1,15 +1,34 @@
+import { settingNumber, settingString } from '@/bot/services/botConfig.service';
 import logger from '@/services/logger.service';
 import { clamp } from '@/utils/number.util';
 
-const DEFAULT_MODEL = process.env['PUBLIC_AI_MODEL'] ?? 'mistralai/Mistral-7B-Instruct-v0.2';
-const PROVIDER = (process.env['PUBLIC_AI_PROVIDER'] ?? 'huggingface').toLowerCase();
-const API_KEY = process.env['PUBLIC_AI_API_KEY'] ?? '';
-const BASE_ENDPOINT =
-  process.env['PUBLIC_AI_ENDPOINT'] ??
-  (PROVIDER === 'openrouter'
-    ? 'https://openrouter.ai/api/v1/chat/completions'
-    : `https://api-inference.huggingface.co/models/${DEFAULT_MODEL}`);
-const REQUEST_TIMEOUT_MS = Number(process.env['PUBLIC_AI_TIMEOUT_MS'] ?? 25_000);
+/**
+ * Non-secret AI configuration lives in the database (`bot_setting`, keys
+ * `aiProvider`, `aiModel`, `aiEndpoint`, `aiTimeoutMs`) and is read at call
+ * time, so it can change at runtime without a redeploy (#204). Only the
+ * API key stays in the environment. An empty `aiEndpoint` derives the
+ * provider default endpoint from the configured model.
+ */
+export interface AiConfig {
+  provider: string;
+  model: string;
+  endpoint: string;
+  timeoutMs: number;
+}
+
+export function resolveAiConfig(): AiConfig {
+  const provider = settingString('aiProvider').toLowerCase();
+  const model = settingString('aiModel');
+  const configuredEndpoint = settingString('aiEndpoint');
+  const endpoint =
+    configuredEndpoint ||
+    (provider === 'openrouter'
+      ? 'https://openrouter.ai/api/v1/chat/completions'
+      : `https://api-inference.huggingface.co/models/${model}`);
+  return { provider, model, endpoint, timeoutMs: settingNumber('aiTimeoutMs', 25_000, 1_000) };
+}
+
+const apiKey = (): string => process.env['PUBLIC_AI_API_KEY'] ?? '';
 
 export class AiProviderUnavailableError extends Error {
   constructor(message = 'AI provider is not configured') {
@@ -59,16 +78,10 @@ const buildPromptFromMessages = (messages: readonly AiMessageInput[]): string =>
     .concat('\n\nAssistant:');
 };
 
-const assertProviderConfigured = (): void => {
-  if (PROVIDER === 'huggingface' && !API_KEY) {
+const assertProviderConfigured = (config: AiConfig): void => {
+  if ((config.provider === 'huggingface' || config.provider === 'openrouter') && !apiKey()) {
     throw new AiProviderUnavailableError(
-      'PUBLIC_AI_API_KEY is required for the HuggingFace provider.',
-    );
-  }
-
-  if (PROVIDER === 'openrouter' && !API_KEY) {
-    throw new AiProviderUnavailableError(
-      'PUBLIC_AI_API_KEY is required for the OpenRouter provider.',
+      'PUBLIC_AI_API_KEY is required for the configured AI provider.',
     );
   }
 };
@@ -96,11 +109,12 @@ async function callHuggingFace(
   prompt: string,
   options: AiCompletionOptions,
 ): Promise<AiCompletionResult> {
-  assertProviderConfigured();
+  const config = resolveAiConfig();
+  assertProviderConfigured(config);
 
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
-    Authorization: `Bearer ${API_KEY}`,
+    Authorization: `Bearer ${apiKey()}`,
   };
 
   const body = {
@@ -115,13 +129,13 @@ async function callHuggingFace(
 
   const startedAt = Date.now();
   const response = await fetchWithTimeout(
-    BASE_ENDPOINT,
+    config.endpoint,
     {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
     },
-    REQUEST_TIMEOUT_MS,
+    config.timeoutMs,
   );
 
   const latencyMs = Date.now() - startedAt;
@@ -166,15 +180,16 @@ async function callOpenRouter(
   messages: AiMessageInput[],
   options: AiCompletionOptions,
 ): Promise<AiCompletionResult> {
-  assertProviderConfigured();
+  const config = resolveAiConfig();
+  assertProviderConfigured(config);
 
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
-    Authorization: `Bearer ${API_KEY}`,
+    Authorization: `Bearer ${apiKey()}`,
   };
 
   const body = {
-    model: DEFAULT_MODEL,
+    model: config.model,
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
     temperature: clamp(options.temperature ?? 0.7, 0, 2),
     max_tokens: clamp(options.maxTokens ?? 512, 64, 1024),
@@ -184,13 +199,13 @@ async function callOpenRouter(
 
   const startedAt = Date.now();
   const response = await fetchWithTimeout(
-    BASE_ENDPOINT,
+    config.endpoint,
     {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
     },
-    REQUEST_TIMEOUT_MS,
+    config.timeoutMs,
   );
 
   const latencyMs = Date.now() - startedAt;
@@ -232,7 +247,7 @@ export async function requestPublicAiCompletion(
   );
 
   try {
-    if (PROVIDER === 'openrouter') {
+    if (resolveAiConfig().provider === 'openrouter') {
       const messageStack: AiMessageInput[] = [
         {
           role: 'system',
