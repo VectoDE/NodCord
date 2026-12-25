@@ -8,8 +8,7 @@ coverage
 # Local environment files
 .env
 .env.*
-!.env.sample
-!.env.production
+!.env.example
 
 # Logs
 npm-debug.log*
@@ -29,3 +28,6 @@ pnpm-debug.log*
 
 # Misc
 *.tsbuildinfo
+
+# Repository metadata
+.github

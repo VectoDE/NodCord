@@ -17,7 +17,7 @@ The project is pre-1.0. Security fixes land on `main`; use the latest release.
 - Error responses without stack traces or internal messages.
 - API key and file resources locked down, tenant and owner scoping in CRUD policies.
 - Rate limiting on API and authentication routes.
-- CodeQL, Snyk and OpenSSF Scorecard run in CI; GitHub Actions are pinned by commit SHA.
+- CodeQL and OpenSSF Scorecard run in CI, Dependabot updates npm and GitHub Actions dependencies, and GitHub Actions are pinned by commit SHA.
 - Releases are built and published by a tag-triggered workflow that first runs typecheck, tests and build; the npm tarball is attached to the GitHub release.
 
 ## For operators

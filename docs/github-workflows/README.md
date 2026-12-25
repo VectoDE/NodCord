@@ -28,8 +28,7 @@ Deletes a branch only with proof that it was merged: a merged pull request
 from that branch in this repo whose head SHA still equals the branch tip.
 It never deletes `main`, the default branch, protected branches, branches
 with an open pull request, or unmerged branches. The manual run defaults
-to `dry_run: true`. "Automatically delete head branches" is enabled in the
-repository settings as well.
+to `dry_run: true`.
 
 ### `issue-checklist-guard.yml` - Issue Checklist Guard
 
@@ -43,3 +42,16 @@ checkboxes inside fenced code blocks are not counted as tasks.
 `Dependabot Updates` is not a file in this repository; it is the
 Dependabot service configured on GitHub, listed alongside the workflows
 in the Actions API.
+
+### `scorecard.yml` - Scorecard supply-chain security
+
+Runs on push to `main`, weekly (Sunday 14:15 UTC) and when branch
+protection rules change. Publishes the OpenSSF Scorecard result and
+uploads the SARIF file as a workflow artifact.
+
+### `release.yml` - Release
+
+Runs when a `vX.Y.Z` tag is pushed. Verifies that the tag matches the
+version in `package.json`, runs typecheck, tests and build, packs the
+npm tarball and publishes a GitHub Release with generated notes and the
+tarball as an asset. See [RELEASING.md](../../RELEASING.md).

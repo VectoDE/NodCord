@@ -18,12 +18,12 @@ Thank you for your interest in improving NodCord! This document explains the mos
    - Provide a local MySQL database and populate `.env` with `DATABASE_URL`
 4. **Implement your changes:**
    - Create TypeScript files with clear interfaces.
-   - For schema changes edit `prisma/schema.prisma` and sync with `npm run prisma:push` (`prisma db push`). No migrations are committed yet.
+   - For schema changes edit `prisma/schema.prisma`, create a migration under `prisma/migrations/` and commit it with the change. `npm run prisma:push` (`prisma db push`) only syncs a local development database.
    - Update seeds in `prisma/seeds/`.
 5. **Run tests and checks:**
    - `npm run lint && npm run typecheck` (style and static analysis)
    - `npm run build` (ensures the TypeScript compiler passes)
-   - `npm test` or a focused run via `npm run test:api|bot|views`
+   - `npm test` or a focused run via `npm run test:core` / `npm run test:views`
    - `npm run test:coverage` for changes to core logic or services
    - `npm run prisma:push` against a test database after schema changes
 6. **Open a pull request:**

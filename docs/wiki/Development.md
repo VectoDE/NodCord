@@ -15,17 +15,17 @@ npm run dev
 
 ## Scripts
 
-| Script                                         | Purpose                                |
-| ---------------------------------------------- | -------------------------------------- |
-| `npm run dev`                                  | nodemon with `nodemon.json`            |
-| `npm run build`                                | compile to `dist/`                     |
-| `npm run typecheck`                            | `tsc --noEmit` for app and Jest config |
-| `npm test`                                     | all Jest projects                      |
-| `npm run test:api` / `test:bot` / `test:views` | one project                            |
-| `npm run lint`                                 | ESLint, Stylelint, Prettier            |
-| `npm run format`                               | Prettier write                         |
-| `npm run prisma:push`                          | sync schema to the database            |
-| `npm run prisma:studio`                        | inspect data                           |
+| Script                             | Purpose                                |
+| ---------------------------------- | -------------------------------------- |
+| `npm run dev`                      | nodemon with `nodemon.json`            |
+| `npm run build`                    | compile to `dist/`                     |
+| `npm run typecheck`                | `tsc --noEmit` for app and Jest config |
+| `npm test`                         | all Jest projects                      |
+| `npm run test:core` / `test:views` | one Jest project                       |
+| `npm run lint`                     | ESLint, Stylelint, Prettier            |
+| `npm run format`                   | Prettier write                         |
+| `npm run prisma:push`              | sync schema to the database            |
+| `npm run prisma:studio`            | inspect data                           |
 
 ## Branches and commits
 
@@ -36,6 +36,6 @@ npm run dev
 
 ## Schema changes
 
-The schema is applied with `prisma db push` until the first migration is committed. After editing `prisma/schema.prisma` run `npx prisma generate` and push to your local database.
+Committed migrations live under `prisma/migrations/` and are applied with `prisma migrate deploy`. After editing `prisma/schema.prisma` run `npx prisma generate`, create a migration for the change and commit it; `prisma db push` only syncs a local development database.
 
 More: [CONTRIBUTING.md](https://github.com/VectoDE/NodCord/blob/main/CONTRIBUTING.md) and [`docs/process/contributing.md`](https://github.com/VectoDE/NodCord/blob/main/docs/process/contributing.md).

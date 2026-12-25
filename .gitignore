@@ -44,14 +44,10 @@ coverage/
 
 # dotenv environment variable files
 .env
-.env.local
-.env.*.local
-.env.development
-.env.test
-.env.production
+.env.*
+!.env.example
 
-# Prisma artifacts
-prisma/migrations/
+# Prisma artifacts (migrations are source and stay tracked)
 .prisma/
 /src/generated/
 
@@ -72,5 +68,8 @@ reports/
 .pm2/
 
 
-#Ignore vscode AI rules
-.github\instructions\codacy.instructions.md
+
+# Uploaded files and local keys
+/uploads/*
+/keys/
+*.pem

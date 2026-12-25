@@ -18,7 +18,7 @@ Thank you for your interest in contributing to NodCord! This guide summarizes th
 ## Pull Request Process
 
 1. Create a branch: `git checkout -b feature/my-feature`
-2. Implement your changes and run `npm run prisma:push` (`prisma db push`) when you touch the schema. No migrations are committed yet.
+2. Implement your changes. When you touch the schema, create a migration under `prisma/migrations/` and commit it; `npm run prisma:push` (`prisma db push`) only syncs a local development database.
 3. Execute tests and checks:
    ```bash
    npm run build

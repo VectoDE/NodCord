@@ -4,7 +4,9 @@
 
 [![CI](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
-![License: MIT](https://img.shields.io/badge/License-MIT-35C5E3.svg)
+[![Scorecard](https://github.com/VectoDE/NodCord/actions/workflows/scorecard.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/scorecard.yml)
+[![Release](https://img.shields.io/github/v/release/VectoDE/NodCord)](https://github.com/VectoDE/NodCord/releases)
+![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-35C5E3.svg)
 ![Node.js](https://img.shields.io/badge/node-20.19.0-F5A623)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3.svg)
 
@@ -33,19 +35,19 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 - MySQL as the central data source (run locally via Docker or use a hosted instance)
 - Modular structure (API, bot, client, Prisma seeds, scripts) for easy extensions
 - Extensive project and migration documentation inside the `docs/` directory
-- Enterprise-ready test layout (API, bot, and EJS views) including coverage reports and JUnit output
+- Jest multi-project test layout (`core` and `views`) including coverage reports and JUnit output
 
 ## Technologies
 
-| Area       | Stack                                                                                    |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| Runtime    | Node.js 20.19.0 (npm 11.6.2)                                                             |
-| Language   | TypeScript (strict mode)                                                                 |
-| Framework  | Express.js                                                                               |
-| Database   | MySQL 8.x or compatible (MariaDB ≥ 10.6 verified)                                        |
-| ORM/Client | Prisma                                                                                   |
-| Discord    | discord.js                                                                               |
-| Tooling    | nodemon, esbuild, Jest (multi-project), Supertest, Testing Library, Prettier, Prisma CLI |
+| Area       | Stack                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| Runtime    | Node.js 20.19.0 (npm 11.6.2)                                                               |
+| Language   | TypeScript (strict mode)                                                                   |
+| Framework  | Express.js                                                                                 |
+| Database   | MySQL 8.x or compatible (MariaDB ≥ 10.6 verified)                                          |
+| ORM/Client | Prisma                                                                                     |
+| Discord    | discord.js                                                                                 |
+| Tooling    | nodemon, esbuild, Jest (multi-project), Supertest, Prettier, ESLint, Stylelint, Prisma CLI |
 
 ## Installation
 
@@ -59,7 +61,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/vectode/NodCord.git
+   git clone https://github.com/VectoDE/NodCord.git
    ```
 2. Enter the project directory:
    ```bash
@@ -73,8 +75,10 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
    ```bash
    npx prisma generate
    ```
-5. Create the schema in your MySQL database. No Prisma migrations are committed yet, so `prisma migrate deploy` has nothing to apply:
+5. Create the schema in your MySQL database. For a fresh database apply the committed migrations; `prisma db push` syncs the schema directly during development:
    ```bash
+   npx prisma migrate deploy
+   # or, during development:
    npx prisma db push
    ```
 6. Start the development server:
@@ -92,8 +96,7 @@ Key npm scripts:
   "build": "node scripts/build.mjs",
   "start": "node --import ./scripts/register-alias-loader.mjs dist/src/server.js",
   "test": "jest --config jest.config.cjs",
-  "test:api": "jest --config jest.config.cjs --selectProjects api",
-  "test:bot": "jest --config jest.config.cjs --selectProjects bot",
+  "test:core": "jest --config jest.config.cjs --selectProjects core",
   "test:views": "jest --config jest.config.cjs --selectProjects views",
   "test:coverage": "jest --config jest.config.cjs --coverage",
   "test:ci": "npm run lint && npm run typecheck && npm run test:coverage",
@@ -104,35 +107,34 @@ Key npm scripts:
 ```
 
 - `npm run dev` starts the server with nodemon (configuration in `nodemon.json`, watches `src` and `prisma`).
-- `npm run build` runs `scripts/build.mjs` (esbuild) and creates a `dist/` directory with the compiled JS output.
+- `npm run build` builds the Tailwind CSS first, then runs `scripts/build.mjs` (esbuild) and creates a `dist/` directory with the compiled JS output.
 - `npm start` runs the build first (`prestart`) and then launches `dist/src/server.js`.
-- `npm test` executes all Jest projects (API, bot, views) together.
-- `npm run test:api|bot|views` enables focused test runs per responsibility.
+- `npm test` executes all Jest projects (`core` and `views`) together.
+- `npm run test:core` and `npm run test:views` enable focused test runs.
 - `npm run test:coverage` produces combined coverage reports (`text`, `lcov`, `cobertura`).
 - `npm run test:ci` chains linting, type checking, and coverage for CI/CD pipelines.
 - `npm run prisma:push` syncs the schema to the configured database (`prisma db push`).
-- `npm run prisma:migrate` runs `prisma migrate deploy`. It only applies committed migrations, and none exist yet.
+- `npm run prisma:migrate` runs `prisma migrate deploy` and applies the committed migrations under `prisma/migrations/`.
 - `npm run prisma:studio` opens the Prisma Studio UI for data inspection.
 
 ## Testing & Quality Assurance
 
 The test landscape is based on a Jest multi-project configuration:
 
-- **API**: Runs in the Node test environment and uses `supertest`/`nock` to validate REST endpoints and external integrations.
-- **Bot**: Uses the Node environment so Discord-specific services can be tested in isolation through mocks.
-- **Views**: Runs in the `jsdom` environment and relies on `@testing-library/jest-dom` to verify EJS templates and client-adjacent logic.
+- **core**: Runs in the Node test environment over `src/` and uses `supertest`/`nock` to validate REST endpoints, Discord services and external integrations.
+- **views**: Runs in the Node test environment over `src/client/views/` to verify EJS templates and client-adjacent logic.
 
 All projects share `jest.setup.ts`, which enables `jest-extended` and unifies the runtime environment. Test results are also exported as a JUnit file at `reports/junit/jest-junit.xml`, and coverage reports are collected inside `coverage/`.
 
-> 💡 Run `npm run test:watch -- --selectProjects api` to start any area in watch mode.
+> 💡 Run `npm run test:watch -- --selectProjects core` to start an area in watch mode.
 
 ## Database & Prisma
 
 The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It defines all models (e.g. users, roles, projects) and describes relations plus constraints for MySQL. Additional tips:
 
 - Copy `.env.example` to `.env` and set `DATABASE_URL`, e.g. `mysql://user:password@localhost:3306/nodcord`. The example value in `.env.example` points to PostgreSQL, the schema targets MySQL.
-- Use `npx prisma db push` (`npm run prisma:push`) to sync the schema. There is no `prisma/migrations/` directory yet.
-- Seed files live in `prisma/seeds/` (`rolesSeed.ts`, `usersSeed.ts`). `package.json` has no `prisma db seed` entry yet, so `npm run prisma:seed` has nothing to run.
+- Use `npx prisma migrate deploy` (`npm run prisma:migrate`) to apply the committed migrations under `prisma/migrations/`, or `npx prisma db push` (`npm run prisma:push`) to sync the schema directly during development.
+- Seed modules live in `prisma/seeds/` (`rolesSeed.ts`, `usersSeed.ts`) and export seed functions. There is no seed runner configured yet, so `npm run prisma:seed` has nothing to run.
 
 ## Configuration
 
@@ -171,7 +173,7 @@ Detailed architecture notes, installation guides, roadmaps, and process descript
 
 ## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening pull requests. It covers the branch strategy, TypeScript coding guidelines, and how to keep the Prisma schema in sync (`prisma db push` until the first migration is committed).
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening pull requests. It covers the branch strategy, TypeScript coding guidelines, and how to keep the Prisma schema and its migrations in sync.
 
 ## Security
 
@@ -179,4 +181,4 @@ Security-relevant information can be found in [SECURITY.md](./SECURITY.md). Repo
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
+This project is licensed under the BSD 3-Clause License. See the [LICENSE](./LICENSE) file for details.

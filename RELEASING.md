@@ -37,8 +37,14 @@ unter `[Unreleased]` gesammelt.
 Es werden keine kostenpflichtigen Dienste genutzt; der Workflow läuft auf
 den Standard-GitHub-Runnern.
 
-## Branch-Schutz (Owner-Aufgabe)
+## Branch-Schutz
 
-Über den Connector nicht setzbar, in den Repo-Einstellungen zu aktivieren:
-`main` schützen mit Pflicht-PR, erforderlichen Status-Checks
-(Typecheck/Tests/Build, CodeQL), keine Force-Pushes.
+Für `main` ist ein aktives Ruleset eingerichtet (Stand 25.12.2026 über die
+GitHub-API geprüft): Änderungen nur per Pull Request, erforderliche
+Status-Checks `Typecheck, Tests, Build`, `Analyze (javascript-typescript)`
+und `Analyze (actions)` auf aktuellem Stand, CodeQL-Schwelle
+`high_or_higher`, keine Löschung und keine Force-Pushes, offene
+Review-Gespräche müssen aufgelöst sein. Erforderliche Freigaben: 0.
+Einstellungen wie Secret Scanning, Push Protection und das automatische
+Löschen gemergter Branches sind über die öffentliche API nicht einsehbar
+und werden in den Repository-Einstellungen geprüft.

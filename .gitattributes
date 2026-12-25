@@ -1,3 +1,9 @@
 # Einheitliche Zeilenenden im Repo und im Checkout (Windows wie Linux),
 # damit Prettier/Stylelint nicht an CRLF scheitern (#127).
 * text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
