@@ -13,6 +13,7 @@ import {
   toFullWidth,
   wordChainReply,
 } from '@/bot/services/commandToolkit.service';
+import { setBotSettingsCacheForTests } from '@/bot/services/botConfig.service';
 
 describe('evaluateExpression', () => {
   it('evaluates arithmetic with precedence and parentheses', () => {
@@ -129,14 +130,12 @@ describe('misc helpers', () => {
     ).toEqual([]);
   });
 
-  it('isBotOwner fails closed without OWNER_ID', () => {
-    const original = process.env['OWNER_ID'];
-    delete process.env['OWNER_ID'];
+  it('isBotOwner fails closed without the ownerId database setting', () => {
+    setBotSettingsCacheForTests({});
     expect(isBotOwner('123')).toBe(false);
-    process.env['OWNER_ID'] = '123';
+    setBotSettingsCacheForTests({ ownerId: '123' });
     expect(isBotOwner('123')).toBe(true);
     expect(isBotOwner('456')).toBe(false);
-    if (original === undefined) delete process.env['OWNER_ID'];
-    else process.env['OWNER_ID'] = original;
+    setBotSettingsCacheForTests({});
   });
 });

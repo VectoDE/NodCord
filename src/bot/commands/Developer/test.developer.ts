@@ -1,5 +1,6 @@
 import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
 
+import { settingString } from '@/bot/services/botConfig.service';
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -18,7 +19,11 @@ const testCommand: SlashCommandModule = {
       ['Gateway connected', client.ws.ping >= 0, `${Math.round(client.ws.ping)}ms ping`],
       ['Commands registered', client.commands.size > 0, `${client.commands.size} commands`],
       ['Servers visible', client.guilds.cache.size > 0, `${client.guilds.cache.size} servers`],
-      ['OWNER_ID configured', Boolean(process.env['OWNER_ID']), 'required for owner commands'],
+      [
+        'ownerId setting configured',
+        Boolean(settingString('ownerId')),
+        'required for owner commands',
+      ],
     ];
     const embed = new EmbedBuilder()
       .setColor(checks.every(([, ok]) => ok) ? 'Green' : 'Orange')

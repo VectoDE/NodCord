@@ -1,11 +1,26 @@
-﻿import { SlashCommandBuilder, type TextChannel } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import type { TextChannel } from 'discord.js';
+
+import {
+  auditAdmin,
+  enforceRateLimit,
+  hashForAudit,
+  requireGuildAdmin,
+} from '@/bot/services/adminGuard.service';
 import type { SlashCommandModule } from '@/bot/types';
 
+/**
+ * /impersonate — send a message via a temporary webhook using another
+ * member's name and avatar. This is an impersonation tool, so it is
+ * restricted to guild administrators, rate-limited, mention-safe and every
+ * use is audit-logged with the real author.
+ */
 const impersonateCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
     .setName('impersonate')
-    .setDescription('Send a message using a temporary webhook.')
+    .setDescription('Send a message using a temporary webhook (administrators only).')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addUserOption((option) =>
       option.setName('user').setDescription('The user you want to impersonate.').setRequired(true),
     )
@@ -13,16 +28,12 @@ const impersonateCommand: SlashCommandModule = {
       option
         .setName('message')
         .setDescription('The message to send as the impersonated user.')
-        .setRequired(true),
+        .setRequired(true)
+        .setMaxLength(2000),
     ),
   async execute(interaction) {
-    if (!interaction.inGuild()) {
-      await interaction.reply({
-        content: 'This command can only be used in a server.',
-        ephemeral: true,
-      });
-      return;
-    }
+    if (!(await requireGuildAdmin(interaction, 'impersonate members'))) return;
+    if (!(await enforceRateLimit(interaction, 'impersonate', 3, 60_000))) return;
 
     const channel = interaction.channel;
     if (!channel || !('createWebhook' in channel)) {
@@ -40,16 +51,22 @@ const impersonateCommand: SlashCommandModule = {
       const webhook = await (channel as TextChannel).createWebhook({
         name: targetUser.username,
         avatar: targetUser.displayAvatarURL({ forceStatic: false }),
+        reason: `Impersonation via /impersonate by ${interaction.user.tag}`,
       });
 
-      await webhook.send({ content: messageContent.slice(0, 2000) });
+      await webhook.send({ content: messageContent, allowedMentions: { parse: [] } });
       setTimeout(() => webhook.delete().catch(() => undefined), 5_000);
 
+      await auditAdmin(
+        interaction,
+        'impersonate',
+        `target=${targetUser.id} channel=${channel.id} message sha256:${hashForAudit(messageContent)}`,
+      );
       await interaction.reply({
-        content: `${targetUser} has been impersonated below.`,
+        content: `${targetUser} has been impersonated below. This use was audit-logged.`,
         ephemeral: true,
       });
-    } catch (error) {
+    } catch {
       await interaction.reply({
         content: 'I was unable to create a webhook in this channel.',
         ephemeral: true,

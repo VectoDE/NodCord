@@ -1,5 +1,7 @@
 import { Collection, PermissionsBitField } from 'discord.js';
 
+import { setBotSettingsCacheForTests } from '@/bot/services/botConfig.service';
+
 import calculateCommand from '@/bot/commands/General/calculate.general';
 import convertCommand from '@/bot/commands/General/convert.general';
 import generatorCommand from '@/bot/commands/General/generator.general';
@@ -109,24 +111,22 @@ describe('batch 1 commands (issue #170)', () => {
   });
 
   it('/system is owner-only and fails closed', async () => {
-    const original = process.env['OWNER_ID'];
-    delete process.env['OWNER_ID'];
+    setBotSettingsCacheForTests({});
     const unconfigured = fakeInteraction();
     await systemCommand.execute(unconfigured.interaction, fakeClient);
-    expect(unconfigured.reply.mock.calls[0]?.[0]?.content).toContain('OWNER_ID');
+    expect(unconfigured.reply.mock.calls[0]?.[0]?.content).toContain('ownerId');
 
-    process.env['OWNER_ID'] = 'someone-else';
+    setBotSettingsCacheForTests({ ownerId: 'someone-else' });
     const stranger = fakeInteraction();
     await systemCommand.execute(stranger.interaction, fakeClient);
     expect(stranger.reply.mock.calls[0]?.[0]?.content).toContain('not authorised');
 
-    process.env['OWNER_ID'] = 'user-1';
+    setBotSettingsCacheForTests({ ownerId: 'user-1' });
     const owner = fakeInteraction();
     await systemCommand.execute(owner.interaction, fakeClient);
     expect(owner.reply.mock.calls[0]?.[0]?.embeds).toHaveLength(1);
 
-    if (original === undefined) delete process.env['OWNER_ID'];
-    else process.env['OWNER_ID'] = original;
+    setBotSettingsCacheForTests({});
   });
 
   it('/nickname refuses members without Manage Nicknames', async () => {
