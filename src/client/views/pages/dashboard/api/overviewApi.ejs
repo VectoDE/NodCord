@@ -1,9 +1,10 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>API Übersicht</title>
+  <title><%= tr('client.dashboard.ui.apiOverview', 'API overview') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -21,37 +22,37 @@
   <%- include('../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
     <div class="container mx-auto">
-      <h1 class="text-3xl font-semibold mb-4">API Übersicht</h1>
+      <h1 class="text-3xl font-semibold mb-4"><%= tr('client.dashboard.ui.apiOverview', 'API overview') %></h1>
 
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5 mb-4">
         <h2 class="text-xl font-semibold">API-System Status:</h2>
         <div class="mt-2">
           <strong>
             <% if (apiSystem) { %>
-              <%= apiSystem.isActive ? 'Aktiv' : 'Inaktiv' %>
+              <%= apiSystem.isActive ? tr('client.dashboard.ui.active', 'Active') : tr('client.dashboard.ui.inactive', 'Inactive') %>
             <% } else { %>
-              Nicht verfügbar
+              <%= tr('client.dashboard.ui.notAvailable', 'Not available') %>
             <% } %>
           </strong>
         </div>
         <form id="apiSystemForm" method="POST" action="/api/api/toggle" class="mt-4">
           <div class="mb-4">
-            <label for="apiSystemStatus" class="block text-lg font-medium">API-System Status ändern</label>
+            <label for="apiSystemStatus" class="block text-lg font-medium"><%= tr('client.dashboard.ui.changeApiStatus', 'Change API system status') %></label>
             <select id="apiSystemStatus" name="isActive" class="form-select mt-1 block w-full select-black border-gray-300 dark:border-gray-600 rounded-lg">
-              <option value="true" <%= apiSystem.isActive ? 'selected' : '' %>>Aktiv</option>
-              <option value="false" <%= !apiSystem.isActive ? 'selected' : '' %>>Inaktiv</option>
+              <option value="true" <%= apiSystem.isActive ? 'selected' : '' %>><%= tr('client.dashboard.ui.active', 'Active') %></option>
+              <option value="false" <%= !apiSystem.isActive ? 'selected' : '' %>><%= tr('client.dashboard.ui.inactive', 'Inactive') %></option>
             </select>
           </div>
-          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Status ändern</button>
+          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"><%= tr('client.dashboard.ui.changeStatus', 'Change status') %></button>
         </form>
       </div>
 
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5">
-        <h2 class="text-xl font-semibold">API-Schlüssel Übersicht:</h2>
+        <h2 class="text-xl font-semibold"><%= tr('client.dashboard.ui.apiKeysOverview', 'API keys overview') %>:</h2>
         <div class="mt-4">
-          <p>Gesamtanzahl der API-Schlüssel: <strong><%= apiKeys.length %></strong></p>
-          <p>Verwendete API-Schlüssel: <strong><%= apiKeys.filter(key => key.isActive).length %></strong></p>
-          <p>Unbenutzte API-Schlüssel: <strong><%= apiKeys.filter(key => !key.isActive).length %></strong></p>
+          <p><%= tr('client.dashboard.ui.apiKeysTotal', 'Total API keys') %>: <strong><%= apiKeys.length %></strong></p>
+          <p><%= tr('client.dashboard.ui.apiKeysUsed', 'Used API keys') %>: <strong><%= apiKeys.filter(key => key.isActive).length %></strong></p>
+          <p><%= tr('client.dashboard.ui.apiKeysUnused', 'Unused API keys') %>: <strong><%= apiKeys.filter(key => !key.isActive).length %></strong></p>
         </div>
         <a href="/dashboard/api/keys" class="inline-block mt-4 bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">API Keys</a>
       </div>
@@ -74,11 +75,11 @@
       .then(response => response.json())
       .then(data => {
         console.log(data);
-        if (data.message === 'Systemstatus geändert') {
+        if (data) {
           location.reload();
         }
       })
-      .catch(error => console.error('Fehler:', error));
+      .catch(error => console.error('Error:', error));
     });
   </script>
 </body>

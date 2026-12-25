@@ -1,10 +1,11 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neue Website Einführung</title>
+  <title><%= tr('client.maintenance.newSiteTitle', 'New website launch') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -15,20 +16,20 @@
   <div class="bg-gray-800 p-8 rounded-lg shadow-lg max-w-lg w-full text-center">
     <h1 class="text-4xl font-bold text-yellow-400 mb-6 flex items-center justify-center">
       <i class="bi bi-newspaper text-yellow-400 mr-3"></i>
-      Neue Website Einführung
+      <%= tr('client.maintenance.newSiteTitle', 'New website launch') %>
     </h1>
     <p class="text-xl mb-6 text-gray-300">
-      Wir freuen uns, Ihnen unsere neue Website vorzustellen!
+      <%= tr('client.maintenance.newSiteText', 'We are pleased to present our new website!') %>
     </p>
     <p class="text-lg mb-6 text-gray-400">
-      Das neue Design bietet verbesserte Funktionen und ein besseres Benutzererlebnis.
+      <%= tr('client.maintenance.newSiteDesign', 'The new design offers improved features and a better user experience.') %>
     </p>
     <p class="text-lg text-gray-400 mb-8">
-      Vielen Dank für Ihre Geduld und Unterstützung.
+      <%= tr('client.maintenance.thanksPatienceSupport', 'Thank you for your patience and support.') %>
     </p>
 
     <div class="social-links mb-8">
-      <p class="text-lg font-semibold text-gray-300 mb-4">Folge uns auf:</p>
+      <p class="text-lg font-semibold text-gray-300 mb-4"><%= tr('client.maintenance.followUs', 'Follow us on:') %></p>
       <div class="flex justify-center gap-6">
         <% if (discord) { %>
           <a href="<%= discord %>" target="_blank" class="text-blue-500 text-2xl hover:text-blue-300">

@@ -1,19 +1,19 @@
 import type { AuthUser } from '@/middlewares/authentication.middleware';
 
 /**
- * Metadaten für Stripe-Checkout-Sessions.
+ * Metadata for Stripe checkout sessions.
  *
- * Der Webhook (stripe.service.ts) ordnet Zahlungen über `userId` und
- * `tenantId` zu. Diese Schlüssel setzt deshalb nur der Server.
+ * The webhook (stripe.service.ts) assigns payments via `userId` and
+ * `tenantId`, so only the server sets these keys.
  */
 
 export type MetadataIntent = 'one_time' | 'subscription';
 
-/** Stripe erlaubt Metadaten-Schlüssel bis 40 Zeichen, höchstens 50 Einträge. */
+/** Stripe allows metadata keys up to 40 characters, at most 50 entries. */
 const METADATA_KEY_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
 const METADATA_MAX_ENTRIES = 50;
 const FORBIDDEN_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
-/** Nur der Server setzt diese Schlüssel. */
+/** Only the server sets these keys. */
 const RESERVED_METADATA_KEYS: ReadonlySet<string> = new Set([
   'intent',
   'userId',
@@ -22,9 +22,9 @@ const RESERVED_METADATA_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Übernimmt nur Schlüssel aus einem festen Zeichensatz. Damit sind
- * `__proto__`, `constructor` und ähnliche Namen ausgeschlossen
- * (Remote Property Injection); gesammelt wird in einer Map.
+ * Accepts only keys from a fixed character set, which excludes
+ * `__proto__`, `constructor` and similar names (remote property
+ * injection); entries are collected in a Map.
  */
 export function normalizeMetadata(input: unknown): Record<string, string> | undefined {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return undefined;
@@ -49,9 +49,9 @@ export function buildMetadata(
   provided: Record<string, string> | undefined,
   intent: MetadataIntent,
 ): Record<string, string> {
-  // Vom Client gelieferte Werte zuerst, Serverwerte danach: reservierte
-  // Schlüssel (userId, userEmail, tenantId, intent) kann der Client so weder
-  // setzen noch überschreiben. Der Webhook ordnet Zahlungen über userId zu.
+  // Client-supplied values first, server values after: the client can
+  // neither set nor overwrite reserved keys (userId, userEmail, tenantId,
+  // intent). The webhook assigns payments via userId.
   const metadata = new Map<string, string>();
   for (const [key, value] of Object.entries(provided ?? {})) {
     if (!RESERVED_METADATA_KEYS.has(key)) metadata.set(key, value);

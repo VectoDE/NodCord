@@ -1,5 +1,6 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 
 <head>
   <meta charset="UTF-8">
@@ -19,7 +20,7 @@
       Release-Wartung
     </h1>
     <p class="text-lg mb-4">
-      <strong>Beschreibung:</strong> <%= description %>
+      <strong><%= tr('client.dashboard.ui.description', 'Description') %>:</strong> <%= description %>
     </p>
     <p class="text-base mb-4">
       <strong>Startzeit:</strong> <%= startDate %> um <%= startTime %>
@@ -34,7 +35,7 @@
     </div>
 
     <div class="text-center mb-6">
-      <p class="font-semibold text-gray-800 mb-4">Folge uns auf:</p>
+      <p class="font-semibold text-gray-800 mb-4"><%= tr('client.maintenance.followUs', 'Follow us on:') %></p>
       <div class="flex justify-center gap-4">
         <% if (discord) { %>
           <a href="<%= discord %>" target="_blank" class="text-blue-500 text-xl hover:text-blue-700">
@@ -87,7 +88,7 @@
       setInterval(calculateTimeRemaining, 1000);
     }
 
-    // Endzeit als Datumsstring übergeben, z.B. "2024-08-30T15:00:00"
+    // Pass the end time as a date string, for example "2024-08-30T15:00:00"
     updateCountdown("<%= endDateTime %>");
   </script>
 </body>

@@ -12,9 +12,9 @@ import { getSession, refreshSession, logout } from '@/api/controllers/authentica
 
 const router = Router();
 
-// Session-Routen werden vom Frontend häufig abgefragt und bekommen das
-// allgemeine Router-Limit; das strenge authLimiter gilt nur für die
-// OAuth-Einstiege und Callbacks.
+// Session routes are polled frequently by the frontend and get the
+// general router limit; the strict authLimiter applies only to the
+// OAuth entry points and callbacks.
 router.use('/session', routerLimiter);
 router.use(['/discord', '/google', '/github'], authLimiter);
 

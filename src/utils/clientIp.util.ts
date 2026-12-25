@@ -1,11 +1,11 @@
 import type { Request } from 'express';
 
 /**
- * Client-IP für Rate-Limits und Logs.
+ * Client IP for rate limits and logs.
  *
- * Nutzt ausschließlich req.ip. Express wertet X-Forwarded-For dabei nur so weit
- * aus, wie `trust proxy` (TRUST_PROXY_HOPS) es erlaubt. Den Header selbst liest
- * diese Funktion nie: Sein linker Eintrag ist vom Client frei setzbar.
+ * Uses req.ip exclusively. Express evaluates X-Forwarded-For only as far
+ * as `trust proxy` (TRUST_PROXY_HOPS) allows. This function never reads
+ * the header itself: its leftmost entry is freely settable by the client.
  */
 export function resolveClientIp(req: Pick<Request, 'ip' | 'socket'>): string | undefined {
   return req.ip || req.socket?.remoteAddress || undefined;

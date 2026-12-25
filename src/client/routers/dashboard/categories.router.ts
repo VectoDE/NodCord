@@ -21,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 🧩 Categories overview
+// Categories overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -60,7 +60,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Kategorie Erstellen
+// Create category
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
@@ -92,7 +92,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Edit entry
+// Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -111,7 +111,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
           'client.dashboard.error.notFoundTitle',
           'client.dashboard.resource.categories',
         ),
-        errormessage: 'Die angeforderte Kategorie existiert nicht.',
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.categoryNotFound'),
         errorstatus: 404,
       });
     }
@@ -145,7 +145,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Delete entry (soft delete)
+// Delete entry (soft delete)
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {

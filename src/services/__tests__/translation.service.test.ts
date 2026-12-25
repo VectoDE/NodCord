@@ -247,7 +247,7 @@ describe('translation.service', () => {
     });
   });
   it('rejects http LibreTranslate URLs for public hosts (#104)', async () => {
-    // Ungültige Konfiguration wird fail-closed als "nicht konfiguriert" abgelehnt.
+    // Invalid configuration is rejected fail-closed as "not configured".
     await expect(
       translateText('Hallo', 'en', { LIBRETRANSLATE_URL: 'http://lt.example.com' }),
     ).rejects.toBeInstanceOf(TranslationNotConfiguredError);

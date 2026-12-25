@@ -1,9 +1,10 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beta-Schlüssel Übersicht</title>
+  <title><%= tr('client.dashboard.ui.betaKeysOverview', 'Beta keys overview') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -17,9 +18,9 @@
     <div class="container mx-auto">
       <!-- Title and Create Button -->
       <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-semibold">Beta-Schlüssel Übersicht</h1>
+        <h1 class="text-3xl font-semibold"><%= tr('client.dashboard.ui.betaKeysOverview', 'Beta keys overview') %></h1>
         <a href="/dashboard/beta/keys/create" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow-md transition duration-300">
-          <i class="bi bi-plus-circle"></i> Neuen Beta-Schlüssel erstellen
+          <i class="bi bi-plus-circle"></i> <%= tr('client.dashboard.ui.createBetaKey', 'Create a new beta key') %>
         </a>
       </div>
 
@@ -45,11 +46,11 @@
                   <td class="py-3 px-4"><%= key.user ? key.user.username : 'Kein Benutzer' %></td>
                   <td class="py-3 px-4 flex space-x-2">
                     <a href="/dashboard/beta/keys/update/<%= key._id %>" class="text-yellow-500 hover:text-yellow-600 transition duration-300">
-                      <i class="bi bi-pencil-square"></i> Bearbeiten
+                      <i class="bi bi-pencil-square"></i> <%= tr('client.dashboard.ui.edit', 'Edit') %>
                     </a>
-                    <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/beta/keys/delete/<%= key._id %>" method="POST" onsubmit="return confirm('Möchten Sie diesen Beta-Schlüssel wirklich löschen?');">
+                    <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/beta/keys/delete/<%= key._id %>" method="POST" onsubmit="return confirm(<%- JSON.stringify(tr('client.dashboard.ui.confirmDeleteBetaKey', 'Do you really want to delete this beta key?')) %>);">
                       <button type="submit" class="text-red-500 hover:text-red-700 transition duration-300">
-                        <i class="bi bi-trash"></i> Löschen
+                        <i class="bi bi-trash"></i> <%= tr('client.dashboard.ui.delete', 'Delete') %>
                       </button>
                     </form>
                   </td>
@@ -57,7 +58,7 @@
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="5" class="text-center py-3 px-4 text-gray-500 dark:text-gray-400">Keine Beta-Schlüssel gefunden.</td>
+                <td colspan="5" class="text-center py-3 px-4 text-gray-500 dark:text-gray-400"><%= tr('client.dashboard.ui.noBetaKeys', 'No beta keys found.') %></td>
               </tr>
             <% } %>
           </tbody>

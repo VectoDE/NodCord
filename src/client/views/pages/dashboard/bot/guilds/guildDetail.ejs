@@ -1,9 +1,10 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gilden Details</title>
+  <title><%= tr('client.dashboard.ui.guildDetails', 'Guild details') %></title>
   <link rel="shortcut icon" href="<%= logoImage %>" type="image/x-icon">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
@@ -13,15 +14,15 @@
   <%- include('../../partials/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
     <div class="container mx-auto">
-      <h1 class="text-3xl font-semibold mb-4">Gilden Details</h1>
+      <h1 class="text-3xl font-semibold mb-4"><%= tr('client.dashboard.ui.guildDetails', 'Guild details') %></h1>
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5 mb-4">
-        <h2 class="text-xl font-semibold">Details für <%= guild.name %></h2>
+        <h2 class="text-xl font-semibold"><%= tr('client.dashboard.ui.detailsFor', 'Details for') %> <%= guild.name %></h2>
         <div class="mt-4">
           <p><strong>ID:</strong> <%= guild.id %></p>
           <p><strong>Name:</strong> <%= guild.name %></p>
           <p><strong>Mitgliederanzahl:</strong> <%= guild.memberCount %></p>
         </div>
-        <a href="/dashboard/bot/guilds" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 mt-4 inline-block">Zurück zur Übersicht</a>
+        <a href="/dashboard/bot/guilds" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 mt-4 inline-block"><%= tr('client.dashboard.ui.backToOverview', 'Back to overview') %></a>
       </div>
     </div>
   </main>

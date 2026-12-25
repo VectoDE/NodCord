@@ -3,30 +3,38 @@
  * Same-Origin CSRF Guard
  * ------------------------------------------------------------
  *
- * Schutz vor Cross-Site Request Forgery für das EJS-Frontend (Client),
- * das mit Cookies (Session- und JWT-Cookie) arbeitet.
+ * Protection against cross-site request forgery for the EJS frontend
+ * (client), which works with cookies (session and JWT cookie).
  *
- * Verfahren (OWASP "Verifying Origin With Standard Headers"):
- * - Sichere Methoden (GET/HEAD/OPTIONS) werden durchgelassen.
- * - Zustandsändernde Methoden (POST/PUT/PATCH/DELETE u. a.) müssen einen
- *   `Origin`-Header (ersatzweise `Referer`) tragen, der dem eigenen Origin
- *   oder einem Eintrag der expliziten Allowlist entspricht.
- * - Fehlen beide Header oder ist der Origin "null", wird mit 403 abgelehnt
- *   (fail-closed). Moderne Browser senden `Origin` bei jeder nicht-GET-Anfrage.
+ * Method (OWASP "Verifying Origin With Standard Headers"):
+ * - Safe methods (GET/HEAD/OPTIONS) pass through.
+ * - State-changing methods (POST/PUT/PATCH/DELETE and others) must carry
+ *   an `Origin` header (or `Referer` as a substitute) matching the own
+ *   origin or an entry of the explicit allowlist.
+ * - If both headers are missing or the origin is "null", the request is
+ *   rejected with 403 (fail-closed). Modern browsers send `Origin` on
+ *   every non-GET request.
  *
- * Ergänzt wird der Schutz durch `SameSite=Lax` am Session-Cookie.
+ * `SameSite=Lax` on the session cookie complements this protection.
  */
 
 import type { Request, Response, NextFunction } from 'express';
 import logger from '@/services/logger.service';
 import { normalizeOrigin, requestSourceOrigin } from '@/utils/origin.util';
+import { parseAcceptLanguage, resolveLocale, translate } from '@/i18n';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+/** Localised CSRF error text for the request language (English fallback). */
+function csrfErrorText(req: Request): string {
+  const locale = resolveLocale(parseAcceptLanguage(req.get('accept-language')));
+  return translate(locale, 'client.error.csrfOrigin');
+}
+
 export interface SameOriginGuardOptions {
-  /** Zusätzlich vertrauenswürdige Origins (z. B. öffentliche URL hinter einem Proxy). */
+  /** Additionally trusted origins (for example a public URL behind a proxy). */
   trustedOrigins?: readonly string[];
-  /** Pfade, die ausgenommen sind (z. B. Webhooks mit eigener Signaturprüfung). */
+  /** Exempt paths (for example webhooks with their own signature check). */
   exclude?: readonly (string | RegExp)[];
 }
 
@@ -38,7 +46,9 @@ function isExcluded(path: string, rules: readonly (string | RegExp)[]): boolean 
 }
 
 /**
- * Express-Middleware: lehnt zustandsändernde Anfragen fremder Herkunft mit 403 ab.
+ * Express middleware: rejects state-changing requests from a foreign
+ * source with 403. The user-facing error text comes from the message
+ * catalogs (#171), resolved from the request language.
  */
 export function sameOriginGuard(options: SameOriginGuardOptions = {}) {
   const trusted = new Set(
@@ -61,7 +71,7 @@ export function sameOriginGuard(options: SameOriginGuardOptions = {}) {
 
     if (source && (source === self || trusted.has(source))) return next();
 
-    logger.warn('[CSRF] Cross-Origin-Anfrage abgelehnt', {
+    logger.warn('[CSRF] Cross-origin request rejected', {
       method: req.method,
       path: req.path,
       origin: req.get('origin') ?? null,
@@ -70,10 +80,10 @@ export function sameOriginGuard(options: SameOriginGuardOptions = {}) {
 
     const accept = req.get('accept') ?? '';
     if (req.xhr || accept.includes('application/json')) {
-      res.status(403).json({ error: 'CSRF-Prüfung fehlgeschlagen: Herkunft nicht erlaubt.' });
+      res.status(403).json({ error: csrfErrorText(req) });
       return;
     }
-    res.status(403).type('text/plain').send('CSRF-Prüfung fehlgeschlagen: Herkunft nicht erlaubt.');
+    res.status(403).type('text/plain').send(csrfErrorText(req));
   };
 }
 

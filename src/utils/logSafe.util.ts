@@ -1,13 +1,13 @@
 /**
- * Macht nutzerkontrollierte Werte für Logzeilen unschädlich (Log-Injection, CWE-117).
- * Entfernt Zeilenumbrüche, Steuerzeichen sowie Bidi-/Zero-Width-Zeichen
- * (U+200B-200F, U+202A-202E, U+2066-2069) und kürzt lange Werte,
- * damit niemand gefälschte Logzeilen einschleusen kann.
+ * Makes user-controlled values safe for log lines (log injection, CWE-117).
+ * Removes line breaks, control characters and bidi/zero-width characters
+ * (U+200B-200F, U+202A-202E, U+2066-2069) and truncates long values, so
+ * nobody can inject forged log lines.
  */
 export function logSafe(value: unknown, maxLength = 200): string {
   const text = typeof value === 'string' ? value : String(value ?? '');
-  // Zeilenumbrüche zuerst vollständig entfernen (erkennt auch die CodeQL-Analyse als Sanitisierung an),
-  // danach verbleibende Steuer-, Bidi- und Zero-Width-Zeichen.
+  // Remove line breaks completely first (CodeQL also recognises this as
+  // sanitisation), then remaining control, bidi and zero-width characters.
   const cleaned = text
     .replace(/[\r\n]/g, '')
     .replace(/\p{Cc}/gu, '')

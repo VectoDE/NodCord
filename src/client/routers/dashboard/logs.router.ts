@@ -85,7 +85,7 @@ router.get('/:logId', async (req: Request, res: Response) => {
           'client.dashboard.error.notFoundTitle',
           'client.dashboard.resource.logs',
         ),
-        errormessage: 'Der angeforderte Log-Eintrag existiert nicht.',
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.logNotFound'),
         errorstatus: 404,
       });
     }

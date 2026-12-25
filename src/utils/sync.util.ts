@@ -404,7 +404,7 @@ export class Once<T> {
   private pending: Promise<T> | undefined;
 
   run(init: () => Promise<T> | T): Promise<T> {
-    // Auch ein Ergebnis `undefined` (Once<void>) zählt als erledigt; sonst liefe init bei jedem Aufruf erneut.
+    // An `undefined` result (Once<void>) also counts as done; otherwise init would run again on every call.
     if (this.state === 'fulfilled') return Promise.resolve(this.value as T);
     if (this.state === 'rejected') return Promise.reject(this.error);
     if (this.state === 'pending' && this.pending) return this.pending;

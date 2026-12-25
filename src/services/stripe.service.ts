@@ -407,8 +407,8 @@ export const handleStripeWebhook = async (req: Request, res: Response): Promise<
   let event: Stripe.Event;
 
   try {
-    // Hart ablehnen ohne Raw-Body (#111): Die Signatur gilt für die
-    // unveränderten Bytes; ein neu serialisierter Body wäre nicht prüfbar.
+    // Hard reject without the raw body (#111): the signature covers the
+    // unchanged bytes; a re-serialised body could not be verified.
     const rawBody = (req as { rawBody?: unknown }).rawBody;
     if (!Buffer.isBuffer(rawBody) || rawBody.length === 0 || typeof sig !== 'string' || !sig) {
       standardResponse(

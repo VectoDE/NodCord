@@ -3,6 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 
 import authMiddleware from '@/middlewares/authentication.middleware';
 import logger from '@/services/logger.service';
+import { translatorFromLocals } from '@/i18n';
 
 const router = express.Router();
 
@@ -12,7 +13,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
-// 🧱 Neue Website im Wartungsmodus
+// New website in maintenance mode
 router.get('/', (_req: Request, res: Response) => {
   try {
     res.render('pages/maintenance/maintenanceNewSite', {
@@ -24,8 +25,8 @@ router.get('/', (_req: Request, res: Response) => {
     logger.error('Error rendering /maintenance-new-site', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler',
-      errormessage: 'Ein Fehler ist beim Laden der Wartungsseite für die neue Website aufgetreten.',
+      errortitle: translatorFromLocals(res.locals)('client.error.title'),
+      errormessage: translatorFromLocals(res.locals)('client.error.pageLoadFailed'),
       errorstatus: 500,
       errorstack: null,
     });

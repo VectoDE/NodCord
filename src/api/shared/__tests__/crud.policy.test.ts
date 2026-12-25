@@ -30,7 +30,7 @@ describe('crudPolicies (Rechtematrix)', () => {
     expect(missingOwnerField).toEqual([]);
   });
 
-  it('keine Allowlist enthält serverseitige Felder', () => {
+  it('no allowlist contains server-side fields', () => {
     for (const [name, policy] of entries) {
       const lists = [
         ...policy.writable,
@@ -42,7 +42,7 @@ describe('crudPolicies (Rechtematrix)', () => {
     }
   });
 
-  it('Besitzerfeld ist für Nicht-Admins nie frei beschreibbar', () => {
+  it('owner field is never freely writable for non-admins', () => {
     for (const [name, policy] of entries) {
       if (!policy.ownerField) continue;
       const open = [...policy.writable, ...(policy.createOnly ?? [])];
@@ -50,7 +50,7 @@ describe('crudPolicies (Rechtematrix)', () => {
     }
   });
 
-  it('blendet Passwörter, Tokens und Schlüssel aus', () => {
+  it('hides passwords, tokens and keys', () => {
     expect(crudPolicies.user.omit).toEqual(
       expect.arrayContaining(['password', 'verificationToken', 'accessToken', 'refreshToken']),
     );
@@ -77,7 +77,7 @@ describe('crudPolicies (Rechtematrix)', () => {
 });
 
 describe('resolvePrincipal', () => {
-  it('liefert null ohne gültige Nutzer-ID', () => {
+  it('returns null without a valid user ID', () => {
     expect(resolvePrincipal(undefined)).toBeNull();
     expect(resolvePrincipal({})).toBeNull();
     expect(resolvePrincipal({ id: '' })).toBeNull();
@@ -105,7 +105,7 @@ describe('authorize', () => {
     expect(authorize(crudPolicies.tag, null, 'list')).toEqual({ allowed: false, status: 401 });
   });
 
-  it('403 für Nicht-Admins auf admin-Ressourcen', () => {
+  it('403 for non-admins on admin resources', () => {
     expect(authorize(crudPolicies.user, user, 'get')).toEqual({ allowed: false, status: 403 });
     expect(authorize(crudPolicies.user, admin, 'get')).toEqual({ allowed: true, privileged: true });
   });
@@ -127,7 +127,7 @@ describe('authorize', () => {
     });
   });
 
-  it('erkennt zusätzliche privilegierte Rollen je Ressource', () => {
+  it('recognises additional privileged roles per resource', () => {
     const finance = resolvePrincipal({ id: 'f1', role: 'finance' });
     expect(authorize(crudPolicies.payment, finance, 'list')).toEqual({
       allowed: true,
@@ -139,7 +139,7 @@ describe('authorize', () => {
     });
   });
 
-  it('405, wenn Anlage über die generische API gesperrt ist', () => {
+  it('405 when creation via the generic API is blocked', () => {
     expect(authorize(crudPolicies.apiKey, admin, 'create')).toEqual({
       allowed: false,
       status: 405,
@@ -148,13 +148,13 @@ describe('authorize', () => {
 });
 
 describe('buildScopeWhere', () => {
-  it('Besitzer- und Tenant-Filter für normale Nutzer', () => {
+  it('owner and tenant filters for regular users', () => {
     const p = resolvePrincipal({ id: 'u1', tenantId: 't1' });
     if (!p) throw new Error('principal');
     expect(buildScopeWhere(crudPolicies.team, p, false)).toEqual({ tenantId: 't1', ownerId: 'u1' });
   });
 
-  it('Nutzer ohne Tenant sieht nur Datensätze ohne Tenant', () => {
+  it('user without a tenant sees only records without a tenant', () => {
     const p = resolvePrincipal({ id: 'u1' });
     if (!p) throw new Error('principal');
     // Lesen: Besitzer oder Chat-Teilnehmer (#107), Tenant bleibt null.
@@ -177,7 +177,7 @@ describe('buildScopeWhere', () => {
     expect(buildScopeWhere(crudPolicies.user, globalAdmin, true)).toEqual({});
   });
 
-  it('public-read zeigt Nicht-Admins nur veröffentlichte Datensätze', () => {
+  it('public-read shows non-admins only published records', () => {
     const p = resolvePrincipal({ id: 'u1', tenantId: 't1' });
     if (!p) throw new Error('principal');
     expect(buildScopeWhere(crudPolicies.blog, p, false)).toEqual({
@@ -231,7 +231,7 @@ describe('buildWriteData', () => {
     });
   });
 
-  it('Besitzer kann Besitzerfeld beim Update nicht ändern', () => {
+  it('owner cannot change the owner field on update', () => {
     if (!p) throw new Error('principal');
     const data = buildWriteData(
       crudPolicies.team,
@@ -243,7 +243,7 @@ describe('buildWriteData', () => {
     expect(data).toEqual({ name: 'N' });
   });
 
-  it('Admin darf für andere Nutzer anlegen, Audit-Felder setzt der Server', () => {
+  it('admin may create for other users, the server sets audit fields', () => {
     if (!admin) throw new Error('principal');
     const data = buildWriteData(
       crudPolicies.comment,
@@ -297,7 +297,7 @@ describe('buildWriteData', () => {
 });
 
 describe('stripOmitted', () => {
-  it('entfernt Geheimnisse aus Datensätzen', () => {
+  it('removes secrets from records', () => {
     const out = stripOmitted(crudPolicies.user, {
       id: 'u1',
       email: 'a@example.test',

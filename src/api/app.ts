@@ -73,7 +73,7 @@ if (isProd) {
 }
 
 app.use(loggingMiddleware());
-// http://localhost:3000 nur außerhalb von Produktion (#116).
+// http://localhost:3000 only outside production (#116).
 const apiCorsOrigins = isProd
   ? ['https://nodcord.hauknetz.de']
   : ['https://nodcord.hauknetz.de', 'http://localhost:3000'];
@@ -91,9 +91,9 @@ app.use(
 );
 app.use(passport.initialize());
 
-// Auth verdrahten (#108/#107): JWT-Strategie registrieren und Nutzer mit
-// role + tenantId aus der DB laden (nicht nur aus dem Token), damit
-// Rollen-/Tenant-Wechsel ohne neues Token wirken.
+// Wire up auth (#108/#107): register the JWT strategy and load users with
+// role + tenantId from the database (not only from the token), so role
+// and tenant changes take effect without a new token.
 const loadAuthUser = async (id: string) => {
   const user = await prisma.user.findUnique({
     where: { id },
@@ -179,23 +179,23 @@ crudRoutes.forEach(({ path, router }) => {
     return;
   }
 
-  // Eigenes Router-Limit vor der Anmeldung: begrenzt auch Versuche mit
-  // ungültigen Tokens (zusätzlich zum globalen Limit).
+  // Dedicated router limit before authentication: also limits attempts
+  // with invalid tokens (in addition to the global limit).
   const guards = crudRoutePolicies[path]?.() ?? [];
   app.use(path, routerLimiter, requireAuth(), ...guards, router);
 });
 
-// Feature-Router ohne CRUD-Factory (#88): Jeder Router bringt seine eigenen
-// Limiter mit (routerLimiter bzw. authLimiter), die vor requireAuth() laufen.
-// Die Pfade entsprechen den Routen in den Routern (/session, /discord, ...;
+// Feature routers without the CRUD factory (#88): each router brings its
+// own limiters (routerLimiter or authLimiter) that run before requireAuth().
+// The paths match the routes inside the routers (/session, /discord, ...;
 // /keys, /system; /summary, /liveness, ...; /).
 app.use('/api/v1/auth', authenticationRouter);
 app.use('/api/v1/beta', betaRouter);
 app.use('/api/v1/controlling', controllingRouter);
 app.use('/api/v1/profile', profileRouter);
 
-// Monitoring-Routen (/system/*) registriert startMonitor() erst beim Start.
-// Der Router hängt deshalb schon hier vor dem 404-Handler (#89).
+// startMonitor() registers the monitoring routes (/system/*) at startup,
+// so this router is mounted here, before the 404 handler (#89).
 export const monitorRouter = express.Router();
 app.use(monitorRouter);
 

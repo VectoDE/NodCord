@@ -9,7 +9,7 @@ import type { SlashCommandModule } from '@/bot/types';
 const ENTRY_EMOJI = '🎉';
 
 /**
- * One active giveaway per server. Members enter with the 🎉 reaction; a
+ * One active giveaway per server. Members enter with the reaction; a
  * moderator ends it and the bot draws a random entrant (bots excluded).
  */
 const command: SlashCommandModule = {

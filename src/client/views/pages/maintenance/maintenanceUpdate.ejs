@@ -1,10 +1,11 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wartungsupdate</title>
+  <title><%= tr('client.maintenance.updateTitle', 'Maintenance update') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -15,20 +16,20 @@
   <div class="bg-white p-6 rounded-lg shadow-lg max-w-lg w-full">
     <h1 class="text-3xl font-bold text-blue-600 mb-6 flex items-center">
       <i class="bi bi-tools text-blue-600 mr-3"></i>
-      Wartungsupdate
+      <%= tr('client.maintenance.updateTitle', 'Maintenance update') %>
     </h1>
     <p class="text-lg mb-4">
-      <strong>Aktuelle Updates:</strong>
+      <strong><%= tr('client.maintenance.currentUpdates', 'Current updates:') %></strong>
     </p>
     <p class="text-base mb-4">
-      Wir führen derzeit Wartungsarbeiten durch, um die Leistung und Sicherheit unserer Website zu verbessern.
+      <%= tr('client.maintenance.updateText', 'We are currently carrying out maintenance work to improve the performance and security of our website.') %>
     </p>
     <p class="text-base mb-6">
-      Die Website wird voraussichtlich bis <%= endDate %> um <%= endTime %> nicht verfügbar sein.
+      <%= tr('client.maintenance.unavailableUntil', 'The website is expected to be unavailable until {endDate} at {endTime}.').replace('{endDate}', endDate).replace('{endTime}', endTime) %>
     </p>
 
     <div class="text-center">
-      <p class="font-semibold text-gray-800 mb-4">Bleiben Sie auf dem Laufenden:</p>
+      <p class="font-semibold text-gray-800 mb-4"><%= tr('client.maintenance.stayUpdated', 'Stay up to date:') %></p>
       <div class="flex justify-center gap-4">
         <% if (discord) { %>
           <a href="<%= discord %>" target="_blank" class="text-blue-500 text-xl hover:text-blue-700">

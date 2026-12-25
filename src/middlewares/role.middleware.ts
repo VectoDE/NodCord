@@ -82,17 +82,18 @@ function collectRoleBag(req: Request, allowScopes: boolean): Set<string> {
   const bag = new Set<string>();
 
   const u = req.user as Principal | undefined;
-  // Rollenvergleich ohne Groß-/Kleinschreibung (#107): Prisma liefert
-  // z. B. ADMIN, Guards fragen 'admin' ab. Scopes bleiben exakt.
+  // Role comparison is case-insensitive (#107): Prisma returns ADMIN,
+  // for example, while guards ask for 'admin'. Scopes stay exact.
   if (u?.role) bag.add(String(u.role).toLowerCase());
   if (u?.roles) for (const r of u.roles) if (r) bag.add(String(r).toLowerCase());
   if (allowScopes) {
     if (u?.scopes) for (const s of u.scopes) if (s) bag.add(String(s));
   }
 
-  // JWT-Claims zaehlen bewusst nicht als Rollen (#108): Massgeblich ist
-  // nur req.user, das der Auth-Layer frisch aus der DB laedt. So wirkt
-  // ein Rollenentzug sofort, auch mit noch gueltigem Token.
+  // JWT claims deliberately do not count as roles (#108): only req.user,
+  // loaded fresh from the database by the auth layer, is authoritative,
+  // so a role revocation takes effect immediately, even with a token
+  // that is still valid.
   return bag;
 }
 

@@ -10,8 +10,8 @@ import { crudPolicies, type CrudPolicy } from '@/api/shared/crud.policy';
 type Row = Record<string, unknown>;
 
 // ------------------------------------------------------------
-// In-Memory-Delegate: wertet where wie Prisma für flache Filter,
-// AND und { not: null } aus. So prüfen die Tests echte Scope-Wirkung.
+// In-memory delegate: evaluates `where` like Prisma for flat filters,
+// AND and { not: null }, so the tests check real scoping effects.
 // ------------------------------------------------------------
 
 function matches(row: Row, where: unknown): boolean {
@@ -206,7 +206,7 @@ describe('CRUD factory: Authentifizierung', () => {
 });
 
 describe('CRUD factory: admin-only', () => {
-  it('Nicht-Admin erhält 403 auf user, role, apiKey', async () => {
+  it('non-admin gets 403 on user, role, apiKey', async () => {
     for (const name of ['user', 'role', 'apiKey'] as const) {
       const db = memoryDelegate([{ id: 'r1', tenantId: null }]);
       const ctrl = controllerFor(name, crudPolicies[name], db);
@@ -218,7 +218,7 @@ describe('CRUD factory: admin-only', () => {
     }
   });
 
-  it('Admin (Rolle aus Prisma-Enum, Großschreibung) erhält Zugriff', async () => {
+  it('admin (role from the Prisma enum, capitalised) gets access', async () => {
     const db = memoryDelegate([{ id: 'u1', email: 'a@example.test', tenantId: null }]);
     const ctrl = controllerFor('user', crudPolicies.user, db);
     const out = await run(ctrl.list, makeReq({ user: admin }));
@@ -232,7 +232,7 @@ describe('CRUD factory: IDOR bei owner-Ressourcen', () => {
     { id: 'fav-b', userId: 'user-b', type: 'BLOG', itemId: '2' },
   ];
 
-  it('list zeigt nur eigene Datensätze', async () => {
+  it('list shows only own records', async () => {
     const db = memoryDelegate(seed());
     const ctrl = controllerFor('favorite', crudPolicies.favorite, db);
     const out = await run(ctrl.list, makeReq({ user: userA }));
@@ -269,13 +269,13 @@ describe('CRUD factory: IDOR bei owner-Ressourcen', () => {
     );
   });
 
-  it('Admin darf fremde Datensätze lesen', async () => {
+  it('admin may read records of other users', async () => {
     const db = memoryDelegate(seed());
     const ctrl = controllerFor('favorite', crudPolicies.favorite, db);
     expect((await run(ctrl.get, makeReq({ user: admin, id: 'fav-b' }))).status).toBe(200);
   });
 
-  it('ownerOperations: Zugewiesene dürfen Aufgaben nicht löschen oder anlegen', async () => {
+  it('ownerOperations: assignees may not delete or create tasks', async () => {
     const db = memoryDelegate([{ id: 'task-1', assignedToId: 'user-a', tenantId: null }]);
     const ctrl = controllerFor('task', crudPolicies.task, db);
     expect((await run(ctrl.remove, makeReq({ user: userA, id: 'task-1' }))).status).toBe(403);
@@ -319,7 +319,7 @@ describe('CRUD factory: Mass Assignment', () => {
     });
   });
 
-  it('update kann Besitzer nicht umhängen (400 bei ownerId/tenantId)', async () => {
+  it('update cannot reassign the owner (400 on ownerId/tenantId)', async () => {
     const db = memoryDelegate([{ id: 'team-1', ownerId: 'user-a', name: 'A', tenantId: null }]);
     const ctrl = controllerFor('team', crudPolicies.team, db);
     const rejected = await run(
@@ -397,7 +397,7 @@ describe('CRUD factory: Ausgabefilter (omit)', () => {
     tenantId: null,
   };
 
-  it('keine Passwörter oder Tokens in list, get, create und update', async () => {
+  it('no passwords or tokens in list, get, create and update', async () => {
     const db = memoryDelegate([secretUser]);
     const ctrl = controllerFor('user', crudPolicies.user, db);
 
@@ -450,7 +450,7 @@ describe('CRUD factory: Tenant-Scope', () => {
     expect(items.map((r) => r['id'])).toEqual(['tag-1']);
 
     expect((await run(ctrl.get, makeReq({ user: tenantUser, id: 'tag-2' }))).status).toBe(404);
-    // public-read: inaktive Datensätze nur für Admins
+    // public-read: inactive records only for admins
     expect((await run(ctrl.get, makeReq({ user: tenantUser, id: 'tag-3' }))).status).toBe(404);
   });
 
@@ -489,7 +489,7 @@ describe('CRUD factory: Tenant-Scope', () => {
 });
 
 describe('CRUD factory: gesperrte Operationen', () => {
-  it('public-read: Schreiben nur für Admins', async () => {
+  it('public-read: writes only for admins', async () => {
     const db = memoryDelegate([]);
     const ctrl = controllerFor('category', crudPolicies.category, db);
     expect((await run(ctrl.create, makeReq({ user: userA, body: { name: 'c' } }))).status).toBe(
@@ -498,7 +498,7 @@ describe('CRUD factory: gesperrte Operationen', () => {
     expect(db.create).not.toHaveBeenCalled();
   });
 
-  it('apiKey-Anlage ist über die generische API gesperrt', async () => {
+  it('apiKey creation is blocked via the generic API', async () => {
     const db = memoryDelegate([]);
     const ctrl = controllerFor('apiKey', crudPolicies.apiKey, db);
     expect((await run(ctrl.create, makeReq({ user: admin, body: { name: 'k' } }))).status).toBe(
@@ -507,7 +507,7 @@ describe('CRUD factory: gesperrte Operationen', () => {
     expect(db.create).not.toHaveBeenCalled();
   });
 
-  it('log bleibt read-only, auch für Admins', async () => {
+  it('log stays read-only, even for admins', async () => {
     const db = memoryDelegate([{ id: 'l1', tenantId: null }]);
     const ctrl = controllerFor('log', crudPolicies.log, db, { readOnly: true, allowDelete: false });
     expect((await run(ctrl.create, makeReq({ user: admin, body: {} }))).status).toBe(405);

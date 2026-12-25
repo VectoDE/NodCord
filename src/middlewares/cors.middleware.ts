@@ -108,7 +108,7 @@ function normalize(options?: CorsOptions): NormalizedCorsOptions {
   };
 }
 
-/** Origin der eigenen Anwendung (Same-Origin-Anfragen sind kein CORS-Fall). */
+/** Origin of the own application (same-origin requests are not a CORS case). */
 function selfOrigin(req: Request): string | null {
   const host = req.get('host');
   if (!host) return null;
@@ -116,9 +116,9 @@ function selfOrigin(req: Request): string | null {
 }
 
 /**
- * Liefert den Wert für `Access-Control-Allow-Origin` ohne Credentials.
- * Darf bei RegExp/Funktion den angefragten Origin spiegeln, weil in diesem
- * Modus niemals `Access-Control-Allow-Credentials` gesetzt wird.
+ * Returns the `Access-Control-Allow-Origin` value without credentials.
+ * With a RegExp/function it may mirror the requested origin, because
+ * `Access-Control-Allow-Credentials` is never set in this mode.
  */
 async function resolvePublicAllowOrigin(
   req: Request,
@@ -139,23 +139,23 @@ async function resolvePublicAllowOrigin(
 }
 
 /**
- * Prüft die Konfiguration für `credentials: true`.
- * Erlaubt ist nur eine explizite Allowlist (String oder String-Array).
- * `*`, RegExp und Funktionen führen beim Start zu einem Fehler.
+ * Validates the configuration for `credentials: true`. Only an explicit
+ * allowlist (string or string array) is permitted; `*`, RegExp and
+ * functions fail at startup.
  */
 function credentialedAllowList(opts: NormalizedCorsOptions): readonly string[] {
   const allowed = opts.origin;
   if (allowed === '*') {
     throw new Error(
-      "[CORS] Fehlkonfiguration: origin '*' ist zusammen mit credentials: true nicht erlaubt. " +
-        'Bitte eine explizite Origin-Allowlist angeben.',
+      "[CORS] Misconfiguration: origin '*' is not allowed together with credentials: true. " +
+        'Please provide an explicit origin allowlist.',
     );
   }
   if (typeof allowed === 'string') return [allowed];
   if (Array.isArray(allowed)) {
     if (allowed.includes('*')) {
       throw new Error(
-        "[CORS] Fehlkonfiguration: '*' in der Allowlist ist zusammen mit credentials: true nicht erlaubt.",
+        "[CORS] Misconfiguration: '*' in the allowlist is not allowed together with credentials: true.",
       );
     }
     return [...allowed];

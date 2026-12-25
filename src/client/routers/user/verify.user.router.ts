@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import prisma from '@/client/lib/prisma';
 import { sendRegistrationVerificationEmail } from '@/services/nodemailer.service';
 import logger from '@/services/logger.service';
+import { resolveLocale } from '@/i18n';
 
 const router = express.Router();
 
@@ -30,7 +31,12 @@ router.get(':username/send-verification', async (req: Request, res: Response) =>
       },
     });
 
-    await sendRegistrationVerificationEmail(user.email, user.username, token);
+    await sendRegistrationVerificationEmail(
+      user.email,
+      user.username,
+      token,
+      resolveLocale(res.locals['locale']),
+    );
     res.redirect(`/user/${user.username}/settings`);
   } catch (error: unknown) {
     logger.error('Error sending verification email', { error });

@@ -1,8 +1,8 @@
 ## Release Process
 
-Der verbindliche Ablauf steht in [RELEASING.md](../../RELEASING.md).
-Dieses Dokument beschreibt nur die technischen Vorbereitungen und
-Nacharbeiten, die darüber hinausgehen.
+The binding process is in [RELEASING.md](../../RELEASING.md). This
+document only describes the technical preparation and follow-up work
+beyond it.
 
 ### Steps
 

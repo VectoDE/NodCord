@@ -2,6 +2,7 @@ import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import authMiddleware from '@/middlewares/authentication.middleware';
 import logger from '@/services/logger.service';
+import { translatorFromLocals } from '@/i18n';
 
 const router = express.Router();
 
@@ -25,8 +26,8 @@ router.get('/', (req: Request, res: Response) => {
     logger.error('Error rendering /legal/eula', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler',
-      errormessage: 'Fehler beim Laden der Endbenutzer-Lizenzvereinbarung (EULA)',
+      errortitle: translatorFromLocals(res.locals)('client.error.title'),
+      errormessage: translatorFromLocals(res.locals)('client.error.pageLoadFailed'),
       errorstack: null,
     });
   }

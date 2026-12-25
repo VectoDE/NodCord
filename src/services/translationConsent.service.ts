@@ -2,33 +2,34 @@ import logger from '@/services/logger.service';
 import prisma from '@/services/prisma.service';
 
 /**
- * Einwilligung für /translate (Art. 6 Abs. 1 lit. a DSGVO).
+ * Consent for /translate (Art. 6(1)(a) GDPR).
  *
- * Gespeichert werden nur die Discord-User-ID, der Zeitpunkt und die Version
- * des Hinweistexts. Wird der Hinweistext geändert, CONSENT_VERSION erhöhen:
- * ältere Zustimmungen gelten dann nicht mehr und der Hinweis erscheint erneut.
+ * Only the Discord user ID, the timestamp and the version of the notice
+ * text are stored. If the notice text changes, raise CONSENT_VERSION:
+ * older consents then no longer count and the notice appears again.
  *
- * Widerruf löscht den Eintrag nicht sofort, sondern setzt `revokedAt`. So bleibt
- * nachweisbar, dass vor dem Widerruf eine Einwilligung vorlag (Art. 7 Abs. 1 DSGVO).
- * Widerrufene Einträge löscht der Aufbewahrungslauf nach
- * TRANSLATION_CONSENT_RETENTION_DAYS Tagen (Standard 1095, Frist anwaltlich bestätigen lassen).
+ * Revocation does not delete the entry immediately, it sets `revokedAt`,
+ * so it stays provable that consent existed before revocation
+ * (Art. 7(1) GDPR). The retention run deletes revoked entries after
+ * TRANSLATION_CONSENT_RETENTION_DAYS days (default 1095; have the period
+ * confirmed by a lawyer).
  */
-// 2: Hinweis nennt die Aufbewahrung des Widerrufs-Nachweises (Art. 7 Abs. 1 DSGVO).
+// 2: notice mentions retention of the revocation record (Art. 7(1) GDPR).
 export const TRANSLATION_CONSENT_VERSION = 2;
 
-/** Standard-Aufbewahrung widerrufener Einträge: 1095 Tage (ca. 3 Jahre). */
+/** Default retention of revoked entries: 1095 days (about 3 years). */
 export const DEFAULT_CONSENT_RETENTION_DAYS = 1095;
 const MAX_CONSENT_RETENTION_DAYS = 36_500;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface TranslationConsentStore {
-  /** true nur bei aktiver (nicht widerrufener) Einwilligung in mindestens `version`. */
+  /** True only with active (not revoked) consent of at least `version`. */
   hasConsent(discordUserId: string, version: number): Promise<boolean>;
-  /** Speichert die Einwilligung; hebt einen früheren Widerruf auf. */
+  /** Stores the consent; clears an earlier revocation. */
   grant(discordUserId: string, version: number): Promise<void>;
-  /** Markiert die Einwilligung als widerrufen. Liefert true, wenn eine aktive existierte. */
+  /** Marks the consent as revoked. Returns true if an active one existed. */
   revoke(discordUserId: string): Promise<boolean>;
-  /** Löscht Einträge, deren Widerruf vor `cutoff` liegt. Liefert die Anzahl. */
+  /** Deletes entries revoked before `cutoff`. Returns the count. */
   purgeRevokedBefore(cutoff: Date): Promise<number>;
 }
 
@@ -91,14 +92,14 @@ export function getConsentRetentionDays(env: Env = process.env): number {
 }
 
 export interface ConsentRetentionJob {
-  /** Ein Lauf; Fehler werden geloggt (nur Fehlername), nie geworfen. */
+  /** One run; errors are logged (error name only), never thrown. */
   run(): Promise<void>;
   stop(): void;
 }
 
 /**
- * Löscht widerrufene Einwilligungen nach Ablauf der Frist: einmal sofort,
- * danach täglich. Der Timer hält den Prozess nicht am Leben (unref).
+ * Deletes revoked consents after the retention period: once immediately,
+ * then daily. The timer does not keep the process alive (unref).
  */
 export function startConsentRetentionJob(
   options: {
@@ -135,8 +136,8 @@ export function startConsentRetentionJob(
 }
 
 /**
- * Einfache Abklingzeit pro Nutzer (In-Memory, wie bug.general.ts).
- * Abgelaufene Einträge werden beim Zugriff entfernt.
+ * Simple per-user cooldown (in memory, as in bug.general.ts). Expired
+ * entries are removed on access.
  */
 export class UserCooldown {
   private readonly until = new Map<string, number>();
@@ -146,7 +147,7 @@ export class UserCooldown {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** Verbleibende Millisekunden, 0 wenn frei. */
+  /** Remaining milliseconds, 0 when free. */
   remaining(userId: string): number {
     const expires = this.until.get(userId);
     if (expires === undefined) return 0;

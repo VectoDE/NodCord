@@ -3,14 +3,14 @@
  * Origin Utilities
  * ------------------------------------------------------------
  *
- * Reine Hilfsfunktionen (ohne Express-/Logger-Abhängigkeit) für
- * CORS-Allowlists und die Origin-/Referer-Prüfung des CSRF-Schutzes.
+ * Pure helper functions (no Express/logger dependency) for CORS
+ * allowlists and the origin/referer check of the CSRF protection.
  */
 
 /**
- * Normalisiert einen Origin-String auf `scheme://host[:port]` in Kleinbuchstaben.
- * Gibt `null` zurück, wenn der Wert kein gültiger http(s)-Origin ist
- * (inklusive des Literal-Origins "null").
+ * Normalises an origin string to lowercase `scheme://host[:port]`.
+ * Returns `null` when the value is not a valid http(s) origin
+ * (including the literal origin "null").
  */
 export function normalizeOrigin(value: string | undefined | null): string | null {
   if (!value || typeof value !== 'string') return null;
@@ -26,8 +26,9 @@ export function normalizeOrigin(value: string | undefined | null): string | null
 }
 
 /**
- * Liest eine kommagetrennte Origin-Liste (z. B. aus einer Umgebungsvariable)
- * und gibt nur gültige, normalisierte Origins zurück. `*` wird bewusst verworfen.
+ * Reads a comma-separated origin list (for example from an environment
+ * variable) and returns only valid, normalised origins. `*` is
+ * deliberately discarded.
  */
 export function parseOriginList(raw: string | undefined | null): string[] {
   if (!raw) return [];
@@ -40,8 +41,8 @@ export function parseOriginList(raw: string | undefined | null): string[] {
 }
 
 /**
- * Sucht den Request-Origin in einer Allowlist und gibt den Eintrag
- * **aus der Allowlist** zurück (nie den Request-Wert selbst).
+ * Looks up the request origin in an allowlist and returns the entry
+ * **from the allowlist** (never the request value itself).
  */
 export function findAllowedOrigin(
   originHeader: string | undefined,
@@ -54,9 +55,9 @@ export function findAllowedOrigin(
 }
 
 /**
- * Ermittelt den Origin der Anfrage aus dem `Origin`-Header bzw. – falls dieser
- * fehlt – aus dem `Referer`-Header. Gibt `null` zurück, wenn beides fehlt
- * oder ungültig ist.
+ * Determines the request origin from the `Origin` header or, if that is
+ * missing, from the `Referer` header. Returns `null` when both are
+ * missing or invalid.
  */
 export function requestSourceOrigin(
   originHeader: string | undefined,
@@ -67,14 +68,14 @@ export function requestSourceOrigin(
 }
 
 /**
- * Entscheidet, ob eine zustandsändernde Anfrage nach ihrer Herkunft zulässig ist
+ * Decides whether a state-changing request is allowed by its source
  * (OWASP "Verifying Origin With Standard Headers").
  *
- * - Origin bzw. Referer vorhanden: zulässig nur, wenn der normalisierte Wert in
- *   `allowed` steht. Der Literal-Origin "null" und ungültige Werte sind nie zulässig.
- * - Beide Header fehlen: zulässig nur ohne Cookie (Server-zu-Server, Bearer/API-Key).
- *   Ein Browser mit Cookie sendet bei nicht-GET-Anfragen immer Origin.
- * - Leere Allowlist: nie zulässig, wenn eine Herkunft angegeben ist (fail-closed).
+ * - Origin or referer present: allowed only when the normalised value is
+ *   in `allowed`. The literal origin "null" and invalid values are never allowed.
+ * - Both headers missing: allowed only without a cookie (server-to-server,
+ *   bearer/API key). A browser with a cookie always sends Origin on non-GET.
+ * - Empty allowlist: never allowed when a source is given (fail-closed).
  */
 export function isAllowedMutationSource(input: {
   origin: string | undefined;
