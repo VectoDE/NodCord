@@ -36,6 +36,6 @@ npm run dev
 
 ## Schema changes
 
-The schema is applied with `prisma db push` until the first migration is committed. After editing `prisma/schema.prisma` run `npx prisma generate` and push to your local database.
+Committed migrations live in `prisma/migrations/`. After editing `prisma/schema.prisma`, create a migration with `npx prisma migrate dev`, then run `npx prisma generate`. `prisma db push` stays a local shortcut and must not replace a migration for a schema change that ships.
 
 More: [CONTRIBUTING.md](https://github.com/VectoDE/NodCord/blob/main/CONTRIBUTING.md) and [`docs/process/contributing.md`](https://github.com/VectoDE/NodCord/blob/main/docs/process/contributing.md).

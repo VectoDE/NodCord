@@ -19,11 +19,15 @@ NodCord is a TypeScript service platform for Discord automation: an Express REST
 | Reporting vulnerabilities         | [Security](Security)                                   |
 | Common questions                  | [FAQ](FAQ)                                             |
 | How to contribute                 | [Contributing](Contributing)                           |
+| Release history                   | [Changelog](Changelog)                                 |
 
 ## Repository links
 
 - Code and releases: <https://github.com/VectoDE/NodCord>
 - Issues: <https://github.com/VectoDE/NodCord/issues>
 - Discussions: <https://github.com/VectoDE/NodCord/discussions>
+- Website: <https://nodcord.uplytech.de>
 
 Deeper documentation lives in the [`docs/`](https://github.com/VectoDE/NodCord/tree/main/docs) directory of the repository. This wiki is the navigable entry point and summarises the most important parts.
+
+This wiki is generated from `docs/wiki/` in the repository and published automatically on every change to `main`. Edit the files there, not in the wiki web editor; manual wiki edits are overwritten by the next sync. Release announcements and questions live in [Discussions](https://github.com/VectoDE/NodCord/discussions).
