@@ -35,6 +35,19 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- German description localizations for all 133 slash commands from the
+  message catalogs (`bot.command.<name>.description`, en/de), applied
+  centrally at command registration; visible English/German language
+  switcher in the web header (desktop and mobile) with the navigation
+  labels from the catalogs (#171).
+- Non-secret AI and SMS configuration moved from environment variables
+  into the database (`bot_setting` keys `aiProvider`/`aiModel`/
+  `aiEndpoint`/`aiTimeoutMs` and `smsProvider`/`smsBaseUrl`/`smsFrom`/
+  `smsMaxRetries`/`smsRetryDelayMs`/`smsRateLimitMs`), read at call time
+  and changeable at runtime; only the API keys/secrets stay in the
+  environment. Includes migration, seed defaults, tests, and the
+  configuration inventory in `docs/reference/configuration-inventory.md`
+  (#204, #171).
 - Node.js 24.22.1 as the runtime (instead of 20.19.0) and Stylelint 18
   with stylelint-config-standard 41; deployment must run the same Node
   version (#191).

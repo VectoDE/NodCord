@@ -29,6 +29,7 @@
 import type { AxiosError } from 'axios';
 import axios from 'axios';
 import type { Request, Response, NextFunction } from 'express';
+import { settingNumber, settingString } from '@/bot/services/botConfig.service';
 import logger from '@/services/logger.service';
 
 // utils
@@ -44,20 +45,41 @@ import { buildBaseUrl } from '@/utils/baseUrl.util';
 // Configuration
 // ============================================================
 
-const SMS_PROVIDER = process.env['SMS_PROVIDER'] ?? 'twilio';
-const SMS_API_KEY = process.env['SMS_API_KEY'] ?? '';
-const SMS_API_SECRET = process.env['SMS_API_SECRET'] ?? '';
-const SMS_FROM = process.env['SMS_FROM'] ?? '';
-const SMS_BASE_URL = process.env['SMS_BASE_URL'] ?? 'https://api.twilio.com';
-const MAX_RETRIES = Number(process.env['SMS_MAX_RETRIES'] ?? 3);
-const RETRY_DELAY_BASE_MS = Number(process.env['SMS_RETRY_DELAY_MS'] ?? 300);
-const RATE_LIMIT_MS = Number(process.env['SMS_RATE_LIMIT_MS'] ?? 500);
-
-export const isSmsConfigured = Boolean(SMS_API_KEY && SMS_API_SECRET && SMS_FROM);
-
-if (!isSmsConfigured) {
-  logger.warn('[SMS] SMS service disabled – required credentials are not configured.');
+/**
+ * Non-secret SMS configuration lives in the database (`bot_setting`, keys
+ * `smsProvider`, `smsBaseUrl`, `smsFrom`, `smsMaxRetries`,
+ * `smsRetryDelayMs`, `smsRateLimitMs`) and is read at call time, so it can
+ * change at runtime without a redeploy (#204). Only the API key and secret
+ * stay in the environment.
+ */
+export interface SmsConfig {
+  provider: string;
+  baseUrl: string;
+  from: string;
+  maxRetries: number;
+  retryDelayMs: number;
+  rateLimitMs: number;
 }
+
+export function resolveSmsConfig(): SmsConfig {
+  return {
+    provider: settingString('smsProvider'),
+    baseUrl: settingString('smsBaseUrl').replace(/\/+$/, ''),
+    from: settingString('smsFrom'),
+    maxRetries: settingNumber('smsMaxRetries', 3),
+    retryDelayMs: settingNumber('smsRetryDelayMs', 300),
+    rateLimitMs: settingNumber('smsRateLimitMs', 500),
+  };
+}
+
+const smsApiKey = (): string => process.env['SMS_API_KEY'] ?? '';
+const smsApiSecret = (): string => process.env['SMS_API_SECRET'] ?? '';
+
+export const isSmsConfigured = (): boolean =>
+  Boolean(smsApiKey() && smsApiSecret() && resolveSmsConfig().from);
+
+// No module-load warning: database settings load after import, so
+// `isSmsConfigured()` is only meaningful at call time.
 
 // ============================================================
 // Internal State
@@ -97,18 +119,19 @@ export interface SMSWebhookEvent {
 // ============================================================
 
 async function sendViaTwilio(payload: SMSPayload): Promise<SMSResponse> {
-  const url = `${SMS_BASE_URL}/2010-04-01/Accounts/${SMS_API_KEY}/Messages.json`;
+  const config = resolveSmsConfig();
+  const url = `${config.baseUrl}/2010-04-01/Accounts/${smsApiKey()}/Messages.json`;
   const start = performance.now();
 
   const body = new URLSearchParams({
     To: payload.to,
-    From: SMS_FROM,
+    From: config.from,
     Body: payload.message,
   });
 
   try {
     const response = await axios.post(url, body, {
-      auth: { username: SMS_API_KEY, password: SMS_API_SECRET },
+      auth: { username: smsApiKey(), password: smsApiSecret() },
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       timeout: 5000,
     });
@@ -153,14 +176,15 @@ const PROVIDERS: Record<string, (payload: SMSPayload) => Promise<SMSResponse>> =
 // ============================================================
 
 export const sendSMS = safeAsync(async (payload: SMSPayload): Promise<SMSResponse> => {
-  if (!isSmsConfigured) {
+  const config = resolveSmsConfig();
+  if (!isSmsConfigured()) {
     logger.warn('[SMS] Attempted to send SMS but service is not configured', {
       to: payload.to,
     });
     return {
       success: false,
       to: payload.to,
-      provider: SMS_PROVIDER,
+      provider: config.provider,
       error: 'SMS service is not configured',
     };
   }
@@ -170,12 +194,12 @@ export const sendSMS = safeAsync(async (payload: SMSPayload): Promise<SMSRespons
   }
 
   await initOnce.run(async () => {
-    logger.info('[SMS] Initializing provider', { provider: SMS_PROVIDER });
+    logger.info('[SMS] Initializing provider', { provider: config.provider });
   });
 
   const now = Date.now();
-  if (now - lastSentAt < RATE_LIMIT_MS) {
-    const delay = RATE_LIMIT_MS - (now - lastSentAt);
+  if (now - lastSentAt < config.rateLimitMs) {
+    const delay = config.rateLimitMs - (now - lastSentAt);
     logger.debug('[SMS] Rate limit active, delaying send', { delay });
     await new Promise((res) => setTimeout(res, delay));
   }
@@ -183,23 +207,27 @@ export const sendSMS = safeAsync(async (payload: SMSPayload): Promise<SMSRespons
   return sendLock.runExclusive(async () => {
     lastSentAt = Date.now();
 
-    const providerFn = PROVIDERS[SMS_PROVIDER];
-    if (!providerFn) throw new Error(`Unsupported SMS provider: ${SMS_PROVIDER}`);
+    const providerFn = PROVIDERS[config.provider];
+    if (!providerFn) throw new Error(`Unsupported SMS provider: ${config.provider}`);
 
     // Retry logic with exponential backoff
-    const result = await retryAsync(() => providerFn(payload), MAX_RETRIES, RETRY_DELAY_BASE_MS);
+    const result = await retryAsync(
+      () => providerFn(payload),
+      config.maxRetries,
+      config.retryDelayMs,
+    );
 
     if (!result.ok) {
       const err = result.error;
       logger.warn('[SMS] Message failed after retries', {
         to: payload.to,
-        provider: SMS_PROVIDER,
+        provider: config.provider,
         error: err.message,
       });
       return {
         success: false,
         to: payload.to,
-        provider: SMS_PROVIDER,
+        provider: config.provider,
         error: err.message,
       };
     }
@@ -267,14 +295,15 @@ export function jwtGuard(enabled = true) {
 // ============================================================
 
 export const smsStatus = safeAsync(async (_req: Request, res: Response): Promise<void> => {
-  const base = SMS_BASE_URL || buildBaseUrl();
+  const config = resolveSmsConfig();
+  const base = config.baseUrl || buildBaseUrl();
   const info = {
-    provider: SMS_PROVIDER,
+    provider: config.provider,
     baseUrl: base,
-    from: SMS_FROM,
-    rateLimitMs: RATE_LIMIT_MS,
-    maxRetries: MAX_RETRIES,
-    enabled: isSmsConfigured,
+    from: config.from,
+    rateLimitMs: config.rateLimitMs,
+    maxRetries: config.maxRetries,
+    enabled: isSmsConfigured(),
   };
   standardResponse(res, 200, info);
 });
