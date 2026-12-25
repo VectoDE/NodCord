@@ -28,8 +28,10 @@ import {
   buildScopeWhere,
   buildWriteData,
   findUnknownFields,
+  listFieldsFor,
   resolvePrincipal,
   stripOmitted,
+  type CrudListFieldType,
   type CrudOperation,
   type CrudPolicy,
   type CrudPrincipal,
@@ -136,39 +138,122 @@ function combineWhere(
   return { AND: filled };
 }
 
-interface ListQuery {
-  where: Record<string, unknown>;
-  orderBy?: Record<string, 'asc' | 'desc'>;
+interface ParsedListQuery {
+  where?: Record<string, unknown> | undefined;
+  orderBy?: Record<string, 'asc' | 'desc'> | undefined;
   error?: string;
 }
 
+/** Einzelwert aus der Query (Arrays/Nested-Objekte sind hier Fehler). */
+function singleQueryValue(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+function coerceFilterValue(
+  raw: string,
+  type: CrudListFieldType,
+): { value: unknown } | { error: string } {
+  if (raw === 'null') return { value: null };
+  switch (type) {
+    case 'boolean':
+      if (raw === 'true') return { value: true };
+      if (raw === 'false') return { value: false };
+      return { error: 'expected true or false' };
+    case 'number': {
+      const parsed = Number(raw);
+      if (raw.trim() === '' || !Number.isFinite(parsed)) return { error: 'expected a number' };
+      return { value: parsed };
+    }
+    case 'date': {
+      const parsed = new Date(raw);
+      if (Number.isNaN(parsed.getTime())) return { error: 'expected an ISO date' };
+      return { value: parsed };
+    }
+    default:
+      return { value: raw };
+  }
+}
+
 /**
- * Filter, search and sort from the query string, limited to the policy
- * allowlists (fail-closed: unknown fields are ignored, unknown sort is 400).
+ * Listen-Parameter (#39): filter[field]=value (mehrfach = IN),
+ * sort=<field>&order=asc|desc, search=<text> (Alias q). Nur Felder
+ * der Allowlist (crudListFields); alles andere ist 400 statt still
+ * ignoriert zu werden. Der Scope (Tenant/Besitzer) wird danach per
+ * AND kombiniert und kann durch Filter nie erweitert werden.
  */
-function buildListQuery(req: Request, policy: CrudPolicy): ListQuery {
-  const filterable = policy.filterable ?? [];
-  const sortable = policy.sortable ?? ['id'];
-  const searchable = policy.searchable ?? [];
+export function parseListQuery(
+  query: Record<string, unknown>,
+  resource: string,
+  policy: CrudPolicy,
+): ParsedListQuery {
+  const fields = listFieldsFor(resource, policy);
+  const conditions: Array<Record<string, unknown>> = [];
 
-  const where: Record<string, unknown> = {};
-  for (const field of filterable) {
-    const raw = req.query[field];
-    if (typeof raw === 'string' && raw.length > 0) where[field] = raw;
+  const rawFilter = query['filter'];
+  const filterEntries: Array<[string, unknown]> = [];
+  if (rawFilter !== undefined) {
+    if (!rawFilter || typeof rawFilter !== 'object' || Array.isArray(rawFilter)) {
+      return { error: 'filter must use filter[field]=value' };
+    }
+    filterEntries.push(...Object.entries(rawFilter as Record<string, unknown>));
+  }
+  for (const [key, value] of Object.entries(query)) {
+    if (key.startsWith('filter.')) filterEntries.push([key.slice('filter.'.length), value]);
   }
 
-  const search = req.query['search'];
-  if (typeof search === 'string' && search.trim().length > 0 && searchable.length > 0) {
-    where['OR'] = searchable.map((field) => ({ [field]: { contains: search.trim() } }));
+  for (const [field, raw] of filterEntries) {
+    // Kanonischer Schluessel aus der Allowlist selbst, nie der rohe
+    // Nutzerwert als Property-Name (CodeQL: remote property injection).
+    const canonical = Object.keys(fields.filterable).find((key) => key === field);
+    const type = canonical ? fields.filterable[canonical] : undefined;
+    if (!canonical || !type) return { error: `Unknown filter field: ${field}` };
+    const values = Array.isArray(raw) ? raw : [raw];
+    const coerced: unknown[] = [];
+    for (const entry of values) {
+      if (typeof entry !== 'string') return { error: `Invalid filter value for ${field}` };
+      const allowedEnumValues = fields.enums[canonical];
+      if (allowedEnumValues && entry !== 'null' && !allowedEnumValues.includes(entry)) {
+        return {
+          error: `Invalid filter value for ${field}: expected one of ${allowedEnumValues.join(', ')}`,
+        };
+      }
+      const result = coerceFilterValue(entry, type);
+      if ('error' in result) return { error: `Invalid filter value for ${field}: ${result.error}` };
+      coerced.push(result.value);
+    }
+    conditions.push({ [canonical]: coerced.length === 1 ? coerced[0] : { in: coerced } });
   }
 
-  const sort = req.query['sort'];
-  if (typeof sort === 'string' && sort.length > 0) {
-    if (!sortable.includes(sort)) return { where, error: `Cannot sort by "${sort}"` };
-    return { where, orderBy: { [sort]: req.query['order'] === 'asc' ? 'asc' : 'desc' } };
+  const searchRaw = singleQueryValue(query['search']) ?? singleQueryValue(query['q']);
+  if (searchRaw !== undefined && searchRaw.trim() !== '') {
+    const term = searchRaw.trim();
+    if (term.length > 200) return { error: 'search must be at most 200 characters' };
+    if (fields.searchable.length === 0) {
+      return { error: `Search is not supported for ${resource}` };
+    }
+    conditions.push({
+      OR: fields.searchable.map((field) => ({ [field]: { contains: term } })),
+    });
   }
 
-  return { where };
+  let orderBy: Record<string, 'asc' | 'desc'> | undefined;
+  const sort = singleQueryValue(query['sort']);
+  const order = singleQueryValue(query['order']);
+  if (sort !== undefined) {
+    const canonicalSort = Object.keys(fields.filterable).find((key) => key === sort);
+    if (!canonicalSort) return { error: `Unknown sort field: ${sort}` };
+    if (order !== undefined && order !== 'asc' && order !== 'desc') {
+      return { error: 'order must be asc or desc' };
+    }
+    orderBy = { [canonicalSort]: order ?? 'asc' };
+  } else if (order !== undefined) {
+    return { error: 'order requires sort' };
+  }
+
+  return {
+    where: conditions.length > 0 ? { AND: conditions } : undefined,
+    orderBy,
+  };
 }
 
 export function createCrudController<TRecord = Record<string, unknown>>(
@@ -258,20 +343,19 @@ export function createCrudController<TRecord = Record<string, unknown>>(
       const limit = parsePositiveInt(req.query['limit'], 25, 1, 250);
       const skip = (page - 1) * limit;
 
-      const listQuery = buildListQuery(req, policy);
-      if (listQuery.error) {
-        standardResponse(res, 400, { error: listQuery.error }, 'Invalid query');
-        return;
+      const parsed = parseListQuery(req.query as Record<string, unknown>, resource, policy);
+      if (parsed.error) {
+        return standardResponse(res, 400, { error: parsed.error }, parsed.error);
       }
 
       const scope = buildScopeWhere(policy, ctx.principal, ctx.privileged, 'list');
-      const whereClause = combineWhere(buildWhere(req), scope, listQuery.where);
+      const whereClause = combineWhere(buildWhere(req), scope, parsed.where);
       const extra = sanitizeExtraArgs(listQueryArgs ? listQueryArgs(req) : undefined);
 
       const queryArgs = withOmit({
         ...(extra ?? {}),
         where: whereClause,
-        orderBy: listQuery.orderBy ?? defaultOrderBy,
+        orderBy: parsed.orderBy ?? defaultOrderBy,
         take: limit,
         skip,
       });

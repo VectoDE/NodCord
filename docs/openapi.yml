@@ -1,7 +1,7 @@
 openapi: '3.0.3'
 info:
   title: NodCord API
-  version: '0.4.7'
+  version: '1.0.0-beta.1'
   description: |
     REST API of NodCord. Every generic resource under `/api/v1/*` shares the
     same CRUD shape (list, create, read, update, delete) and the same response
@@ -272,6 +272,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -439,6 +443,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -571,6 +579,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -704,6 +716,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -837,6 +853,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -970,6 +990,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -1102,6 +1126,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -1235,6 +1263,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -1367,6 +1399,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -1500,6 +1536,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -1633,6 +1673,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -1769,6 +1813,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -1901,6 +1949,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -2034,6 +2086,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -2071,6 +2127,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -2204,6 +2264,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -2337,6 +2401,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -2470,6 +2538,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -2691,6 +2763,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -2824,6 +2900,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -2957,6 +3037,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -3089,6 +3173,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -3222,6 +3310,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -3355,6 +3447,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -3487,6 +3583,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -3620,6 +3720,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -3753,6 +3857,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/ListFilter'
+        - $ref: '#/components/parameters/ListSearch'
+        - $ref: '#/components/parameters/ListSort'
+        - $ref: '#/components/parameters/ListOrder'
       responses:
         '200':
           $ref: '#/components/responses/List200'
@@ -3906,6 +4014,36 @@ components:
       in: query
       description: Page size.
       schema: { type: integer, minimum: 1, maximum: 250, default: 25 }
+    ListFilter:
+      name: filter
+      in: query
+      style: deepObject
+      explode: true
+      description: >-
+        Equality filter as `filter[field]=value` (repeat a field for IN).
+        Only allowlisted fields per resource (see `crudListFields` in
+        `src/api/shared/crud.policy.ts`); values are coerced to the field
+        type (boolean, number, ISO date, string, `null`). Unknown fields
+        or invalid values return 400. Filters never widen the caller scope.
+      schema: { type: object, additionalProperties: { type: string } }
+    ListSearch:
+      name: search
+      in: query
+      description: >-
+        Case-insensitive substring search across the resource text fields
+        (alias `q`, max 200 characters). Resources without text fields
+        return 400.
+      schema: { type: string, maxLength: 200 }
+    ListSort:
+      name: sort
+      in: query
+      description: Allowlisted field to sort by (same allowlist as filter).
+      schema: { type: string }
+    ListOrder:
+      name: order
+      in: query
+      description: Sort direction; requires `sort`.
+      schema: { type: string, enum: [asc, desc], default: asc }
     ResourceId:
       name: id
       in: path

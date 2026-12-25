@@ -177,6 +177,26 @@ describe('translation.service', () => {
       expect((error as TranslationFailedError).status).toBe(400);
     });
 
+    it('retries once with the legacy code when an old server rejects zh-Hans (#132)', async () => {
+      fetchMock
+        .mockResolvedValueOnce(jsonResponse({ error: 'bad language' }, 400))
+        .mockResolvedValueOnce(jsonResponse({ translatedText: '你好' }));
+      const result = await translateText('Hallo', 'zh-Hans', {
+        LIBRETRANSLATE_URL: 'https://lt.example.org',
+      });
+      expect(result).toEqual({ text: '你好' });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body).target).toBe('zh');
+    });
+
+    it('does not retry other targets or other errors (#132)', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ error: 'boom' }, 500));
+      await expect(
+        translateText('Hallo', 'pt-BR', { LIBRETRANSLATE_URL: 'https://lt.example.org' }),
+      ).rejects.toBeInstanceOf(TranslationFailedError);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
     it('rejects text above the length limit without a request', async () => {
       await expect(
         translateText('x'.repeat(1001), 'en', { LIBRETRANSLATE_URL: 'https://lt.example.org' }),

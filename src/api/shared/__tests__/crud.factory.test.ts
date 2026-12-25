@@ -25,12 +25,6 @@ function matches(row: Row, where: unknown): boolean {
       if (!(cond as unknown[]).some((part) => matches(row, part))) return false;
       continue;
     }
-    if (cond !== null && typeof cond === 'object' && 'contains' in (cond as Row)) {
-      const needle = String((cond as Row)['contains']).toLowerCase();
-      const haystack = row[key];
-      if (typeof haystack !== 'string' || !haystack.toLowerCase().includes(needle)) return false;
-      continue;
-    }
     if (
       cond !== null &&
       typeof cond === 'object' &&
@@ -42,6 +36,20 @@ function matches(row: Row, where: unknown): boolean {
         Object.entries(some).every(([k, v]) => (entry[k] ?? null) === v),
       );
       if (!hit) return false;
+      continue;
+    }
+    if (cond !== null && typeof cond === 'object' && 'contains' in (cond as Row)) {
+      const term = String((cond as Row)['contains']).toLowerCase();
+      if (
+        !String(row[key] ?? '')
+          .toLowerCase()
+          .includes(term)
+      )
+        return false;
+      continue;
+    }
+    if (cond !== null && typeof cond === 'object' && 'in' in (cond as Row)) {
+      if (!((cond as Row)['in'] as unknown[]).includes(row[key] ?? null)) return false;
       continue;
     }
     if (cond !== null && typeof cond === 'object' && 'not' in (cond as Row)) {
@@ -72,7 +80,25 @@ function memoryDelegate(seed: Row[]): MemoryDelegate {
 
   return {
     rows,
-    findMany: jest.fn(async (args?: unknown) => rows.filter((r) => matches(r, argWhere(args)))),
+    findMany: jest.fn(async (args?: unknown) => {
+      const a = (args ?? {}) as {
+        orderBy?: Record<string, 'asc' | 'desc'>;
+        skip?: number;
+        take?: number;
+      };
+      let result = rows.filter((r) => matches(r, argWhere(args)));
+      const order = a.orderBy ? Object.entries(a.orderBy)[0] : undefined;
+      if (order) {
+        const [field, direction] = order;
+        result = [...result].sort((x, y) => {
+          const cmp = String(x[field] ?? '').localeCompare(String(y[field] ?? ''));
+          return direction === 'desc' ? -cmp : cmp;
+        });
+      }
+      if (a.skip) result = result.slice(a.skip);
+      if (a.take !== undefined) result = result.slice(0, a.take);
+      return result;
+    }),
     count: jest.fn(async (args?: unknown) => rows.filter((r) => matches(r, argWhere(args))).length),
     findFirst: jest.fn(
       async (args: unknown) => rows.find((r) => matches(r, argWhere(args))) ?? null,
@@ -490,55 +516,120 @@ describe('CRUD factory: gesperrte Operationen', () => {
   });
 });
 
-describe('CRUD factory: list filters, search and sorting (#39)', () => {
-  const policy: CrudPolicy = {
-    ...crudPolicies.tag,
-    filterable: ['name'],
-    sortable: ['name', 'createdAt'],
-    searchable: ['name'],
-  };
+describe('CRUD factory: Listen-Filter, Sortierung, Suche (#39)', () => {
   const seed = (): Row[] => [
-    { id: 't1', name: 'Alpha', isActive: true, tenantId: null },
-    { id: 't2', name: 'Beta', isActive: true, tenantId: null },
-    { id: 't3', name: 'Gamma', isActive: false, tenantId: null },
+    {
+      id: 'b1',
+      title: 'Alpha Guide',
+      isArchived: false,
+      publishedAt: new Date('2026-01-01'),
+      tenantId: null,
+    },
+    {
+      id: 'b2',
+      title: 'Beta Guide',
+      isArchived: true,
+      publishedAt: new Date('2026-02-01'),
+      tenantId: null,
+    },
+    {
+      id: 'b3',
+      title: 'Gamma Notes',
+      isArchived: false,
+      publishedAt: new Date('2026-03-01'),
+      tenantId: null,
+    },
   ];
+  const ids = (out: Captured): unknown[] =>
+    (out.body.data as { items: Row[] }).items.map((r) => r['id']);
 
-  it('filters exactly on an allowlisted field', async () => {
-    const db = memoryDelegate(seed());
-    const ctrl = controllerFor('tag', policy, db);
-    const out = await run(ctrl.list, makeReq({ user: admin, query: { name: 'Beta' } }));
-    const data = out.body.data as { items: Row[] };
-    expect(data.items.map((row) => row['id'])).toEqual(['t2']);
+  it('filter[field] filtert mit Typ-Koerzierung (boolean)', async () => {
+    const ctrl = controllerFor('blog', crudPolicies.blog, memoryDelegate(seed()));
+    const out = await run(
+      ctrl.list,
+      makeReq({ user: admin, query: { filter: { isArchived: 'true' } } }),
+    );
+    expect(out.status).toBe(200);
+    expect(ids(out)).toEqual(['b2']);
   });
 
-  it('ignores fields that are not allowlisted', async () => {
-    const db = memoryDelegate(seed());
-    const ctrl = controllerFor('tag', policy, db);
-    const out = await run(ctrl.list, makeReq({ user: admin, query: { isActive: 'false' } }));
-    const data = out.body.data as { items: Row[] };
-    expect(data.items).toHaveLength(3);
+  it('mehrfache Filterwerte werden zu IN, filter.field geht auch', async () => {
+    const ctrl = controllerFor('blog', crudPolicies.blog, memoryDelegate(seed()));
+    const out = await run(
+      ctrl.list,
+      makeReq({ user: admin, query: { filter: { id: ['b1', 'b3'] } } }),
+    );
+    expect(ids(out).sort()).toEqual(['b1', 'b3']);
+    const dotted = await run(
+      ctrl.list,
+      makeReq({ user: admin, query: { 'filter.title': 'Alpha Guide' } }),
+    );
+    expect(ids(dotted)).toEqual(['b1']);
   });
 
-  it('searches across the searchable fields', async () => {
-    const db = memoryDelegate(seed());
-    const ctrl = controllerFor('tag', policy, db);
-    const out = await run(ctrl.list, makeReq({ user: admin, query: { search: 'et' } }));
-    const data = out.body.data as { items: Row[] };
-    expect(data.items.map((row) => row['id'])).toEqual(['t2']);
+  it('search durchsucht Textfelder, q ist Alias', async () => {
+    const ctrl = controllerFor('blog', crudPolicies.blog, memoryDelegate(seed()));
+    const out = await run(ctrl.list, makeReq({ user: admin, query: { search: 'guide' } }));
+    expect(ids(out).sort()).toEqual(['b1', 'b2']);
+    const alias = await run(ctrl.list, makeReq({ user: admin, query: { q: 'Gamma' } }));
+    expect(ids(alias)).toEqual(['b3']);
   });
 
-  it('sorts on allowlisted fields and rejects unknown ones', async () => {
-    const db = memoryDelegate(seed());
-    const ctrl = controllerFor('tag', policy, db);
+  it('sort/order sortiert, unbekannte Felder und Werte sind 400', async () => {
+    const ctrl = controllerFor('blog', crudPolicies.blog, memoryDelegate(seed()));
+    const sorted = await run(
+      ctrl.list,
+      makeReq({ user: admin, query: { sort: 'title', order: 'asc' } }),
+    );
+    expect(ids(sorted)).toEqual(['b1', 'b2', 'b3']);
+    for (const query of [
+      { filter: { password: 'x' } },
+      { filter: { tenantId: 't1' } },
+      { filter: { isArchived: 'maybe' } },
+      { sort: 'password' },
+      { sort: 'title', order: 'sideways' },
+      { order: 'asc' },
+      { search: 'x'.repeat(201) },
+    ]) {
+      const out = await run(ctrl.list, makeReq({ user: admin, query }));
+      expect(out.status).toBe(400);
+    }
+  });
 
-    expect(
-      (await run(ctrl.list, makeReq({ user: admin, query: { sort: 'name', order: 'asc' } })))
-        .status,
-    ).toBe(200);
-    const args = db.findMany.mock.calls[0]?.[0] as { orderBy?: unknown };
-    expect(args.orderBy).toEqual({ name: 'asc' });
+  it('Filter erweitert den Scope nicht (public-read bleibt)', async () => {
+    const rows = seed().map((r) => ({ ...r, deletedAt: null }));
+    const ctrl = controllerFor('blog', crudPolicies.blog, memoryDelegate(rows));
+    // b2 ist archiviert: fuer Nicht-Admins unsichtbar, auch mit Filter darauf.
+    const out = await run(
+      ctrl.list,
+      makeReq({ user: userA, query: { filter: { isArchived: 'true' } } }),
+    );
+    expect(out.status).toBe(200);
+    expect(ids(out)).toEqual([]);
+  });
 
-    const rejected = await run(ctrl.list, makeReq({ user: admin, query: { sort: 'secret' } }));
-    expect(rejected.status).toBe(400);
+  it('ungueltige Enum-Filterwerte sind 400 statt Prisma-500', async () => {
+    const db = memoryDelegate([
+      { id: 'bug-1', title: 'x', status: 'OPEN', severity: 'LOW', tenantId: null },
+    ]);
+    const ctrl = controllerFor('bug', crudPolicies.bug, db);
+    const bad = await run(
+      ctrl.list,
+      makeReq({ user: admin, query: { filter: { status: 'bogus' } } }),
+    );
+    expect(bad.status).toBe(400);
+    expect(db.findMany).not.toHaveBeenCalled();
+    const good = await run(
+      ctrl.list,
+      makeReq({ user: admin, query: { filter: { status: 'OPEN' } } }),
+    );
+    expect(good.status).toBe(200);
+    expect(ids(good)).toEqual(['bug-1']);
+  });
+
+  it('Suche ohne Textfelder ist 400 statt still leer', async () => {
+    const ctrl = controllerFor('log', crudPolicies.log, memoryDelegate([]), { readOnly: true });
+    const out = await run(ctrl.list, makeReq({ user: admin, query: { search: 'x' } }));
+    expect(out.status).toBe(400);
   });
 });

@@ -81,15 +81,6 @@ export interface CrudPolicy {
   omit: readonly string[];
   /** Felder, die jeder berechtigte Aufrufer bei create und update setzen darf. */
   writable: readonly string[];
-  /**
-   * List query allowlists (fail-closed, all optional):
-   * filterable (equality), sortable and searchable (contains-OR).
-   * Defaults: filterable/searchable none, sortable only `id`.
-   */
-  filterable?: readonly string[];
-  sortable?: readonly string[];
-  /** String columns for `?search=`: one case-insensitive contains-OR. */
-  searchable?: readonly string[];
   /** Zusätzliche Felder nur bei create (z. B. Bezug auf Elterndatensatz). */
   createOnly?: readonly string[];
   /** Zusätzliche Felder nur für privilegierte Rollen. */
@@ -145,9 +136,6 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     tenantScoped: true,
     omit: ['key'],
     writable: ['name', 'expiresAt', 'metadata'],
-    filterable: ['name'],
-    sortable: ['name', 'createdAt'],
-    searchable: ['name'],
     // Schlüssel müssen serverseitig erzeugt und nur einmal angezeigt werden.
     allowCreate: false,
   },
@@ -155,9 +143,6 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     access: 'public-read',
     tenantScoped: true,
     publicWhere: { publishedAt: { not: null }, isArchived: false, deletedAt: null },
-    filterable: ['title', 'author', 'projectId'],
-    sortable: ['title', 'publishedAt', 'createdAt'],
-    searchable: ['title', 'shortDescription'],
     omit: [],
     writable: [
       'picture',
@@ -488,9 +473,6 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     access: 'admin',
     tenantScoped: true,
     omit: ['password', 'verificationToken', 'accessToken', 'refreshToken'],
-    filterable: ['email', 'username'],
-    sortable: ['email', 'username', 'createdAt'],
-    searchable: ['email', 'username', 'fullname'],
     // Passwörter und Tokens laufen nie über die generische API.
     writable: ['fullname', 'username', 'email', 'bio', 'profilePicture'],
     // Rechte-relevante Felder zusätzlich explizit nur für Admins.
@@ -731,4 +713,467 @@ export function stripOmitted<T>(policy: CrudPolicy, record: T): T {
   const copy: Record<string, unknown> = { ...(record as Record<string, unknown>) };
   for (const field of policy.omit) delete copy[field];
   return copy as T;
+}
+
+/** Feldtyp fuer Listen-Filter/Sortierung (#39). */
+export type CrudListFieldType = 'string' | 'number' | 'boolean' | 'date';
+
+export interface CrudListFields {
+  /** Filter- und sortierbare Felder mit Typ (Allowlist). */
+  filterable: Readonly<Record<string, CrudListFieldType>>;
+  /** Erlaubte Werte fuer Enum-Felder; andere Werte ergeben 400 statt Prisma-500. */
+  enums: Readonly<Record<string, readonly string[]>>;
+  /** Textfelder, die die Suche (search/q) durchsucht. */
+  searchable: readonly string[];
+}
+
+/**
+ * Listen-Allowlisten je Ressource (#39): beschreibbare skalare Felder
+ * (inkl. createOnly/privilegedWritable, in der Ausgabe ohnehin sichtbar)
+ * plus id/createdAt/updatedAt (falls im Modell vorhanden), ohne
+ * omit-Felder. Ein Drift-Guard-Test gleicht die Tabelle mit
+ * prisma/schema.prisma und den Policies ab.
+ */
+export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Object.freeze({
+  apiKey: {
+    filterable: {
+      name: 'string',
+      expiresAt: 'date',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {},
+    searchable: ['name'],
+  },
+  blog: {
+    filterable: {
+      picture: 'string',
+      title: 'string',
+      shortDescription: 'string',
+      detailDescription: 'string',
+      projectId: 'string',
+      author: 'string',
+      publishedAt: 'date',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {},
+    searchable: ['title', 'shortDescription', 'detailDescription', 'author'],
+  },
+  bug: {
+    filterable: {
+      title: 'string',
+      description: 'string',
+      severity: 'string',
+      status: 'string',
+      projectId: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {
+      severity: ['LOW', 'MEDIUM', 'HIGH'],
+      status: ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'],
+    },
+    searchable: ['title', 'description'],
+  },
+  category: {
+    filterable: {
+      name: 'string',
+      slug: 'string',
+      description: 'string',
+      icon: 'string',
+      isActive: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {},
+    searchable: ['name', 'slug', 'description'],
+  },
+  chat: {
+    filterable: {
+      type: 'string',
+      title: 'string',
+      topic: 'string',
+      isArchived: 'boolean',
+      archivedAt: 'date',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: { type: ['MEMBER_TO_MEMBER', 'MEMBER_TO_ORGANIZATION', 'MEMBER_TO_GROUP'] },
+    searchable: ['title', 'topic'],
+  },
+  comment: {
+    filterable: {
+      content: 'string',
+      blogId: 'string',
+      parentId: 'string',
+      authorId: 'string',
+      status: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: { status: ['PENDING', 'APPROVED', 'REJECTED', 'SPAM'] },
+    searchable: ['content'],
+  },
+  company: {
+    filterable: {
+      name: 'string',
+      description: 'string',
+      industry: 'string',
+      headquarters: 'string',
+      foundedDate: 'string',
+      employees: 'number',
+      website: 'string',
+      isArchived: 'boolean',
+      id: 'string',
+    },
+    enums: {},
+    searchable: ['name', 'description', 'industry', 'headquarters', 'foundedDate', 'website'],
+  },
+  developerProgram: {
+    filterable: {
+      userId: 'string',
+      isActive: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {},
+    searchable: [],
+  },
+  favorite: {
+    filterable: {
+      type: 'string',
+      itemId: 'string',
+      userId: 'string',
+      id: 'string',
+      updatedAt: 'date',
+    },
+    enums: { type: ['PROJECT', 'PRODUCT', 'TASK', 'COMPANY'] },
+    searchable: [],
+  },
+  feedback: {
+    filterable: {
+      guildId: 'string',
+      feedbackText: 'string',
+      category: 'string',
+      userId: 'string',
+      resolvedAt: 'date',
+      ownerUserId: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {},
+    searchable: ['feedbackText', 'category'],
+  },
+  file: {
+    filterable: { filename: 'string', url: 'string', id: 'string', updatedAt: 'date' },
+    enums: {},
+    searchable: ['filename', 'url'],
+  },
+  group: {
+    filterable: {
+      name: 'string',
+      description: 'string',
+      visibility: 'string',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: { visibility: ['PUBLIC', 'PRIVATE', 'SECRET'] },
+    searchable: ['name', 'description'],
+  },
+  invoice: {
+    filterable: {
+      billingProfileId: 'string',
+      subscriptionId: 'string',
+      number: 'string',
+      status: 'string',
+      issuedAt: 'date',
+      dueDate: 'date',
+      paidAt: 'date',
+      currency: 'string',
+      subtotal: 'number',
+      taxTotal: 'number',
+      discountTotal: 'number',
+      total: 'number',
+      deliveryMethod: 'string',
+      notes: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {
+      status: ['DRAFT', 'PENDING', 'SENT', 'PAID', 'OVERDUE', 'VOID', 'REFUNDED'],
+      deliveryMethod: ['EMAIL', 'PDF_DOWNLOAD', 'WEBHOOK', 'PORTAL'],
+    },
+    searchable: ['number', 'currency', 'notes'],
+  },
+  log: {
+    filterable: { id: 'string', createdAt: 'date', updatedAt: 'date' },
+    enums: {},
+    searchable: [],
+  },
+  newsletter: {
+    filterable: {
+      email: 'string',
+      name: 'string',
+      status: 'string',
+      source: 'string',
+      unsubscribedAt: 'date',
+      id: 'string',
+      updatedAt: 'date',
+    },
+    enums: {
+      status: [
+        'ACTIVE',
+        'TRIALING',
+        'PAST_DUE',
+        'CANCELLED',
+        'SUSPENDED',
+        'EXPIRED',
+        'UNSUBSCRIBED',
+        'BOUNCED',
+      ],
+    },
+    searchable: ['email', 'name', 'source'],
+  },
+  order: {
+    filterable: {
+      customerId: 'string',
+      totalAmount: 'number',
+      status: 'string',
+      trackingNumber: 'string',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: { status: ['PENDING', 'SHIPPED', 'DELIVERED', 'CANCELLED'] },
+    searchable: ['trackingNumber'],
+  },
+  organization: {
+    filterable: {
+      name: 'string',
+      description: 'string',
+      foundedDate: 'date',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {},
+    searchable: ['name', 'description'],
+  },
+  payment: {
+    filterable: {
+      userId: 'string',
+      amount: 'number',
+      method: 'string',
+      status: 'string',
+      transactionId: 'string',
+      billingProfileId: 'string',
+      invoiceId: 'string',
+      processedAt: 'date',
+      isArchived: 'boolean',
+      id: 'string',
+      updatedAt: 'date',
+    },
+    enums: {
+      method: [
+        'CREDIT_CARD',
+        'APPLE_PAY',
+        'GOOGLE_PAY',
+        'AMAZON_PAY',
+        'STRIPE',
+        'PAYPAL',
+        'BANK_TRANSFER',
+      ],
+      status: ['PENDING', 'COMPLETED', 'FAILED'],
+    },
+    searchable: [],
+  },
+  product: {
+    filterable: {
+      picture: 'string',
+      title: 'string',
+      shortDescription: 'string',
+      detailDescription: 'string',
+      price: 'number',
+      category: 'string',
+      stock: 'number',
+      sku: 'string',
+      currency: 'string',
+      isArchived: 'boolean',
+      id: 'string',
+    },
+    enums: {},
+    searchable: ['title', 'shortDescription', 'detailDescription', 'category', 'sku', 'currency'],
+  },
+  project: {
+    filterable: {
+      picture: 'string',
+      title: 'string',
+      shortDescription: 'string',
+      detailDescription: 'string',
+      status: 'string',
+      startDate: 'date',
+      endDate: 'date',
+      isArchived: 'boolean',
+      id: 'string',
+      updatedAt: 'date',
+    },
+    enums: { status: ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD'] },
+    searchable: ['title', 'shortDescription', 'detailDescription'],
+  },
+  role: {
+    filterable: {
+      name: 'string',
+      displayName: 'string',
+      color: 'string',
+      description: 'string',
+      isDefault: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {},
+    searchable: ['name', 'displayName', 'color', 'description'],
+  },
+  subscriber: {
+    filterable: {
+      email: 'string',
+      name: 'string',
+      status: 'string',
+      source: 'string',
+      unsubscribedAt: 'date',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {
+      status: [
+        'ACTIVE',
+        'TRIALING',
+        'PAST_DUE',
+        'CANCELLED',
+        'SUSPENDED',
+        'EXPIRED',
+        'UNSUBSCRIBED',
+        'BOUNCED',
+      ],
+    },
+    searchable: ['email', 'name', 'source'],
+  },
+  tag: {
+    filterable: {
+      name: 'string',
+      slug: 'string',
+      description: 'string',
+      color: 'string',
+      isActive: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {},
+    searchable: ['name', 'slug', 'description', 'color'],
+  },
+  task: {
+    filterable: {
+      status: 'string',
+      title: 'string',
+      description: 'string',
+      category: 'string',
+      assignedToId: 'string',
+      teamId: 'string',
+      dueDate: 'date',
+      priority: 'string',
+      estimateHours: 'number',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: {
+      status: ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD'],
+      category: ['DEVELOPMENT', 'MARKETING', 'DESIGN', 'MANAGEMENT', 'OTHER'],
+      priority: ['LOW', 'MEDIUM', 'HIGH'],
+    },
+    searchable: ['title', 'description'],
+  },
+  team: {
+    filterable: {
+      name: 'string',
+      description: 'string',
+      status: 'string',
+      type: 'string',
+      logo: 'string',
+      isArchived: 'boolean',
+      ownerId: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: { status: ['ACTIVE', 'INACTIVE'], type: ['PROJECT', 'DEPARTMENT', 'ESPORTS', 'OTHER'] },
+    searchable: ['name', 'description', 'logo'],
+  },
+  ticket: {
+    filterable: {
+      guildId: 'string',
+      title: 'string',
+      description: 'string',
+      category: 'string',
+      userId: 'string',
+      status: 'string',
+      assignedToId: 'string',
+      priority: 'string',
+      slaDueAt: 'date',
+      isArchived: 'boolean',
+      ownerUserId: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: { status: ['OPEN', 'CLOSED'], priority: ['LOW', 'MEDIUM', 'HIGH'] },
+    searchable: ['title', 'description', 'category'],
+  },
+  user: {
+    filterable: {
+      fullname: 'string',
+      username: 'string',
+      email: 'string',
+      bio: 'string',
+      profilePicture: 'string',
+      role: 'string',
+      isVerified: 'boolean',
+      isBetaTester: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    enums: { role: ['USER', 'ADMIN', 'MODERATOR'] },
+    searchable: ['fullname', 'username', 'email', 'bio', 'profilePicture'],
+  },
+});
+
+/** Listen-Allowliste einer Ressource; unbekannte Ressourcen fallen auf
+ * die beschreibbaren Felder (als Text) zurueck, omit bleibt gesperrt. */
+export function listFieldsFor(resource: string, policy: CrudPolicy): CrudListFields {
+  const known = (crudListFields as Record<string, CrudListFields>)[resource];
+  if (known) return known;
+  const filterable: Record<string, CrudListFieldType> = {};
+  for (const field of [...policy.writable, ...(policy.createOnly ?? []), 'id']) {
+    if (!policy.omit.includes(field)) filterable[field] = 'string';
+  }
+  return { filterable, enums: {}, searchable: Object.keys(filterable).filter((f) => f !== 'id') };
 }
