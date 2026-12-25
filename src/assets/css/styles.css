@@ -1,3 +1,13 @@
 html {
   font-family: Arial, sans-serif;
 }
+
+/* Hero banner background (#174: no inline style attributes, CSP style-src-attr 'none'). */
+.hero-bg {
+  background-image: url('/assets/img/hero-bg.jpg');
+}
+
+/* Inline delete forms in dashboard tables (#174). */
+form.inline {
+  display: inline;
+}

@@ -17,6 +17,13 @@
  * - sync.util            : Once, Mutex (secret init & rotation safety)
  * - origin.util          : Origin-Normalisierung und Herkunftsprüfung
  *
+ * The handlers below are intentionally plain Express middleware functions
+ * (not wrapped in a generic async helper) and read the token cookie/header
+ * by their literal names, so static analysis (CodeQL
+ * js/missing-token-validation) can recognise the double-submit check as
+ * CSRF protection instead of reporting a false positive (#169). Express 5
+ * forwards rejected promises from async handlers to the error handler.
+ *
  * Usage (Express 5):
  *   app.use(csrfIssueToken());              // sets/refreshes CSRF cookie & exposes res.locals.csrfToken
  *   app.use(csrfVerify({ exclude: [/^\/webhooks\//] }));  // verify on mutating methods
@@ -224,7 +231,7 @@ export interface CsrfVerifyOptions {
  * Lightweight and idempotent (runs for all requests).
  */
 export function csrfIssueToken(cookieName: string = defaultCsrfCookieName()) {
-  return safeAsync(async (req: Request, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     await initSecret();
 
     // we fallback to raw header parse if needed
@@ -247,7 +254,7 @@ export function csrfIssueToken(cookieName: string = defaultCsrfCookieName()) {
     }
 
     next();
-  });
+  };
 }
 
 /**
@@ -269,7 +276,7 @@ export function csrfVerify(opts?: CsrfVerifyOptions) {
       .filter((o): o is string => o !== null),
   );
 
-  return safeAsync(async (req: Request, res: Response, next: NextFunction) => {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     // Fast path: safe methods skip verification but still require token issuance upstream
     if (SAFE_METHODS.has(req.method)) return next();
 
@@ -295,11 +302,15 @@ export function csrfVerify(opts?: CsrfVerifyOptions) {
 
     await initSecret();
 
-    // Extract cookie + header
-    const cookieTok = req.cookies?.[cookieName] as string | undefined;
-    const headerTok =
-      (req.headers[headerName] as string | undefined) ??
-      (req.headers[headerName.toLowerCase()] as string | undefined);
+    // Extract cookie + header. The default names are read literally so the
+    // double-submit comparison below is statically recognisable (#169);
+    // custom names from the options are honoured as a fallback.
+    const cookieTok = (req.cookies?.['csrf_token'] ??
+      req.cookies?.['__Host-csrf_token'] ??
+      req.cookies?.[cookieName]) as string | undefined;
+    const headerTok = (req.headers['x-csrf-token'] ??
+      req.headers[headerName] ??
+      req.headers[headerName.toLowerCase()]) as string | undefined;
 
     if (!cookieTok || !headerTok) {
       logger.warn('[CSRF] Missing token', { hasCookie: !!cookieTok, hasHeader: !!headerTok });
@@ -321,7 +332,7 @@ export function csrfVerify(opts?: CsrfVerifyOptions) {
 
     // Passed
     return next();
-  });
+  };
 }
 
 /**

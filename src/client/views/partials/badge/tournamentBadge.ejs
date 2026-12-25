@@ -1,8 +1,28 @@
 <% if (user.tournaments && user.tournaments.length) { %>
   <div class="inline-flex space-x-2 mt-2">
     <% user.tournaments.forEach(tournament => { %>
-      <a href="<%= tournament.url %>" target="_blank" class="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded"
-        style="background-image: url('<%= tournament.thumbnailUrl %>'); background-size: cover; background-position: center; color: white; text-decoration: none;">
+      <%
+        // #174: nonce <style> rule instead of a style attribute. Only http(s)
+        // or root-relative thumbnail URLs without CSS-breaking characters are
+        // accepted; anything else renders without a background image.
+        const rawUrl = String(tournament.thumbnailUrl ?? '');
+        const thumbUrl = /^(https?:\/\/|\/)[^\s'"()\\<>]+$/.test(rawUrl) ? rawUrl : null;
+        let hash = 0;
+        for (const ch of rawUrl) hash = ((hash * 31 + ch.codePointAt(0)) >>> 0);
+        const thumbClass = `badge-tournament-${hash.toString(36)}`;
+      %>
+      <% if (thumbUrl) { %>
+        <style nonce="<%= locals.cspNonce ?? '' %>">
+          .<%= thumbClass %> {
+            background-image: url('<%= thumbUrl %>');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-decoration: none;
+          }
+        </style>
+      <% } %>
+      <a href="<%= tournament.url %>" target="_blank" class="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded <%= thumbUrl ? thumbClass : '' %>">
         <% if (tournament.logoUrl) { %>
           <img src="<%= tournament.logoUrl %>" alt="<%= tournament.name %>" class="w-5 h-5 mr-1 rounded-full">
         <% } %>

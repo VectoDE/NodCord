@@ -1,11 +1,19 @@
 <% if (user.team) { %>
-  <span class="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded"
-    <% if (user.team.color) { %>
-      style="background-color: <%= user.team.color %>; color: white;"
-    <% } else { %>
-      class="bg-gray-800 text-gray-800"
-    <% } %>
-  >
+  <%
+    // #174: no style attributes (CSP style-src-attr 'none'). The dynamic team
+    // colour goes into a nonce <style> rule; only hex colours are accepted so
+    // a stored value cannot break out of the declaration.
+    const teamColor = /^#[0-9a-fA-F]{3,8}$/.test(String(user.team.color ?? ''))
+      ? String(user.team.color)
+      : null;
+    const teamClass = teamColor ? `badge-team-${teamColor.slice(1).toLowerCase()}` : 'bg-gray-800 text-gray-800';
+  %>
+  <% if (teamColor) { %>
+    <style nonce="<%= locals.cspNonce ?? '' %>">
+      .<%= teamClass %> { background-color: <%= teamColor %>; color: white; }
+    </style>
+  <% } %>
+  <span class="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded <%= teamClass %>">
     <% if (user.team.logoUrl) { %>
       <img src="<%= user.team.logoUrl %>" alt="<%= user.team.name %>" class="w-5 h-5 mr-1 rounded-full">
     <% } %>
