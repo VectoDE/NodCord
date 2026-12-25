@@ -35,6 +35,8 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Node.js 24.22.1 als Laufzeit (statt 20.19.0) und Stylelint 18 mit
+  stylelint-config-standard 41; Deployment muss dieselbe Node-Version fahren (#191).
 - Implemented the dangerous/administrative bot commands in full (#170):
   `/eval`, `/deploy`, `/database`, `/api`, `/broadcast`, `/logs`, `/reload`,
   `/webhook`, `/membership`, `/nuke`, `/backup`, `/logging`; all 100 planned

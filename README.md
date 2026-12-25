@@ -5,7 +5,7 @@
 [![CI](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-35C5E3.svg)
-![Node.js](https://img.shields.io/badge/node-20.19.0-F5A623)
+![Node.js](https://img.shields.io/badge/node-24.22.1-F5A623)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3.svg)
 
 NodCord is a **TypeScript** service platform for Discord automation. The REST API is powered by Express.js, the integrated bot uses discord.js, and all persistence is handled through **Prisma** with a MySQL database. The goal is to provide a unified codebase so that the API, bot, and supporting tools all operate on the same data sources.
@@ -39,7 +39,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 | Area       | Stack                                                                                    |
 | ---------- | ---------------------------------------------------------------------------------------- |
-| Runtime    | Node.js 20.19.0 (npm 11.6.2)                                                             |
+| Runtime    | Node.js 24.22.1 (npm >=11.6.2)                                                             |
 | Language   | TypeScript (strict mode)                                                                 |
 | Framework  | Express.js                                                                               |
 | Database   | MySQL 8.x or compatible (MariaDB ≥ 10.6 verified)                                        |
@@ -51,7 +51,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 ### Requirements
 
-- Node.js **20.19.0** and npm **11.6.2** (as declared in `engines` in `package.json`; `.nvmrc` matches)
+- Node.js **24.22.1** and npm **>=11.6.2** (as declared in `engines` in `package.json`; `.nvmrc` matches)
 - Running MySQL instance (e.g. Docker: `docker run --name nodcord-mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8`)
 - Git
 

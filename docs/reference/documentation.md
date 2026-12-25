@@ -8,8 +8,8 @@ NodCord is an Express-based API with an integrated Discord bot written in TypeSc
 
 ### Requirements
 
-- Node.js 20.19.0 (see `engines` in `package.json` and `.nvmrc`)
-- npm 11.6.2
+- Node.js 24.22.1 (see `engines` in `package.json` and `.nvmrc`)
+- npm >=11.6.2
 - Access to a MySQL 8.x or compatible instance
 - Optional: Redis for sessions/caching
 
