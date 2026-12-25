@@ -40,7 +40,7 @@ jobs:
           else
             git commit -m "Add release banners for the release chain [skip ci]"
             git push --force origin release-chain-banners
-            gh pr create --base main --head release-chain-banners --title "Add release banners for the release chain" --body "Generated release banners for all 91 releases in the release chain." || gh pr view release-chain-banners --json url --jq .url
+            gh pr create --base main --head release-chain-banners --title "Add release banners for the release chain" --body "Generated release banners for all 91 releases in the release chain." || echo "Banner pull request must be created manually"
           fi
       - name: Create or update all releases from the manifest
         env:
@@ -82,7 +82,7 @@ jobs:
               prerelease = str(row.get("prerelease", "")).strip().lower() == "true"
               latest = str(row.get("latest", "")).strip().lower() == "true"
               make_latest = "true" if latest else "false"
-              banner_file = (row.get("banner_file") or f"docs/releases/banners/{tag}.png").strip()
+              banner_file = (row.get("banner") or f"docs/releases/banners/{tag}.png").strip()
               if tag in existing:
                   rel = existing[tag]
                   if tag == "v0.4.7":
@@ -91,14 +91,14 @@ jobs:
                       if banner_name not in body:
                           body = f"![NodCord {tag} banner](https://raw.githubusercontent.com/{repo}/main/{banner_file})\n\n" + body
                   else:
-                      with open(row["notes_file"].strip(), encoding="utf-8") as nf:
+                      with open(row["notes"].strip(), encoding="utf-8") as nf:
                           body = nf.read()
                   rel = api("PATCH", f"{base}/releases/{rel['id']}", {"name": title, "body": body, "draft": False, "prerelease": prerelease, "make_latest": make_latest})
                   action = "updated"
               else:
-                  with open(row["notes_file"].strip(), encoding="utf-8") as nf:
+                  with open(row["notes"].strip(), encoding="utf-8") as nf:
                       body = nf.read()
-                  rel = api("POST", f"{base}/releases", {"tag_name": tag, "target_commitish": row["target_commit"].strip(), "name": title, "body": body, "draft": False, "prerelease": prerelease, "make_latest": make_latest})
+                  rel = api("POST", f"{base}/releases", {"tag_name": tag, "target_commitish": row["target"].strip(), "name": title, "body": body, "draft": False, "prerelease": prerelease, "make_latest": make_latest})
                   action = "created"
               assets = {a["name"] for a in rel.get("assets", [])}
               banner_name = os.path.basename(banner_file)
