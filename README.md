@@ -75,11 +75,12 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
    ```bash
    npx prisma generate
    ```
-5. Create the schema in your MySQL database. For a fresh database apply the committed migrations; `prisma db push` syncs the schema directly during development:
+5. Create the schema in your MySQL database. For a fresh, empty database use `prisma db push` (the committed migrations only alter existing tables and cannot create the schema from scratch); on an existing database apply the committed migrations with `prisma migrate deploy`:
    ```bash
-   npx prisma migrate deploy
-   # or, during development:
+   # fresh, empty database:
    npx prisma db push
+   # existing database:
+   npx prisma migrate deploy
    ```
 6. Start the development server:
    ```bash
