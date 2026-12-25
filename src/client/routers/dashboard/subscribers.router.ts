@@ -5,6 +5,7 @@ import prisma from '@/client/lib/prisma';
 import authMiddleware from '@/middlewares/authentication.middleware';
 import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -20,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 📬 Abonnenten Übersicht
+// 📬 Subscribers overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -44,8 +45,12 @@ router.get('/', async (_req: Request, res: Response) => {
     logger.error('Error fetching subscribers', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Abonnenten',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.subscribers',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -53,7 +58,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Neuer Abonnent erstellen (Formular)
+// ➕ Create new entry (form)
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
@@ -72,8 +77,12 @@ router.get('/create', async (_req: Request, res: Response) => {
     logger.error('Error rendering create subscriber form', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Öffnen des Abonnentenformulars',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.form',
+        'client.dashboard.resource.subscribers',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -81,7 +90,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Abonnent bearbeiten
+// ✏️ Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -93,8 +102,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     if (!subscriber) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Abonnent nicht gefunden',
-        errormessage: 'Dieser Abonnent existiert nicht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.subscribers',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundMessage'),
         errorstatus: 404,
       });
     }
@@ -115,8 +128,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     logger.error('Error loading subscriber edit view', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden des Abonnenten',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.subscribers',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -124,7 +141,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Abonnent löschen
+// 🗑️ Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -134,21 +151,29 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     if (!subscriber) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Abonnent nicht gefunden',
-        errormessage: 'Dieser Abonnent existiert nicht oder wurde bereits gelöscht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.subscribers',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundOrDeletedMessage'),
         errorstatus: 404,
       });
     }
 
     await prisma.subscriber.delete({ where: { id: subscriberId ?? '' } });
-    logger.info(`Subscriber ${subscriber.email} wurde gelöscht.`);
+    logger.info(`Subscriber ${subscriber.email} was deleted.`);
     res.redirect('/dashboard/subscribers');
   } catch (error: any) {
     logger.error('Error deleting subscriber', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Löschen des Abonnenten',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.delete',
+        'client.dashboard.resource.subscribers',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });

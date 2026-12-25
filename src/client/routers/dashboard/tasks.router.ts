@@ -5,6 +5,7 @@ import prisma from '@/client/lib/prisma';
 import authMiddleware from '@/middlewares/authentication.middleware';
 import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -20,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 📋 Aufgabenübersicht (Tasks Dashboard)
+// 📋 Tasks overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -47,8 +48,12 @@ router.get('/', async (_req: Request, res: Response) => {
     logger.error('Error fetching tasks', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Aufgaben',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.tasks',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -56,7 +61,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Neue Aufgabe erstellen (Formular)
+// ➕ Create new entry (form)
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
@@ -87,8 +92,12 @@ router.get('/create', async (_req: Request, res: Response) => {
     logger.error('Error rendering create task form', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Öffnen des Aufgabenformulars',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.form',
+        'client.dashboard.resource.tasks',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -96,7 +105,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Aufgabe bearbeiten
+// ✏️ Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -111,8 +120,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     if (!task) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Aufgabe nicht gefunden',
-        errormessage: 'Diese Aufgabe existiert nicht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.tasks',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundMessage'),
         errorstatus: 404,
       });
     }
@@ -143,8 +156,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     logger.error('Error loading task edit view', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Aufgabe',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.tasks',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -152,7 +169,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Aufgabe löschen
+// 🗑️ Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -162,21 +179,29 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     if (!task) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Aufgabe nicht gefunden',
-        errormessage: 'Diese Aufgabe existiert nicht oder wurde bereits gelöscht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.tasks',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundOrDeletedMessage'),
         errorstatus: 404,
       });
     }
 
     await prisma.task.delete({ where: { id: taskId ?? '' } });
-    logger.info(`Task "${task.title}" wurde gelöscht.`);
+    logger.info(`Task "${task.title}" was deleted.`);
     res.redirect('/dashboard/tasks');
   } catch (error: any) {
     logger.error('Error deleting task', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Löschen der Aufgabe',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.delete',
+        'client.dashboard.resource.tasks',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });

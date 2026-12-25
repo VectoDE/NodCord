@@ -1,4 +1,4 @@
-import { settingString } from '@/bot/services/botConfig.service';
+import { settingString, settingValue } from '@/bot/services/botConfig.service';
 
 import { de } from './catalogs/de';
 import { en, type MessageKey } from './catalogs/en';
@@ -92,6 +92,43 @@ export function parseAcceptLanguage(header: string | undefined | null): Supporte
 
 export type TranslationParams = Record<string, string | number>;
 
+/** Maximum length of a database catalog override text. */
+export const MAX_OVERRIDE_LENGTH = 2000;
+
+/**
+ * Runtime-editable catalog texts from the database `i18nOverrides` bot
+ * setting (#171): a JSON object `{ locale: { messageKey: text } }`
+ * (a JSON string is also accepted). Overrides apply without a redeploy
+ * once the bot settings cache refreshes. Safety rules, all falling back
+ * to the shipped catalogs: unknown locales and message keys are
+ * ignored, empty or overlong texts are ignored, and an override whose
+ * `{placeholder}` set differs from the shipped English template is
+ * ignored so interpolation can never break or drop values.
+ */
+export function catalogOverride(locale: SupportedLocale, key: MessageKey): string | null {
+  let raw: unknown = settingValue('i18nOverrides');
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  if (!raw || typeof raw !== 'object') return null;
+  const byLocale = (raw as Record<string, unknown>)[locale];
+  if (!byLocale || typeof byLocale !== 'object') return null;
+  const text = (byLocale as Record<string, unknown>)[key];
+  if (typeof text !== 'string' || text.trim() === '' || text.length > MAX_OVERRIDE_LENGTH) {
+    return null;
+  }
+  const expected = extractPlaceholders(en[key]);
+  const actual = extractPlaceholders(text);
+  if (expected.length !== actual.length || expected.some((name, i) => name !== actual[i])) {
+    return null;
+  }
+  return text;
+}
+
 /**
  * Translates a message key for a locale, interpolating `{name}`
  * placeholders. Missing translations fall back to English; placeholders
@@ -103,7 +140,7 @@ export function translate(
   key: MessageKey,
   params?: TranslationParams,
 ): string {
-  const template = catalogs[locale][key] ?? en[key];
+  const template = catalogOverride(locale, key) ?? catalogs[locale][key] ?? en[key];
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = params[name];
@@ -158,4 +195,13 @@ export function commandDescriptionLocalizations(
     if (value) localizations[locale] = value;
   }
   return Object.keys(localizations).length > 0 ? localizations : null;
+}
+
+/**
+ * Translator stored in `res.locals` by the locale middleware, with an
+ * English fallback for handlers that run without it.
+ */
+export function translatorFromLocals(locals: Record<string, unknown>): Translator {
+  const candidate = locals['t'];
+  return typeof candidate === 'function' ? (candidate as Translator) : createTranslator('en');
 }

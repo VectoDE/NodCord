@@ -36,6 +36,7 @@ import teamsRoutes from '@/client/routers/dashboard/teams.router';
 import ticketsRoutes from '@/client/routers/dashboard/tickets.router';
 import userRoutes from '@/client/routers/dashboard/users.router';
 import versionsRoutes from '@/client/routers/dashboard/versions.router';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -71,7 +72,7 @@ router.get('/', async (req: Request, res: Response) => {
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'Dashboard Error',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
