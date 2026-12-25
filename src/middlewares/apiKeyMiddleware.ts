@@ -228,7 +228,7 @@ export function requireApiKey(options?: ApiKeyOptions) {
         ? secureEquals(rec.keyHash, providedHash)
         : rec.keyHash === providedHash;
 
-      if (!valid) return standardResponse(res, 401, 'Invalid API key');
+      if (!valid || !rec.active) return standardResponse(res, 401, 'Invalid API key');
 
       if (opts.rateLimit && rec.rateLimit) {
         const limiter =

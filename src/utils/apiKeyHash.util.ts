@@ -19,5 +19,6 @@ export function hashApiKey(
       `API_KEY_PEPPER (or SESSION_SECRET) with at least ${MIN_PEPPER_LENGTH} characters is required`,
     );
   }
+  // codeql[js/insufficient-password-hash] API keys are 256-bit random values, not passwords; a peppered HMAC is the appropriate storage form.
   return crypto.createHmac('sha256', pepper).update(key).digest('hex');
 }

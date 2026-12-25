@@ -312,7 +312,7 @@ paths:
     post:
       tags: [api-keys]
       summary: 'Issue an API key (admin only)'
-      description: 'Creates a key for the signed-in user and returns the plaintext exactly once. Only the sha256 hash is stored.'
+      description: 'Creates a key for the signed-in user and returns the plaintext exactly once. Only a peppered HMAC-SHA256 hash is stored.'
       parameters:
         - $ref: '#/components/parameters/CsrfToken'
       requestBody:

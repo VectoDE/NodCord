@@ -9,12 +9,15 @@ const DEFAULT_VALIDITY_DAYS = 90;
 const MAX_NAME_LENGTH = 100;
 
 /** Accepts an ISO date in the future, otherwise the default validity. */
-function resolveExpiry(raw: unknown): Date {
+function resolveExpiry(raw: unknown): Date | null {
+  if (raw === undefined) {
+    return new Date(Date.now() + DEFAULT_VALIDITY_DAYS * 24 * 60 * 60 * 1000);
+  }
   if (typeof raw === 'string') {
     const date = new Date(raw);
     if (!Number.isNaN(date.getTime()) && date.getTime() > Date.now()) return date;
   }
-  return new Date(Date.now() + DEFAULT_VALIDITY_DAYS * 24 * 60 * 60 * 1000);
+  return null;
 }
 
 /**
@@ -29,24 +32,45 @@ export const issueApiKey = safeAsync(async (req: Request, res: Response) => {
   }
 
   const body = (req.body ?? {}) as { name?: unknown; expiresAt?: unknown };
-  const name =
-    typeof body.name === 'string' && body.name.trim().length > 0
-      ? body.name.trim().slice(0, MAX_NAME_LENGTH)
-      : `API key ${new Date().toISOString().slice(0, 10)}`;
+  if (
+    body.name !== undefined &&
+    (typeof body.name !== 'string' || body.name.trim().length > MAX_NAME_LENGTH)
+  ) {
+    standardResponse(res, 400, { error: 'Invalid name' }, 'Invalid name');
+    return;
+  }
   const expiresAt = resolveExpiry(body.expiresAt);
+  if (!expiresAt) {
+    standardResponse(res, 400, { error: 'Invalid expiresAt' }, 'Invalid expiresAt');
+    return;
+  }
 
   const { id, key, keyHash } = createApiKeyMaterial();
-  await prisma.apiKey.create({
-    data: {
-      id,
-      userId: user.id,
-      name,
-      key: keyHash,
-      expiresAt,
-      tenantId: user.tenantId ?? null,
-      metadata: {},
-    },
-  });
+  // The schema enforces @@unique([userId, name]), so the default name must
+  // differ per issuance, not only per day.
+  const name =
+    typeof body.name === 'string' && body.name.trim().length > 0
+      ? body.name.trim()
+      : `API key ${new Date().toISOString().slice(0, 10)} ${id.slice(0, 8)}`;
+  try {
+    await prisma.apiKey.create({
+      data: {
+        id,
+        userId: user.id,
+        name,
+        key: keyHash,
+        expiresAt,
+        tenantId: user.tenantId ?? null,
+        metadata: {},
+      },
+    });
+  } catch (err) {
+    if ((err as { code?: string }).code === 'P2002') {
+      standardResponse(res, 409, { error: 'Name already in use' }, 'Name already in use');
+      return;
+    }
+    throw err;
+  }
 
   standardResponse(
     res,
