@@ -1,3 +1,2 @@
-# Restart NodCord with PM2
+# Restart NodCord (single PM2 process: API, web client and bot).
 pm2 restart "nodcord"
-pm2 restart "nodcordbot"
