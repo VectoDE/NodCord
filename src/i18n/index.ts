@@ -150,6 +150,14 @@ export function translate(
 
 export type Translator = (key: MessageKey, params?: TranslationParams) => string;
 
+/** Translator for a Discord interaction (user locale, then guild locale). */
+export function translatorForInteraction(interaction: {
+  locale?: string | null;
+  guildLocale?: string | null;
+}): Translator {
+  return createTranslator(resolveLocale(interaction.locale, interaction.guildLocale));
+}
+
 export function createTranslator(locale: SupportedLocale): Translator {
   return (key, params) => translate(locale, key, params);
 }
