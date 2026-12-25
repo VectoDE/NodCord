@@ -1,29 +1,10 @@
 import type { Request, Response } from 'express';
 
 import { createApiKeyMaterial } from '@/services/apiKey.service';
+import { resolveApiKeyIssueConfig } from '@/services/apiKeyConfig.service';
 import prisma from '@/services/prisma.service';
 import { safeAsync } from '@/utils/async.util';
 import { standardResponse } from '@/utils/response.util';
-
-export interface ApiKeyIssueConfig {
-  defaultValidityDays: number;
-  maxNameLength: number;
-}
-
-function positiveInt(raw: string | undefined, fallback: number, max: number): number {
-  const value = raw === undefined ? Number.NaN : Number.parseInt(raw, 10);
-  return Number.isInteger(value) && value >= 1 && value <= max ? value : fallback;
-}
-
-/** Issuance limits are deployment configuration, not fixed code values. */
-export function resolveApiKeyIssueConfig(
-  env: Record<string, string | undefined> = process.env,
-): ApiKeyIssueConfig {
-  return {
-    defaultValidityDays: positiveInt(env['API_KEY_DEFAULT_VALIDITY_DAYS'], 90, 3650),
-    maxNameLength: positiveInt(env['API_KEY_MAX_NAME_LENGTH'], 100, 255),
-  };
-}
 
 /** Accepts an ISO date in the future, otherwise the default validity. */
 export function resolveExpiry(raw: unknown, defaultValidityDays: number): Date | null {
@@ -48,7 +29,7 @@ export const issueApiKey = safeAsync(async (req: Request, res: Response) => {
     return;
   }
 
-  const config = resolveApiKeyIssueConfig();
+  const config = await resolveApiKeyIssueConfig(user.tenantId);
   const body = (req.body ?? {}) as { name?: unknown; expiresAt?: unknown };
   if (
     body.name !== undefined &&

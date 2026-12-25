@@ -1,38 +1,12 @@
 jest.mock('@/services/prisma.service', () => ({
   __esModule: true,
-  prisma: { apiKey: { create: jest.fn() } },
-  default: { apiKey: { create: jest.fn() } },
+  prisma: { apiKey: { create: jest.fn() }, systemSetting: { findMany: jest.fn() } },
+  default: { apiKey: { create: jest.fn() }, systemSetting: { findMany: jest.fn() } },
 }));
 
-import { resolveApiKeyIssueConfig, resolveExpiry } from '@/api/controllers/apiKeyIssue.controller';
+import { resolveExpiry } from '@/api/controllers/apiKeyIssue.controller';
 
-describe('apiKeyIssue config', () => {
-  it('uses defaults without env configuration', () => {
-    expect(resolveApiKeyIssueConfig({})).toEqual({ defaultValidityDays: 90, maxNameLength: 100 });
-  });
-
-  it('reads issuance limits from the environment', () => {
-    expect(
-      resolveApiKeyIssueConfig({
-        API_KEY_DEFAULT_VALIDITY_DAYS: '30',
-        API_KEY_MAX_NAME_LENGTH: '50',
-      }),
-    ).toEqual({ defaultValidityDays: 30, maxNameLength: 50 });
-  });
-
-  it('falls back on invalid or out-of-range values', () => {
-    expect(
-      resolveApiKeyIssueConfig({
-        API_KEY_DEFAULT_VALIDITY_DAYS: '0',
-        API_KEY_MAX_NAME_LENGTH: '9999',
-      }),
-    ).toEqual({ defaultValidityDays: 90, maxNameLength: 100 });
-    expect(resolveApiKeyIssueConfig({ API_KEY_DEFAULT_VALIDITY_DAYS: 'abc' })).toEqual({
-      defaultValidityDays: 90,
-      maxNameLength: 100,
-    });
-  });
-
+describe('apiKeyIssue expiry', () => {
   it('resolves expiry from the configured default validity', () => {
     const before = Date.now();
     const expiry = resolveExpiry(undefined, 10);

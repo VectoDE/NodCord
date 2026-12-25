@@ -127,3 +127,12 @@ CI (`.github/workflows/ci.yml`) starts a MySQL 8.4 service, runs
 `prisma db push --skip-generate` against it and sets `DATABASE_URL_TEST`, so the test runs on
 every push and pull request. Locally, start any MySQL instance, point `DATABASE_URL_TEST` at
 it, push the schema (`DATABASE_URL_TEST=... npx prisma db push`) and run `npm test`.
+
+## API key issuance configuration
+
+`POST /api/v1/api-keys/issue` reads its limits from the database table
+`system_setting` (per tenant and environment) at request time, so they can
+change without a redeploy: `apiKey.defaultValidityDays` (default 90) and
+`apiKey.maxNameLength` (default 100). Missing or invalid rows fall back to
+the defaults. Only the pepper secret (`API_KEY_PEPPER`, fallback
+`SESSION_SECRET`) stays in the environment.
