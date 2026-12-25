@@ -54,7 +54,8 @@
     "check:i18n": "python3 scripts/check-i18n-catalogs.py",
     "check:emoji": "python3 scripts/check-emoji-guard.py",
     "check:links": "python3 scripts/check-doc-links.py",
-    "check:version": "python3 scripts/check-version-consistency.py"
+    "check:version": "python3 scripts/check-version-consistency.py",
+    "release:weekly-plan": "python3 scripts/weekly-release.py plan"
   },
   "browserslist": {
     "production": [
