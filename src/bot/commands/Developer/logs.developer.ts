@@ -1,77 +1,112 @@
-import { readdir, readFile, stat } from 'fs/promises';
+import fs from 'fs';
 import path from 'path';
 
-import { SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import {
+  auditAdmin,
+  enforceRateLimit,
+  getAuditTrail,
+  redactSecrets,
+  truncate,
+} from '@/bot/services/adminGuard.service';
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
-import { redactSecrets } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
- * Shows the last lines of the newest log file to the bot owner only.
- * Token-shaped values are redacted before anything is sent.
+ * /logs — bot-owner log inspection.
+ * - recent: tail of the newest combined log file (fixed logs/ directory,
+ *   no path input), redacted and ephemeral
+ * - audit: in-memory administrative audit trail
  */
 
-/** Last `count` lines, optionally only lines containing the level word. */
-export function tailLines(content: string, count: number, level?: string): string[] {
-  const lines = content.split('\n').filter((line) => line.trim().length > 0);
-  const filtered = level
-    ? lines.filter((line) => line.toLowerCase().includes(level.toLowerCase()))
-    : lines;
-  return filtered.slice(-Math.max(0, count));
+export function newestLogFile(logDir: string): string | null {
+  try {
+    const files = fs
+      .readdirSync(logDir)
+      .filter((file) => file.startsWith('combined-') && file.endsWith('.log'))
+      .sort();
+    const newest = files[files.length - 1];
+    return newest ? path.join(logDir, newest) : null;
+  } catch {
+    return null;
+  }
 }
-const command: SlashCommandModule = {
+
+export function tailLines(content: string, lines: number, level?: string): string[] {
+  const all = content.split('\n').filter((line) => line.trim().length > 0);
+  const filtered = level
+    ? all.filter((line) => line.toLowerCase().includes(level.toLowerCase()))
+    : all;
+  return filtered.slice(-lines);
+}
+
+const logsCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
     .setName('logs')
-    .setDescription('Show recent bot log lines (bot owner only, redacted).')
-    .addIntegerOption((option) =>
-      option
-        .setName('lines')
-        .setDescription('How many lines (1-30).')
-        .setRequired(false)
-        .setMinValue(1)
-        .setMaxValue(30),
+    .setDescription('Inspect bot logs (bot owner only).')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand((sub) =>
+      sub
+        .setName('recent')
+        .setDescription('Show the newest log lines.')
+        .addIntegerOption((option) =>
+          option
+            .setName('lines')
+            .setDescription('How many lines (1-50). Defaults to 20.')
+            .setMinValue(1)
+            .setMaxValue(50),
+        )
+        .addStringOption((option) =>
+          option
+            .setName('level')
+            .setDescription('Only lines containing this level.')
+            .addChoices(
+              { name: 'error', value: 'error' },
+              { name: 'warn', value: 'warn' },
+              { name: 'info', value: 'info' },
+            ),
+        ),
     )
-    .addStringOption((option) =>
-      option
-        .setName('level')
-        .setDescription('Only lines containing this level word, e.g. error.')
-        .setRequired(false)
-        .setMaxLength(20),
+    .addSubcommand((sub) =>
+      sub.setName('audit').setDescription('Show the administrative audit trail.'),
     ),
   async execute(interaction) {
     if (!(await requireBotOwner(interaction))) return;
-    const linesWanted = interaction.options.getInteger('lines') ?? 15;
-    const logDir = path.join(process.cwd(), 'logs');
-    let newest: string | null = null;
-    try {
-      const files = (await readdir(logDir)).filter((file) => file.endsWith('.log'));
-      let newestTime = 0;
-      for (const file of files) {
-        const info = await stat(path.join(logDir, file));
-        if (info.mtimeMs > newestTime) {
-          newestTime = info.mtimeMs;
-          newest = file;
-        }
-      }
-    } catch {
-      newest = null;
+    if (!(await enforceRateLimit(interaction, 'logs', 10, 60_000))) return;
+    const subcommand = interaction.options.getSubcommand();
+
+    if (subcommand === 'audit') {
+      const entries = getAuditTrail(20);
+      const lines = entries.map(
+        (entry) =>
+          `• ${entry.at.slice(0, 19).replace('T', ' ')} **${entry.action}** by ${entry.userId}: ${entry.detail}`,
+      );
+      await interaction.reply({
+        content: truncate(
+          lines.length ? lines.join('\n') : 'No audit entries yet in this process.',
+          1900,
+        ),
+        ephemeral: true,
+      });
+      return;
     }
-    if (!newest) {
+
+    const lines = interaction.options.getInteger('lines') ?? 20;
+    const level = interaction.options.getString('level') ?? undefined;
+    const file = newestLogFile(path.join(process.cwd(), 'logs'));
+    if (!file) {
       await interaction.reply({ content: 'No log file found.', ephemeral: true });
       return;
     }
-    const content = await readFile(path.join(logDir, newest), 'utf8').catch(() => '');
-    const tail = redactSecrets(
-      tailLines(content, linesWanted, interaction.options.getString('level') ?? undefined).join(
-        '\n',
-      ),
-    );
+    await auditAdmin(interaction, 'logs.recent', `file=${path.basename(file)} lines=${lines}`);
+    const content = fs.readFileSync(file, 'utf8');
+    const tail = tailLines(content, lines, level).map((line) => redactSecrets(line));
     await interaction.reply({
-      content: `🧾 Last lines of \`${newest}\` (redacted):\n\`\`\`\n${tail.slice(0, 1700)}\n\`\`\``,
+      content: `\`\`\`\n${truncate(tail.join('\n') || 'No matching log lines.', 1800)}\n\`\`\``,
       ephemeral: true,
     });
   },
 };
 
-export default command;
+export default logsCommand;

@@ -1,62 +1,89 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
-import { getGuildSettings } from '@/bot/services/guildFeatures.service';
+import {
+  auditAdmin,
+  enforceRateLimit,
+  loggingChannels,
+  requireGuildAdmin,
+} from '@/bot/services/adminGuard.service';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
- * Sets the channel that receives moderation log entries (filter deletions,
- * deleted messages, anti-alt and raid alerts).
+ * /logging — configure where administrative audit entries are posted for
+ * this guild (guild admins only). The setting is kept in memory and falls
+ * back to ADMIN_AUDIT_CHANNEL_ID; audit entries are always written to the
+ * structured log and the database log table as well.
  */
-const command: SlashCommandModule = {
+
+const loggingCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
     .setName('logging')
-    .setDescription('Configure the moderation log channel.')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .setDescription('Configure the audit-log channel (administrators only).')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addSubcommand((sub) => sub.setName('status').setDescription('Show the current setting.'))
     .addSubcommand((sub) =>
       sub
         .setName('set')
-        .setDescription('Send moderation logs to a channel.')
+        .setDescription('Post audit entries to a channel.')
         .addChannelOption((option) =>
           option
             .setName('channel')
-            .setDescription('Log channel.')
-            .setRequired(true)
-            .addChannelTypes(ChannelType.GuildText),
+            .setDescription('The audit channel.')
+            .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
+            .setRequired(true),
         ),
     )
-    .addSubcommand((sub) => sub.setName('off').setDescription('Stop moderation logging.'))
-    .addSubcommand((sub) => sub.setName('status').setDescription('Show the log channel.')),
+    .addSubcommand((sub) =>
+      sub.setName('disable').setDescription('Stop posting audit entries to a channel.'),
+    )
+    .addSubcommand((sub) => sub.setName('test').setDescription('Send a test audit entry.')),
   async execute(interaction) {
-    if (!(await requireGuild(interaction)) || !interaction.guild) return;
-    if (
-      !(await requirePermission(interaction, PermissionFlagsBits.ManageGuild, 'configure logging'))
-    ) {
-      return;
-    }
-    const settings = getGuildSettings(interaction.guild.id);
+    if (!(await requireGuildAdmin(interaction, 'configure audit logging'))) return;
+    if (!interaction.guild) return;
+    if (!(await enforceRateLimit(interaction, 'logging', 10, 60_000, 'guild'))) return;
+    const guildId = interaction.guild.id;
     const subcommand = interaction.options.getSubcommand();
-    if (subcommand === 'set') {
-      const channel = interaction.options.getChannel('channel', true);
-      settings.loggingChannelId = channel.id;
+
+    if (subcommand === 'status') {
+      const channelId = loggingChannels.get(guildId);
       await interaction.reply({
-        content: `🧾 Moderation logs now go to <#${channel.id}>.`,
+        content: channelId
+          ? `Audit entries are posted to <#${channelId}>.`
+          : 'No audit channel set for this server. Entries still go to the bot log and database.',
         ephemeral: true,
       });
       return;
     }
-    if (subcommand === 'off') {
-      settings.loggingChannelId = null;
-      await interaction.reply({ content: '🧾 Moderation logging is off.', ephemeral: true });
+
+    if (subcommand === 'set') {
+      const channel = interaction.options.getChannel('channel', true);
+      loggingChannels.set(guildId, channel.id);
+      await auditAdmin(interaction, 'logging.set', `guild=${guildId} channel=${channel.id}`);
+      await interaction.reply({
+        content: `Audit entries will be posted to <#${channel.id}>. The setting is kept in memory and resets on restart.`,
+        ephemeral: true,
+      });
       return;
     }
+
+    if (subcommand === 'disable') {
+      loggingChannels.delete(guildId);
+      await auditAdmin(interaction, 'logging.disable', `guild=${guildId}`);
+      await interaction.reply({
+        content: 'Audit channel disabled for this server.',
+        ephemeral: true,
+      });
+      return;
+    }
+
+    await auditAdmin(interaction, 'logging.test', `guild=${guildId} test entry`);
     await interaction.reply({
-      content: settings.loggingChannelId
-        ? `🧾 Moderation logs go to <#${settings.loggingChannelId}>.`
-        : '🧾 Moderation logging is off. Set a channel with `/logging set`.',
+      content: loggingChannels.has(guildId)
+        ? 'Test audit entry sent to the configured channel.'
+        : 'Test audit entry written to the bot log and database (no channel configured).',
       ephemeral: true,
     });
   },
 };
 
-export default command;
+export default loggingCommand;

@@ -1,0 +1,432 @@
+import { ChannelType, Collection, PermissionsBitField } from 'discord.js';
+
+import apiCommand from '@/bot/commands/Developer/api.developer';
+import broadcastCommand from '@/bot/commands/Developer/broadcast.developer';
+import databaseCommand, {
+  validateReadOnlyQuery,
+} from '@/bot/commands/Developer/database.developer';
+import deployCommand from '@/bot/commands/Developer/deploy.developer';
+import evalCommand, { evaluateOwnerCode } from '@/bot/commands/Developer/eval.developer';
+import logsCommand, { tailLines } from '@/bot/commands/Developer/logs.developer';
+import membershipCommand from '@/bot/commands/Developer/membership.developer';
+import webhookCommand from '@/bot/commands/Developer/webhook.developer';
+import impersonateCommand from '@/bot/commands/Community/impersonate.community';
+import backupCommand, { parseGuildBackup } from '@/bot/commands/Moderation/backup.moderation';
+import loggingCommand from '@/bot/commands/Moderation/logging.moderation';
+import nukeCommand, { isProtectedChannel } from '@/bot/commands/Moderation/nuke.moderation';
+import {
+  RateLimiter,
+  adminRateLimiter,
+  clearAuditTrail,
+  getAuditTrail,
+  loggingChannels,
+  redactSecrets,
+} from '@/bot/services/adminGuard.service';
+import type { NodCordClient } from '@/bot/types';
+import prisma from '@/services/prisma.service';
+
+jest.mock('@/services/prisma.service', () => ({
+  __esModule: true,
+  default: {
+    apiKey: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      delete: jest.fn(),
+    },
+    log: { create: jest.fn() },
+    user: { count: jest.fn() },
+    $queryRawUnsafe: jest.fn(),
+  },
+}));
+
+/**
+ * Execute-level tests for the dangerous/administrative commands (issue
+ * #170): permission gates fail closed, destructive actions need an explicit
+ * confirmation, secrets are redacted and actions are audit-logged.
+ */
+
+interface FakeOptions {
+  strings?: Record<string, string | null>;
+  integers?: Record<string, number | null>;
+  users?: Record<string, unknown>;
+  channels?: Record<string, unknown>;
+  attachments?: Record<string, unknown>;
+  subcommand?: string;
+}
+
+const ADMIN = new PermissionsBitField(PermissionsBitField.Flags.Administrator);
+const NONE = new PermissionsBitField(0n);
+
+function fakeInteraction(
+  options: FakeOptions = {},
+  overrides: Record<string, unknown> = {},
+  confirm = true,
+) {
+  const reply = jest.fn().mockImplementation(async () => ({
+    awaitMessageComponent: async () => ({
+      customId: confirm ? 'admin-confirm' : 'admin-cancel',
+      user: { id: (overrides['user'] as { id: string } | undefined)?.id ?? 'owner-1' },
+      update: jest.fn().mockResolvedValue(undefined),
+    }),
+  }));
+  const editReply = jest.fn().mockResolvedValue(undefined);
+  const interaction = {
+    user: { id: 'owner-1', tag: 'owner#0001', username: 'owner', bot: false },
+    guildId: 'guild-1',
+    guild: {
+      id: 'guild-1',
+      name: 'Test Guild',
+      ownerId: 'guild-owner',
+      systemChannelId: 'sys-1',
+      rulesChannelId: null,
+      publicUpdatesChannelId: null,
+      members: {
+        me: { permissions: ADMIN },
+        fetch: jest.fn().mockResolvedValue(null),
+        prune: jest.fn().mockResolvedValue(0),
+      },
+      roles: { cache: new Collection(), create: jest.fn() },
+      channels: { cache: new Collection(), create: jest.fn() },
+      fetchWebhooks: jest.fn().mockResolvedValue(new Collection()),
+    },
+    channel: null,
+    inGuild: () => true,
+    memberPermissions: ADMIN,
+    client: { channels: { fetch: jest.fn().mockResolvedValue(null) } },
+    options: {
+      getString: (name: string) => options.strings?.[name] ?? null,
+      getInteger: (name: string) => options.integers?.[name] ?? null,
+      getBoolean: () => null,
+      getUser: (name: string) => options.users?.[name] ?? null,
+      getChannel: (name: string) => options.channels?.[name] ?? null,
+      getAttachment: (name: string) => options.attachments?.[name] ?? null,
+      getSubcommand: () => options.subcommand ?? '',
+    },
+    reply,
+    editReply,
+    ...overrides,
+  };
+  return { interaction: interaction as never, reply, editReply, raw: interaction };
+}
+
+const fakeClient = {
+  commands: new Collection(),
+  commandArray: [],
+  guilds: { cache: new Collection() },
+  ws: { ping: 42 },
+  uptime: 60_000,
+  user: { id: 'bot-1', tag: 'bot#0001' },
+  handleCommands: jest.fn().mockResolvedValue(undefined),
+  destroy: jest.fn(),
+} as unknown as NodCordClient;
+
+const db = prisma as unknown as {
+  apiKey: { findMany: jest.Mock; findUnique: jest.Mock; delete: jest.Mock };
+  log: { create: jest.Mock };
+  user: { count: jest.Mock };
+  $queryRawUnsafe: jest.Mock;
+};
+
+beforeEach(() => {
+  db.apiKey.findMany.mockResolvedValue([
+    {
+      id: 'key-1',
+      name: 'ci',
+      userId: 'user-9',
+      createdAt: new Date('2026-01-01'),
+      expiresAt: new Date('2027-01-01'),
+      lastUsedAt: null,
+    },
+  ]);
+  db.apiKey.findUnique.mockResolvedValue({ id: 'key-1', name: 'ci', userId: 'user-9' });
+  db.apiKey.delete.mockResolvedValue({});
+  db.log.create.mockResolvedValue({});
+  db.user.count.mockResolvedValue(3);
+  db.$queryRawUnsafe.mockResolvedValue([{ ok: 1 }]);
+  adminRateLimiter.reset();
+  clearAuditTrail();
+  loggingChannels.clear();
+  process.env['OWNER_ID'] = 'owner-1';
+  delete process.env['EVAL_ENABLED'];
+  delete process.env['DATABASE_QUERY_ENABLED'];
+  delete process.env['DEPLOY_RESTART_ENABLED'];
+});
+
+describe('admin guard primitives', () => {
+  it('redacts tokens, webhook URLs, database URLs and assignments', () => {
+    const dirty =
+      'token=abc123 https://discord.com/api/webhooks/123/secret mysql://u:p@host/db Bearer xyz.123 sk-1234567890abcdefghij';
+    const clean = redactSecrets(dirty);
+    expect(clean).not.toContain('abc123');
+    expect(clean).not.toContain('secret');
+    expect(clean).not.toContain('mysql://');
+    expect(clean).not.toContain('sk-1234');
+    expect(clean).toContain('[redacted]');
+  });
+
+  it('rate limiter blocks after the limit and recovers after the window', () => {
+    const limiter = new RateLimiter();
+    expect(limiter.check('k', 2, 1000, 0).allowed).toBe(true);
+    expect(limiter.check('k', 2, 1000, 100).allowed).toBe(true);
+    const blocked = limiter.check('k', 2, 1000, 200);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterMs).toBeGreaterThan(0);
+    expect(limiter.check('k', 2, 1000, 1101).allowed).toBe(true);
+  });
+
+  it('tailLines filters by level', () => {
+    expect(tailLines('a info\nb error\nc error', 1, 'error')).toEqual(['c error']);
+  });
+});
+
+describe('/eval', () => {
+  it('evaluates expressions without exposing process', async () => {
+    await expect(evaluateOwnerCode('1 + 2', {})).resolves.toBe('3');
+    await expect(evaluateOwnerCode('typeof process', {})).resolves.toBe('undefined');
+    await expect(evaluateOwnerCode('guildCount', { guildCount: 7 })).resolves.toBe('7');
+  });
+
+  it('times out on an infinite loop', async () => {
+    await expect(evaluateOwnerCode('while (true) {}', {})).rejects.toThrow();
+  });
+
+  it('fails closed for non-owners and when the env gate is off', async () => {
+    const stranger = fakeInteraction(
+      { strings: { code: '1+1' } },
+      { user: { id: 'stranger', tag: 's#1', username: 's' } },
+    );
+    await evalCommand.execute(stranger.interaction, fakeClient);
+    expect(stranger.reply.mock.calls[0]?.[0]?.content).toContain('not authorised');
+
+    const gated = fakeInteraction({ strings: { code: '1+1' } });
+    await evalCommand.execute(gated.interaction, fakeClient);
+    expect(gated.reply.mock.calls[0]?.[0]?.content).toContain('EVAL_ENABLED');
+  });
+
+  it('runs for the owner with the gate on and redacts the output', async () => {
+    process.env['EVAL_ENABLED'] = 'true';
+    const { interaction, reply } = fakeInteraction({
+      strings: { code: "'token=supersecretvalue'" },
+    });
+    await evalCommand.execute(interaction, fakeClient);
+    const payload = reply.mock.calls[0]?.[0];
+    expect(payload.ephemeral).toBe(true);
+    expect(payload.content).not.toContain('supersecretvalue');
+    expect(getAuditTrail().some((entry) => entry.action === 'eval')).toBe(true);
+    expect(getAuditTrail()[0]?.detail).not.toContain('supersecretvalue');
+  });
+});
+
+describe('/database', () => {
+  it('validator accepts one SELECT and rejects writes and stacking', () => {
+    expect(validateReadOnlyQuery('SELECT id FROM user LIMIT 5')).toBeNull();
+    expect(validateReadOnlyQuery('DELETE FROM user')).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT 1; DROP TABLE user')).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT * FROM user INTO OUTFILE "/tmp/x"')).not.toBeNull();
+    expect(validateReadOnlyQuery('UPDATE user SET name = "x"')).not.toBeNull();
+  });
+
+  it('query subcommand fails closed without the env gate', async () => {
+    const { interaction, reply } = fakeInteraction({
+      subcommand: 'query',
+      strings: { sql: 'SELECT 1' },
+    });
+    await databaseCommand.execute(interaction, fakeClient);
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('DATABASE_QUERY_ENABLED');
+  });
+
+  it('status reports reachability for the owner only', async () => {
+    const stranger = fakeInteraction(
+      { subcommand: 'status' },
+      { user: { id: 'stranger', tag: 's#1', username: 's' } },
+    );
+    await databaseCommand.execute(stranger.interaction, fakeClient);
+    expect(stranger.reply.mock.calls[0]?.[0]?.content).toContain('not authorised');
+  });
+});
+
+describe('/nuke', () => {
+  function nukeChannel(id = 'chan-1') {
+    return {
+      id,
+      name: 'general',
+      type: ChannelType.GuildText,
+      clone: jest.fn().mockResolvedValue({ id: 'chan-2', send: jest.fn().mockResolvedValue({}) }),
+      delete: jest.fn().mockResolvedValue(undefined),
+    };
+  }
+
+  it('denies non-admins', async () => {
+    const channel = nukeChannel();
+    const { interaction, reply } = fakeInteraction(
+      { channels: { channel } },
+      {
+        user: { id: 'member-1', tag: 'm#1', username: 'm' },
+        memberPermissions: NONE,
+      },
+    );
+    await nukeCommand.execute(interaction, fakeClient);
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('Administrator');
+    expect(channel.clone).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when the confirmation is cancelled', async () => {
+    const channel = nukeChannel();
+    const { interaction } = fakeInteraction({ channels: { channel } }, {}, false);
+    await nukeCommand.execute(interaction, fakeClient);
+    expect(channel.clone).not.toHaveBeenCalled();
+    expect(channel.delete).not.toHaveBeenCalled();
+  });
+
+  it('clones before deleting and audit-logs after confirmation', async () => {
+    const channel = nukeChannel();
+    const { interaction } = fakeInteraction({ channels: { channel } });
+    await nukeCommand.execute(interaction, fakeClient);
+    expect(channel.clone).toHaveBeenCalledTimes(1);
+    expect(channel.delete).toHaveBeenCalledTimes(1);
+    expect(getAuditTrail().some((entry) => entry.action === 'nuke')).toBe(true);
+  });
+
+  it('refuses protected channels', async () => {
+    const channel = nukeChannel('sys-1');
+    const { interaction, reply } = fakeInteraction({ channels: { channel } });
+    await nukeCommand.execute(interaction, fakeClient);
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('protected');
+    expect(isProtectedChannel({ systemChannelId: 'sys-1' } as never, 'sys-1')).toBe(true);
+  });
+});
+
+describe('admin commands', () => {
+  it('/membership prune shows dry-run and stops at zero', async () => {
+    const { interaction, reply } = fakeInteraction({
+      subcommand: 'prune',
+      integers: { days: 7 },
+    });
+    await membershipCommand.execute(interaction, fakeClient);
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('No members would be pruned');
+  });
+
+  it('/webhook list never shows tokens', async () => {
+    const hooks = new Collection<string, unknown>();
+    hooks.set('hook-1', { id: 'hook-1', name: 'ci', channelId: 'chan-1', token: 'SECRET' });
+    const { interaction, reply, raw } = fakeInteraction({ subcommand: 'list' });
+    (raw.guild as { fetchWebhooks: unknown }).fetchWebhooks = jest.fn().mockResolvedValue(hooks);
+    await webhookCommand.execute(interaction, fakeClient);
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('ci');
+    expect(reply.mock.calls[0]?.[0]?.content).not.toContain('SECRET');
+  });
+
+  it('/backup parse validates schema and channel types', () => {
+    expect(typeof parseGuildBackup('not json')).toBe('string');
+    expect(
+      typeof parseGuildBackup(
+        JSON.stringify({ version: 1, roles: [], channels: [{ name: 'x', type: 99 }] }),
+      ),
+    ).toBe('string');
+    const ok = parseGuildBackup(
+      JSON.stringify({
+        version: 1,
+        guildId: 'g',
+        guildName: 'G',
+        createdAt: '2026-01-01',
+        roles: [
+          {
+            name: 'mod',
+            color: 0,
+            hoist: false,
+            mentionable: false,
+            permissions: '0',
+            position: 1,
+          },
+        ],
+        channels: [],
+      }),
+    );
+    expect(typeof ok).toBe('object');
+  });
+
+  it('/backup create replies with an ephemeral attachment', async () => {
+    const { interaction, reply } = fakeInteraction({ subcommand: 'create' });
+    await backupCommand.execute(interaction, fakeClient);
+    const payload = reply.mock.calls[0]?.[0];
+    expect(payload.ephemeral).toBe(true);
+    expect(payload.files).toHaveLength(1);
+  });
+
+  it('/logging set and status round-trip', async () => {
+    const set = fakeInteraction({
+      subcommand: 'set',
+      channels: { channel: { id: 'log-chan', type: ChannelType.GuildText } },
+    });
+    await loggingCommand.execute(set.interaction, fakeClient);
+    expect(loggingChannels.get('guild-1')).toBe('log-chan');
+    const status = fakeInteraction({ subcommand: 'status' });
+    await loggingCommand.execute(status.interaction, fakeClient);
+    expect(status.reply.mock.calls[0]?.[0]?.content).toContain('log-chan');
+  });
+
+  it('/impersonate denies non-admins', async () => {
+    const { interaction, reply } = fakeInteraction(
+      {
+        users: { user: { id: 'victim', username: 'victim' } },
+        strings: { message: 'hi' },
+      },
+      {
+        user: { id: 'member-1', tag: 'm#1', username: 'm' },
+        memberPermissions: NONE,
+        channel: { createWebhook: jest.fn() },
+      },
+    );
+    await impersonateCommand.execute(interaction, fakeClient);
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('Administrator');
+  });
+});
+
+describe('owner commands', () => {
+  it('/api keys lists metadata without secrets', async () => {
+    const { interaction, reply } = fakeInteraction({ subcommand: 'keys' });
+    await apiCommand.execute(interaction, fakeClient);
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('ci');
+    expect(reply.mock.calls[0]?.[0]?.ephemeral).toBe(true);
+  });
+
+  it('/broadcast sends with mentions disabled after confirmation', async () => {
+    const send = jest.fn().mockResolvedValue({});
+    const guilds = new Collection<string, unknown>();
+    guilds.set('g1', { systemChannel: { send } });
+    const client = {
+      ...fakeClient,
+      guilds: { cache: guilds },
+    } as unknown as NodCordClient;
+    const { interaction, editReply } = fakeInteraction({
+      strings: { message: '@everyone hello' },
+    });
+    await broadcastCommand.execute(interaction, client);
+    expect(send).toHaveBeenCalledWith({
+      content: '@everyone hello',
+      allowedMentions: { parse: [] },
+    });
+    expect(editReply.mock.calls[0]?.[0]?.content).toContain('1 sent');
+  });
+
+  it('/deploy status and restart gate', async () => {
+    const status = fakeInteraction({ subcommand: 'status' });
+    await deployCommand.execute(status.interaction, fakeClient);
+    expect(status.reply.mock.calls[0]?.[0]?.content).toContain('Registered commands');
+
+    const restart = fakeInteraction({ subcommand: 'restart' });
+    await deployCommand.execute(restart.interaction, fakeClient);
+    expect(restart.reply.mock.calls[0]?.[0]?.content).toContain('DEPLOY_RESTART_ENABLED');
+  });
+
+  it('/logs audit shows recorded entries', async () => {
+    const set = fakeInteraction({
+      subcommand: 'set',
+      channels: { channel: { id: 'log-chan', type: ChannelType.GuildText } },
+    });
+    await loggingCommand.execute(set.interaction, fakeClient);
+    const { interaction, reply } = fakeInteraction({ subcommand: 'audit' });
+    await logsCommand.execute(interaction, fakeClient);
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('logging.set');
+  });
+});

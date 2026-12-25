@@ -35,6 +35,20 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Implemented the dangerous/administrative bot commands in full (#170):
+  `/eval`, `/deploy`, `/database`, `/api`, `/broadcast`, `/logs`, `/reload`,
+  `/webhook`, `/membership`, `/nuke`, `/backup`, `/logging`; all 100 planned
+  commands from #170 are now implemented (132 registered, 0 planned).
+  Shared safety layer (`adminGuard.service.ts`): fail-closed owner/admin
+  checks, confirmation for destructive actions, rate limits, secret
+  redaction, audit logging; `/eval`, raw database queries and restart are
+  env-gated (`EVAL_ENABLED`, `DATABASE_QUERY_ENABLED`,
+  `DEPLOY_RESTART_ENABLED`) and off by default. `/impersonate` is restricted
+  to guild admins and audit-logged.
+- Bot command configuration is dynamic via env instead of hardcoded (#203):
+  external API base URLs/language, XP/reputation tuning, verify TTL, admin
+  confirmation timeout, audit buffer limit and default welcome message; see
+  `.env.example`.
 - Implemented 49 previously planned bot commands (first batch for #170,
   including `/calculate`, `/poll`, `/ticket`, `/rps`, and owner-only
   `/system`); 81 registered commands in total. Overview and notes in
