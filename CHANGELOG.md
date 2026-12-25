@@ -42,7 +42,7 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 - API-Key-Ausgabe fuer Admins (`POST /api/v1/api-keys/issue`): Schluessel
   im Format `<id>.<secret>`, Klartext nur einmal in der Antwort, in der
-  Datenbank nur ein scrypt-Hash ueber einem Pepper-HMAC-SHA256 (`API_KEY_PEPPER`, Fallback
+  Datenbank nur ein scrypt-Hash mit Pepper (`API_KEY_PEPPER`, Fallback
   `SESSION_SECRET`); DB-Keys werden an AI-/AFK-/Logs-Routen geprueft (#39).
 
 ### Changed
