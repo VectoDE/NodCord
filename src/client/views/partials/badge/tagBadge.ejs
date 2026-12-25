@@ -1,7 +1,18 @@
 <% if (user.tags && user.tags.length) { %>
   <div class="inline-flex space-x-2 mt-2">
     <% user.tags.forEach(tag => { %>
-      <span class="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded"style="background-color: <%= tag.color %>; color: <%= tag.textColor %>;">
+      <%
+        // #174: nonce <style> rule instead of a style attribute; hex only.
+        const hex = (value, fallback) =>
+          /^#[0-9a-fA-F]{3,8}$/.test(String(value ?? '')) ? String(value) : fallback;
+        const bg = hex(tag.color, '#374151');
+        const fg = hex(tag.textColor, '#ffffff');
+        const tagClass = `badge-tag-${bg.slice(1).toLowerCase()}-${fg.slice(1).toLowerCase()}`;
+      %>
+      <style nonce="<%= locals.cspNonce ?? '' %>">
+        .<%= tagClass %> { background-color: <%= bg %>; color: <%= fg %>; }
+      </style>
+      <span class="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded <%= tagClass %>">
         <% if (tag.icon) { %>
           <i class="bi bi-<%= tag.icon %> mr-1"></i>
         <% } %>

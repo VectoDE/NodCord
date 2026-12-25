@@ -57,9 +57,11 @@ instead of loading from Google Fonts.
 self-hosted assets above:
 
 - `script-src 'self'` covers every loaded script (no external script host).
-- `style-src 'self' 'unsafe-inline'`: external styles are self-hosted; the
-  `unsafe-inline` part is still required for inline `<style>` blocks and `style`
-  attributes in the views.
+- `style-src 'self'` plus a per-response nonce: external styles are
+  self-hosted and inline `<style>` blocks carry the nonce. There is no
+  `'unsafe-inline'` anywhere: `style-src-attr 'none'` forbids `style`
+  attributes in the views (#174); dynamic badge colours use nonce `<style>`
+  rules with validated values instead.
 - `font-src 'self'` covers Bootstrap Icons and Roboto.
 
 Inline `<script>` blocks and inline event handlers (`onclick`, ...) are still
