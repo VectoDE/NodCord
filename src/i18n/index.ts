@@ -138,3 +138,24 @@ export function findMissingKeys(catalog: Partial<Record<MessageKey, string>>): M
     return value === undefined || value.trim() === '';
   });
 }
+
+/**
+ * Description localizations for a slash command, from the message catalogs
+ * (`bot.command.<name>.description`). Every registered command has an
+ * English and a German description; additional locales are picked up
+ * automatically once their catalog carries the key. Returns `null` when
+ * the command has no catalog entry, so registration never invents text.
+ */
+export function commandDescriptionLocalizations(
+  commandName: string,
+): Partial<Record<SupportedLocale, string>> | null {
+  const key = `bot.command.${commandName}.description` as MessageKey;
+  if (!(key in en)) return null;
+  const localizations: Partial<Record<SupportedLocale, string>> = {};
+  for (const locale of SUPPORTED_LOCALES) {
+    if (locale === 'en') continue;
+    const value = catalogs[locale][key];
+    if (value) localizations[locale] = value;
+  }
+  return Object.keys(localizations).length > 0 ? localizations : null;
+}

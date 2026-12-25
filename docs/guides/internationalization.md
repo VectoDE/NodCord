@@ -79,9 +79,11 @@ descriptions additionally register Discord localizations
    `src/i18n/index.ts`. `SUPPORTED_LOCALES` is derived from that
    registry, so locale resolution, `?lang=` selection, and the
    completeness tests pick the new language up automatically.
-3. For Discord command descriptions, add the locale to each
-   `setDescriptionLocalizations(...)` call, using a locale code Discord
-   supports.
+3. Discord command descriptions are localized centrally at registration
+   from the `bot.command.<name>.description` catalog keys
+   (`commandDescriptionLocalizations` in `src/i18n/index.ts`), so a new
+   catalog is picked up automatically; the locale code must be one
+   Discord supports.
 4. Document the new language in the README feature list.
 5. Run `npm run typecheck` and `npm test`.
 
@@ -90,7 +92,10 @@ descriptions additionally register Discord localizations
 The i18n foundation (catalogs, locale resolution, language choice,
 tests) is in place. The client error page, `/help`, `/ping`, the
 `/setup` command, the dashboard Setup page, and the welcome message use
-the catalogs. Remaining hard-coded user-facing strings in other bot
+the catalogs. All 133 slash commands register German description
+localizations from the catalogs, and the web header has a visible
+English/German language switcher (desktop and mobile) with navigation
+labels from the catalogs. Remaining hard-coded user-facing strings in other bot
 commands, client views, and routers, and older German repository text
 (comments, docs, changelog, templates, workflows), are tracked as
 tasks in #171 and migrated step by step: whenever a file is touched,
@@ -120,7 +125,8 @@ need a reason (for example Discord API limits or protocol constants).
   code, the database, or other unsafe sources.
 - Remaining non-secret environment configuration elsewhere in the
   repository is inventoried and moved into the database step by step
-  (tracked in #171); new settings must be database-backed from the start.
+  (inventoried in `docs/reference/configuration-inventory.md`, tracked in
+  #204 and #171); new settings must be database-backed from the start.
   Message catalogs are still shipped as typed code catalogs; making
   catalog texts editable in the database at runtime, with the shipped
   catalogs as safe fallbacks, is also tracked in #171.

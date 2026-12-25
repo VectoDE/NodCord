@@ -1,3 +1,5 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
+<% const currentLocale = typeof locale === 'string' ? locale : 'en'; %>
 <header class="bg-gray-800 text-white shadow-md dark:bg-gray-900">
   <div class="container mx-auto flex justify-between items-center p-4">
     <!-- Logo Section -->
@@ -19,37 +21,37 @@
 
     <!-- Navigation Menu -->
     <nav class="hidden lg:flex space-x-4 items-center" id="navMenu">
-      <a href="/" class="relative group hover:text-yellow-400 transition duration-300">Home
+      <a href="/" class="relative group hover:text-yellow-400 transition duration-300"><%= tr('client.nav.home', 'Home') %>
         <span
           class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
       </a>
-      <a href="/news" class="relative group hover:text-yellow-400 transition duration-300">News
+      <a href="/news" class="relative group hover:text-yellow-400 transition duration-300"><%= tr('client.nav.news', 'News') %>
         <span
           class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
       </a>
-      <a href="/status" class="relative group hover:text-yellow-400 transition duration-300">Status
+      <a href="/status" class="relative group hover:text-yellow-400 transition duration-300"><%= tr('client.nav.status', 'Status') %>
         <span
           class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
       </a>
-      <a href="/versions" class="relative group hover:text-yellow-400 transition duration-300">Versions
+      <a href="/versions" class="relative group hover:text-yellow-400 transition duration-300"><%= tr('client.nav.versions', 'Versions') %>
         <span
           class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
       </a>
-      <a href="/about" class="relative group hover:text-yellow-400 transition duration-300">About
+      <a href="/about" class="relative group hover:text-yellow-400 transition duration-300"><%= tr('client.nav.about', 'About') %>
         <span
           class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
       </a>
-      <a href="/contact" class="relative group hover:text-yellow-400 transition duration-300">Contact
+      <a href="/contact" class="relative group hover:text-yellow-400 transition duration-300"><%= tr('client.nav.contact', 'Contact') %>
         <span
           class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
       </a>
       <% if (!isAuthenticated) { %>
-        <a href="/login" class="relative group hover:text-yellow-400 transition duration-300">Login
+        <a href="/login" class="relative group hover:text-yellow-400 transition duration-300"><%= tr('client.nav.login', 'Login') %>
           <span
             class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
         </a>
       <% } else { %>
-        <a href="/helpdesk" class="relative group hover:text-yellow-400 transition duration-300">Helpdesk
+        <a href="/helpdesk" class="relative group hover:text-yellow-400 transition duration-300"><%= tr('client.nav.helpdesk', 'Helpdesk') %>
           <span
             class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
         </a>
@@ -64,18 +66,23 @@
           <div id="userDropdown"
             class="absolute right-0 mt-2 w-48 bg-gray-700 text-white rounded shadow-lg hidden dark:bg-gray-800 z-50">
             <% if (currentUser.role === 'admin' || currentUser.role === 'moderator') { %>
-              <a href="/dashboard" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Dashboard</a>
+              <a href="/dashboard" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.dashboard', 'Dashboard') %></a>
             <% } %>
             <% if (isAuthenticated && user) { %>
               <a href="/user/profile/<%= currentUser.username %>"
-                class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Profile</a>
+                class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.profile', 'Profile') %></a>
             <% } %>
             <a href="/user/profile/<%= currentUser.username %>/settings"
-              class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Settings</a>
-            <a href="/logout" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Logout</a>
+              class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.settings', 'Settings') %></a>
+            <a href="/logout" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.logout', 'Logout') %></a>
           </div>
         </div>
       <% } %>
+      <span class="flex items-center space-x-1" role="group" aria-label="<%= tr('common.language', 'Language') %>">
+        <a href="?lang=en" hreflang="en"<% if (currentLocale === 'en') { %> aria-current="true" class="font-bold text-yellow-400"<% } else { %> class="hover:text-yellow-400 transition duration-300"<% } %>><%= tr('common.english', 'English') %></a>
+        <span aria-hidden="true">|</span>
+        <a href="?lang=de" hreflang="de"<% if (currentLocale === 'de') { %> aria-current="true" class="font-bold text-yellow-400"<% } else { %> class="hover:text-yellow-400 transition duration-300"<% } %>><%= tr('common.german', 'German') %></a>
+      </span>
     </nav>
   </div>
 
@@ -86,16 +93,16 @@
     <button class="absolute top-4 right-4 text-white text-2xl" id="closeBtn">
       &times;
     </button>
-    <a href="/" class="text-white text-lg hover:text-yellow-400 transition duration-300">Home</a>
-    <a href="/news" class="text-white text-lg hover:text-yellow-400 transition duration-300">News</a>
-    <a href="/status" class="text-white text-lg hover:text-yellow-400 transition duration-300">Status</a>
-    <a href="/versions" class="text-white text-lg hover:text-yellow-400 transition duration-300">Versions</a>
-    <a href="/about" class="text-white text-lg hover:text-yellow-400 transition duration-300">About</a>
-    <a href="/contact" class="text-white text-lg hover:text-yellow-400 transition duration-300">Contact</a>
+    <a href="/" class="text-white text-lg hover:text-yellow-400 transition duration-300"><%= tr('client.nav.home', 'Home') %></a>
+    <a href="/news" class="text-white text-lg hover:text-yellow-400 transition duration-300"><%= tr('client.nav.news', 'News') %></a>
+    <a href="/status" class="text-white text-lg hover:text-yellow-400 transition duration-300"><%= tr('client.nav.status', 'Status') %></a>
+    <a href="/versions" class="text-white text-lg hover:text-yellow-400 transition duration-300"><%= tr('client.nav.versions', 'Versions') %></a>
+    <a href="/about" class="text-white text-lg hover:text-yellow-400 transition duration-300"><%= tr('client.nav.about', 'About') %></a>
+    <a href="/contact" class="text-white text-lg hover:text-yellow-400 transition duration-300"><%= tr('client.nav.contact', 'Contact') %></a>
 
     <% if (!isAuthenticated) { %>
-      <a href="/login" class="text-white text-lg hover:text-yellow-400 transition duration-300">Login</a>
-      <a href="/register" class="text-white text-lg hover:text-yellow-400 transition duration-300">Register</a>
+      <a href="/login" class="text-white text-lg hover:text-yellow-400 transition duration-300"><%= tr('client.nav.login', 'Login') %></a>
+      <a href="/register" class="text-white text-lg hover:text-yellow-400 transition duration-300"><%= tr('client.nav.register', 'Register') %></a>
     <% } else { %>
       <div class="relative">
         <button id="userMenuBtnMobile" class="text-white text-lg hover:text-yellow-400 transition duration-300">
@@ -108,16 +115,21 @@
         <div id="userDropdownMobile"
           class="mt-2 w-48 bg-gray-700 text-white rounded shadow-lg hidden dark:bg-gray-800">
           <% if (user.role === 'admin' || user.role === 'moderator') { %>
-            <a href="/dashboard" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Dashboard</a>
+            <a href="/dashboard" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.dashboard', 'Dashboard') %></a>
           <% } %>
           <a href="/user/profile/<%= user.username %>"
-            class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Profile</a>
+            class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.profile', 'Profile') %></a>
           <a href="/user/profile/<%= user.username %>/settings"
-            class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Settings</a>
-          <a href="/logout" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Logout</a>
+            class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.settings', 'Settings') %></a>
+          <a href="/logout" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.logout', 'Logout') %></a>
         </div>
       </div>
     <% } %>
+    <span class="flex items-center space-x-2 text-white text-lg" role="group" aria-label="<%= tr('common.language', 'Language') %>">
+      <a href="?lang=en" hreflang="en"<% if (currentLocale === 'en') { %> aria-current="true" class="font-bold text-yellow-400"<% } %>><%= tr('common.english', 'English') %></a>
+      <span aria-hidden="true">|</span>
+      <a href="?lang=de" hreflang="de"<% if (currentLocale === 'de') { %> aria-current="true" class="font-bold text-yellow-400"<% } %>><%= tr('common.german', 'German') %></a>
+    </span>
   </nav>
 </header>
 
