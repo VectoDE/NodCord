@@ -1,2 +1,76 @@
-// Planned command, not implemented yet: Hangman.
-export {};
+import { SlashCommandBuilder } from 'discord.js';
+
+import { requireGuild } from '@/bot/services/commandToolkit.service';
+import {
+  endHangman,
+  getHangman,
+  hangmanDisplay,
+  hangmanGuess,
+  startHangman,
+} from '@/bot/services/guildFeatures.service';
+import type { SlashCommandModule } from '@/bot/types';
+
+const command: SlashCommandModule = {
+  data: new SlashCommandBuilder()
+    .setName('hangman')
+    .setDescription('Guess the hidden word letter by letter.')
+    .addSubcommand((sub) => sub.setName('start').setDescription('Start a new word.'))
+    .addSubcommand((sub) =>
+      sub
+        .setName('guess')
+        .setDescription('Guess one letter.')
+        .addStringOption((option) =>
+          option
+            .setName('letter')
+            .setDescription('A single letter.')
+            .setRequired(true)
+            .setMinLength(1)
+            .setMaxLength(1),
+        ),
+    ),
+  async execute(interaction) {
+    if (!(await requireGuild(interaction))) return;
+    if (interaction.options.getSubcommand() === 'start') {
+      const game = startHangman(interaction.channelId);
+      await interaction.reply(
+        `🪢 New hangman word (${game.word.length} letters): **${hangmanDisplay(game)}**\nGuess with \`/hangman guess\`. Six misses end the game.`,
+      );
+      return;
+    }
+    const game = getHangman(interaction.channelId);
+    if (!game) {
+      await interaction.reply({
+        content: 'No hangman game here. Start one with `/hangman start`.',
+        ephemeral: true,
+      });
+      return;
+    }
+    const letter = interaction.options.getString('letter', true).toLowerCase();
+    if (!/^[a-z]$/.test(letter)) {
+      await interaction.reply({ content: 'Please guess a single letter a-z.', ephemeral: true });
+      return;
+    }
+    const result = hangmanGuess(game, letter);
+    if (result === 'repeat') {
+      await interaction.reply({
+        content: `“${letter}” was already guessed. Word: **${hangmanDisplay(game)}**`,
+        ephemeral: true,
+      });
+      return;
+    }
+    if (result === 'won' || result === 'lost') {
+      endHangman(interaction.channelId);
+      await interaction.reply(
+        result === 'won'
+          ? `🎉 ${interaction.user} solved it: **${game.word}**!`
+          : `💀 Out of misses — the word was **${game.word}**.`,
+      );
+      return;
+    }
+    await interaction.reply(
+      `${result === 'hit' ? '✅' : '❌'} **${hangmanDisplay(game)}** — misses: ${game.misses}/6, guessed: ${game.guessed.join(', ')}`,
+    );
+  },
+};
+
+export default command;

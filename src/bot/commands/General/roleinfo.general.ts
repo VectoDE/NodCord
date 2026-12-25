@@ -1,1 +1,43 @@
-// Planned command, not implemented yet. This placeholder intentionally exports nothing, so the command is not registered.
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+
+import { requireGuild } from '@/bot/services/commandToolkit.service';
+import type { SlashCommandModule } from '@/bot/types';
+
+const roleInfoCommand: SlashCommandModule = {
+  data: new SlashCommandBuilder()
+    .setName('roleinfo')
+    .setDescription('Display information about a role.')
+    .addRoleOption((option) =>
+      option.setName('role').setDescription('The role to inspect.').setRequired(true),
+    ),
+  async execute(interaction) {
+    if (!(await requireGuild(interaction)) || !interaction.guild) return;
+    const roleOption = interaction.options.getRole('role', true);
+    const role = await interaction.guild.roles.fetch(roleOption.id).catch(() => null);
+    if (!role) {
+      await interaction.reply({ content: 'I could not find that role.', ephemeral: true });
+      return;
+    }
+    const embed = new EmbedBuilder()
+      .setColor(role.color || 'Blurple')
+      .setTitle(role.name)
+      .addFields(
+        { name: 'Colour', value: role.hexColor, inline: true },
+        { name: 'Members', value: String(role.members.size), inline: true },
+        { name: 'Position', value: String(role.position), inline: true },
+        { name: 'Mentionable', value: role.mentionable ? 'Yes' : 'No', inline: true },
+        { name: 'Hoisted', value: role.hoist ? 'Yes' : 'No', inline: true },
+        { name: 'Managed by integration', value: role.managed ? 'Yes' : 'No', inline: true },
+        {
+          name: 'Created',
+          value: `<t:${Math.floor(role.createdTimestamp / 1000)}:R>`,
+          inline: true,
+        },
+      )
+      .setFooter({ text: `Role ID: ${role.id}` })
+      .setTimestamp();
+    await interaction.reply({ embeds: [embed] });
+  },
+};
+
+export default roleInfoCommand;

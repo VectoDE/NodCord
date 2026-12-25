@@ -48,7 +48,9 @@
     "postinstall": "npm run prisma:generate",
     "postbuild": "node scripts/generate-import-map.mjs",
     "security:audit": "npm audit --production",
-    "security:audit:fix": "npm audit fix --force"
+    "security:audit:fix": "npm audit fix --force",
+    "banner:release": "python3 scripts/generate-release-banner.py",
+    "banner:check": "python3 scripts/generate-release-banner.py --check"
   },
   "browserslist": {
     "production": [
