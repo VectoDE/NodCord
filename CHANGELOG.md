@@ -8,6 +8,14 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- Repository configuration completed: CODEOWNERS, SUPPORT.md, issue
+  templates with default labels and contact links (security reports and
+  questions are routed away from public issues), Dependabot labels and
+  commit prefixes with a fixed weekly schedule, and release-note
+  categories aligned with the existing labels.
+
 ### Fixed
 
 - Connectivity fixes from the end-to-end inventory: documentation index
