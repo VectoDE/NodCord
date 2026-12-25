@@ -80,6 +80,10 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- Production domain corrected to `nodcord.uplytech.de`, including the
+  `api.`, `stage.api.` and `docs.` subdomains in the OpenAPI
+  specification, the API CORS origin allowlist, its test and the
+  funding configuration. SemVer: Patch.
 - General bot commands are bilingual now: `/bug`, `/calculate`,
   `/color`, `/convert`, `/define`, `/generator`, `/latest`, `/qr-code`,
   `/quote`, `/reminder`, `/report`, `/short-link`, `/snipe` and
