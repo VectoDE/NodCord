@@ -5,6 +5,8 @@ import type {
 import { defaultGuildSettings } from '@/bot/settings/guildSettings';
 import prisma from '@/services/prisma.service';
 
+import type { Prisma } from '../generated/prisma/client';
+
 /**
  * Prisma-backed guild feature settings and durable runtime state
  * (#171/#172). They live in the existing per-guild `Prefix` row
@@ -40,7 +42,10 @@ async function saveMetadataKey(
   value: Record<string, unknown>,
 ): Promise<void> {
   const existing = await prisma.prefix.findUnique({ where: { guildId } });
-  const metadata = { ...metadataOf(existing?.metadata), [key]: value };
+  // JSON round-trip: only JSON-compatible values reach Prisma's Json input.
+  const metadata = JSON.parse(
+    JSON.stringify({ ...metadataOf(existing?.metadata), [key]: value }),
+  ) as Prisma.InputJsonValue;
   await prisma.prefix.upsert({
     where: { guildId },
     create: { guildId, prefix: defaultGuildSettings().prefix, metadata },
