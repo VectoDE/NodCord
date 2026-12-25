@@ -15,7 +15,6 @@ The release process is in [RELEASING.md](RELEASING.md).
   `docs/github-workflows/README.md` now lists every active workflow
   plus the prepared automation for #225.
 
-
 ### Fixed
 
 - Connectivity fixes from the end-to-end inventory: documentation index
