@@ -10,6 +10,12 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- Release notes and manifest for the complete 0.1.0-0.9.9 plus
+  1.0.0-beta.1 chain are now in the repository under `docs/releases/`
+  (90 English notes drafts, 91-row manifest with exact target commits;
+  #195, PR #219). The 91 banner PNG files themselves are binary and
+  still have to be added separately (#196); no release was created or
+  changed by this documentation change.
 - Documentation corrected to the current state: the README now states
   that the GitHub Pages demo is published, and the release-banner README
   describes the English titles and the retroactive commit-segment
