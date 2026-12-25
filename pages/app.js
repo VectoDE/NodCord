@@ -1345,7 +1345,7 @@ function blogPostView(id) {
   return pageShell(
     'newsTitle',
     '<div class="panel"><h2>Mock Blog Post ' +
-      esc(id.replace('post-', '')) +
+      esc(id.replace(/[^0-9]/g, '')) +
       '</h2><img src="' +
       IMG +
       '/feature-bg.png" alt="" /><p>' +
@@ -1618,7 +1618,7 @@ function ticketView(id) {
     '<div class="panel"><h2>' +
       esc(t('ticket')) +
       ' #' +
-      esc(id.replace('ticket-', '')) +
+      esc(id.replace(/[^0-9]/g, '')) +
       ' (Mock)</h2><h3>' +
       esc(t('ticketDetails')) +
       '</h3><p>' +
@@ -1964,42 +1964,43 @@ function bindSectionSearch() {
   });
 }
 
-const ROUTES = {
-  '/': () => homeView(),
-  '/news': () => newsView(),
-  '/status': () => statusView(),
-  '/versions': () => versionsView(),
-  '/about': () => aboutView(),
-  '/contact': () => contactView(),
-  '/login': () => loginView(),
-  '/register': () => registerView(),
-  '/documentation': () => docsView(),
-  '/info': () => infoView(),
-  '/discord-bots': () => discordView('bots'),
-  '/discord-servers': () => discordView('servers'),
-  '/discord-members': () => discordView('members'),
-  '/helpdesk': () => helpdeskView(),
-  '/support': () => supportView(),
-  '/helpdesk/create': () => ticketCreateView(),
-  '/profile': () => profileView(),
-  '/profile/edit': () => profileEditView(),
-  '/profile/settings': () => settingsView(),
-  '/legal/imprint': () => legalView('imprint'),
-  '/legal/privacy': () => legalView('privacy'),
-  '/legal/terms': () => legalView('terms'),
-  '/verify': () => verifyView('code'),
-  '/verify/beta': () => verifyView('beta'),
-  '/verify/email': () => verifyView('email'),
-  '/maintenance': () => maintenanceView(),
-  '/dashboard': () => dashboardOverview(),
-};
+const ROUTES = new Map([
+  ['/', () => homeView()],
+  ['/news', () => newsView()],
+  ['/status', () => statusView()],
+  ['/versions', () => versionsView()],
+  ['/about', () => aboutView()],
+  ['/contact', () => contactView()],
+  ['/login', () => loginView()],
+  ['/register', () => registerView()],
+  ['/documentation', () => docsView()],
+  ['/info', () => infoView()],
+  ['/discord-bots', () => discordView('bots')],
+  ['/discord-servers', () => discordView('servers')],
+  ['/discord-members', () => discordView('members')],
+  ['/helpdesk', () => helpdeskView()],
+  ['/support', () => supportView()],
+  ['/helpdesk/create', () => ticketCreateView()],
+  ['/profile', () => profileView()],
+  ['/profile/edit', () => profileEditView()],
+  ['/profile/settings', () => settingsView()],
+  ['/legal/imprint', () => legalView('imprint')],
+  ['/legal/privacy', () => legalView('privacy')],
+  ['/legal/terms', () => legalView('terms')],
+  ['/verify', () => verifyView('code')],
+  ['/verify/beta', () => verifyView('beta')],
+  ['/verify/email', () => verifyView('email')],
+  ['/maintenance', () => maintenanceView()],
+  ['/dashboard', () => dashboardOverview()],
+]);
 
 function render() {
   const route = location.hash.replace(/^#/, '') || '/';
   renderChrome(route);
   let html;
-  if (ROUTES[route]) {
-    html = ROUTES[route]();
+  const routeView = ROUTES.get(route);
+  if (routeView) {
+    html = routeView();
   } else if (route.startsWith('/news/post-')) {
     html = blogPostView(route.slice('/news/'.length));
   } else if (route.startsWith('/helpdesk/ticket-')) {
@@ -2014,7 +2015,11 @@ function render() {
     } else if (parts[1] === 'create') {
       html = sectionFormView(section, 'create', '');
     } else if (parts[1].startsWith('edit-')) {
-      html = sectionFormView(section, 'edit', parts[1].slice('edit-'.length));
+      html = sectionFormView(
+        section,
+        'edit',
+        parts[1].slice('edit-'.length).replace(/[^0-9]/g, ''),
+      );
     } else {
       html = notFoundView();
     }
