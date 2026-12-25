@@ -44,7 +44,7 @@ import { hashApiKey } from '@/utils/apiKeyHash.util';
 
 export interface ApiKeyRecord {
   keyId: string;
-  keyHash: string; // peppered HMAC-SHA256 of the full key
+  keyHash: string; // scrypt(peppered HMAC-SHA256 of the full key, salt = key id)
   role?: string;
   scopes?: string[];
   active: boolean;
