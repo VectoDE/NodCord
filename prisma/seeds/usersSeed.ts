@@ -48,9 +48,9 @@ type UserSeedDefinition = {
 };
 
 const DEFAULT_TERMS_ACCEPTED_AT = '2024-01-01T00:00:00.000Z';
-// Seed identities and the bcrypt cost are fixed seed defaults in code
-// (#204): they run before any database configuration can exist, so they
-// are not environment configuration. Only seed passwords (secrets) come
+// Seed identities and the bcrypt cost are fixed seed defaults in code:
+// they run before any database configuration can exist, so they are not
+// environment configuration. Only seed passwords (secrets) come
 // from the environment.
 const DEFAULT_PASSWORD_FALLBACK = process.env['SEED_DEFAULT_USER_PASSWORD'] ?? 'ChangeMe123!';
 const BCRYPT_COST = 12;
@@ -256,7 +256,10 @@ export const seedUsersIfNotExist = async (): Promise<void> => {
   }
 };
 
-if (require.main === module) {
+const isDirectRun =
+  process.argv[1] !== undefined && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+
+if (isDirectRun) {
   seedUsersIfNotExist()
     .then(() => {
       logger.info('[SEED] User seeding finished successfully');
