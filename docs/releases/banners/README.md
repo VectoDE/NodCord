@@ -46,15 +46,15 @@ paths and accepts `NODCORD_BANNER_FONT_BOLD` /
 
 ```bash
 # Regenerate all 91 banners from the manifest
-python3 scripts/generate-release-banner.py --all
+python3 .github/scripts/generate-release-banner.py --all
 
 # A single (future) release; version otherwise from package.json
-python3 scripts/generate-release-banner.py --title "Security fixes"
-python3 scripts/generate-release-banner.py --version 1.0.0 \
+python3 .github/scripts/generate-release-banner.py --title "Security fixes"
+python3 .github/scripts/generate-release-banner.py --version 1.0.0 \
   --title "First stable release"
 
 # QA: check manifest chain, dimensions, file sizes and text fit
-python3 scripts/generate-release-banner.py --check
+python3 .github/scripts/generate-release-banner.py --check
 ```
 
 For future releases after 1.0.0-beta.1 the same process applies:

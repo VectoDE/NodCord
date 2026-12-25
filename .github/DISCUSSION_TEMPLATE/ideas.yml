@@ -1,0 +1,26 @@
+# Discussion form for the Ideas category. The category slug must match a
+# discussion category that exists in the repository settings.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What should NodCord be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem it solves
+      description: Which concrete problem does this solve, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What else could solve the same problem?
+    validations:
+      required: false

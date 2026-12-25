@@ -28,5 +28,6 @@ entry point, for operators who run NodCord under PM2:
 - `alias-loader.mjs`, `register-alias-loader.mjs`,
   `register-dev-loaders.mjs` - Node module loaders for the `@/` path
   alias in production and development (`nodemon.json`).
-- `generate-release-banner.py` - generates release banner images; see
-  `docs/releases/banners/README.md`.
+GitHub-only guard and release scripts (i18n, emoji, doc-link and version
+checks, weekly release planning, release banner generation) live in
+`.github/scripts/`; see `.github/README.md`.

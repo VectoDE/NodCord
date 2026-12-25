@@ -1,0 +1,20 @@
+# Discussion form for the Announcements category. Maintainers only by
+# convention; the category slug must match a discussion category that
+# exists in the repository settings.
+title: "[Announcement] "
+labels: []
+body:
+  - type: textarea
+    id: announcement
+    attributes:
+      label: Announcement
+      description: What is being announced, from when, and what changes for users?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Affected version
+      placeholder: "for example 1.0.0-beta.1"
+    validations:
+      required: false

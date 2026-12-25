@@ -49,13 +49,13 @@
     "postbuild": "node scripts/generate-import-map.mjs",
     "security:audit": "npm audit --production",
     "security:audit:fix": "npm audit fix --force",
-    "banner:release": "python3 scripts/generate-release-banner.py",
-    "banner:check": "python3 scripts/generate-release-banner.py --check",
-    "check:i18n": "python3 scripts/check-i18n-catalogs.py",
-    "check:emoji": "python3 scripts/check-emoji-guard.py",
-    "check:links": "python3 scripts/check-doc-links.py",
-    "check:version": "python3 scripts/check-version-consistency.py",
-    "release:weekly-plan": "python3 scripts/weekly-release.py plan"
+    "banner:release": "python3 .github/scripts/generate-release-banner.py",
+    "banner:check": "python3 .github/scripts/generate-release-banner.py --check",
+    "check:i18n": "python3 .github/scripts/check-i18n-catalogs.py",
+    "check:emoji": "python3 .github/scripts/check-emoji-guard.py",
+    "check:links": "python3 .github/scripts/check-doc-links.py",
+    "check:version": "python3 .github/scripts/check-version-consistency.py",
+    "release:weekly-plan": "python3 .github/scripts/weekly-release.py plan"
   },
   "browserslist": {
     "production": [

@@ -78,10 +78,10 @@ changes, banner with version and title; dry-run verification first).
 `branch-cleanup.yml` stays unchanged. After
 that merge there are 16 workflows; this list is updated to match in
 the same pull request. The guard scripts these workflows call are
-already on `main` (`scripts/check-i18n-catalogs.py`,
-`scripts/check-emoji-guard.py`, `scripts/check-doc-links.py`,
-`scripts/check-version-consistency.py` and
-`scripts/weekly-release.py`, wired as `check:i18n`, `check:emoji`,
+already on `main` (`.github/scripts/check-i18n-catalogs.py`,
+`.github/scripts/check-emoji-guard.py`, `.github/scripts/check-doc-links.py`,
+`.github/scripts/check-version-consistency.py` and
+`.github/scripts/weekly-release.py`, wired as `check:i18n`, `check:emoji`,
 `check:links`, `check:version` and `release:weekly-plan` in
 `package.json`).
 

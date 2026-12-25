@@ -13,3 +13,5 @@
 /jest.config.cjs @VectoDE
 /eslint.config.mjs @VectoDE
 /prisma/ @VectoDE
+/pages/ @VectoDE
+/scripts/ @VectoDE

@@ -62,7 +62,7 @@ new language.
   (`wouldyourather.game.ts`, `memeWar.game.ts`), the counting
   confirmation reaction (`messageCreate.event.ts`) and the Connect Four
   board symbols (`connect4.game.ts`, `guildFeatures.service.ts`).
-  `scripts/check-emoji-guard.py` guards comments and commit messages
+  `.github/scripts/check-emoji-guard.py` guards comments and commit messages
   against new emojis.
 - Write descriptive commit messages in the imperative.
 - Document new services or data models in the relevant files under `docs/reference/` or `docs/overview/`.
