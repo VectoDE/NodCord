@@ -5,6 +5,7 @@ import prisma from '@/client/lib/prisma';
 import authMiddleware from '@/middlewares/authentication.middleware';
 import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -20,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 🧩 Kategorie Übersicht
+// 🧩 Categories overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -46,8 +47,12 @@ router.get('/', async (_req: Request, res: Response) => {
     logger.error('Error fetching categories', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Kategorien',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.categories',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -74,8 +79,12 @@ router.get('/create', async (_req: Request, res: Response) => {
     logger.error('Error rendering category creation form', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Öffnen des Erstellungsformulars',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.form',
+        'client.dashboard.resource.categories',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -83,7 +92,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Kategorie Bearbeiten
+// ✏️ Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -97,7 +106,11 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     if (!category) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Kategorie nicht gefunden',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.categories',
+        ),
         errormessage: 'Die angeforderte Kategorie existiert nicht.',
         errorstatus: 404,
       });
@@ -119,8 +132,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     logger.error('Error rendering category edit form', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Kategorie',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.categories',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -128,7 +145,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Kategorie Archivieren (Soft Delete)
+// 🗑️ Delete entry (soft delete)
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -141,8 +158,12 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     if (!category) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Kategorie nicht gefunden',
-        errormessage: 'Die zu löschende Kategorie existiert nicht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.categories',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundMessage'),
         errorstatus: 404,
       });
     }
@@ -158,8 +179,12 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     logger.error('Error deleting category', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Archivieren der Kategorie',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.delete',
+        'client.dashboard.resource.categories',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });

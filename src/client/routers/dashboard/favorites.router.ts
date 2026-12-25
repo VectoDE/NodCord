@@ -5,6 +5,7 @@ import prisma from '@/client/lib/prisma';
 import authMiddleware from '@/middlewares/authentication.middleware';
 import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -20,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// ⭐ Favoriten Übersicht
+// ⭐ Favorites overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -47,8 +48,12 @@ router.get('/', async (_req: Request, res: Response) => {
     logger.error('Error fetching favorites', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Favoriten konnten nicht geladen werden',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.favorites',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -56,7 +61,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Favorit erstellen (Formular)
+// ➕ Create new entry (form)
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
@@ -87,8 +92,12 @@ router.get('/create', async (_req: Request, res: Response) => {
     logger.error('Error rendering create favorite form', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Öffnen des Formulars',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.form',
+        'client.dashboard.resource.favorites',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -96,7 +105,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Favorit bearbeiten
+// ✏️ Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -112,8 +121,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     if (!favorite) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Favorit nicht gefunden',
-        errormessage: 'Dieser Favorit existiert nicht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.favorites',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundMessage'),
         errorstatus: 404,
       });
     }
@@ -146,8 +159,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     logger.error('Error loading favorite edit view', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden des Favoriten',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.favorites',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -155,7 +172,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Favorit löschen
+// 🗑️ Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -168,22 +185,30 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     if (!favorite) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Favorit nicht gefunden',
-        errormessage: 'Dieser Favorit existiert nicht oder wurde bereits gelöscht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.favorites',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundOrDeletedMessage'),
         errorstatus: 404,
       });
     }
 
     await prisma.favorite.delete({ where: { id: favoriteId ?? '' } });
-    logger.info(`Favorit ${favorite.id} (${favorite.type}) wurde gelöscht`);
+    logger.info(`Favorite ${favorite.id} (${favorite.type}) was deleted`);
 
     res.redirect('/dashboard/favorites');
   } catch (error: any) {
     logger.error('Error deleting favorite', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Löschen des Favoriten',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.delete',
+        'client.dashboard.resource.favorites',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });

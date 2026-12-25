@@ -3,7 +3,7 @@
 Owner rule: dynamic configuration lives in the database and is changeable
 at runtime; environment variables are only for secrets and the database
 connection. This inventory classifies every configuration key measured on
-2026-12-25 after PR #211 and updated after the follow-up slice: 44 keys
+2026-12-25 after PR #211 and updated after the follow-up slice: 43 keys
 remain in `.env.example`, and the table covers 93 keys in total
 (including keys already moved out of the environment and the two
 CloudNet JSON keys the first inventory missed).
@@ -19,16 +19,14 @@ Categories:
   database-backed read at the same point (17 keys).
 - **Database (done)** — already moved to `bot_setting` /
   `system_setting`, read at runtime, or removed as a fixed seed code
-  default (48 keys in this table; earlier slices:
+  default (49 keys in this table; earlier slices:
   `defaultLocale`, `defaultPrefix`, `guildPrefixCacheTtlMs`, `ownerId`,
   API key issuance limits).
 - **Dynamic (todo)** — non-secret and runtime-changeable in principle;
   move to the database in follow-up slices with migrations, seeds,
   runtime reads with fallbacks, tests, and documentation
-  (1 key: `JWT_ALG`, which stays in the environment
-  until a key-rotation review proves a safe database-backed read,
-  because switching the algorithm is a security decision). This issue
-  stays open until this category is empty.
+  (0 keys: `JWT_ALG` was the last one and moved to the `jwtAlgorithm`
+  bot setting after the key-rotation review below).
 
 | Key                          | Category            | Note                                                                                                       |
 | ---------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -74,7 +72,7 @@ Categories:
 | `DISCORD_REPORT_CHANNEL`     | Database (done)     | Moved to `bot_setting` key `discordReportChannelId` (#204)                                                 |
 | `DISCORD_SUPPORT_SERVER`     | Database (done)     | Moved to `bot_setting` key `discordSupportServerUrl` (#204)                                                |
 | `JWT_ACCESS_EXPIRES`         | Database (done)     | Moved to `bot_setting` key `jwtAccessExpires` (#204)                                                       |
-| `JWT_ALG`                    | Dynamic (todo)      | JWT algorithm; move only with key-rotation review                                                          |
+| `JWT_ALG`                    | Database (done)     | Moved to `bot_setting` key `jwtAlgorithm` after key-rotation review (#204)                                 |
 | `JWT_AUDIENCE`               | Database (done)     | Moved to `bot_setting` key `jwtAudience` (#204)                                                            |
 | `JWT_CLOCK_TOLERANCE`        | Database (done)     | Moved to `bot_setting` key `jwtClockToleranceSec` (#204)                                                   |
 | `JWT_ISSUER`                 | Database (done)     | Moved to `bot_setting` key `jwtIssuer` (#204)                                                              |
@@ -172,5 +170,20 @@ changing `jwtIssuer`/`jwtAudience` invalidates previously issued
 tokens. Database settings are loaded before the API, bot and client
 start and refreshed periodically, so changes apply at runtime.
 
-Remaining: `JWT_ALG` (key-rotation review) and the startup category
-above.
+Final slice: `JWT_ALG` moved to the `jwtAlgorithm` bot setting
+(migration `20261228_jwt_algorithm_i18n_overrides`, seed default
+`HS256`, `.env.example` 44 to 43 keys). Key-rotation review: only
+`HS256`/`RS256` are accepted and any other value fails closed;
+verification allows exactly the configured algorithm with its matching
+key (HMAC secret vs. RSA public key), so algorithm confusion is not
+possible, and caller options can no longer override the algorithm or
+the issuer/audience claims when signing. Switching the algorithm
+invalidates issued tokens; operators who previously used
+`JWT_ALG=RS256` set the row to `"RS256"` and keep the RSA keys
+provisioned in the environment. The same migration seeds
+`i18nOverrides` for runtime-editable catalog texts (#171).
+
+Remaining: only the startup category above (needed before the
+database is reachable, binds the process, or is a security boundary),
+plus secrets and the database connection. The dynamic category is
+empty, which completes #204.

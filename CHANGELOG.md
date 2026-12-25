@@ -15,6 +15,19 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   describes the English titles and the retroactive commit-segment
   assignment of the 0.1.0-0.9.9 chain instead of the former German
   titles and planned scopes (#194, #196, #195).
+- JWT signing algorithm moved from the `JWT_ALG` environment variable to
+  the `jwtAlgorithm` database bot setting (#204): only `HS256`/`RS256`
+  are accepted (anything else fails closed), verification allows exactly
+  the configured algorithm, and signing options can no longer override
+  the algorithm or issuer/audience. Operators who used `JWT_ALG=RS256`
+  set the row to `"RS256"`; switching invalidates issued tokens. This
+  completes the dynamic-configuration inventory; `.env.example` is down
+  to 43 keys (secrets, database connection, startup values).
+- Message catalog texts are editable at runtime via the `i18nOverrides`
+  bot setting with shipped-catalog fallbacks, and all dashboard router
+  error texts moved into the en/de catalogs (257 keys per locale);
+  German lines in `src/` outside the catalogs drop from 521 to 266
+  (#171, #172).
 - Release banner titles and the generator milestone pill are now in English,
   matching the prepared release notes for the 0.1.0-0.9.9 plus
   1.0.0-beta.1 chain (#196, #195). The 91 banner PNG files themselves are
