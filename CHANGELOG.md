@@ -10,6 +10,11 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- Documentation corrected to the current state: the README now states
+  that the GitHub Pages demo is published, and the release-banner README
+  describes the English titles and the retroactive commit-segment
+  assignment of the 0.1.0-0.9.9 chain instead of the former German
+  titles and planned scopes (#194, #196, #195).
 - Release banner titles and the generator milestone pill are now in English,
   matching the prepared release notes for the 0.1.0-0.9.9 plus
   1.0.0-beta.1 chain (#196, #195). The 91 banner PNG files themselves are

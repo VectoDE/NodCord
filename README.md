@@ -12,7 +12,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 > 💡 The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
 
-**Demo:** A static showcase page (no live backend, mock data is labelled as such) lives in [`pages/`](./pages); publishing it with GitHub Pages at <https://vectode.github.io/NodCord/> is tracked in #194 and not live yet.
+**Demo:** A static showcase page (no live backend, mock data is labelled as such) lives in [`pages/`](./pages); it is published with GitHub Pages at <https://vectode.github.io/NodCord/>.
 
 ## Table of Contents
 
