@@ -137,13 +137,20 @@ export async function loadEmailTemplate(
   templateName: string,
   locale: SupportedLocale = 'en',
 ): Promise<string> {
-  if (!TEMPLATE_NAME_PATTERN.test(templateName)) {
-    logger.error('[MAILER] Invalid template name', {
+  // Allowlist, not just a pattern: the name can come from an API request
+  // body, so only the known template names may ever reach a file path.
+  if (!(EMAIL_TEMPLATE_NAMES as readonly string[]).includes(templateName)) {
+    logger.error('[MAILER] Unknown template name', {
       templateNameLength: templateName.length,
     });
-    throw new Error('Invalid template name');
+    throw new Error(
+      TEMPLATE_NAME_PATTERN.test(templateName)
+        ? `Template "${templateName}" not found`
+        : 'Invalid template name',
+    );
   }
-  const cacheKey = `${locale}:${templateName}`;
+  const knownName = templateName as EmailTemplateName;
+  const cacheKey = `${locale}:${knownName}`;
   if (templateCache.has(cacheKey)) return templateCache.get(cacheKey)!;
 
   return await templateLock.runExclusive(async () => {
@@ -153,7 +160,7 @@ export async function loadEmailTemplate(
     for (const candidate of locales) {
       for (const root of TEMPLATE_ROOTS) {
         const templateRoot = path.resolve(root, candidate);
-        const filePath = path.resolve(templateRoot, `${templateName}.html`);
+        const filePath = path.resolve(templateRoot, `${knownName}.html`);
         if (!filePath.startsWith(templateRoot + path.sep)) {
           logger.error('[MAILER] Template path escapes template directory');
           throw new Error('Invalid template name');
