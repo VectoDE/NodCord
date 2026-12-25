@@ -4,6 +4,7 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getSnipedMessage } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -16,12 +17,13 @@ const command: SlashCommandModule = {
     .setDescription('Show the last deleted message here (moderators only).')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction))) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ManageMessages,
-        'view deleted messages',
+        t('bot.snipe.action'),
       ))
     ) {
       return;
@@ -30,8 +32,12 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         sniped
-          ? `Deleted by **${sniped.authorTag}** <t:${Math.floor(sniped.deletedAt / 1000)}:R>: ${sniped.content.slice(0, 1500)}`
-          : 'No deleted message recorded in this channel.',
+          ? t('bot.snipe.deletedBy', {
+              author: sniped.authorTag,
+              deleted: `<t:${Math.floor(sniped.deletedAt / 1000)}:R>`,
+              content: sniped.content.slice(0, 1500),
+            })
+          : t('bot.snipe.none'),
         { ephemeral: true },
       ),
     );
