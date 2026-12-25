@@ -23,6 +23,19 @@ The release process is in [RELEASING.md](RELEASING.md).
   samples under `src/assets/template/codes/` were filled in. A
   regression test loads every template name in every locale.
 
+### Added
+
+- Durable guild runtime state in the database (#171, #172): member
+  stats/XP/levels/streaks/reputation, birthdays, marriages, quotes, mod
+  notes, appeals, giveaways, music queues, reaction roles and
+  auto-translate preferences are stored per guild in the `Prefix` row
+  (`metadata.state`), short links, note/appeal counters, per-channel
+  games and reminders in a global state row; everything is hydrated at
+  bot startup and written through on change (debounced), and reminders
+  are rescheduled at startup with overdue ones delivered immediately.
+  Only marriage proposals, verify challenges, sniped messages and
+  spam/raid windows stay ephemeral by design.
+
 ### Changed
 
 - Language standard (#171): German comments, test names and log/error

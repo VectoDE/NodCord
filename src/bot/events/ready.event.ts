@@ -4,6 +4,8 @@ import logger from '@/services/logger.service';
 import { getTranslationConfig } from '@/services/translation.service';
 import { startConsentRetentionJob } from '@/services/translationConsent.service';
 
+import { rescheduleReminders } from '@/bot/services/guildFeatures.service';
+import { v2Payload } from '@/bot/components/v2';
 import type { BotEventModule, NodCordClient } from '@/bot/types';
 
 const STATUS_ROTATION: Array<{ name: string; type: ActivityType }> = [
@@ -39,6 +41,15 @@ const readyEvent: BotEventModule<'clientReady'> = {
     logTranslationStatus();
     // Even with /translate disabled: old revoked entries must be removed.
     startConsentRetentionJob();
+    // Persisted reminders survive restarts (#171/#172): reschedule them,
+    // overdue ones are delivered immediately.
+    const rescheduled = rescheduleReminders(async (reminder) => {
+      const user = await activeClient.users.fetch(reminder.userId).catch(() => null);
+      if (user) await user.send(v2Payload(`Reminder: ${reminder.text}`));
+    });
+    if (rescheduled > 0) {
+      logger.info('[BOT] Rescheduled persisted reminders', { count: rescheduled });
+    }
 
     if (!activeClient.user) return;
 

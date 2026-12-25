@@ -8,6 +8,7 @@ import {
   connect4Winner,
   endConnect4,
   getConnect4,
+  markGlobalStateDirty,
   newConnect4Board,
   renderConnect4,
   startConnect4,
@@ -93,6 +94,7 @@ const command: SlashCommandModule = {
       return;
     }
     game.turn = game.turn === 0 ? 1 : 0;
+    markGlobalStateDirty();
     await interaction.reply(v2Payload(`${board}\n<@${game.players[game.turn]}> to move.`));
   },
 };
