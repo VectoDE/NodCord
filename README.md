@@ -4,7 +4,6 @@
 
 [![CI](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
-[![GitHub Pages](https://github.com/VectoDE/NodCord/actions/workflows/pages.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/pages.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-35C5E3.svg)
 ![Node.js](https://img.shields.io/badge/node-20.19.0-F5A623)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3.svg)
@@ -13,7 +12,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 > 💡 The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
 
-**Demo:** A static showcase page (no live backend, mock data is labelled as such) is published with GitHub Pages at <https://vectode.github.io/NodCord/>; its source lives in [`pages/`](./pages).
+**Demo:** A static showcase page (no live backend, mock data is labelled as such) lives in [`pages/`](./pages); publishing it with GitHub Pages at <https://vectode.github.io/NodCord/> is tracked in #194 and not live yet.
 
 ## Table of Contents
 
