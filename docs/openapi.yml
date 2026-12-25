@@ -10,12 +10,12 @@ info:
     `?search=<term>`. The allowlists per resource are in
     `docs/reference/api-access-control.md`. Access rules per resource are
     documented there as well. The web documentation lives at
-    https://docs.nodcord.hauknetz.de/ and is served behind authentication at
+    https://docs.nodcord.uplytech.de/ and is served behind authentication at
     `/api/v1/docs`.
 servers:
-  - url: https://api.nodcord.hauknetz.de
+  - url: https://api.nodcord.uplytech.de
     description: Production
-  - url: https://stage.api.nodcord.hauknetz.de
+  - url: https://stage.api.nodcord.uplytech.de
     description: Staging
   - url: http://localhost:8080
     description: Local development
