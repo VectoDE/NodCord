@@ -38,6 +38,14 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- Bilingual bot replies, first batch (#171, #172): the shared command
+  guards (guild-only, permission, owner) and the general info commands
+  (`/membercount`, `/checkinvites`, `/time`, `/roleinfo`,
+  `/channelinfo`, `/serverinfo`, `/userinfo`, `/stats`) now answer from
+  the en/de message catalogs via the new `translatorForInteraction`
+  helper (419 keys per locale); `/time` also formats with the matching
+  locale tag. The remaining command reply texts follow in later
+  batches.
 - Language standard (#171): German comments, test names and log/error
   texts in `src/` converted to English, remaining German user-facing
   texts (dashboard overview/key pages, controls, maintenance pages,

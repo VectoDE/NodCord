@@ -3,6 +3,7 @@ import { ChannelType, SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const channelInfoCommand: SlashCommandModule = {
@@ -16,41 +17,49 @@ const channelInfoCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const channelId = interaction.options.getChannel('channel')?.id ?? interaction.channelId;
     const channel = await interaction.guild.channels.fetch(channelId).catch(() => null);
     if (!channel) {
-      await interaction.reply(v2Payload('That channel cannot be inspected.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.channelinfo.notInspectable'), { ephemeral: true }));
       return;
     }
     const created = channel.createdTimestamp
       ? `<t:${Math.floor(channel.createdTimestamp / 1000)}:R>`
-      : 'Unknown';
+      : t('bot.common.unknown');
     const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle(`#${channel.name}`)
       .addFields(
-        { name: 'Type', value: ChannelType[channel.type] ?? String(channel.type), inline: true },
-        { name: 'Created', value: created, inline: true },
         {
-          name: 'Topic',
-          value: 'topic' in channel && channel.topic ? channel.topic.slice(0, 1024) : 'No topic',
+          name: t('bot.channelinfo.type'),
+          value: ChannelType[channel.type] ?? String(channel.type),
+          inline: true,
+        },
+        { name: t('bot.common.created'), value: created, inline: true },
+        {
+          name: t('bot.channelinfo.topic'),
+          value:
+            'topic' in channel && channel.topic
+              ? channel.topic.slice(0, 1024)
+              : t('bot.channelinfo.noTopic'),
         },
         {
-          name: 'Slowmode',
+          name: t('bot.channelinfo.slowmode'),
           value:
             'rateLimitPerUser' in channel && channel.rateLimitPerUser
               ? `${channel.rateLimitPerUser}s`
-              : 'Off',
+              : t('bot.channelinfo.off'),
           inline: true,
         },
         {
-          name: 'NSFW',
-          value: 'nsfw' in channel && channel.nsfw ? 'Yes' : 'No',
+          name: t('bot.channelinfo.nsfw'),
+          value: t('nsfw' in channel && channel.nsfw ? 'bot.common.yes' : 'bot.common.no'),
           inline: true,
         },
       )
-      .setFooter({ text: `Channel ID: ${channel.id}` })
+      .setFooter({ text: t('bot.channelinfo.footer', { id: channel.id }) })
       .setTimestamp();
     await interaction.reply(v2Payload(card));
   },

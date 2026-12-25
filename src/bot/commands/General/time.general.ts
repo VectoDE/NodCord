@@ -1,6 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -16,18 +17,19 @@ const timeCommand: SlashCommandModule = {
         .setMaxLength(64),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const timeZone = interaction.options.getString('timezone')?.trim() || 'UTC';
     const now = new Date();
     let formatted: string;
     try {
-      formatted = new Intl.DateTimeFormat('en-GB', {
+      formatted = new Intl.DateTimeFormat(t('bot.time.localeTag'), {
         timeZone,
         dateStyle: 'full',
         timeStyle: 'long',
       }).format(now);
     } catch {
       await interaction.reply(
-        v2Payload(`Unknown time zone \`${timeZone}\`. Use an IANA name like \`Europe/Berlin\`.`, {
+        v2Payload(t('bot.time.unknownZone', { timeZone }), {
           ephemeral: true,
         }),
       );
@@ -36,10 +38,10 @@ const timeCommand: SlashCommandModule = {
     const unix = Math.floor(now.getTime() / 1000);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('Current time')
+      .setTitle(t('bot.time.title'))
       .addFields(
         { name: timeZone, value: formatted },
-        { name: 'Your local time', value: `<t:${unix}:F> (<t:${unix}:R>)` },
+        { name: t('bot.time.yourLocal'), value: `<t:${unix}:F> (<t:${unix}:R>)` },
       )
       .setTimestamp(now);
     await interaction.reply(v2Payload(card));
