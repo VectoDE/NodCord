@@ -27,7 +27,7 @@ const triviaCommand: SlashCommandModule = {
     const entry = pickRandom(QUESTIONS);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('🧠 Trivia')
+      .setTitle('Trivia')
       .setDescription(`${entry.question}\n\nAnswer: ||${entry.answer}||`)
       .setFooter({ text: 'Discuss in chat before revealing the spoiler.' })
       .setTimestamp();

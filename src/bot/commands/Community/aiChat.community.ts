@@ -140,7 +140,7 @@ const aiChatCommand: SlashCommandModule = {
       await interaction.editReply(v2EditPayload(card));
     } catch (error) {
       if (error instanceof AiServiceUnavailableError) {
-        await interaction.editReply(v2EditPayload(`⚠️ ${error.message}`));
+        await interaction.editReply(v2EditPayload(`${error.message}`));
         return;
       }
 

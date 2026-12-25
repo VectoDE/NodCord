@@ -53,8 +53,8 @@ const command: SlashCommandModule = {
       await interaction.reply(
         v2Payload(
           giveaway && !giveaway.ended
-            ? `🎉 Active giveaway: **${giveaway.prize}** — enter with ${ENTRY_EMOJI} in <#${giveaway.channelId}>, planned end <t:${Math.floor(giveaway.endsAt / 1000)}:R>.`
-            : '🎉 No giveaway is running right now.',
+            ? `Active giveaway: **${giveaway.prize}** — enter with ${ENTRY_EMOJI} in <#${giveaway.channelId}>, planned end <t:${Math.floor(giveaway.endsAt / 1000)}:R>.`
+            : 'No giveaway is running right now.',
         ),
       );
       return;
@@ -77,7 +77,7 @@ const command: SlashCommandModule = {
       const endsAt = Date.now() + minutes * 60_000;
       const card = new V2CardBuilder()
         .setColor('Fuchsia')
-        .setTitle('🎉 Giveaway')
+        .setTitle('Giveaway')
         .setDescription(
           `Prize: **${prize}**\n\nReact with ${ENTRY_EMOJI} to enter. Planned end <t:${Math.floor(endsAt / 1000)}:R> (a moderator draws the winner).`,
         )
@@ -118,8 +118,8 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         winner
-          ? `🎉 Giveaway ended! **${giveaway.prize}** goes to <@${winner}> — congratulations! (${entrants.length} entrant(s))`
-          : `🎉 Giveaway for **${giveaway.prize}** ended with no entrants.`,
+          ? `Giveaway ended! **${giveaway.prize}** goes to <@${winner}> — congratulations! (${entrants.length} entrant(s))`
+          : `Giveaway for **${giveaway.prize}** ended with no entrants.`,
       ),
     );
   },

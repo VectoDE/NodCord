@@ -57,8 +57,8 @@ const nicknameCommand: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         nickname
-          ? `✏️ Nickname of **${user.tag}** is now **${nickname}**.`
-          : `✏️ Nickname of **${user.tag}** was reset.`,
+          ? `Nickname of **${user.tag}** is now **${nickname}**.`
+          : `Nickname of **${user.tag}** was reset.`,
       ),
     );
   },

@@ -58,13 +58,13 @@ async function handleSayText(ctx: PrefixCommandContext): Promise<void> {
 
   const { channel, remaining } = resolveChannelFromArgs(ctx, ctx.args);
   if (!channel) {
-    await message.reply(v2Payload('❌ I could not resolve that channel.'));
+    await message.reply(v2Payload('I could not resolve that channel.'));
     return;
   }
 
   const content = remaining.join(' ').trim();
   if (!content) {
-    await message.reply(v2Payload('⚠️ Provide a message to send.'));
+    await message.reply(v2Payload('Provide a message to send.'));
     return;
   }
 
@@ -76,7 +76,7 @@ async function handleSayText(ctx: PrefixCommandContext): Promise<void> {
     v2Payload(content, { allowedMentions: { parse: ['users', 'roles', 'everyone'] } }),
   );
   if (channel.id !== message.channel.id) {
-    await message.reply(v2Payload(`✅ Message forwarded to <#${channel.id}>.`));
+    await message.reply(v2Payload(`Message forwarded to <#${channel.id}>.`));
   } else {
     await message.delete().catch(() => undefined);
   }
@@ -88,7 +88,7 @@ async function handleSayCard(ctx: PrefixCommandContext): Promise<void> {
 
   const { channel, remaining } = resolveChannelFromArgs(ctx, ctx.args);
   if (!channel) {
-    await message.reply(v2Payload('❌ I could not resolve that channel.'));
+    await message.reply(v2Payload('I could not resolve that channel.'));
     return;
   }
 
@@ -98,7 +98,7 @@ async function handleSayCard(ctx: PrefixCommandContext): Promise<void> {
   if (!title || !description) {
     await message.reply(
       v2Payload(
-        '⚠️ Provide card content as `title | description`. Optional color via `--color #hex`.',
+        'Provide card content as `title | description`. Optional color via `--color #hex`.',
       ),
     );
     return;
@@ -123,7 +123,7 @@ async function handleSayDM(ctx: PrefixCommandContext): Promise<void> {
   const { message, args } = ctx;
   const user = await resolveUser(ctx, args[0]);
   if (!user) {
-    await message.reply(v2Payload('❌ Please mention or provide the ID of the user to DM.'));
+    await message.reply(v2Payload('Please mention or provide the ID of the user to DM.'));
     return;
   }
 
@@ -136,7 +136,7 @@ async function handleSayDM(ctx: PrefixCommandContext): Promise<void> {
 
   const content = remaining.join(' ').trim();
   if (!content) {
-    await message.reply(v2Payload('⚠️ Provide a message to send to that user.'));
+    await message.reply(v2Payload('Provide a message to send to that user.'));
     return;
   }
 
@@ -144,9 +144,9 @@ async function handleSayDM(ctx: PrefixCommandContext): Promise<void> {
     // Components V2 relay (owner decision 2026-12-25, #172): container
     // instead of plain content, links no longer unfurl, mentions off.
     await user.send(v2Payload(content, { allowedMentions: { parse: [] } }));
-    await message.reply(v2Payload(`📬 Message delivered to **${user.tag}**.`));
+    await message.reply(v2Payload(`Message delivered to **${user.tag}**.`));
   } catch {
-    await message.reply(v2Payload('⚠️ I could not DM that user (their DMs might be closed).'));
+    await message.reply(v2Payload('I could not DM that user (their DMs might be closed).'));
   }
 }
 

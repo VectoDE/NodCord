@@ -19,12 +19,14 @@ const buttonsCommand: SlashCommandModule = {
         .setLabel('Primary')
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
-        .setCustomId('buttons.emoji')
-        .setLabel('Emoji')
-        .setEmoji('😄')
+        .setCustomId('buttons.secondary')
+        .setLabel('Secondary')
         .setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setLabel('Link').setStyle(ButtonStyle.Link).setURL('https://youtube.com'),
-      new ButtonBuilder().setCustomId('buttons.danger').setEmoji('⚠️').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder()
+        .setCustomId('buttons.danger')
+        .setLabel('Danger')
+        .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId('buttons.disabled')
         .setLabel('Disabled')

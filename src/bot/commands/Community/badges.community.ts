@@ -36,7 +36,7 @@ const badgesCommand: SlashCommandModule = {
     const flags = fetched.flags;
     const badges = flags
       ? BADGE_LABELS.filter(([flag]) => flags.has(UserFlagsBitField.Flags[flag])).map(
-          ([, label]) => `🏅 ${label}`,
+          ([, label]) => `${label}`,
         )
       : [];
     const card = new V2CardBuilder()

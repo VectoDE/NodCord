@@ -31,7 +31,7 @@ const command: SlashCommandModule = {
       );
       const card = new V2CardBuilder()
         .setColor('Gold')
-        .setTitle('🏆 XP leaderboard')
+        .setTitle('XP leaderboard')
         .setDescription(
           lines.length ? lines.join('\n') : 'Nobody has earned XP yet. Start chatting!',
         )
@@ -46,7 +46,7 @@ const command: SlashCommandModule = {
     const bar = `${'█'.repeat(filled)}${'░'.repeat(10 - filled)}`;
     await interaction.reply(
       v2Payload(
-        `⭐ **${user.tag}** is level **${level}** — ${bar} ${intoLevel}/${needed} XP to level ${level + 1} (${stats.xp} XP total).`,
+        `**${user.tag}** is level **${level}** — ${bar} ${intoLevel}/${needed} XP to level ${level + 1} (${stats.xp} XP total).`,
       ),
     );
   },

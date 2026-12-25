@@ -59,7 +59,7 @@ const deafenCommand: SlashCommandModule = {
     }
     await interaction.reply(
       v2Payload(
-        `${deafened ? '🙉' : '👂'} **${user.tag}** is now ${deafened ? 'server-deafened' : 'undeafened'} in voice. Reason: ${reason}`,
+        `**${user.tag}** is now ${deafened ? 'server-deafened' : 'undeafened'} in voice. Reason: ${reason}`,
       ),
     );
   },

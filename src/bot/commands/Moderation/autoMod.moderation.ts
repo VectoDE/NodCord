@@ -48,11 +48,11 @@ const command: SlashCommandModule = {
     }
     const lines = FILTERS.map(
       ([key, label]) =>
-        `${settings[key] || settings.autoMod ? '✅' : '⬜'} ${label}${settings.autoMod && !settings[key] ? ' (via master switch)' : ''}`,
+        `${settings[key] || settings.autoMod ? 'On' : 'Off'}: ${label}${settings.autoMod && !settings[key] ? ' (via master switch)' : ''}`,
     );
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('🛡️ AutoMod')
+      .setTitle('AutoMod')
       .setDescription(
         `Master switch: **${settings.autoMod ? 'on' : 'off'}**\n\n${lines.join('\n')}`,
       )

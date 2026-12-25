@@ -21,24 +21,24 @@ const command: SlashCommandModule = {
     const lines: string[] = [];
     if (newest?.joinedAt) {
       lines.push(
-        `👋 Newest member: ${newest.user} (joined <t:${Math.floor(newest.joinedAt.getTime() / 1000)}:R>)`,
+        `Newest member: ${newest.user} (joined <t:${Math.floor(newest.joinedAt.getTime() / 1000)}:R>)`,
       );
     }
-    lines.push(`👥 Members: **${interaction.guild.memberCount}**`);
+    lines.push(`Members: **${interaction.guild.memberCount}**`);
     const channel = interaction.channel;
     if (channel?.isTextBased() && 'messages' in channel) {
       const messages = await channel.messages.fetch({ limit: 5 }).catch(() => null);
       messages?.forEach((message) => {
         if (!message.author.bot && message.content) {
           lines.push(
-            `💬 ${message.author}: ${message.content.slice(0, 80)} (<t:${Math.floor(message.createdTimestamp / 1000)}:R>)`,
+            `${message.author}: ${message.content.slice(0, 80)} (<t:${Math.floor(message.createdTimestamp / 1000)}:R>)`,
           );
         }
       });
     }
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle(`🆕 Latest in ${interaction.guild.name}`)
+      .setTitle(`Latest in ${interaction.guild.name}`)
       .setDescription(lines.join('\n'))
       .setTimestamp();
     await interaction.reply(v2Payload(card));

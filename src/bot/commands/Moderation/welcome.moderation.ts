@@ -55,7 +55,7 @@ const command: SlashCommandModule = {
       const message = interaction.options.getString('message')?.trim();
       if (message) settings.welcomeMessage = message;
       await interaction.reply(
-        v2Payload(`👋 Welcome messages go to <#${channel.id}>: “${settings.welcomeMessage}”`, {
+        v2Payload(`Welcome messages go to <#${channel.id}>: “${settings.welcomeMessage}”`, {
           ephemeral: true,
         }),
       );
@@ -63,14 +63,14 @@ const command: SlashCommandModule = {
     }
     if (subcommand === 'off') {
       settings.welcomeChannelId = null;
-      await interaction.reply(v2Payload('👋 Welcome messages are off.', { ephemeral: true }));
+      await interaction.reply(v2Payload('Welcome messages are off.', { ephemeral: true }));
       return;
     }
     await interaction.reply(
       v2Payload(
         settings.welcomeChannelId
-          ? `👋 Welcome messages go to <#${settings.welcomeChannelId}>: “${settings.welcomeMessage}”`
-          : '👋 Welcome messages are off. Set them up with `/welcome set`.',
+          ? `Welcome messages go to <#${settings.welcomeChannelId}>: “${settings.welcomeMessage}”`
+          : 'Welcome messages are off. Set them up with `/welcome set`.',
         { ephemeral: true },
       ),
     );

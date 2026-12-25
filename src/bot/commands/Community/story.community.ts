@@ -37,7 +37,7 @@ const storyCommand: SlashCommandModule = {
       `The twist: ${pickRandom(TWISTS)}.`;
     const card = new V2CardBuilder()
       .setColor('Purple')
-      .setTitle('📖 Story prompt')
+      .setTitle('Story prompt')
       .setDescription(prompt)
       .setFooter({ text: 'Continue it in chat and tag the next writer.' })
       .setTimestamp();

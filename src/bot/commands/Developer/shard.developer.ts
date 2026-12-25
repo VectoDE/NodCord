@@ -14,7 +14,7 @@ const shardCommand: SlashCommandModule = {
     const shardId = interaction.guild?.shardId ?? client.ws.shards.first()?.id ?? 0;
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('🧩 Shards')
+      .setTitle('Shards')
       .addFields(
         { name: 'This server is on shard', value: String(shardId), inline: true },
         { name: 'Total shards', value: String(client.ws.shards.size), inline: true },

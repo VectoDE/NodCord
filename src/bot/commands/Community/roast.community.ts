@@ -30,7 +30,7 @@ const roastCommand: SlashCommandModule = {
       );
       return;
     }
-    await interaction.reply(v2Payload(`🔥 ${user}, ${pickRandom(ROASTS)}`));
+    await interaction.reply(v2Payload(`${user}, ${pickRandom(ROASTS)}`));
   },
 };
 

@@ -18,12 +18,12 @@ const command: SlashCommandModule = {
     await interaction.deferReply();
     const definition = await fetchDefinition(word).catch(() => null);
     if (!definition) {
-      await interaction.editReply(v2EditPayload(`📖 No definition found for **${word}**.`));
+      await interaction.editReply(v2EditPayload(`No definition found for **${word}**.`));
       return;
     }
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle(`📖 ${definition.word}${definition.phonetic ? ` ${definition.phonetic}` : ''}`)
+      .setTitle(`${definition.word}${definition.phonetic ? ` ${definition.phonetic}` : ''}`)
       .setDescription(
         definition.meanings
           .map((meaning) => `*${meaning.partOfSpeech}* — ${meaning.definition}`)

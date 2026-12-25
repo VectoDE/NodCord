@@ -20,7 +20,7 @@ const systemCommand: SlashCommandModule = {
     const memory = process.memoryUsage();
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('🖥️ System')
+      .setTitle('System')
       .addFields(
         { name: 'Node.js', value: process.version, inline: true },
         { name: 'Platform', value: `${os.platform()} ${os.arch()}`, inline: true },

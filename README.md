@@ -10,7 +10,7 @@
 
 NodCord is a **TypeScript** service platform for Discord automation. The REST API is powered by Express.js, the integrated bot uses discord.js, and all persistence is handled through **Prisma** with a MySQL database. The goal is to provide a unified codebase so that the API, bot, and supporting tools all operate on the same data sources.
 
-> 💡 The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
+> The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
 
 **Demo:** A static showcase page (no live backend, mock data is labelled as such) lives in [`pages/`](./pages); it is published with GitHub Pages at <https://vectode.github.io/NodCord/>.
 
@@ -129,7 +129,7 @@ The test landscape is based on a Jest multi-project configuration:
 
 All projects share `jest.setup.ts`, which enables `jest-extended` and unifies the runtime environment. Test results are also exported as a JUnit file at `reports/junit/jest-junit.xml`, and coverage reports are collected inside `coverage/`.
 
-> 💡 Run `npm run test:watch -- --selectProjects api` to start any area in watch mode.
+> Run `npm run test:watch -- --selectProjects api` to start any area in watch mode.
 
 ## Database & Prisma
 

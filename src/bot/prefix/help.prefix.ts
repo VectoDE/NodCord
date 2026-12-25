@@ -82,13 +82,13 @@ function buildPaginatorRow(current: number, total: number): ActionRowBuilder<But
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId('help_prev')
-      .setEmoji('◀️')
+      .setLabel('Previous')
       .setStyle(ButtonStyle.Primary)
       .setDisabled(current === 0),
     new ButtonBuilder().setCustomId('help_stop').setLabel('Close').setStyle(ButtonStyle.Danger),
     new ButtonBuilder()
       .setCustomId('help_next')
-      .setEmoji('▶️')
+      .setLabel('Next')
       .setStyle(ButtonStyle.Primary)
       .setDisabled(current >= total - 1),
   );
@@ -229,7 +229,7 @@ async function handleHelpDetail(ctx: PrefixCommandContext): Promise<void> {
   const command = ctx.client.prefix.get(query);
   if (!command) {
     await message.reply(
-      v2Payload(buildErrorCard(`❓ I couldn't find a prefix command named \`${query}\`.`)),
+      v2Payload(buildErrorCard(`I couldn't find a prefix command named \`${query}\`.`)),
     );
     return;
   }

@@ -28,7 +28,7 @@ const complimentCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     const user = interaction.options.getUser('user') ?? interaction.user;
-    await interaction.reply(v2Payload(`💖 ${user}, ${pickRandom(COMPLIMENTS)}`));
+    await interaction.reply(v2Payload(`${user}, ${pickRandom(COMPLIMENTS)}`));
   },
 };
 

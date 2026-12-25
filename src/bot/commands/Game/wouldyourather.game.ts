@@ -23,7 +23,7 @@ const wouldYouRatherCommand: SlashCommandModule = {
     const [first, second] = pickRandom(QUESTIONS);
     const card = new V2CardBuilder()
       .setColor('Purple')
-      .setTitle('🤔 Would you rather…')
+      .setTitle('Would you rather…')
       .setDescription(`🅰️ ${first}\n\n🅱️ ${second}`)
       .setFooter({ text: 'Vote with the reactions below.' })
       .setTimestamp();

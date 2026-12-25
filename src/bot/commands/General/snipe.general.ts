@@ -30,8 +30,8 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         sniped
-          ? `🎯 Deleted by **${sniped.authorTag}** <t:${Math.floor(sniped.deletedAt / 1000)}:R>: ${sniped.content.slice(0, 1500)}`
-          : '🎯 No deleted message recorded in this channel.',
+          ? `Deleted by **${sniped.authorTag}** <t:${Math.floor(sniped.deletedAt / 1000)}:R>: ${sniped.content.slice(0, 1500)}`
+          : 'No deleted message recorded in this channel.',
         { ephemeral: true },
       ),
     );

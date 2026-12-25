@@ -36,9 +36,7 @@ const truthOrDareCommand: SlashCommandModule = {
     const type = interaction.options.getString('type', true);
     const prompt = type === 'truth' ? pickRandom(TRUTHS) : pickRandom(DARES);
     await interaction.reply(
-      v2Payload(
-        `${type === 'truth' ? '🤔 Truth' : '😈 Dare'} for ${interaction.user}: **${prompt}**`,
-      ),
+      v2Payload(`${type === 'truth' ? 'Truth' : 'Dare'} for ${interaction.user}: **${prompt}**`),
     );
   },
 };

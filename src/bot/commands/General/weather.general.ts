@@ -22,12 +22,12 @@ const command: SlashCommandModule = {
     await interaction.deferReply();
     const weather = await fetchWeather(place).catch(() => null);
     if (!weather) {
-      await interaction.editReply(v2EditPayload(`🌦️ No weather found for **${place}**.`));
+      await interaction.editReply(v2EditPayload(`No weather found for **${place}**.`));
       return;
     }
     const card = new V2CardBuilder()
       .setColor('Aqua')
-      .setTitle(`🌦️ Weather in ${weather.place}${weather.country ? `, ${weather.country}` : ''}`)
+      .setTitle(`Weather in ${weather.place}${weather.country ? `, ${weather.country}` : ''}`)
       .addFields(
         { name: 'Conditions', value: weatherDescription(weather.weatherCode), inline: true },
         { name: 'Temperature', value: `${weather.temperatureC} °C`, inline: true },

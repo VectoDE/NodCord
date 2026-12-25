@@ -48,7 +48,7 @@ const command: SlashCommandModule = {
         error
           ? v2Payload(error, { ephemeral: true })
           : v2Payload(
-              `💍 ${interaction.user} proposed to ${user}! They can accept with \`/marry accept\`.`,
+              `${interaction.user} proposed to ${user}! They can accept with \`/marry accept\`.`,
             ),
       );
       return;
@@ -57,7 +57,7 @@ const command: SlashCommandModule = {
       const partner = acceptMarriage(guildId, interaction.user.id);
       await interaction.reply(
         partner
-          ? v2Payload(`💒 ${interaction.user} and <@${partner}> are now married in this server!`)
+          ? v2Payload(`${interaction.user} and <@${partner}> are now married in this server!`)
           : v2Payload('You have no pending proposal.', { ephemeral: true }),
       );
       return;
@@ -66,7 +66,7 @@ const command: SlashCommandModule = {
       const partner = divorce(guildId, interaction.user.id);
       await interaction.reply(
         partner
-          ? v2Payload(`💔 ${interaction.user} divorced <@${partner}>.`)
+          ? v2Payload(`${interaction.user} divorced <@${partner}>.`)
           : v2Payload('You are not married here.', { ephemeral: true }),
       );
       return;
@@ -76,7 +76,7 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         partner
-          ? `💍 **${user.tag}** is married to <@${partner}> in this server.`
+          ? `**${user.tag}** is married to <@${partner}> in this server.`
           : `**${user.tag}** is not married in this server.`,
       ),
     );

@@ -26,7 +26,7 @@ const shipCommand: SlashCommandModule = {
     }
     const percent = shipPercent(first.id, second.id);
     const filled = Math.round(percent / 10);
-    const bar = '❤️'.repeat(filled) + '🤍'.repeat(10 - filled);
+    const bar = '█'.repeat(filled) + '░'.repeat(10 - filled);
     const verdict =
       percent >= 80
         ? 'A perfect match!'
@@ -37,7 +37,7 @@ const shipCommand: SlashCommandModule = {
             : 'The stars say: just friends.';
     const card = new V2CardBuilder()
       .setColor('LuminousVividPink')
-      .setTitle('💘 Compatibility')
+      .setTitle('Compatibility')
       .setDescription(`${first} × ${second}\n\n${bar}\n**${percent}%** — ${verdict}`)
       .setTimestamp();
     await interaction.reply(v2Payload(card));

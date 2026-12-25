@@ -90,7 +90,7 @@ const nukeCommand: SlashCommandModule = {
     );
     await clone
       .send(
-        v2Payload(`💥 Channel nuked by ${interaction.user}. All previous messages were deleted.`, {
+        v2Payload(`Channel nuked by ${interaction.user}. All previous messages were deleted.`, {
           allowedMentions: { parse: [] },
         }),
       )

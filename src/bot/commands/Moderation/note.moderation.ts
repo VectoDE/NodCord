@@ -60,14 +60,14 @@ const command: SlashCommandModule = {
         interaction.options.getString('text', true).trim(),
       );
       await interaction.reply(
-        v2Payload(`📝 Note #${note.id} saved for ${user}.`, { ephemeral: true }),
+        v2Payload(`Note #${note.id} saved for ${user}.`, { ephemeral: true }),
       );
       return;
     }
     if (subcommand === 'delete') {
       const removed = deleteNote(interaction.guild.id, interaction.options.getInteger('id', true));
       await interaction.reply(
-        v2Payload(removed ? '📝 Note deleted.' : 'No note with that ID.', { ephemeral: true }),
+        v2Payload(removed ? 'Note deleted.' : 'No note with that ID.', { ephemeral: true }),
       );
       return;
     }
@@ -75,7 +75,7 @@ const command: SlashCommandModule = {
     const notes = listNotes(interaction.guild.id, user?.id);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle(user ? `📝 Notes about ${user.tag}` : '📝 Moderator notes')
+      .setTitle(user ? `Notes about ${user.tag}` : 'Moderator notes')
       .setDescription(
         notes.length
           ? notes
