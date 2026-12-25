@@ -1,6 +1,7 @@
 import { PermissionsBitField, SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -10,17 +11,16 @@ const memberCountCommand: SlashCommandModule = {
     .setDescription('Show a breakdown of server members, humans, and bots.')
     .setDefaultMemberPermissions(PermissionsBitField.Flags.SendMessages),
   async execute(interaction, client) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     const clientUser = client.user;
     if (!clientUser) {
       await interaction.reply(
-        v2Payload('The client user is not ready yet. Please try again in a moment.', {
+        v2Payload(t('bot.common.clientNotReady'), {
           ephemeral: true,
         }),
       );
@@ -39,9 +39,9 @@ const memberCountCommand: SlashCommandModule = {
       .setColor('Blurple')
       .setThumbnail(clientUser.displayAvatarURL())
       .addFields(
-        { name: 'Total Members', value: `${totalMembers}`, inline: true },
-        { name: 'Humans', value: `${humanMembers}`, inline: true },
-        { name: 'Bots', value: `${botMembers}`, inline: true },
+        { name: t('bot.membercount.total'), value: `${totalMembers}`, inline: true },
+        { name: t('bot.membercount.humans'), value: `${humanMembers}`, inline: true },
+        { name: t('bot.membercount.bots'), value: `${botMembers}`, inline: true },
       )
       .setFooter({ text: guild.name })
       .setTimestamp();
