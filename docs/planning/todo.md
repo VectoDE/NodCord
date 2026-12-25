@@ -19,7 +19,7 @@
 - [ ] Finalize TypeScript configuration and the nodemon dev setup (`npm run dev`).
 - [ ] Use the Prisma Client inside `src/server.ts` and central services.
 - [ ] Port auth, user, roles, tickets, and other core modules to Prisma.
-- [ ] Migrate seeds to Prisma (`prisma db seed` using data in `prisma/seeds/`).
+- [x] Migrate seeds to Prisma (`prisma db seed` using data in `prisma/seeds/`).
 - [ ] Update baseline documentation (README, installation guide, architecture).
 
 ## Phase 2 – Beta (feature parity & stability)
