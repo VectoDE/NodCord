@@ -1,5 +1,7 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -87,7 +89,7 @@ const channelCommand: SlashCommandModule = {
           ...(topic ? { topic } : {}),
           reason: `Created by ${interaction.user.tag} via /channel`,
         });
-        await interaction.reply(`✅ Created channel ${created}.`);
+        await interaction.reply(v2Payload(`✅ Created channel ${created}.`));
         return;
       }
       const channelOption = interaction.options.getChannel('channel', true);
@@ -96,28 +98,28 @@ const channelCommand: SlashCommandModule = {
         !channel ||
         (channel.type !== ChannelType.GuildText && channel.type !== ChannelType.GuildAnnouncement)
       ) {
-        await interaction.reply({
-          content: 'Only text channels are supported here.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('Only text channels are supported here.', { ephemeral: true }),
+        );
         return;
       }
       if (subcommand === 'rename') {
         const name = interaction.options.getString('name', true).trim();
         await channel.setName(name, `Renamed by ${interaction.user.tag} via /channel`);
-        await interaction.reply(`✅ Channel renamed to ${channel}.`);
+        await interaction.reply(v2Payload(`✅ Channel renamed to ${channel}.`));
         return;
       }
       const topic = interaction.options.getString('topic')?.trim() ?? '';
       await channel.setTopic(topic, `Topic changed by ${interaction.user.tag} via /channel`);
       await interaction.reply(
-        topic ? `✅ Topic of ${channel} updated.` : `✅ Topic of ${channel} cleared.`,
+        v2Payload(topic ? `✅ Topic of ${channel} updated.` : `✅ Topic of ${channel} cleared.`),
       );
     } catch {
-      await interaction.reply({
-        content: 'I was unable to complete that channel action. Check my permissions.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I was unable to complete that channel action. Check my permissions.', {
+          ephemeral: true,
+        }),
+      );
     }
   },
 };

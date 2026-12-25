@@ -38,6 +38,9 @@ export const BOT_SETTING_DEFAULTS: Readonly<Record<string, unknown>> = {
   adminConfirmTimeoutMs: 30_000,
   adminAuditBufferLimit: 200,
   settingsRefreshMs: 60_000,
+  defaultLocale: 'en',
+  defaultPrefix: '!',
+  guildPrefixCacheTtlMs: 60_000,
 };
 
 const cache = new Map<string, unknown>();

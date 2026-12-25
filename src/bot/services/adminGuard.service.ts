@@ -10,6 +10,8 @@ import {
 
 import type { ChatInputCommandInteraction } from 'discord.js';
 
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import logger from '@/services/logger.service';
 
 import { settingBoolean, settingNumber, settingString } from './botConfig.service';
@@ -106,10 +108,9 @@ export async function enforceRateLimit(
   const result = adminRateLimiter.check(`${command}:${scope}:${scopeId}`, limit, windowMs);
   if (result.allowed) return true;
   const seconds = Math.max(1, Math.ceil(result.retryAfterMs / 1000));
-  await interaction.reply({
-    content: `Rate limit reached for /${command}. Try again in ${seconds}s.`,
-    ephemeral: true,
-  });
+  await interaction.reply(
+    v2Payload(`Rate limit reached for /${command}. Try again in ${seconds}s.`, { ephemeral: true }),
+  );
   return false;
 }
 
@@ -123,19 +124,17 @@ export async function requireGuildAdmin(
   label: string,
 ): Promise<boolean> {
   if (!interaction.inGuild() || !interaction.guild) {
-    await interaction.reply({
-      content: 'This command can only be used inside a server.',
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+    );
     return false;
   }
   const isGuildOwner = interaction.guild.ownerId === interaction.user.id;
   const isAdmin = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ?? false;
   if (isGuildOwner || isAdmin) return true;
-  await interaction.reply({
-    content: `You need Administrator permission to ${label}.`,
-    ephemeral: true,
-  });
+  await interaction.reply(
+    v2Payload(`You need Administrator permission to ${label}.`, { ephemeral: true }),
+  );
   return false;
 }
 
@@ -160,11 +159,12 @@ export async function confirmDestructive(
       .setLabel('Cancel')
       .setStyle(ButtonStyle.Secondary),
   );
-  const response = await interaction.reply({
-    content: `⚠️ ${truncate(redactSecrets(prompt), 1800)}`,
-    components: [row],
-    ephemeral: true,
-  });
+  const response = await interaction.reply(
+    v2Payload(`⚠️ ${truncate(redactSecrets(prompt), 1800)}`, {
+      ephemeral: true,
+      actionRows: [row],
+    }),
+  );
   try {
     const confirmation = await response.awaitMessageComponent({
       componentType: ComponentType.Button,
@@ -172,14 +172,14 @@ export async function confirmDestructive(
       time: settingNumber('adminConfirmTimeoutMs', 30_000, 1_000),
     });
     if (confirmation.customId !== 'admin-confirm') {
-      await confirmation.update({ content: 'Cancelled. Nothing was changed.', components: [] });
+      await confirmation.update(v2EditPayload('Cancelled. Nothing was changed.'));
       return false;
     }
-    await confirmation.update({ content: 'Confirmed. Working…', components: [] });
+    await confirmation.update(v2EditPayload('Confirmed. Working…'));
     return true;
   } catch {
     await interaction
-      .editReply({ content: 'Confirmation timed out. Nothing was changed.', components: [] })
+      .editReply(v2EditPayload('Confirmation timed out. Nothing was changed.'))
       .catch(() => undefined);
     return false;
   }

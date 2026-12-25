@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { getMemberStats, leaderboard, levelForXp } from '@/bot/services/guildFeatures.service';
@@ -27,14 +29,14 @@ const command: SlashCommandModule = {
         (entry, index) =>
           `${index + 1}. <@${entry.userId}> — level ${levelForXp(entry.value).level} (${entry.value} XP)`,
       );
-      const embed = new EmbedBuilder()
+      const card = new V2CardBuilder()
         .setColor('Gold')
         .setTitle('🏆 XP leaderboard')
         .setDescription(
           lines.length ? lines.join('\n') : 'Nobody has earned XP yet. Start chatting!',
         )
         .setTimestamp();
-      await interaction.reply({ embeds: [embed] });
+      await interaction.reply(v2Payload(card));
       return;
     }
     const user = interaction.options.getUser('user') ?? interaction.user;
@@ -43,7 +45,9 @@ const command: SlashCommandModule = {
     const filled = Math.round((intoLevel / needed) * 10);
     const bar = `${'█'.repeat(filled)}${'░'.repeat(10 - filled)}`;
     await interaction.reply(
-      `⭐ **${user.tag}** is level **${level}** — ${bar} ${intoLevel}/${needed} XP to level ${level + 1} (${stats.xp} XP total).`,
+      v2Payload(
+        `⭐ **${user.tag}** is level **${level}** — ${bar} ${intoLevel}/${needed} XP to level ${level + 1} (${stats.xp} XP total).`,
+      ),
     );
   },
 };

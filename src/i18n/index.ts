@@ -1,0 +1,140 @@
+import { settingString } from '@/bot/services/botConfig.service';
+
+import { de } from './catalogs/de';
+import { en, type MessageKey } from './catalogs/en';
+
+export type { MessageKey } from './catalogs/en';
+
+/**
+ * Internationalization (i18n) core.
+ *
+ * English is the default locale and the fallback for every missing
+ * translation. To add a language, create `src/i18n/catalogs/<locale>.ts`
+ * typed as `Record<MessageKey, string>`, then register it in
+ * `SUPPORTED_LOCALES` and `catalogs` below. See
+ * `docs/guides/internationalization.md` for the full checklist.
+ */
+export const catalogs = {
+  en,
+  de,
+} as const;
+
+/** Supported locales are derived from the catalog registry (single source). */
+export type SupportedLocale = keyof typeof catalogs;
+export const SUPPORTED_LOCALES = Object.keys(catalogs) as SupportedLocale[];
+
+/**
+ * Default locale from the database `defaultLocale` bot setting, read at
+ * call time so runtime changes apply without code changes. English is the
+ * fallback when the setting is missing or unsupported.
+ */
+export function defaultLocale(): SupportedLocale {
+  return normalizeLocale(settingString('defaultLocale')) ?? 'en';
+}
+
+export function isSupportedLocale(value: unknown): value is SupportedLocale {
+  return typeof value === 'string' && (SUPPORTED_LOCALES as readonly string[]).includes(value);
+}
+
+/**
+ * Normalizes a locale tag such as `de-DE`, `de_DE` or `en-GB` to a
+ * supported locale. Returns `null` for unsupported or invalid values.
+ */
+export function normalizeLocale(value: unknown): SupportedLocale | null {
+  if (typeof value !== 'string') return null;
+  const primary = value.trim().toLowerCase().split(/[-_]/)[0];
+  return isSupportedLocale(primary) ? primary : null;
+}
+
+/**
+ * Picks the first supported locale from the given candidates (in priority
+ * order) and falls back to English when none of them is supported.
+ */
+export function resolveLocale(...candidates: unknown[]): SupportedLocale {
+  for (const candidate of candidates) {
+    const locale = normalizeLocale(candidate);
+    if (locale) return locale;
+  }
+  return defaultLocale();
+}
+
+/**
+ * Parses an HTTP `Accept-Language` header and returns the best supported
+ * locale, honouring quality values. Returns `null` when the header names
+ * no supported language.
+ */
+export function parseAcceptLanguage(header: string | undefined | null): SupportedLocale | null {
+  if (!header) return null;
+
+  const entries = header
+    .split(',')
+    .map((part, index) => {
+      const [tag, ...params] = part.trim().split(';');
+      let quality = 1;
+      for (const param of params) {
+        const [name, rawValue] = param.trim().split('=');
+        if (name === 'q') {
+          const parsed = Number.parseFloat(rawValue ?? '');
+          quality = Number.isNaN(parsed) ? 0 : parsed;
+        }
+      }
+      return { tag: tag ?? '', quality, index };
+    })
+    .filter((entry) => entry.quality > 0 && entry.tag !== '*')
+    .sort((a, b) => b.quality - a.quality || a.index - b.index);
+
+  for (const entry of entries) {
+    const locale = normalizeLocale(entry.tag);
+    if (locale) return locale;
+  }
+  return null;
+}
+
+export type TranslationParams = Record<string, string | number>;
+
+/**
+ * Translates a message key for a locale, interpolating `{name}`
+ * placeholders. Missing translations fall back to English; placeholders
+ * without a matching parameter are left untouched so they stay visible
+ * instead of silently disappearing.
+ */
+export function translate(
+  locale: SupportedLocale,
+  key: MessageKey,
+  params?: TranslationParams,
+): string {
+  const template = catalogs[locale][key] ?? en[key];
+  if (!params) return template;
+  return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+    const value = params[name];
+    return value === undefined ? match : String(value);
+  });
+}
+
+export type Translator = (key: MessageKey, params?: TranslationParams) => string;
+
+export function createTranslator(locale: SupportedLocale): Translator {
+  return (key, params) => translate(locale, key, params);
+}
+
+/** Returns the sorted, de-duplicated placeholder names of a template. */
+export function extractPlaceholders(template: string): string[] {
+  const names = new Set<string>();
+  for (const match of template.matchAll(/\{(\w+)\}/g)) {
+    if (match[1]) names.add(match[1]);
+  }
+  return [...names].sort();
+}
+
+/**
+ * Lists the message keys that are missing or empty in a catalog. The
+ * `Record<MessageKey, string>` typing already prevents this for shipped
+ * catalogs; this helper exists for tests and for validating catalogs that
+ * are loaded dynamically in the future.
+ */
+export function findMissingKeys(catalog: Partial<Record<MessageKey, string>>): MessageKey[] {
+  return (Object.keys(en) as MessageKey[]).filter((key) => {
+    const value = catalog[key];
+    return value === undefined || value.trim() === '';
+  });
+}

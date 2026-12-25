@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { toFullWidth } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -17,12 +19,12 @@ const asciiCommand: SlashCommandModule = {
   async execute(interaction) {
     const text = interaction.options.getString('text', true).trim();
     if (!text) {
-      await interaction.reply({ content: 'Please provide a text.', ephemeral: true });
+      await interaction.reply(v2Payload('Please provide a text.', { ephemeral: true }));
       return;
     }
     const banner = toFullWidth(text.toUpperCase());
     const border = '═'.repeat(Math.min(60, banner.length + 2));
-    await interaction.reply(`\`\`\`\n${border}\n ${banner}\n${border}\n\`\`\``);
+    await interaction.reply(v2Payload(`\`\`\`\n${border}\n ${banner}\n${border}\n\`\`\``));
   },
 };
 

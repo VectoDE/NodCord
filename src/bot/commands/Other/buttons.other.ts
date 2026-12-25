@@ -1,10 +1,6 @@
-import {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  EmbedBuilder,
-  SlashCommandBuilder,
-} from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -13,7 +9,7 @@ const buttonsCommand: SlashCommandModule = {
     .setName('buttons')
     .setDescription('Preview the different button styles.'),
   async execute(interaction) {
-    const previewEmbed = new EmbedBuilder()
+    const previewCard = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription('Here are some example buttons you can use in your own commands:');
 
@@ -36,7 +32,7 @@ const buttonsCommand: SlashCommandModule = {
         .setDisabled(true),
     );
 
-    await interaction.reply({ embeds: [previewEmbed], components: [row] });
+    await interaction.reply(v2Payload(previewCard, { actionRows: [row] }));
   },
 };
 

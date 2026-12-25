@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -34,15 +36,16 @@ const reminderCommand: SlashCommandModule = {
     const dueAt = Math.floor((Date.now() + minutes * 60_000) / 1000);
     const user = interaction.user;
     const timer = setTimeout(() => {
-      void user.send(`⏰ Reminder: ${text}`).catch(() => undefined);
+      void user.send(v2Payload(`⏰ Reminder: ${text}`)).catch(() => undefined);
     }, minutes * 60_000);
     timer.unref();
-    await interaction.reply({
-      content:
+    await interaction.reply(
+      v2Payload(
         `⏰ I will remind you <t:${dueAt}:R> by DM: **${text}**\n` +
-        'Note: reminders are kept in memory and are lost if the bot restarts.',
-      ephemeral: true,
-    });
+          'Note: reminders are kept in memory and are lost if the bot restarts.',
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

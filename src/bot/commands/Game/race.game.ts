@@ -1,6 +1,8 @@
 import { randomInt } from 'crypto';
 
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+
+import { SlashCommandBuilder } from 'discord.js';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -26,7 +28,7 @@ const raceCommand: SlashCommandModule = {
     const lines = results.map(
       (result, index) => `${index + 1}. ${result.racer} — ${result.time.toFixed(2)}s`,
     );
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Gold')
       .setTitle('🏁 Race results')
       .setDescription(lines.join('\n'))
@@ -38,7 +40,7 @@ const raceCommand: SlashCommandModule = {
             : `You bet on ${bet}. ${winner.racer} took the win this time.`,
       })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

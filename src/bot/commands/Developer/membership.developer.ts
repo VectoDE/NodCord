@@ -7,6 +7,8 @@ import {
   requireGuildAdmin,
   truncate,
 } from '@/bot/services/adminGuard.service';
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -52,28 +54,29 @@ const membershipCommand: SlashCommandModule = {
       const user = interaction.options.getUser('user', true);
       const member = await interaction.guild.members.fetch(user.id).catch(() => null);
       if (!member) {
-        await interaction.reply({
-          content: 'I could not find that member in this server.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('I could not find that member in this server.', { ephemeral: true }),
+        );
         return;
       }
       const roles = member.roles.cache
         .filter((role) => role.id !== interaction.guild?.id)
         .map((role) => role.name);
-      await interaction.reply({
-        content: truncate(
-          [
-            `**${user.tag}** (\`${user.id}\`)`,
-            `Joined: ${member.joinedAt ? member.joinedAt.toISOString().slice(0, 10) : 'unknown'}`,
-            `Account created: ${user.createdAt.toISOString().slice(0, 10)}`,
-            `Roles (${roles.length}): ${roles.join(', ') || 'none'}`,
-            `Administrator: ${member.permissions.has(PermissionFlagsBits.Administrator) ? 'yes' : 'no'}`,
-          ].join('\n'),
-          1900,
+      await interaction.reply(
+        v2Payload(
+          truncate(
+            [
+              `**${user.tag}** (\`${user.id}\`)`,
+              `Joined: ${member.joinedAt ? member.joinedAt.toISOString().slice(0, 10) : 'unknown'}`,
+              `Account created: ${user.createdAt.toISOString().slice(0, 10)}`,
+              `Roles (${roles.length}): ${roles.join(', ') || 'none'}`,
+              `Administrator: ${member.permissions.has(PermissionFlagsBits.Administrator) ? 'yes' : 'no'}`,
+            ].join('\n'),
+            1900,
+          ),
+          { ephemeral: true },
         ),
-        ephemeral: true,
-      });
+      );
       return;
     }
 
@@ -82,17 +85,17 @@ const membershipCommand: SlashCommandModule = {
     try {
       estimate = await interaction.guild.members.prune({ days, dry: true });
     } catch {
-      await interaction.reply({
-        content: 'I could not estimate the prune. Check my permissions.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I could not estimate the prune. Check my permissions.', { ephemeral: true }),
+      );
       return;
     }
     if (estimate === 0) {
-      await interaction.reply({
-        content: `No members would be pruned (inactive ${days}+ days, no roles).`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`No members would be pruned (inactive ${days}+ days, no roles).`, {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     const confirmed = await confirmDestructive(
@@ -110,7 +113,7 @@ const membershipCommand: SlashCommandModule = {
       'membership.prune',
       `guild=${interaction.guild.id} days=${days} pruned=${pruned}`,
     );
-    await interaction.editReply({ content: `Pruned ${pruned} member(s).` });
+    await interaction.editReply(v2EditPayload(`Pruned ${pruned} member(s).`));
   },
 };
 

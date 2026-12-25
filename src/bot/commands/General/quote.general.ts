@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { pickRandom } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -21,12 +23,12 @@ const quoteCommand: SlashCommandModule = {
   data: new SlashCommandBuilder().setName('quote').setDescription('Show a random quote.'),
   async execute(interaction) {
     const quote = pickRandom(QUOTES);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(`“${quote.text}”`)
       .setFooter({ text: `— ${quote.author}` })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

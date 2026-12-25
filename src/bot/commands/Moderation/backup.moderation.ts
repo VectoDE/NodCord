@@ -12,6 +12,8 @@ import {
   requireGuildAdmin,
   truncate,
 } from '@/bot/services/adminGuard.service';
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -149,31 +151,34 @@ const backupCommand: SlashCommandModule = {
         `guild=${guild.id} roles=${backup.roles.length} channels=${backup.channels.length}`,
       );
       await interaction.reply({
-        content: `Backup created: ${backup.roles.length} roles, ${backup.channels.length} channels. It contains structure only — no messages or member data.`,
+        ...v2Payload(
+          `Backup created: ${backup.roles.length} roles, ${backup.channels.length} channels. It contains structure only — no messages or member data.`,
+          { ephemeral: true },
+        ),
         files: [attachment],
-        ephemeral: true,
       });
       return;
     }
 
     const file = interaction.options.getAttachment('file', true);
     if (file.size > MAX_BACKUP_BYTES) {
-      await interaction.reply({ content: 'Backup file is too large (max 1 MB).', ephemeral: true });
+      await interaction.reply(
+        v2Payload('Backup file is too large (max 1 MB).', { ephemeral: true }),
+      );
       return;
     }
     const response = await fetch(file.url, { signal: AbortSignal.timeout(10_000) }).catch(
       () => null,
     );
     if (!response?.ok) {
-      await interaction.reply({
-        content: 'I could not download the backup file.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I could not download the backup file.', { ephemeral: true }),
+      );
       return;
     }
     const parsed = parseGuildBackup(await response.text());
     if (typeof parsed === 'string') {
-      await interaction.reply({ content: `Invalid backup: ${parsed}`, ephemeral: true });
+      await interaction.reply(v2Payload(`Invalid backup: ${parsed}`, { ephemeral: true }));
       return;
     }
     const missingRoles = parsed.roles.filter(
@@ -183,10 +188,11 @@ const backupCommand: SlashCommandModule = {
       (channel) => !guild.channels.cache.some((existing) => existing.name === channel.name),
     );
     if (missingRoles.length === 0 && missingChannels.length === 0) {
-      await interaction.reply({
-        content: 'Nothing to restore: every role and channel already exists.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Nothing to restore: every role and channel already exists.', {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     const confirmed = await confirmDestructive(
@@ -242,9 +248,11 @@ const backupCommand: SlashCommandModule = {
       'backup.restore',
       `guild=${guild.id} roles=${createdRoles}/${missingRoles.length} channels=${createdChannels}/${missingChannels.length}`,
     );
-    await interaction.editReply({
-      content: `Restore finished: ${createdRoles}/${missingRoles.length} roles and ${createdChannels}/${missingChannels.length} channels recreated.`,
-    });
+    await interaction.editReply(
+      v2EditPayload(
+        `Restore finished: ${createdRoles}/${missingRoles.length} roles and ${createdChannels}/${missingChannels.length} channels recreated.`,
+      ),
+    );
   },
 };
 

@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import {
   acceptMarriage,
@@ -38,14 +40,16 @@ const command: SlashCommandModule = {
     if (subcommand === 'propose') {
       const user = interaction.options.getUser('user', true);
       if (user.bot) {
-        await interaction.reply({ content: 'You cannot propose to a bot.', ephemeral: true });
+        await interaction.reply(v2Payload('You cannot propose to a bot.', { ephemeral: true }));
         return;
       }
       const error = proposeMarriage(guildId, interaction.user.id, user.id);
       await interaction.reply(
         error
-          ? { content: error, ephemeral: true }
-          : `💍 ${interaction.user} proposed to ${user}! They can accept with \`/marry accept\`.`,
+          ? v2Payload(error, { ephemeral: true })
+          : v2Payload(
+              `💍 ${interaction.user} proposed to ${user}! They can accept with \`/marry accept\`.`,
+            ),
       );
       return;
     }
@@ -53,8 +57,8 @@ const command: SlashCommandModule = {
       const partner = acceptMarriage(guildId, interaction.user.id);
       await interaction.reply(
         partner
-          ? `💒 ${interaction.user} and <@${partner}> are now married in this server!`
-          : { content: 'You have no pending proposal.', ephemeral: true },
+          ? v2Payload(`💒 ${interaction.user} and <@${partner}> are now married in this server!`)
+          : v2Payload('You have no pending proposal.', { ephemeral: true }),
       );
       return;
     }
@@ -62,17 +66,19 @@ const command: SlashCommandModule = {
       const partner = divorce(guildId, interaction.user.id);
       await interaction.reply(
         partner
-          ? `💔 ${interaction.user} divorced <@${partner}>.`
-          : { content: 'You are not married here.', ephemeral: true },
+          ? v2Payload(`💔 ${interaction.user} divorced <@${partner}>.`)
+          : v2Payload('You are not married here.', { ephemeral: true }),
       );
       return;
     }
     const user = interaction.options.getUser('user') ?? interaction.user;
     const partner = marriagePartner(guildId, user.id);
     await interaction.reply(
-      partner
-        ? `💍 **${user.tag}** is married to <@${partner}> in this server.`
-        : `**${user.tag}** is not married in this server.`,
+      v2Payload(
+        partner
+          ? `💍 **${user.tag}** is married to <@${partner}> in this server.`
+          : `**${user.tag}** is not married in this server.`,
+      ),
     );
   },
 };

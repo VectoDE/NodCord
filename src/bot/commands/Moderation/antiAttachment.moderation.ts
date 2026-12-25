@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -26,10 +28,11 @@ const command: SlashCommandModule = {
     const enabled = interaction.options.getBoolean('enabled', true);
     const settings = getGuildSettings(interaction.guild.id);
     settings.antiAttachment = enabled;
-    await interaction.reply({
-      content: `/anti-attachment is now **${enabled ? 'on' : 'off'}** in this server.`,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(`/anti-attachment is now **${enabled ? 'on' : 'off'}** in this server.`, {
+        ephemeral: true,
+      }),
+    );
   },
 };
 

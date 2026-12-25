@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -27,15 +29,16 @@ const command: SlashCommandModule = {
     if (!(await requireGuild(interaction))) return;
     const opponent = interaction.options.getUser('opponent', true);
     if (opponent.bot || opponent.id === interaction.user.id) {
-      await interaction.reply({
-        content: 'Pick another member as your opponent.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Pick another member as your opponent.', { ephemeral: true }),
+      );
       return;
     }
     const theme = THEMES[Math.floor(Math.random() * THEMES.length)];
     const message = await interaction.reply({
-      content: `🖼️ **Meme War!** ${interaction.user} 🆚 ${opponent}\nTheme: **${theme}**\nBoth post your best caption or meme below, then everyone votes: 1️⃣ for ${interaction.user}, 2️⃣ for ${opponent}.`,
+      ...v2Payload(
+        `🖼️ **Meme War!** ${interaction.user} 🆚 ${opponent}\nTheme: **${theme}**\nBoth post your best caption or meme below, then everyone votes: 1️⃣ for ${interaction.user}, 2️⃣ for ${opponent}.`,
+      ),
       fetchReply: true,
     });
     await message.react('1️⃣').catch(() => undefined);

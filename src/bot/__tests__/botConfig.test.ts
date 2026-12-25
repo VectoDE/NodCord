@@ -19,6 +19,9 @@ describe('database-backed bot settings (#203)', () => {
     expect(settingString('weatherLanguage')).toBe('en');
     expect(settingNumber('xpCooldownMs')).toBe(60_000);
     expect(settingBoolean('evalEnabled')).toBe(false);
+    expect(settingString('defaultLocale')).toBe('en');
+    expect(settingString('defaultPrefix')).toBe('!');
+    expect(settingNumber('guildPrefixCacheTtlMs')).toBe(60_000);
     setBotSettingsCacheForTests({ xpCooldownMs: 'not-a-number', weatherLanguage: '   ' });
     expect(settingNumber('xpCooldownMs')).toBe(60_000);
     expect(settingString('weatherLanguage')).toBe('en');
@@ -44,6 +47,9 @@ describe('database-backed bot settings (#203)', () => {
 
     await setBotSetting('evalEnabled', false);
     expect(settingBoolean('evalEnabled')).toBe(false);
+    expect(settingString('defaultLocale')).toBe('en');
+    expect(settingString('defaultPrefix')).toBe('!');
+    expect(settingNumber('guildPrefixCacheTtlMs')).toBe(60_000);
     expect(rows.get('evalEnabled')).toBe(false);
   });
 

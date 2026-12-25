@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { getMemberStats, levelForXp } from '@/bot/services/guildFeatures.service';
@@ -16,7 +18,7 @@ const command: SlashCommandModule = {
     const user = interaction.options.getUser('user') ?? interaction.user;
     const stats = getMemberStats(interaction.guild.id, user.id);
     const { level } = levelForXp(stats.xp);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle(`📈 Activity of ${user.tag}`)
       .addFields(
@@ -28,7 +30,7 @@ const command: SlashCommandModule = {
       )
       .setFooter({ text: 'Activity is counted while the bot runs and resets on restart.' })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

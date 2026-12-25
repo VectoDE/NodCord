@@ -31,6 +31,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 - REST API with a TypeScript controller layer and strongly typed responses
 - Discord bot that shares services and database access through Prisma
 - MySQL as the central data source (run locally via Docker or use a hosted instance)
+- Bilingual user interface (English default, German available, further languages prepared): language choice via `?lang=en|de`, cookie, `Accept-Language`, or the database `defaultLocale` bot setting, with English fallback — see [Internationalization](./docs/guides/internationalization.md)
 - Modular structure (API, bot, client, Prisma seeds, scripts) for easy extensions
 - Extensive project and migration documentation inside the `docs/` directory
 - Enterprise-ready test layout (API, bot, and EJS views) including coverage reports and JUnit output
@@ -144,7 +145,7 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
    - **Security:** `SESSION_SECRET`, `JWT_*`, `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`
    - **Reverse proxy:** `TRUST_PROXY_HOPS` (production: `2` for Cloudflare plus your own reverse proxy)
-   - **Discord & bot:** `BOT_TOKEN`, `DISCORD_*`, `DEV_GUILD_ID`, `CLIENT_ID`, `OWNER_ID`
+   - **Discord & bot:** `BOT_TOKEN`, `DISCORD_*`, `DEV_GUILD_ID`, `CLIENT_ID`
    - **Payments:** `STRIPE_*`
    - **Mail, SMS & contact:** `SMTP_*`, `CONTACT_EMAIL`, `CONTACT_SMTP_*`, `SMS_*`
    - **Seeds:** `SEED_*`
@@ -164,6 +165,7 @@ Further explanations live in the module-specific files under `src/configs/` and 
 Detailed architecture notes, installation guides, roadmaps, and process descriptions live inside [`docs/`](./docs). Key entry points:
 
 - [`docs/guides/`](./docs/guides) – Installation, FAQ, support, and translation privacy guides
+- [`docs/guides/internationalization.md`](./docs/guides/internationalization.md) – Language standard (English default, German user-facing text) and i18n catalogs
 - [`docs/overview/`](./docs/overview) – Architecture, components, and data flows
 - [`docs/planning/`](./docs/planning) – Migration plans toward full Prisma adoption
 - [`docs/reference/`](./docs/reference) – Technical references and workflows

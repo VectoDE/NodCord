@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { pickRandom, requireGuild } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -19,13 +21,13 @@ const wouldYouRatherCommand: SlashCommandModule = {
   async execute(interaction) {
     if (!(await requireGuild(interaction))) return;
     const [first, second] = pickRandom(QUESTIONS);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Purple')
       .setTitle('🤔 Would you rather…')
       .setDescription(`🅰️ ${first}\n\n🅱️ ${second}`)
       .setFooter({ text: 'Vote with the reactions below.' })
       .setTimestamp();
-    const message = await interaction.reply({ embeds: [embed], fetchReply: true });
+    const message = await interaction.reply({ ...v2Payload(card), fetchReply: true });
     await message.react('🅰️').catch(() => undefined);
     await message.react('🅱️').catch(() => undefined);
   },

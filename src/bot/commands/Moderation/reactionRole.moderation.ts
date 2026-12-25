@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder, type Role } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import {
   addReactionRole,
@@ -73,26 +75,30 @@ const command: SlashCommandModule = {
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'list') {
       const bindings = listReactionRoles(interaction.guild.id);
-      await interaction.reply({
-        content: bindings.length
-          ? bindings
-              .map(
-                (binding) => `${binding.emoji} on \`${binding.messageId}\` → <@&${binding.roleId}>`,
-              )
-              .join('\n')
-          : 'No reaction roles configured yet.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          bindings.length
+            ? bindings
+                .map(
+                  (binding) =>
+                    `${binding.emoji} on \`${binding.messageId}\` → <@&${binding.roleId}>`,
+                )
+                .join('\n')
+            : 'No reaction roles configured yet.',
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     const messageId = interaction.options.getString('message-id', true).trim();
     const emoji = interaction.options.getString('emoji', true).trim();
     if (subcommand === 'remove') {
       const removed = removeReactionRole(interaction.guild.id, messageId, emoji);
-      await interaction.reply({
-        content: removed ? 'Reaction role removed.' : 'No such binding found.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(removed ? 'Reaction role removed.' : 'No such binding found.', {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     const role = interaction.options.getRole('role', true) as Role;
@@ -100,19 +106,17 @@ const command: SlashCommandModule = {
     if (channel?.isTextBased() && 'messages' in channel) {
       const message = await channel.messages.fetch(messageId).catch(() => null);
       if (!message) {
-        await interaction.reply({
-          content: 'I cannot find that message in this channel.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('I cannot find that message in this channel.', { ephemeral: true }),
+        );
         return;
       }
       await message.react(emoji).catch(() => undefined);
     }
     addReactionRole(interaction.guild.id, { messageId, emoji, roleId: role.id });
-    await interaction.reply({
-      content: `✅ Reacting with ${emoji} now grants ${role}.`,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(`✅ Reacting with ${emoji} now grants ${role}.`, { ephemeral: true }),
+    );
   },
 };
 

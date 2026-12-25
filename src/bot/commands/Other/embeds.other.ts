@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { parseColor, requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -43,38 +45,38 @@ const embedsCommand: SlashCommandModule = {
     const description = interaction.options.getString('description', true);
     const colorInput = interaction.options.getString('color');
     const image = interaction.options.getString('image');
-    const embed = new EmbedBuilder().setTitle(title).setDescription(description).setTimestamp();
+    const card = new V2CardBuilder().setTitle(title).setDescription(description).setTimestamp();
     if (colorInput) {
       try {
-        embed.setColor(parseColor(colorInput).int);
+        card.setColor(parseColor(colorInput).int);
       } catch (error) {
-        await interaction.reply({
-          content: error instanceof Error ? error.message : 'Invalid colour.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(error instanceof Error ? error.message : 'Invalid colour.', {
+            ephemeral: true,
+          }),
+        );
         return;
       }
     } else {
-      embed.setColor('Blurple');
+      card.setColor('Blurple');
     }
     if (image) {
       let url: URL;
       try {
         url = new URL(image);
       } catch {
-        await interaction.reply({ content: 'The image must be a valid URL.', ephemeral: true });
+        await interaction.reply(v2Payload('The image must be a valid URL.', { ephemeral: true }));
         return;
       }
       if (url.protocol !== 'https:') {
-        await interaction.reply({
-          content: 'Only https image URLs are allowed.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('Only https image URLs are allowed.', { ephemeral: true }),
+        );
         return;
       }
-      embed.setImage(url.toString());
+      card.setImage(url.toString());
     }
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

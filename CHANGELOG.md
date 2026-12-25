@@ -35,8 +35,22 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
-- Node.js 24.22.1 als Laufzeit (statt 20.19.0) und Stylelint 18 mit
-  stylelint-config-standard 41; Deployment muss dieselbe Node-Version fahren (#191).
+- Node.js 24.22.1 as the runtime (instead of 20.19.0) and Stylelint 18
+  with stylelint-config-standard 41; deployment must run the same Node
+  version (#191).
+- Components V2 for all bot messages (send helpers with Discord limit
+  validation, including the commands from #170 batches 1 and 2 and the
+  dangerous/administrative commands) plus the `/setup` command and
+  dashboard Setup page on one shared, bilingual (en/de) settings source
+  (#172). `/embed-builder` is now `/card-builder`. Three deliberate
+  plain-text relay exceptions remain documented in #172.
+- Bilingual i18n foundation (English default, German user-facing text,
+  prepared for more languages): typed message catalogs, locale
+  resolution (`?lang=`, cookie, `Accept-Language`, database
+  `defaultLocale` bot setting), English fallback; client error page,
+  `/help`, `/ping`, `/setup`, dashboard Setup, and the welcome message
+  use the catalogs (#171). Database bot-setting defaults now also cover
+  `defaultLocale`, `defaultPrefix`, and `guildPrefixCacheTtlMs`.
 - Implemented the dangerous/administrative bot commands in full (#170):
   `/eval`, `/deploy`, `/database`, `/api`, `/broadcast`, `/logs`, `/reload`,
   `/webhook`, `/membership`, `/nuke`, `/backup`, `/logging`; all 100 planned
@@ -77,10 +91,11 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   Release-Artefakt), generierte Release Notes, PR-Template, Releases-Doku,
   dieses Changelog (#124).
 
-- API-Key-Ausgabe fuer Admins (`POST /api/v1/api-keys/issue`): Schluessel
-  im Format `<id>.<secret>`, Klartext nur einmal in der Antwort, in der
-  Datenbank nur ein scrypt-Hash mit Pepper (`API_KEY_PEPPER`, Fallback
-  `SESSION_SECRET`); DB-Keys werden an AI-/AFK-/Logs-Routen geprueft (#39).
+- API key issuance for admins (`POST /api/v1/api-keys/issue`): keys in
+  `<id>.<secret>` format, plaintext shown only once in the response, only
+  a scrypt hash with pepper (`API_KEY_PEPPER`, fallback
+  `SESSION_SECRET`) stored in the database; database keys are checked on
+  the AI/AFK/logs routes (#39).
 
 ### Changed
 

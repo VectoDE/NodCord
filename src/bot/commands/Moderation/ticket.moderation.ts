@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import prisma from '@/services/prisma.service';
 
@@ -59,10 +61,12 @@ const ticketCommand: SlashCommandModule = {
           metadata: {},
         },
       });
-      await interaction.reply({
-        content: `🎫 Ticket created: **${title}** (ID: \`${ticket.id}\`). The team will get back to you.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          `🎫 Ticket created: **${title}** (ID: \`${ticket.id}\`). The team will get back to you.`,
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     if (subcommand === 'list') {
@@ -75,12 +79,12 @@ const ticketCommand: SlashCommandModule = {
         (ticket: { title: string; id: string }) =>
           `• **${ticket.title.slice(0, 100)}** (\`${ticket.id}\`)`,
       );
-      const embed = new EmbedBuilder()
+      const card = new V2CardBuilder()
         .setColor('Blurple')
         .setTitle('🎫 Your open tickets')
         .setDescription(lines.length > 0 ? lines.join('\n') : 'You have no open tickets here.')
         .setTimestamp();
-      await interaction.reply({ embeds: [embed], ephemeral: true });
+      await interaction.reply(v2Payload(card, { ephemeral: true }));
       return;
     }
     const id = interaction.options.getString('id', true).trim();
@@ -88,10 +92,9 @@ const ticketCommand: SlashCommandModule = {
       where: { id, guildId: interaction.guild.id },
     });
     if (!ticket) {
-      await interaction.reply({
-        content: 'No ticket with that ID exists in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('No ticket with that ID exists in this server.', { ephemeral: true }),
+      );
       return;
     }
     const isOwner = ticket.userId === interaction.user.id;
@@ -104,17 +107,16 @@ const ticketCommand: SlashCommandModule = {
       if (!allowed) return;
     }
     if (ticket.status === 'CLOSED') {
-      await interaction.reply({ content: 'That ticket is already closed.', ephemeral: true });
+      await interaction.reply(v2Payload('That ticket is already closed.', { ephemeral: true }));
       return;
     }
     await prisma.ticket.update({
       where: { id: ticket.id },
       data: { status: 'CLOSED' },
     });
-    await interaction.reply({
-      content: `🎫 Ticket **${ticket.title.slice(0, 100)}** was closed.`,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(`🎫 Ticket **${ticket.title.slice(0, 100)}** was closed.`, { ephemeral: true }),
+    );
   },
 };
 
