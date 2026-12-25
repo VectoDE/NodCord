@@ -10,6 +10,15 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Guard check scripts wired in `package.json` (`check:i18n`,
+  `check:emoji`, `check:links`, `check:version`,
+  `release:weekly-plan`), weekly automatic release core
+  (`scripts/weekly-release.py`, #225) and
+  `docs/github-workflows/README.md` now lists every active workflow
+  plus the prepared automation.
+
+### Added
+
 - Repository configuration completed: CODEOWNERS, SUPPORT.md, issue
   templates with default labels and contact links (security reports and
   questions are routed away from public issues), Dependabot labels and
