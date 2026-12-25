@@ -30,8 +30,9 @@ The release process is in [RELEASING.md](RELEASING.md).
   texts (dashboard overview/key pages, controls, maintenance pages,
   legal/maintenance/dashboard router errors, CSRF origin error) moved
   into the en/de message catalogs (353 keys per locale including the mail keys from #218), the release
-  banner README, release process document, CHANGELOG and GitHub
-  workflow names converted to English, and emoji removed from code
+  banner README, release process document and CHANGELOG converted
+  to English (workflow step names follow via the browser route, the
+  GitHub App has no workflows permission), and emoji removed from code
   comments. German lines in `src/` outside the catalogs drop from 266
   to 16 (German legal-page templates and a letter-range regex). The
   German privacy-notice sample in `docs/guides/translation-privacy.md`
