@@ -34,8 +34,8 @@
         <p class="lede">
           NodCord is a TypeScript service platform for Discord automation. The REST API is powered
           by Express.js, the integrated bot uses discord.js, and all persistence is handled through
-          Prisma with a MySQL database — so the API, the bot and the supporting tools operate on
-          the same data sources.
+          Prisma with a MySQL database — so the API, the bot and the supporting tools operate on the
+          same data sources.
         </p>
         <div class="hero-actions">
           <a class="button" href="#quickstart">Run it locally</a>
@@ -62,16 +62,16 @@
           <article class="card">
             <h3>Discord bot</h3>
             <p>
-              A discord.js bot that shares services and database access with the API through
-              Prisma, instead of keeping its own separate data store.
+              A discord.js bot that shares services and database access with the API through Prisma,
+              instead of keeping its own separate data store.
             </p>
           </article>
           <article class="card">
             <h3>Prisma + MySQL</h3>
             <p>
               MySQL 8.x (MariaDB ≥ 10.6 verified) is the central data source, accessed through the
-              Prisma schema in <code>prisma/schema.prisma</code>. Run it locally via Docker or use
-              a hosted instance.
+              Prisma schema in <code>prisma/schema.prisma</code>. Run it locally via Docker or use a
+              hosted instance.
             </p>
           </article>
           <article class="card">
@@ -117,14 +117,13 @@
             Client to access MySQL.
           </li>
           <li>
-            <strong>Response</strong> — typed DTOs are returned as an HTTP response or a bot
-            action.
+            <strong>Response</strong> — typed DTOs are returned as an HTTP response or a bot action.
           </li>
         </ol>
         <p>
           Bot interactions follow the same path: a slash command or guild event is handled by an
-          event handler, which accesses the shared services and the same Prisma tables the API
-          uses, and feedback goes back as a Discord message, embed or follow-up.
+          event handler, which accesses the shared services and the same Prisma tables the API uses,
+          and feedback goes back as a Discord message, embed or follow-up.
         </p>
       </section>
 
@@ -186,8 +185,8 @@ npx prisma generate
 npx prisma db push
 npm run dev</code></pre>
         <p class="muted">
-          Copy <code>.env.example</code> to <code>.env</code> and set your own values (database
-          URL, session secret, Discord bot token, …) before starting. Never commit a filled-in
+          Copy <code>.env.example</code> to <code>.env</code> and set your own values (database URL,
+          session secret, Discord bot token, …) before starting. Never commit a filled-in
           <code>.env</code> file.
         </p>
       </section>
@@ -216,8 +215,8 @@ npm run dev</code></pre>
             — branch strategy and TypeScript guidelines
           </li>
           <li>
-            <a href="https://github.com/VectoDE/NodCord/blob/main/SECURITY.md">Security</a> — how
-            to report vulnerabilities
+            <a href="https://github.com/VectoDE/NodCord/blob/main/SECURITY.md">Security</a> — how to
+            report vulnerabilities
           </li>
         </ul>
       </section>
@@ -227,8 +226,8 @@ npm run dev</code></pre>
       <p>
         NodCord is licensed under the MIT License. This static demo page lives in
         <code>pages/</code> in the
-        <a href="https://github.com/VectoDE/NodCord">VectoDE/NodCord</a> repository and is
-        published with GitHub Pages.
+        <a href="https://github.com/VectoDE/NodCord">VectoDE/NodCord</a> repository and is published
+        with GitHub Pages.
       </p>
     </footer>
 
