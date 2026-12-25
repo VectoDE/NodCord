@@ -71,13 +71,19 @@ banners, open a pull request with the PNGs),
 `dependabot-auto-merge.yml` (patch/minor only, never major),
 `labeler.yml`, `stale.yml` (marks only, never closes),
 `database.yml` (schema validate, migrate deploy, drift check) and
-`demo-screenshots.yml`. `branch-cleanup.yml` stays unchanged. After
-that merge there are 15 workflows; this list is updated to match in
+`demo-screenshots.yml` and `weekly-release.yml` (weekly automatic
+release when main has new changes since the last release, otherwise
+no release; semantic versioning, tag, English notes from the real
+changes, banner with version and title; dry-run verification first).
+`branch-cleanup.yml` stays unchanged. After
+that merge there are 16 workflows; this list is updated to match in
 the same pull request. The guard scripts these workflows call are
 already on `main` (`scripts/check-i18n-catalogs.py`,
 `scripts/check-emoji-guard.py`, `scripts/check-doc-links.py`,
-`scripts/check-version-consistency.py`, wired as `check:i18n`,
-`check:emoji`, `check:links` and `check:version` in `package.json`).
+`scripts/check-version-consistency.py` and
+`scripts/weekly-release.py`, wired as `check:i18n`, `check:emoji`,
+`check:links`, `check:version` and `release:weekly-plan` in
+`package.json`).
 
 ## Dependabot
 
