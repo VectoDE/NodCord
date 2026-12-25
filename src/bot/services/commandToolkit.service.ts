@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto';
+import { randomInt } from 'crypto';
 
 import { PermissionFlagsBits } from 'discord.js';
 
@@ -285,8 +285,9 @@ export function generatePassword(length: number): string {
   if (!Number.isInteger(length) || length < 8 || length > 128) {
     throw new Error('Password length must be between 8 and 128.');
   }
-  const bytes = randomBytes(length);
-  return [...bytes].map((byte) => PASSWORD_ALPHABET[byte % PASSWORD_ALPHABET.length]).join('');
+  return Array.from({ length }, () => PASSWORD_ALPHABET[randomInt(PASSWORD_ALPHABET.length)]).join(
+    '',
+  );
 }
 
 /** Deterministic 0-100 compatibility score for two user IDs (order-free). */

@@ -109,7 +109,7 @@ const ticketCommand: SlashCommandModule = {
     }
     await prisma.ticket.update({
       where: { id: ticket.id },
-      data: { status: 'CLOSED', resolvedAt: new Date() },
+      data: { status: 'CLOSED' },
     });
     await interaction.reply({
       content: `🎫 Ticket **${ticket.title.slice(0, 100)}** was closed.`,
