@@ -28,6 +28,7 @@ import {
 import {
   configureGuildFeatureSettingsStore,
   hydrateGuildFeatureSettings,
+  hydrateGuildFeatureState,
 } from '@/bot/services/guildFeatures.service';
 import { defaultGuildSettings } from '@/bot/settings/guildSettings';
 
@@ -546,6 +547,8 @@ export async function startBot(): Promise<void> {
   try {
     const hydrated = await hydrateGuildFeatureSettings();
     logger.info('[BOT] Loaded guild feature settings from database', { count: hydrated });
+    const hydratedState = await hydrateGuildFeatureState();
+    logger.info('[BOT] Loaded guild feature state from database', { count: hydratedState });
   } catch (error) {
     logger.error('[BOT] Failed to load guild feature settings, using defaults', { error });
   }

@@ -10,6 +10,28 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Fixed
 
+- Connectivity fixes from the end-to-end inventory: documentation index
+  (`docs/README.md`) links every document, PM2 shell scripts point at the
+  real single-process entry point (`dist/src/server.js`) instead of
+  non-existent files, `.env.example` lists `DATABASE_URL_TEST`, and the
+  README describes the committed Prisma migrations, all three seed files
+  and the BSD 3-Clause licence correctly.
+
+### Changed
+
+- GitHub Pages demo rebuilt as a static mirror of the official web
+  interface: design, layout, colours and structure now follow
+  `src/client/views` (header, hero, feature cards, call to action,
+  testimonials, FAQ, dashboard sidebar and overview, footer) instead of a
+  generic landing page. All public views and every dashboard section are
+  available as clearly labelled mock-data views with disabled forms, in
+  English and German, with the project's own graphics. The command
+  explorer now lists all 133 implemented slash commands from
+  `docs/reference/bot-commands.md`. No backend, login, tokens or secrets
+  are involved.
+
+### Fixed
+
 - Template e-mails can be sent again (#218): the canonical templates now
   live in `src/assets/templates/emails/<locale>/<name>.html` with real
   English and German HTML for every template name used in code
@@ -23,8 +45,29 @@ The release process is in [RELEASING.md](RELEASING.md).
   samples under `src/assets/template/codes/` were filled in. A
   regression test loads every template name in every locale.
 
+### Added
+
+- Durable guild runtime state in the database (#171, #172): member
+  stats/XP/levels/streaks/reputation, birthdays, marriages, quotes, mod
+  notes, appeals, giveaways, music queues, reaction roles and
+  auto-translate preferences are stored per guild in the `Prefix` row
+  (`metadata.state`), short links, note/appeal counters, per-channel
+  games and reminders in a global state row; everything is hydrated at
+  bot startup and written through on change (debounced), and reminders
+  are rescheduled at startup with overdue ones delivered immediately.
+  Only marriage proposals, verify challenges, sniped messages and
+  spam/raid windows stay ephemeral by design.
+
 ### Changed
 
+- Bilingual bot replies, first batch (#171, #172): the shared command
+  guards (guild-only, permission, owner) and the general info commands
+  (`/membercount`, `/checkinvites`, `/time`, `/roleinfo`,
+  `/channelinfo`, `/serverinfo`, `/userinfo`, `/stats`) now answer from
+  the en/de message catalogs via the new `translatorForInteraction`
+  helper (419 keys per locale); `/time` also formats with the matching
+  locale tag. The remaining command reply texts follow in later
+  batches.
 - Language standard (#171): German comments, test names and log/error
   texts in `src/` converted to English, remaining German user-facing
   texts (dashboard overview/key pages, controls, maintenance pages,
