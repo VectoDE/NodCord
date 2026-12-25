@@ -13,15 +13,35 @@ import {
  * are mirrored into their feature tables, which the existing commands and
  * events already read.
  */
+function environmentPrefix(): string {
+  const prefix = process.env['DISCORD_BOT_PREFIX'] ?? '!';
+  return /^[^\s]{1,5}$/.test(prefix) ? prefix : '!';
+}
+
 export const prismaGuildSettingsRepository: GuildSettingsRepository = {
   async load(guildId: string): Promise<GuildSettings> {
-    const row = await prisma.prefix.findUnique({ where: { guildId } });
-    if (!row) return parseStoredGuildSettings(null);
+    const [row, antiLink, joinRole] = await Promise.all([
+      prisma.prefix.findUnique({ where: { guildId } }),
+      prisma.antilink.findUnique({ where: { guild: guildId } }),
+      prisma.joinRole.findFirst({
+        where: { guild: guildId, isActive: true },
+        orderBy: { updatedAt: 'desc' },
+      }),
+    ]);
     const metadata =
-      row.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
+      row?.metadata && typeof row.metadata === 'object' && !Array.isArray(row.metadata)
         ? (row.metadata as Record<string, unknown>)
         : {};
-    return parseStoredGuildSettings(metadata['setup'], row.prefix);
+    const settings = parseStoredGuildSettings(
+      metadata['setup'],
+      row?.prefix ?? environmentPrefix(),
+    );
+    // The feature tables are authoritative for anti-link and join role:
+    // their own commands write there directly, so a setup snapshot must
+    // never overwrite (or deactivate) values configured through them.
+    settings.antiLinkEnabled = antiLink?.isEnabled ?? false;
+    settings.joinRoleId = joinRole?.roleId ?? null;
+    return settings;
   },
 
   async save(guildId: string, settings: GuildSettings): Promise<void> {

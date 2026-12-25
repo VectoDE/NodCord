@@ -73,11 +73,21 @@ export async function sendWelcomeMessage(member: GuildMember): Promise<boolean> 
 const guildMemberAddEvent: BotEventModule<'guildMemberAdd'> = {
   name: Events.GuildMemberAdd,
   async execute(_client, member) {
+    // Join role and welcome message are independent features: a failure
+    // in one must not suppress the other.
     try {
       await applyJoinRole(member);
-      await sendWelcomeMessage(member);
     } catch (error) {
       logger.error('[BOT] Failed to apply join role', {
+        guildId: member.guild.id,
+        userId: member.id,
+        error,
+      });
+    }
+    try {
+      await sendWelcomeMessage(member);
+    } catch (error) {
+      logger.error('[BOT] Failed to send welcome message', {
         guildId: member.guild.id,
         userId: member.id,
         error,
