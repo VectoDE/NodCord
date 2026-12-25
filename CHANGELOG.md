@@ -8,14 +8,49 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
-### Changed
+### Fixed
 
-- Everything GitHub-specific is consolidated in the `.github` folder:
-  discussion forms, issue forms instead of Markdown templates,
-  repository AI instructions, a composite Node setup action, and the
-  guard and release scripts moved to `.github/scripts/` with every
-  reference in `package.json`, workflows and documentation updated.
-  SemVer: Patch.
+- Seed chain connected: `npm run prisma:seed` now runs the roles, users
+  and bot-settings seeds in order through the seed entry in
+  `prisma.config.ts`, the bot-settings seed is importable without running
+  itself, and the seed files use an ESM direct-run guard instead of the
+  CommonJS `require.main` check that cannot work in this ESM project.
+  The unused legacy database variables (`PROD_DATABASE_URL`,
+  `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`) are
+  removed from `.env.example` and the documentation; code and CI read
+  `DATABASE_URL` and `DATABASE_URL_TEST`. The dashboard documentation
+  page and the wiki now name `DISCORD_BOT_TOKEN` and the
+  `discordClientId` / `discordDevGuildId` database bot settings instead
+  of the old environment names, and
+  `docs/reference/canonical-addresses.md` records which address is
+  canonical for the repository, demo, website, API and docs. SemVer:
+  Patch.
+
+### Added
+
+- Discussions and Wiki automation: wiki pages are validated and
+  published from `docs/wiki/` with a generated Changelog page, every
+  published release gets one announcement discussion, and stale
+  discussions are marked weekly. Stale wiki facts (licence, migrations,
+  production domain `nodcord.uplytech.de`) corrected.
+
+### Fixed
+
+- Seed chain connected: `npm run prisma:seed` now runs the roles, users
+  and bot-settings seeds in order through the seed entry in
+  `prisma.config.ts`, the bot-settings seed is importable without running
+  itself, and the seed files use an ESM direct-run guard instead of the
+  CommonJS `require.main` check that cannot work in this ESM project.
+  The unused legacy database variables (`PROD_DATABASE_URL`,
+  `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`) are
+  removed from `.env.example` and the documentation; code and CI read
+  `DATABASE_URL` and `DATABASE_URL_TEST`. The dashboard documentation
+  page and the wiki now name `DISCORD_BOT_TOKEN` and the
+  `discordClientId` / `discordDevGuildId` database bot settings instead
+  of the old environment names, and
+  `docs/reference/canonical-addresses.md` records which address is
+  canonical for the repository, demo, website, API and docs. SemVer:
+  Patch.
 
 ### Added
 
@@ -45,6 +80,10 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- Production domain corrected to `nodcord.uplytech.de`, including the
+  `api.`, `stage.api.` and `docs.` subdomains in the OpenAPI
+  specification, the API CORS origin allowlist, its test and the
+  funding configuration. SemVer: Patch.
 - General bot commands are bilingual now: `/bug`, `/calculate`,
   `/color`, `/convert`, `/define`, `/generator`, `/latest`, `/qr-code`,
   `/quote`, `/reminder`, `/report`, `/short-link`, `/snipe` and
@@ -153,6 +192,15 @@ The release process is in [RELEASING.md](RELEASING.md).
   matching the prepared release notes for the 0.1.0-0.9.9 plus
   1.0.0-beta.1 chain (#196, #195). The 91 banner PNG files themselves are
   not part of this change and still have to be added separately.
+
+### Changed
+
+- Everything GitHub-specific is consolidated in the `.github` folder:
+  discussion forms, issue forms instead of Markdown templates,
+  repository AI instructions, a composite Node setup action, and the
+  guard and release scripts moved to `.github/scripts/` with every
+  reference in `package.json`, workflows and documentation updated.
+  SemVer: Patch.
 
 ### Security
 
