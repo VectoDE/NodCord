@@ -3,234 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NodCord — Discord automation platform (demo)</title>
+    <title>Home ~ NodCord (Demo)</title>
     <meta
       name="description"
-      content="Static demo page for NodCord: a TypeScript service platform for Discord automation with an Express REST API, a discord.js bot and Prisma on MySQL."
+      content="Static demo of the official NodCord web interface with clearly labelled mock data. No backend, no tokens, no secrets."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NodCord (Demo)" />
+    <meta
+      property="og:description"
+      content="Static demo of the official NodCord web interface with clearly labelled mock data."
+    />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/VectoDE/NodCord/main/public/branding/nodcord-og.png"
     />
     <link rel="icon" href="./assets/nodcord-logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="./">
-        <img src="./assets/nodcord-logo.svg" alt="" width="36" height="36" />
-        <span>NodCord</span>
-      </a>
-      <nav aria-label="Page sections">
-        <a href="#features">Features</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#commands">Commands</a>
-        <a href="#api">API</a>
-        <a href="#quickstart">Quickstart</a>
-      </nav>
-      <a class="button button-ghost" href="https://github.com/VectoDE/NodCord">GitHub repo</a>
-    </header>
-
-    <main>
-      <section class="hero">
-        <p class="eyebrow">Static demo · no live backend</p>
-        <h1>Discord automation, one TypeScript codebase.</h1>
-        <p class="lede">
-          NodCord is a TypeScript service platform for Discord automation. The REST API is powered
-          by Express.js, the integrated bot uses discord.js, and all persistence is handled through
-          Prisma with a MySQL database — so the API, the bot and the supporting tools operate on the
-          same data sources.
-        </p>
-        <div class="hero-actions">
-          <a class="button" href="#quickstart">Run it locally</a>
-          <a class="button button-ghost" href="#commands">Explore implemented commands</a>
-        </div>
-        <p class="demo-note" role="note">
-          <strong>Demo notice:</strong> this page is a static showcase. It does not connect to a
-          Discord bot, an API server or a database, and it contains no tokens or secrets. Anything
-          labelled “mock” below is example data, not live output.
-        </p>
-      </section>
-
-      <section id="features" class="section">
-        <h2>Features</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>REST API</h3>
-            <p>
-              Express.js API with a TypeScript controller layer and strongly typed responses. Every
-              generic resource under <code>/api/v1/*</code> shares the same CRUD shape and the same
-              response envelope.
-            </p>
-          </article>
-          <article class="card">
-            <h3>Discord bot</h3>
-            <p>
-              A discord.js bot that shares services and database access with the API through Prisma,
-              instead of keeping its own separate data store.
-            </p>
-          </article>
-          <article class="card">
-            <h3>Prisma + MySQL</h3>
-            <p>
-              MySQL 8.x (MariaDB ≥ 10.6 verified) is the central data source, accessed through the
-              Prisma schema in <code>prisma/schema.prisma</code>. Run it locally via Docker or use a
-              hosted instance.
-            </p>
-          </article>
-          <article class="card">
-            <h3>Dashboard client</h3>
-            <p>
-              An EJS dashboard served by <code>src/client</code> on its own port. API, bot and
-              client are started together from <code>src/server.ts</code>.
-            </p>
-          </article>
-          <article class="card">
-            <h3>Modular structure</h3>
-            <p>
-              API, bot, client, Prisma seeds and scripts are separate modules, so the platform can
-              be extended without rewriting the core.
-            </p>
-          </article>
-          <article class="card">
-            <h3>Test layout</h3>
-            <p>
-              Jest multi-project tests for the API, the bot and the EJS views, including coverage
-              reports and JUnit output.
-            </p>
-          </article>
-        </div>
-        <p class="muted">
-          Stack: Node.js 20.19.0 · TypeScript (strict mode) · Express.js · discord.js · Prisma ·
-          MySQL. The application is migrating from older JavaScript/Mongoose components; new
-          contributions follow the TypeScript/Prisma stack.
-        </p>
-      </section>
-
-      <section id="architecture" class="section">
-        <h2>Architecture</h2>
-        <p>How a request flows through NodCord, as documented in <code>docs/overview/</code>:</p>
-        <ol class="flow">
-          <li><strong>HTTP request</strong> — a user sends a request to the Express server.</li>
-          <li>
-            <strong>Routing &amp; controllers</strong> — validation, authorization and
-            transformation happen in the controller layer.
-          </li>
-          <li>
-            <strong>Services &amp; Prisma</strong> — controllers call services that use the Prisma
-            Client to access MySQL.
-          </li>
-          <li>
-            <strong>Response</strong> — typed DTOs are returned as an HTTP response or a bot action.
-          </li>
-        </ol>
-        <p>
-          Bot interactions follow the same path: a slash command or guild event is handled by an
-          event handler, which accesses the shared services and the same Prisma tables the API uses,
-          and feedback goes back as a Discord message, embed or follow-up.
-        </p>
-      </section>
-
-      <section id="commands" class="section">
-        <h2>Implemented bot commands</h2>
-        <p>
-          These are the slash commands currently registered by the bot, as listed in
-          <code>docs/reference/bot-commands.md</code>. Planned commands are deliberate placeholders
-          in the codebase, are skipped on startup and are not shown here as available features.
-        </p>
-        <div class="controls">
-          <label>
-            Search
-            <input id="command-search" type="search" placeholder="e.g. ban, ping, translate" />
-          </label>
-          <label>
-            Category
-            <select id="command-category">
-              <option value="">All categories</option>
-            </select>
-          </label>
-          <p id="command-count" class="muted" aria-live="polite"></p>
-        </div>
-        <ul id="command-list" class="command-list"></ul>
-        <p id="command-empty" class="muted" hidden>No implemented command matches this filter.</p>
-      </section>
-
-      <section id="api" class="section">
-        <h2>API response envelope (mock)</h2>
-        <p>
-          Every API response uses the same envelope (<code>status</code>, <code>code</code>,
-          <code>message</code>, <code>data</code>, <code>meta</code>), documented in
-          <code>docs/openapi.yml</code>. The payload below is mock example data for illustration —
-          this demo page does not call the API.
-        </p>
-        <pre class="code" aria-label="Mock API response"><code>{
-  "status": "success",
-  "code": 200,
-  "message": "OK (mock example)",
-  "data": {
-    "example": "Replace this with a real resource from /api/v1/*"
-  },
-  "meta": {
-    "demo": true
-  }
-}</code></pre>
-      </section>
-
-      <section id="quickstart" class="section">
-        <h2>Quickstart</h2>
-        <p>
-          Requirements: Node.js 20.19.0, npm 11.6.2, a running MySQL instance and Git. Full steps
-          are in the repository README.
-        </p>
-        <pre class="code"><code>git clone https://github.com/VectoDE/NodCord.git
-cd NodCord
-npm install
-npx prisma generate
-npx prisma db push
-npm run dev</code></pre>
-        <p class="muted">
-          Copy <code>.env.example</code> to <code>.env</code> and set your own values (database URL,
-          session secret, Discord bot token, …) before starting. Never commit a filled-in
-          <code>.env</code> file.
-        </p>
-      </section>
-
-      <section class="section">
-        <h2>Documentation</h2>
-        <ul class="doc-links">
-          <li>
-            <a href="https://github.com/VectoDE/NodCord/blob/main/README.md">README</a> —
-            installation, usage, configuration
-          </li>
-          <li>
-            <a href="https://github.com/VectoDE/NodCord/tree/main/docs">docs/</a> — architecture,
-            guides, planning, reference and process documentation
-          </li>
-          <li>
-            <a href="https://github.com/VectoDE/NodCord/blob/main/docs/reference/bot-commands.md">
-              Bot commands reference
-            </a>
-            — implemented vs. planned commands
-          </li>
-          <li>
-            <a href="https://github.com/VectoDE/NodCord/blob/main/CONTRIBUTING.md">
-              Contributing
-            </a>
-            — branch strategy and TypeScript guidelines
-          </li>
-          <li>
-            <a href="https://github.com/VectoDE/NodCord/blob/main/SECURITY.md">Security</a> — how to
-            report vulnerabilities
-          </li>
-        </ul>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <p>
-        NodCord is licensed under the MIT License. This static demo page lives in
-        <code>pages/</code> in the
-        <a href="https://github.com/VectoDE/NodCord">VectoDE/NodCord</a> repository and is published
-        with GitHub Pages.
+    <div id="demo-banner" class="demo-banner" role="note"></div>
+    <div id="site-header"></div>
+    <main id="app" tabindex="-1"></main>
+    <div id="site-footer"></div>
+    <noscript>
+      <p class="noscript">
+        This static NodCord demo needs JavaScript to render its mock views. The source code is
+        available at https://github.com/VectoDE/NodCord
       </p>
-    </footer>
-
+    </noscript>
     <script src="./app.js"></script>
   </body>
 </html>
