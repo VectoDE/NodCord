@@ -20,15 +20,19 @@ NodCord-Banners aus `public/branding/nodcord-banner.svg`:
 gehört hierher das fertige Banner `v<version>.png`; das Einspielen der
 91 PNG-Dateien ist in #196 offen, bis dahin erzeugt `banner:release` sie lokal.
 
-- 0.1.0–0.4.6 tragen bewusst den generischen Titel „Rückwirkender
-  Meilenstein“ und die Art `milestone`: Das sind nachträglich gesetzte
-  Meilenstein-Tags, deren genauer Inhalt erst mit der Zuordnung zur
-  Git-Historie feststeht. Auf dem Banner wird deshalb keine konkrete
-  Änderung behauptet.
-- 0.4.7 ist das vorhandene Release („Basislinie vor dem Changelog“).
-- 0.4.8–0.9.9 tragen den geplanten Scope als Titel. Ändert sich der
-  tatsächliche Inhalt eines Releases, wird der Titel im Release-PR in
-  `titles.json` korrigiert und das Banner neu erzeugt.
+- Alle Titel in `titles.json` und auf den Bannern sind englisch
+  (Generator-Pille `MILESTONE` / `RELEASE` / `PRE-RELEASE`).
+- 0.1.0–0.4.6 tragen bewusst den generischen Titel „Retroactive
+  milestone“ und die Art `milestone`: Das sind nachträglich gesetzte
+  Meilenstein-Tags auf zusammenhängende Abschnitte der echten
+  Git-Historie vor dem vorhandenen Release. Auf dem Banner wird deshalb
+  keine konkrete Änderung behauptet.
+- 0.4.7 ist das vorhandene Release („Baseline before the changelog“).
+- 0.4.8–0.9.9 sind ebenfalls rückwirkend zusammenhängenden Abschnitten
+  echter Commits nach v0.4.7 zugeordnet; ihre englischen Titel sind aus
+  dem jeweiligen Leit-Commit abgeleitet, kein geplanter Zukunfts-Scope.
+  Ändert sich eine Zuordnung, wird der Titel in `titles.json` korrigiert
+  und das Banner neu erzeugt.
 - 1.0.0-beta.1 ist als `prerelease` markiert (orangefarbene
   „PRE-RELEASE“-Pille statt „RELEASE“).
 
@@ -47,7 +51,7 @@ python3 scripts/generate-release-banner.py --all
 # Ein einzelnes (künftiges) Release; Version sonst aus package.json
 python3 scripts/generate-release-banner.py --title "Security fixes"
 python3 scripts/generate-release-banner.py --version 1.0.0 \
-  --title "Erstes stabiles Release"
+  --title "First stable release"
 
 # QA: Manifest-Kette, Maße, Dateigrößen und Textpassung prüfen
 python3 scripts/generate-release-banner.py --check
@@ -66,7 +70,7 @@ Weil die Datei auf `main` liegt, funktioniert die Raw-URL auch für
 rückwirkende Releases, deren Tag auf einem alten Commit zeigt:
 
 ```markdown
-![NodCord v0.4.8 – Security-Härtung und Prisma 7](https://raw.githubusercontent.com/VectoDE/NodCord/main/docs/releases/banners/v0.4.8.png)
+![NodCord v0.4.8 – Bump baseline-browser-mapping from 2.8.20 to 2.11.38](https://raw.githubusercontent.com/VectoDE/NodCord/main/docs/releases/banners/v0.4.8.png)
 ```
 
 Zusätzlich wird die PNG-Datei als Release-Artefakt angehängt, z. B.:
