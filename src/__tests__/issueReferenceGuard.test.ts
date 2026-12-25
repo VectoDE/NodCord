@@ -53,7 +53,7 @@ const TEXT_SUFFIXES = new Set([
   '.css',
   '.txt',
 ]);
-const REFERENCE_RE = /(?<![\w&/.-<])#\d{1,4}(?![\w])/g;
+const REFERENCE_RE = /(?<![\w&/<.\-])#\d{1,4}(?![\w])/g;
 const COLOUR_CONTEXT_RE = /(color|background|border|fill|stroke|shadow|outline)[^;{}]*$/i;
 
 function collectFiles(dir: string, root: string, out: string[]): void {

@@ -32,7 +32,7 @@ TEXT_SUFFIXES = {
     ".ts", ".js", ".mjs", ".cjs", ".json", ".md", ".yml", ".yaml", ".py",
     ".sh", ".sql", ".prisma", ".ejs", ".html", ".css", ".txt",
 }
-REFERENCE_RE = re.compile(r"(?<![\w&/.-<])#\d{1,4}(?![\w])")
+REFERENCE_RE = re.compile(r"(?<![\w&/<.\-])#\d{1,4}(?![\w])")
 COLOUR_CONTEXT_RE = re.compile(
     r"(color|background|border|fill|stroke|shadow|outline)[^;{}]*$", re.IGNORECASE
 )
