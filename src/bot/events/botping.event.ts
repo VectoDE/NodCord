@@ -2,11 +2,12 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  EmbedBuilder,
   Events,
   PermissionsBitField,
   type Message,
 } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { BotEventModule, NodCordClient } from '@/bot/types';
 
@@ -20,7 +21,7 @@ const botPingEvent: BotEventModule<'messageCreate'> = {
 
     if (!message.content.startsWith(`<@${clientId}>`)) return;
 
-    const pingEmbed = new EmbedBuilder()
+    const pingCard = new V2CardBuilder()
       .setColor('Random')
       .setTitle('Who mentioned me?')
       .setDescription(
@@ -45,7 +46,7 @@ const botPingEvent: BotEventModule<'messageCreate'> = {
         .setStyle(ButtonStyle.Link),
     );
 
-    await message.reply({ embeds: [pingEmbed], components: [buttons] });
+    await message.reply(v2Payload(pingCard, { actionRows: [buttons] }));
   },
 };
 

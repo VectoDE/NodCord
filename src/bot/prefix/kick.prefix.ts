@@ -1,9 +1,6 @@
-import {
-  EmbedBuilder,
-  PermissionsBitField,
-  type GuildMember,
-  type GuildTextBasedChannel,
-} from 'discord.js';
+import { PermissionsBitField, type GuildMember, type GuildTextBasedChannel } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { PrefixCommandContext, PrefixCommandModule } from '@/bot/types';
 
@@ -44,17 +41,17 @@ async function handleKickSingle(ctx: PrefixCommandContext): Promise<void> {
   const member = await resolveMember(ctx, args[0]);
 
   if (!member) {
-    await channel.send('❌ Please specify a valid member to kick.');
+    await channel.send(v2Payload('❌ Please specify a valid member to kick.'));
     return;
   }
 
   if (member.id === message.author.id) {
-    await channel.send('❌ You cannot kick yourself.');
+    await channel.send(v2Payload('❌ You cannot kick yourself.'));
     return;
   }
 
   if (!member.kickable) {
-    await channel.send('❌ I do not have permission to kick that member.');
+    await channel.send(v2Payload('❌ I do not have permission to kick that member.'));
     return;
   }
 
@@ -63,11 +60,11 @@ async function handleKickSingle(ctx: PrefixCommandContext): Promise<void> {
   try {
     await member.kick(reason);
   } catch {
-    await channel.send('⚠️ Something went wrong while trying to kick that member.');
+    await channel.send(v2Payload('⚠️ Something went wrong while trying to kick that member.'));
     return;
   }
 
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(0xf1c40f)
     .setDescription(`👢 **${member.user.tag}** has been kicked.`)
     .addFields({ name: 'Reason', value: reason })
@@ -77,7 +74,7 @@ async function handleKickSingle(ctx: PrefixCommandContext): Promise<void> {
     })
     .setTimestamp();
 
-  await channel.send({ embeds: [embed] });
+  await channel.send(v2Payload(card));
 }
 
 async function handleKickPrune(ctx: PrefixCommandContext): Promise<void> {
@@ -86,29 +83,29 @@ async function handleKickPrune(ctx: PrefixCommandContext): Promise<void> {
   if (!guild) return;
 
   if (!args[0]) {
-    await message.reply('❌ Please provide the number of days (1-30).');
+    await message.reply(v2Payload('❌ Please provide the number of days (1-30).'));
     return;
   }
 
   const days = Number.parseInt(args[0], 10);
   if (!Number.isFinite(days) || days < 1 || days > 30) {
-    await message.reply('⚠️ The number of days must be between 1 and 30.');
+    await message.reply(v2Payload('⚠️ The number of days must be between 1 and 30.'));
     return;
   }
 
   const reason = args.slice(1).join(' ') || DEFAULT_REASON;
 
-  let removed = 0;
+  let removed: number;
   try {
     removed = await guild.members.prune({ days, reason, dry: false, count: true });
   } catch {
     await message.reply(
-      '⚠️ I was unable to prune inactive members. Do I have the correct permissions?',
+      v2Payload('⚠️ I was unable to prune inactive members. Do I have the correct permissions?'),
     );
     return;
   }
 
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(0xe67e22)
     .setDescription(
       `🧹 Pruned **${removed}** inactive member(s) not seen in the past ${days} day(s).`,
@@ -116,7 +113,7 @@ async function handleKickPrune(ctx: PrefixCommandContext): Promise<void> {
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp();
 
-  await message.reply({ embeds: [embed] });
+  await message.reply(v2Payload(card));
 }
 
 const kickCommand: PrefixCommandModule = {

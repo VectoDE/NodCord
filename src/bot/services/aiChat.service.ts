@@ -61,8 +61,8 @@ export interface AiChatRequest {
 }
 
 export class AiServiceUnavailableError extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'AiServiceUnavailableError';
   }
 }
@@ -80,18 +80,18 @@ export async function createAiChat(request: AiChatRequest): Promise<AiChatRespon
         const reason =
           (error.response.data as { error?: string } | undefined)?.error ??
           'AI provider unavailable';
-        throw new AiServiceUnavailableError(reason);
+        throw new AiServiceUnavailableError(reason, { cause: error });
       }
 
       const reason =
         (error.response?.data as { error?: string } | undefined)?.error ??
         error.response?.statusText ??
         'Unknown error';
-      throw new Error(reason);
+      throw new Error(reason, { cause: error });
     }
 
     logger.error('[AI] createAiChat failed', { error });
-    throw new Error('Failed to contact AI service');
+    throw new Error('Failed to contact AI service', { cause: error });
   }
 }
 

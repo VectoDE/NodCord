@@ -134,7 +134,7 @@ export async function collectRoutes(routesDir: string): Promise<readonly RouteDe
   logger.info(`[ROUTES] Scanning directory: ${absPath}`);
 
   const router = express.Router();
-  let files: string[] = [];
+  let files: string[];
 
   try {
     const dirents = await fs.readdir(absPath, { withFileTypes: true });

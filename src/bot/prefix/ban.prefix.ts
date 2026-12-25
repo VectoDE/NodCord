@@ -1,10 +1,11 @@
 import {
-  EmbedBuilder,
   PermissionsBitField,
   type GuildBan,
   type GuildMember,
   type GuildTextBasedChannel,
 } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { PrefixCommandContext, PrefixCommandModule } from '@/bot/types';
 
@@ -55,7 +56,7 @@ async function confirmBanAction(
     author.iconURL = moderator.displayAvatarURL();
   }
 
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(type === 'ban' ? 0xff4d4d : 0x57f287)
     .setAuthor(author)
     .setDescription(
@@ -66,7 +67,7 @@ async function confirmBanAction(
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp(Date.now());
 
-  await channel.send({ embeds: [embed] });
+  await channel.send(v2Payload(card));
 }
 
 async function handleBanAdd(ctx: PrefixCommandContext): Promise<void> {
@@ -78,35 +79,39 @@ async function handleBanAdd(ctx: PrefixCommandContext): Promise<void> {
   const member = await resolveTargetMember(ctx, args[0]);
 
   if (!member) {
-    await responseChannel.send('❌ Please specify a valid member to ban.');
+    await responseChannel.send(v2Payload('❌ Please specify a valid member to ban.'));
     return;
   }
 
   if (member.id === message.author.id) {
-    await responseChannel.send('❌ You cannot ban yourself.');
+    await responseChannel.send(v2Payload('❌ You cannot ban yourself.'));
     return;
   }
 
   if (!member.bannable) {
-    await responseChannel.send('❌ I am unable to ban that member due to role hierarchy.');
+    await responseChannel.send(
+      v2Payload('❌ I am unable to ban that member due to role hierarchy.'),
+    );
     return;
   }
 
   const reason = args.slice(1).join(' ') || DEFAULT_REASON;
 
-  const dmEmbed = new EmbedBuilder()
+  const dmCard = new V2CardBuilder()
     .setColor(0xff4d4d)
     .setDescription(
       `You have been banned from **${guild.name}**.\nReason: ${reason}\nModerator: ${message.author.tag}`,
     )
     .setTimestamp();
 
-  await member.send({ embeds: [dmEmbed] }).catch(() => undefined); // Ignore DM errors
+  await member.send(v2Payload(dmCard)).catch(() => undefined); // Ignore DM errors
 
   try {
     await guild.members.ban(member, { reason });
   } catch {
-    await responseChannel.send('⚠️ I encountered an error while attempting to ban that member.');
+    await responseChannel.send(
+      v2Payload('⚠️ I encountered an error while attempting to ban that member.'),
+    );
     return;
   }
 
@@ -119,7 +124,9 @@ async function handleBanRemove(ctx: PrefixCommandContext): Promise<void> {
   if (!guild) return;
 
   if (args.length === 0) {
-    await message.reply('❌ Please provide the user ID of the member you want to unban.');
+    await message.reply(
+      v2Payload('❌ Please provide the user ID of the member you want to unban.'),
+    );
     return;
   }
 
@@ -130,14 +137,16 @@ async function handleBanRemove(ctx: PrefixCommandContext): Promise<void> {
   try {
     existingBan = await guild.bans.fetch(userId);
   } catch {
-    await message.reply('⚠️ I could not find a ban matching that user ID.');
+    await message.reply(v2Payload('⚠️ I could not find a ban matching that user ID.'));
     return;
   }
 
   try {
     await guild.bans.remove(existingBan.user, reason);
   } catch {
-    await message.reply('⚠️ I was unable to remove that ban. Please check my permissions.');
+    await message.reply(
+      v2Payload('⚠️ I was unable to remove that ban. Please check my permissions.'),
+    );
     return;
   }
 
@@ -166,7 +175,7 @@ async function handleBanList(ctx: PrefixCommandContext): Promise<void> {
 
   const bans = await guild.bans.fetch();
   if (bans.size === 0) {
-    await message.reply('👍 There are currently no banned users.');
+    await message.reply(v2Payload('👍 There are currently no banned users.'));
     return;
   }
 
@@ -174,24 +183,24 @@ async function handleBanList(ctx: PrefixCommandContext): Promise<void> {
   const slice = Array.from(bans.values()).slice(start, start + MAX_BANS_PER_PAGE);
 
   if (slice.length === 0) {
-    await message.reply('⚠️ That page does not exist.');
+    await message.reply(v2Payload('⚠️ That page does not exist.'));
     return;
   }
 
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(0xffb347)
     .setTitle(`Banned members — Page ${pageIndex + 1}`)
     .setFooter({ text: `Total bans: ${bans.size}` })
     .setTimestamp();
 
   slice.forEach((ban, idx) => {
-    embed.addFields({
+    card.addFields({
       name: `${start + idx + 1}. ${ban.user.tag}`,
       value: `ID: ${ban.user.id}\nReason: ${ban.reason ?? DEFAULT_REASON}`,
     });
   });
 
-  await message.reply({ embeds: [embed] });
+  await message.reply(v2Payload(card));
 }
 
 const banCommand: PrefixCommandModule = {

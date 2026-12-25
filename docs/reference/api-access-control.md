@@ -102,6 +102,21 @@ The writable fields per resource are maintained only in `crud.policy.ts`; tests 
 3. Register the controller in `src/api/controllers/registry.ts` with `policy: crudPolicies.<name>`.
 4. Extend the tests and this matrix.
 
+## List query parameters
+
+`list` accepts `page` and `limit` for every resource. Filtering, sorting and searching
+are opt-in per policy (fail-closed):
+
+| Parameter                       | Policy field | Meaning                                                 |
+| ------------------------------- | ------------ | ------------------------------------------------------- |
+| `?<field>=<value>`              | `filterable` | Exact match on an allowlisted field                     |
+| `?sort=<field>&order=asc\|desc` | `sortable`   | Ordering; unknown fields answer `400`                   |
+| `?search=<term>`                | `searchable` | One `contains`-OR across the allowlisted string columns |
+
+Defaults: no filters and no search, sorting only by `id`. The current allowlists are in
+`crudPolicies` (`src/api/shared/crud.policy.ts`): for example `apiKey` on `name`, `blog`
+on `title`/`publishedAt` and `user` on `email`/`username`.
+
 ## Database integration test (#108)
 
 `src/api/shared/__tests__/crud.integration.test.ts` verifies update/delete with
@@ -112,3 +127,12 @@ CI (`.github/workflows/ci.yml`) starts a MySQL 8.4 service, runs
 `prisma db push --skip-generate` against it and sets `DATABASE_URL_TEST`, so the test runs on
 every push and pull request. Locally, start any MySQL instance, point `DATABASE_URL_TEST` at
 it, push the schema (`DATABASE_URL_TEST=... npx prisma db push`) and run `npm test`.
+
+## API key issuance configuration
+
+`POST /api/v1/api-keys/issue` reads its limits from the database table
+`system_setting` (per tenant and environment) at request time, so they can
+change without a redeploy: `apiKey.defaultValidityDays` (default 90) and
+`apiKey.maxNameLength` (default 100). Missing or invalid rows fall back to
+the defaults. Only the pepper secret (`API_KEY_PEPPER`, fallback
+`SESSION_SECRET`) stays in the environment.

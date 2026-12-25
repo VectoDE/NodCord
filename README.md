@@ -5,7 +5,7 @@
 [![CI](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-35C5E3.svg)
-![Node.js](https://img.shields.io/badge/node-20.19.0-F5A623)
+![Node.js](https://img.shields.io/badge/node-24.22.1-F5A623)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3.svg)
 
 NodCord is a **TypeScript** service platform for Discord automation. The REST API is powered by Express.js, the integrated bot uses discord.js, and all persistence is handled through **Prisma** with a MySQL database. The goal is to provide a unified codebase so that the API, bot, and supporting tools all operate on the same data sources.
@@ -33,6 +33,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 - REST API with a TypeScript controller layer and strongly typed responses
 - Discord bot that shares services and database access through Prisma
 - MySQL as the central data source (run locally via Docker or use a hosted instance)
+- Bilingual user interface (English default, German available, further languages prepared): language choice via `?lang=en|de`, cookie, `Accept-Language`, or the database `defaultLocale` bot setting, with English fallback — see [Internationalization](./docs/guides/internationalization.md)
 - Modular structure (API, bot, client, Prisma seeds, scripts) for easy extensions
 - Extensive project and migration documentation inside the `docs/` directory
 - Enterprise-ready test layout (API, bot, and EJS views) including coverage reports and JUnit output
@@ -41,7 +42,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 | Area       | Stack                                                                                    |
 | ---------- | ---------------------------------------------------------------------------------------- |
-| Runtime    | Node.js 20.19.0 (npm 11.6.2)                                                             |
+| Runtime    | Node.js 24.22.1 (npm >=11.6.2)                                                           |
 | Language   | TypeScript (strict mode)                                                                 |
 | Framework  | Express.js                                                                               |
 | Database   | MySQL 8.x or compatible (MariaDB ≥ 10.6 verified)                                        |
@@ -53,7 +54,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 ### Requirements
 
-- Node.js **20.19.0** and npm **11.6.2** (as declared in `engines` in `package.json`; `.nvmrc` matches)
+- Node.js **24.22.1** and npm **>=11.6.2** (as declared in `engines` in `package.json`; `.nvmrc` matches)
 - Running MySQL instance (e.g. Docker: `docker run --name nodcord-mysql -e MYSQL_ROOT_PASSWORD=secret -p 3306:3306 -d mysql:8`)
 - Git
 
@@ -141,12 +142,12 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
 1. Copy `.env.example` to `.env` in the project root (or populate the version provided by your secrets management system).
 2. Provide the variables required from the following categories:
    - **Core runtime:** `NODE_ENV`, `TZ`, `SERVICE_NAME`, `API_VERSION`, `API_STATUS`
-   - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`
+   - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`, `API_KEY_PEPPER`
    - **Databases:** `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DATABASE_STATUS`, `DISABLE_PRISMA`
    - **Security:** `SESSION_SECRET`, `JWT_*`, `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`
    - **Reverse proxy:** `TRUST_PROXY_HOPS` (production: `2` for Cloudflare plus your own reverse proxy)
-   - **Discord & bot:** `BOT_TOKEN`, `DISCORD_*`, `DEV_GUILD_ID`, `CLIENT_ID`, `OWNER_ID`
+   - **Discord & bot:** `BOT_TOKEN`, `DISCORD_*`, `DEV_GUILD_ID`, `CLIENT_ID`
    - **Payments:** `STRIPE_*`
    - **Mail, SMS & contact:** `SMTP_*`, `CONTACT_EMAIL`, `CONTACT_SMTP_*`, `SMS_*`
    - **Seeds:** `SEED_*`
@@ -166,6 +167,7 @@ Further explanations live in the module-specific files under `src/configs/` and 
 Detailed architecture notes, installation guides, roadmaps, and process descriptions live inside [`docs/`](./docs). Key entry points:
 
 - [`docs/guides/`](./docs/guides) – Installation, FAQ, support, and translation privacy guides
+- [`docs/guides/internationalization.md`](./docs/guides/internationalization.md) – Language standard (English default, German user-facing text) and i18n catalogs
 - [`docs/overview/`](./docs/overview) – Architecture, components, and data flows
 - [`docs/planning/`](./docs/planning) – Migration plans toward full Prisma adoption
 - [`docs/reference/`](./docs/reference) – Technical references and workflows

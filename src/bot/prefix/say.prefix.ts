@@ -1,10 +1,11 @@
 import {
-  EmbedBuilder,
   PermissionsBitField,
   type GuildTextBasedChannel,
   type TextChannel,
   type User,
 } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { PrefixCommandContext, PrefixCommandModule } from '@/bot/types';
 
@@ -57,31 +58,37 @@ async function handleSayText(ctx: PrefixCommandContext): Promise<void> {
 
   const { channel, remaining } = resolveChannelFromArgs(ctx, ctx.args);
   if (!channel) {
-    await message.reply('❌ I could not resolve that channel.');
+    await message.reply(v2Payload('❌ I could not resolve that channel.'));
     return;
   }
 
   const content = remaining.join(' ').trim();
   if (!content) {
-    await message.reply('⚠️ Provide a message to send.');
+    await message.reply(v2Payload('⚠️ Provide a message to send.'));
     return;
   }
 
-  await channel.send({ content });
+  // Components V2 relay (owner decision 2026-12-25, #172): the text
+  // renders inside a container; links no longer unfurl. Mention
+  // notifications are preserved explicitly, as with the former plain
+  // content relay (this command requires Manage Messages).
+  await channel.send(
+    v2Payload(content, { allowedMentions: { parse: ['users', 'roles', 'everyone'] } }),
+  );
   if (channel.id !== message.channel.id) {
-    await message.reply(`✅ Message forwarded to <#${channel.id}>.`);
+    await message.reply(v2Payload(`✅ Message forwarded to <#${channel.id}>.`));
   } else {
     await message.delete().catch(() => undefined);
   }
 }
 
-async function handleSayEmbed(ctx: PrefixCommandContext): Promise<void> {
+async function handleSayCard(ctx: PrefixCommandContext): Promise<void> {
   const { message } = ctx;
   if (!message.guild) return;
 
   const { channel, remaining } = resolveChannelFromArgs(ctx, ctx.args);
   if (!channel) {
-    await message.reply('❌ I could not resolve that channel.');
+    await message.reply(v2Payload('❌ I could not resolve that channel.'));
     return;
   }
 
@@ -90,7 +97,9 @@ async function handleSayEmbed(ctx: PrefixCommandContext): Promise<void> {
 
   if (!title || !description) {
     await message.reply(
-      '⚠️ Provide embed content as `title | description`. Optional color via `--color #hex`.',
+      v2Payload(
+        '⚠️ Provide card content as `title | description`. Optional color via `--color #hex`.',
+      ),
     );
     return;
   }
@@ -99,14 +108,14 @@ async function handleSayEmbed(ctx: PrefixCommandContext): Promise<void> {
   const colorValue = colorMatch ? parseInt(colorMatch[1]!.replace('#', ''), 16) : 0x5865f2;
   const cleanedDescription = description.replace(/--color\s+#[0-9a-f]{6}/i, '').trim();
 
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(colorValue)
     .setTitle(title)
     .setDescription(cleanedDescription)
     .setFooter({ text: `Requested by ${message.author.tag}` })
     .setTimestamp();
 
-  await channel.send({ embeds: [embed] });
+  await channel.send(v2Payload(card));
   await message.delete().catch(() => undefined);
 }
 
@@ -114,7 +123,7 @@ async function handleSayDM(ctx: PrefixCommandContext): Promise<void> {
   const { message, args } = ctx;
   const user = await resolveUser(ctx, args[0]);
   if (!user) {
-    await message.reply('❌ Please mention or provide the ID of the user to DM.');
+    await message.reply(v2Payload('❌ Please mention or provide the ID of the user to DM.'));
     return;
   }
 
@@ -127,38 +136,41 @@ async function handleSayDM(ctx: PrefixCommandContext): Promise<void> {
 
   const content = remaining.join(' ').trim();
   if (!content) {
-    await message.reply('⚠️ Provide a message to send to that user.');
+    await message.reply(v2Payload('⚠️ Provide a message to send to that user.'));
     return;
   }
 
   try {
-    await user.send({ content });
-    await message.reply(`📬 Message delivered to **${user.tag}**.`);
+    // Components V2 relay (owner decision 2026-12-25, #172): container
+    // instead of plain content, links no longer unfurl, mentions off.
+    await user.send(v2Payload(content, { allowedMentions: { parse: [] } }));
+    await message.reply(v2Payload(`📬 Message delivered to **${user.tag}**.`));
   } catch {
-    await message.reply('⚠️ I could not DM that user (their DMs might be closed).');
+    await message.reply(v2Payload('⚠️ I could not DM that user (their DMs might be closed).'));
   }
 }
 
 const sayCommand: PrefixCommandModule = {
   name: 'say',
-  description: 'Relay messages or embeds as the bot.',
+  description: 'Relay messages or cards as the bot.',
   aliases: ['announce'],
-  usage: 'say <message>\nsay embed <title | description>\nsay dm @user <message>',
+  usage: 'say <message>\nsay card <title | description>\nsay dm @user <message>',
   requiredPermissions: [PermissionsBitField.Flags.ManageMessages],
   default: handleSayText,
   subcommands: [
     {
       name: 'text',
       aliases: ['message', 'post'],
-      description: 'Send a plain text message.',
+      description: 'Relay a message as a Components V2 container.',
       usage: 'say text [#channel] <message>',
       handler: handleSayText,
     },
     {
-      name: 'embed',
-      description: 'Send a styled embed.',
-      usage: 'say embed [#channel] <title | description [--color #hex]>',
-      handler: handleSayEmbed,
+      name: 'card',
+      aliases: ['embed'],
+      description: 'Send a styled card.',
+      usage: 'say card [#channel] <title | description [--color #hex]>',
+      handler: handleSayCard,
     },
     {
       name: 'dm',

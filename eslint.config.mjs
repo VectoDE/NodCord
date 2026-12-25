@@ -3,7 +3,6 @@ import path from 'node:path';
 import js from '@eslint/js';
 import parser from '@typescript-eslint/parser';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
-import importPlugin from 'eslint-plugin-import';
 import promisePlugin from 'eslint-plugin-promise';
 import securityPlugin from 'eslint-plugin-security';
 import sonarjsPlugin from 'eslint-plugin-sonarjs';
@@ -64,7 +63,6 @@ export default [
       },
     },
     plugins: {
-      import: importPlugin,
       promise: promisePlugin,
       security: securityPlugin,
       sonarjs: sonarjsPlugin,
@@ -72,9 +70,7 @@ export default [
     },
     rules: {
       ...prettierConfig.rules,
-      'import/no-unresolved': 'off',
       'no-undef': 'off',
-      'import/order': 'off',
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'no-unused-vars': [
         'warn',
@@ -139,12 +135,6 @@ export default [
       ...jestPlugin.configs.recommended.rules,
       ...jestPlugin.configs.style.rules,
       'sonarjs/no-duplicate-string': 'off',
-    },
-  },
-  {
-    files: ['**/*.d.ts'],
-    rules: {
-      'import/no-duplicates': 'off',
     },
   },
 ];

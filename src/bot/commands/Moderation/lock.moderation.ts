@@ -1,4 +1,6 @@
-import { ChannelType, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { NewsChannel, TextChannel } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -17,27 +19,24 @@ const lockCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels)) {
-      await interaction.reply({
-        content: 'You do not have permission to manage channels.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('You do not have permission to manage channels.', { ephemeral: true }),
+      );
       return;
     }
 
     const channel = interaction.options.getChannel('channel', true);
     if (channel.type !== ChannelType.GuildText && channel.type !== ChannelType.GuildAnnouncement) {
-      await interaction.reply({
-        content: 'Only text channels can be locked with this command.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Only text channels can be locked with this command.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -49,19 +48,18 @@ const lockCommand: SlashCommandModule = {
         SendMessages: false,
       });
     } catch {
-      await interaction.reply({
-        content: "I was unable to update that channel's permissions.",
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload("I was unable to update that channel's permissions.", { ephemeral: true }),
+      );
       return;
     }
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(`🔒 ${guildChannel} is now locked for @everyone.`)
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

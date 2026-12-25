@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import prisma from '@/services/prisma.service';
 
@@ -66,18 +68,16 @@ const autoResponderCommand: SlashCommandModule = {
     .addSubcommand((sub) => sub.setName('remove-all').setDescription('Delete all auto-responses.')),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-      await interaction.reply({
-        content: 'You do not have permission to manage autoresponders.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('You do not have permission to manage autoresponders.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -91,10 +91,9 @@ const autoResponderCommand: SlashCommandModule = {
         const response = interaction.options.getString('response', true).trim();
 
         if (trigger.length === 0 || response.length === 0) {
-          await interaction.reply({
-            content: 'Trigger and response cannot be empty.',
-            ephemeral: true,
-          });
+          await interaction.reply(
+            v2Payload('Trigger and response cannot be empty.', { ephemeral: true }),
+          );
           return;
         }
 
@@ -106,10 +105,9 @@ const autoResponderCommand: SlashCommandModule = {
         });
 
         if (existing) {
-          await interaction.reply({
-            content: 'That trigger is already configured.',
-            ephemeral: true,
-          });
+          await interaction.reply(
+            v2Payload('That trigger is already configured.', { ephemeral: true }),
+          );
           return;
         }
 
@@ -124,7 +122,7 @@ const autoResponderCommand: SlashCommandModule = {
 
         await syncAutoresponderSnapshot(guildId, autoresponder.id);
 
-        const embed = new EmbedBuilder()
+        const card = new V2CardBuilder()
           .setColor('Blurple')
           .setTitle('Auto-response Added')
           .addFields(
@@ -133,7 +131,7 @@ const autoResponderCommand: SlashCommandModule = {
           )
           .setTimestamp();
 
-        await interaction.reply({ embeds: [embed] });
+        await interaction.reply(v2Payload(card));
         break;
       }
       case 'remove': {
@@ -144,20 +142,18 @@ const autoResponderCommand: SlashCommandModule = {
         });
 
         if (!existing) {
-          await interaction.reply({
-            content: 'I could not find an auto-response with that trigger.',
-            ephemeral: true,
-          });
+          await interaction.reply(
+            v2Payload('I could not find an auto-response with that trigger.', { ephemeral: true }),
+          );
           return;
         }
 
         await prisma.autoResponderEntry.delete({ where: { id: existing.id } });
         await syncAutoresponderSnapshot(guildId, autoresponder.id);
 
-        await interaction.reply({
-          content: `Removed the auto-response for trigger \`${trigger}\`.`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(`Removed the auto-response for trigger \`${trigger}\`.`, { ephemeral: true }),
+        );
         break;
       }
       case 'list': {
@@ -167,26 +163,25 @@ const autoResponderCommand: SlashCommandModule = {
         });
 
         if (entries.length === 0) {
-          await interaction.reply({
-            content: 'No auto-responses have been configured yet.',
-            ephemeral: true,
-          });
+          await interaction.reply(
+            v2Payload('No auto-responses have been configured yet.', { ephemeral: true }),
+          );
           return;
         }
 
-        const embed = new EmbedBuilder()
+        const card = new V2CardBuilder()
           .setColor('Blurple')
           .setTitle('Configured Auto-responses')
           .setTimestamp();
 
         for (const [index, entry] of entries.entries()) {
-          embed.addFields({
+          card.addFields({
             name: `#${index + 1} — ${entry.trigger}`,
             value: entry.response.slice(0, 1024),
           });
         }
 
-        await interaction.reply({ embeds: [embed], ephemeral: true });
+        await interaction.reply(v2Payload(card, { ephemeral: true }));
         break;
       }
       case 'remove-all': {
@@ -195,10 +190,9 @@ const autoResponderCommand: SlashCommandModule = {
         });
         await syncAutoresponderSnapshot(guildId, autoresponder.id);
 
-        await interaction.reply({
-          content: 'All auto-responses have been removed.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('All auto-responses have been removed.', { ephemeral: true }),
+        );
         break;
       }
     }
