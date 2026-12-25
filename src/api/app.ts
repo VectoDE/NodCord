@@ -19,6 +19,7 @@ import prisma from '@/services/prisma.service';
 import { requireAnyRole } from '@/middlewares/role.middleware';
 import { requireApiKey } from '@/middlewares/apiKeyMiddleware';
 import { startMonitor } from '@/services/monitor.service';
+import { prismaApiKeyStore } from '@/services/apiKey.service';
 import logger from '@/services/logger.service';
 import { initSocketIOServer } from '@/services/socketio.service';
 import { safeAsync } from '@/utils/async.util';
@@ -127,16 +128,17 @@ function resolveDocsFile(name: string): string {
   return path.join(process.cwd(), 'docs', name);
 }
 
-// API documentation (#39): the OpenAPI spec is already public in the
-// repository, so it is served as-is and Swagger UI parses the YAML in the
-// browser (no YAML dependency on the server). The file is read once.
+// API documentation (#39): served only to authenticated users (owner
+// decision). Swagger UI parses the YAML in the browser, so the server needs
+// no YAML dependency. The file is read once.
 let openApiSpec: string | undefined;
-app.get('/api/v1/openapi.yaml', (_req, res) => {
+app.get('/api/v1/openapi.yaml', requireAuth(), (_req, res) => {
   openApiSpec ??= fs.readFileSync(resolveDocsFile('openapi.yml'), 'utf8');
   res.type('application/yaml').send(openApiSpec);
 });
 app.use(
   '/api/v1/docs',
+  requireAuth(),
   swaggerUi.serve,
   swaggerUi.setup(undefined, { swaggerOptions: { url: '/api/v1/openapi.yaml' } }),
 );
@@ -156,7 +158,7 @@ const crudRoutePolicies: Record<string, () => RequestHandler[]> = {
       void requireAnyRole(['admin'])(req, res, next);
     },
   ],
-  '/api/v1/logs': () => [requireAnyRole(['admin']), requireApiKey()],
+  '/api/v1/logs': () => [requireAnyRole(['admin']), requireApiKey({ store: prismaApiKeyStore })],
   '/api/v1/roles': () => [requireAnyRole(['admin'])],
   '/api/v1/orders': () => [requireAnyRole(['admin', 'manager'])],
 };
@@ -168,12 +170,12 @@ crudRoutes.forEach(({ path, router }) => {
   }
 
   if (path === '/api/v1/ai') {
-    app.use(path, requireApiKey({ rateLimit: true }), router);
+    app.use(path, requireApiKey({ rateLimit: true, store: prismaApiKeyStore }), router);
     return;
   }
 
   if (path === '/api/v1/afk') {
-    app.use(path, requireApiKey({ rateLimit: true }), router);
+    app.use(path, requireApiKey({ rateLimit: true, store: prismaApiKeyStore }), router);
     return;
   }
 

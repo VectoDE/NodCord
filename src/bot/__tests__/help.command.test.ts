@@ -1,6 +1,6 @@
-import { Collection } from 'discord.js';
+import { Collection, MessageFlags } from 'discord.js';
 
-import helpCommand, { buildHelpEmbed, type HelpEntry } from '@/bot/commands/General/help.general';
+import helpCommand, { buildHelpCard, type HelpEntry } from '@/bot/commands/General/help.general';
 import type { NodCordClient, SlashCommandModule } from '@/bot/types';
 
 function fakeCommand(name: string, description: string): SlashCommandModule {
@@ -22,7 +22,7 @@ function fakeClient(commands: SlashCommandModule[]): NodCordClient {
 }
 
 describe('/help', () => {
-  it('lists the registered commands sorted by name', async () => {
+  it('lists the registered commands sorted by name as Components V2', async () => {
     const reply = jest.fn().mockResolvedValue(undefined);
     const client = fakeClient([
       fakeCommand('ping', 'Measure latency'),
@@ -32,37 +32,34 @@ describe('/help', () => {
     await helpCommand.execute({ reply } as never, client);
 
     const payload = reply.mock.calls[0]?.[0] as {
-      embeds: Array<{ toJSON: () => Record<string, unknown> }>;
-      ephemeral?: boolean;
+      components: Array<{ toJSON: () => unknown }>;
+      flags: number;
+      content?: string;
+      embeds?: unknown;
     };
-    expect(payload.ephemeral).toBe(true);
-    const embed = payload.embeds[0]?.toJSON() as {
-      title?: string;
-      fields: Array<{ value: string }>;
-      footer?: { text?: string };
-    };
-    expect(embed.title).toBe('Slash Commands');
-    expect(embed.fields[0]?.value).toBe('**/help** - List commands\n**/ping** - Measure latency');
-    expect(embed.footer?.text).toBe('2 commands available');
+    expect(payload.flags & MessageFlags.IsComponentsV2).toBe(MessageFlags.IsComponentsV2);
+    expect(payload.flags & MessageFlags.Ephemeral).toBe(MessageFlags.Ephemeral);
+    expect(payload.content).toBeUndefined();
+    expect(payload.embeds).toBeUndefined();
+    const json = JSON.stringify(payload.components[0]?.toJSON());
+    expect(json).toContain('Slash Commands');
+    expect(json).toContain('**/help** - List commands');
+    expect(json).toContain('**/ping** - Measure latency');
+    expect(json).toContain('2 commands available');
   });
 
   it('reports an empty command list', () => {
-    const json = buildHelpEmbed([]).toJSON();
-    expect(json.description).toBe('No slash commands are registered.');
-    expect(json.fields).toBeUndefined();
+    expect(buildHelpCard([]).toText()).toContain('No slash commands are registered.');
   });
 
-  it('keeps every embed field within the Discord limits', () => {
+  it('keeps the card text within the Components V2 limit', () => {
     const entries: HelpEntry[] = Array.from({ length: 120 }, (_, index) => ({
       name: `command-${index}`,
       description: 'x'.repeat(80),
     }));
 
-    const json = buildHelpEmbed(entries).toJSON();
-
-    expect(json.fields?.length).toBeLessThanOrEqual(25);
-    for (const field of json.fields ?? []) {
-      expect(field.value.length).toBeLessThanOrEqual(1024);
-    }
+    const text = buildHelpCard(entries).toText();
+    expect(text.length).toBeLessThanOrEqual(4000);
+    expect(text).toContain('of 120 commands shown');
   });
 });

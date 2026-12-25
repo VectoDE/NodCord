@@ -1,11 +1,17 @@
 import type { GuildMember } from 'discord.js';
 
-import { applyJoinRole } from '@/bot/events/guildMemberAdd.event';
+import guildMemberAddEvent, { applyJoinRole } from '@/bot/events/guildMemberAdd.event';
+import prismaGuildSettingsRepository from '@/services/guildSettings.service';
 import prisma from '@/services/prisma.service';
 
 jest.mock('@/services/prisma.service', () => ({
   __esModule: true,
   default: { joinRole: { findFirst: jest.fn() } },
+}));
+
+jest.mock('@/services/guildSettings.service', () => ({
+  __esModule: true,
+  default: { load: jest.fn() },
 }));
 
 jest.mock('@/services/logger.service', () => ({
@@ -14,6 +20,7 @@ jest.mock('@/services/logger.service', () => ({
 }));
 
 const findFirst = prisma.joinRole.findFirst as unknown as jest.Mock;
+const loadSettings = prismaGuildSettingsRepository.load as unknown as jest.Mock;
 
 interface MemberOptions {
   bot?: boolean;
@@ -111,5 +118,27 @@ describe('join role assignment', () => {
 
     await expect(applyJoinRole(member)).resolves.toBeNull();
     expect(add).not.toHaveBeenCalled();
+  });
+});
+
+describe('welcome message independence', () => {
+  it('still sends the welcome card when role assignment throws', async () => {
+    findFirst.mockRejectedValue(new Error('db down'));
+    loadSettings.mockResolvedValue({
+      locale: 'en',
+      welcomeEnabled: true,
+      welcomeChannelId: 'channel-1',
+    });
+    const send = jest.fn().mockResolvedValue(undefined);
+    const { member } = fakeMember();
+    const guild = member.guild as unknown as Record<string, unknown>;
+    guild['name'] = 'Test Guild';
+    guild['channels'] = {
+      cache: new Map([['channel-1', { isTextBased: () => true, isDMBased: () => false, send }]]),
+    };
+
+    await guildMemberAddEvent.execute({} as never, member);
+
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });

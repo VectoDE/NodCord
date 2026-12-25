@@ -1,4 +1,6 @@
-import { EmbedBuilder, Events, type GuildMember, type Message } from 'discord.js';
+import { Events, type GuildMember, type Message } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { BotEventModule } from '@/bot/types';
 import {
@@ -17,15 +19,15 @@ function formatDisplayName(member: GuildMember | null): string {
   return member.displayName ?? member.user.username;
 }
 
-function buildReturnEmbed(member: GuildMember): EmbedBuilder {
-  return new EmbedBuilder()
+function buildReturnCard(member: GuildMember): V2CardBuilder {
+  return new V2CardBuilder()
     .setColor(COLOR_RETURN)
     .setDescription(`Welcome back, **${member.displayName}**! I removed your AFK status.`)
     .setTimestamp();
 }
 
-function buildNoticeEmbed(lines: string[]): EmbedBuilder {
-  return new EmbedBuilder()
+function buildNoticeCard(lines: string[]): V2CardBuilder {
+  return new V2CardBuilder()
     .setColor(COLOR_NOTICE)
     .setTitle('AFK Notice')
     .setDescription(lines.join('\n'))
@@ -49,7 +51,7 @@ const afkEvent: BotEventModule<'messageCreate'> = {
         await clearAfkStatus(guildId, authorId);
         const member = await message.guild.members.fetch(authorId).catch(() => null);
         if (member) {
-          await channel.send({ embeds: [buildReturnEmbed(member)] });
+          await channel.send(v2Payload(buildReturnCard(member)));
         }
       }
     } catch (error) {
@@ -78,10 +80,7 @@ const afkEvent: BotEventModule<'messageCreate'> = {
     }
 
     if (lines.length > 0) {
-      await message.reply({
-        embeds: [buildNoticeEmbed(lines)],
-        allowedMentions: { users: [] },
-      });
+      await message.reply(v2Payload(buildNoticeCard(lines), { allowedMentions: { users: [] } }));
     }
   },
 };

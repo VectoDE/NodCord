@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="<%= settings.locale %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= labels.title %> – NodCord</title>
+  <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/assets/css/tailwind.css">
+</head>
+<body class="bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-200 flex">
+  <%- include('../../../partials/header/dashboardHeader'); %>
+  <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
+    <div class="container mx-auto">
+      <h1 class="text-3xl font-semibold mb-4"><%= labels.title %></h1>
+      <p class="mb-4"><%= labels.description %></p>
+
+      <% if (notice) { %>
+        <div class="bg-green-100 dark:bg-green-900 rounded-lg p-4 mb-4"><%= notice %></div>
+      <% } %>
+      <% if (errors && errors.length > 0) { %>
+        <div class="bg-red-100 dark:bg-red-900 rounded-lg p-4 mb-4">
+          <ul>
+            <% errors.forEach(function (error) { %><li><%= error %></li><% }); %>
+          </ul>
+        </div>
+      <% } %>
+
+      <form method="GET" action="/dashboard/setup" class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5 mb-4">
+        <label for="guildIdLookup" class="block text-lg font-medium">Discord Server ID</label>
+        <input id="guildIdLookup" name="guildId" value="<%= guildId %>" pattern="[0-9]{16,20}" required
+               class="mt-1 block w-full border rounded-lg p-2 text-black" />
+        <button type="submit" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 mt-4">Load / Laden</button>
+      </form>
+
+      <form method="POST" action="/dashboard/setup" class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5 space-y-4">
+        <input type="hidden" name="guildId" value="<%= guildId %>" />
+
+        <div>
+          <label for="locale" class="block text-lg font-medium"><%= labels.locale %></label>
+          <select id="locale" name="locale" class="mt-1 block w-full border rounded-lg p-2 text-black">
+            <option value="en" <%= settings.locale === 'en' ? 'selected' : '' %>>English</option>
+            <option value="de" <%= settings.locale === 'de' ? 'selected' : '' %>>Deutsch</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="prefix" class="block text-lg font-medium"><%= labels.prefix %></label>
+          <input id="prefix" name="prefix" value="<%= settings.prefix %>" maxlength="5" required
+                 class="mt-1 block w-full border rounded-lg p-2 text-black" />
+        </div>
+
+        <div>
+          <label class="inline-flex items-center gap-2">
+            <input type="checkbox" name="welcomeEnabled" <%= settings.welcomeEnabled ? 'checked' : '' %> />
+            <span><%= labels.welcome %></span>
+          </label>
+        </div>
+
+        <div>
+          <label for="welcomeChannelId" class="block text-lg font-medium"><%= labels.welcomeChannel %> ID</label>
+          <input id="welcomeChannelId" name="welcomeChannelId" value="<%= settings.welcomeChannelId || '' %>"
+                 pattern="[0-9]{16,20}" class="mt-1 block w-full border rounded-lg p-2 text-black" />
+        </div>
+
+        <div>
+          <label for="logChannelId" class="block text-lg font-medium"><%= labels.logChannel %> ID</label>
+          <input id="logChannelId" name="logChannelId" value="<%= settings.logChannelId || '' %>"
+                 pattern="[0-9]{16,20}" class="mt-1 block w-full border rounded-lg p-2 text-black" />
+        </div>
+
+        <div>
+          <label class="inline-flex items-center gap-2">
+            <input type="checkbox" name="antiLinkEnabled" <%= settings.antiLinkEnabled ? 'checked' : '' %> />
+            <span><%= labels.antiLink %></span>
+          </label>
+        </div>
+
+        <div>
+          <label for="joinRoleId" class="block text-lg font-medium"><%= labels.joinRole %> ID</label>
+          <input id="joinRoleId" name="joinRoleId" value="<%= settings.joinRoleId || '' %>"
+                 pattern="[0-9]{16,20}" class="mt-1 block w-full border rounded-lg p-2 text-black" />
+        </div>
+
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Save / Speichern</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

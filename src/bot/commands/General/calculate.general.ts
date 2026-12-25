@@ -1,1 +1,45 @@
-// Planned command, not implemented yet. This placeholder intentionally exports nothing, so the command is not registered.
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+
+import { evaluateExpression } from '@/bot/services/commandToolkit.service';
+import type { SlashCommandModule } from '@/bot/types';
+
+const calculateCommand: SlashCommandModule = {
+  data: new SlashCommandBuilder()
+    .setName('calculate')
+    .setDescription('Evaluate an arithmetic expression, e.g. (2 + 3) * 4 ^ 2.')
+    .addStringOption((option) =>
+      option
+        .setName('expression')
+        .setDescription('Numbers with + - * / % ^ and parentheses.')
+        .setRequired(true)
+        .setMaxLength(200),
+    ),
+  async execute(interaction) {
+    const expression = interaction.options.getString('expression', true);
+    let result: number;
+    try {
+      result = evaluateExpression(expression);
+    } catch (error) {
+      await interaction.reply(
+        v2Payload(
+          `Could not calculate that: ${error instanceof Error ? error.message : 'invalid expression'}`,
+          { ephemeral: true },
+        ),
+      );
+      return;
+    }
+    const card = new V2CardBuilder()
+      .setColor('Blurple')
+      .setTitle('Calculator')
+      .addFields(
+        { name: 'Expression', value: `\`${expression}\`` },
+        { name: 'Result', value: `**${result}**` },
+      )
+      .setTimestamp();
+    await interaction.reply(v2Payload(card));
+  },
+};
+
+export default calculateCommand;

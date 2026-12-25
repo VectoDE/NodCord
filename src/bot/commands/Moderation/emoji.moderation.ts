@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import type { GuildEmoji } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -25,10 +27,9 @@ const addEmojiCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -36,10 +37,11 @@ const addEmojiCommand: SlashCommandModule = {
     const rawName = interaction.options.getString('name', true).trim();
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-      await interaction.reply({
-        content: 'You do not have permission to manage emojis in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('You do not have permission to manage emojis in this server.', {
+          ephemeral: true,
+        }),
+      );
       return;
     }
 
@@ -48,19 +50,19 @@ const addEmojiCommand: SlashCommandModule = {
       rawName.length === 0 ||
       rawName.length > MAX_EMOJI_NAME_LENGTH
     ) {
-      await interaction.reply({
-        content:
+      await interaction.reply(
+        v2Payload(
           'Please provide a valid emoji name (letters, numbers, underscores and dashes only).',
-        ephemeral: true,
-      });
+          { ephemeral: true },
+        ),
+      );
       return;
     }
 
     if (!attachment.contentType?.startsWith('image/')) {
-      await interaction.reply({
-        content: 'Only image files can be used to create emojis.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Only image files can be used to create emojis.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -72,19 +74,20 @@ const addEmojiCommand: SlashCommandModule = {
         attachment: attachment.url,
       });
 
-      const embed = new EmbedBuilder()
+      const card = new V2CardBuilder()
         .setColor('Blurple')
         .setDescription(
           `Emoji ${createdEmoji} (\`:${createdEmoji.name}:\`) has been added successfully.`,
         )
         .setTimestamp();
 
-      await interaction.editReply({ embeds: [embed] });
+      await interaction.editReply(v2EditPayload(card));
     } catch (error) {
-      await interaction.editReply({
-        content:
+      await interaction.editReply(
+        v2EditPayload(
           'I was unable to add that emoji. Please ensure the file is a valid image and try again.',
-      });
+        ),
+      );
     }
   },
 };

@@ -6,7 +6,7 @@ This roadmap outlines planned features, improvements, and milestones for NodCord
 
 ## Current Status
 
-- **Version:** package version 0.4.7, working toward 2.0.0-alpha
+- **Version:** package version 1.0.0-beta.1
 - **Focus:** TypeScript/Prisma infrastructure, core modules, documentation
 
 ## Milestones

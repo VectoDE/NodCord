@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { GuildMember } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -24,10 +26,9 @@ const userInfoCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -37,10 +38,9 @@ const userInfoCommand: SlashCommandModule = {
     try {
       member = await interaction.guild.members.fetch(user.id);
     } catch {
-      await interaction.reply({
-        content: 'I could not find that member in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I could not find that member in this server.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -49,7 +49,7 @@ const userInfoCommand: SlashCommandModule = {
       ? Math.floor(member.joinedTimestamp / 1000)
       : null;
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setAuthor({ name: user.tag, iconURL: user.displayAvatarURL() })
       .setThumbnail(user.displayAvatarURL())
@@ -66,7 +66,7 @@ const userInfoCommand: SlashCommandModule = {
       .setFooter({ text: `User ID: ${user.id}` })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

@@ -8,6 +8,21 @@ Thank you for your interest in improving NodCord! This document explains the mos
 - **Prisma + MySQL:** Use the Prisma Client for all database access. Avoid direct MySQL queries or Mongoose models; replace them gradually where they still exist.
 - **Separation of concerns:** API, bot, and client share services. Encapsulate reusable logic instead of duplicating it.
 
+## Language Standard
+
+English is the project standard: code, identifiers, comments, commit
+messages, error and log messages, and technical documentation are written
+in English. German is used only for text content (user-facing strings,
+user documentation, content such as the changelog).
+
+NodCord itself is bilingual (English/German) and prepared for further
+languages. User-facing strings belong in the message catalogs under
+`src/i18n/catalogs/` and are referenced by typed keys — never hard-coded
+in bot commands, views, or routers. See
+[docs/guides/internationalization.md](./docs/guides/internationalization.md)
+for locale resolution, the language choice, and how to add messages or a
+new language.
+
 ## Development Workflow
 
 1. **Choose or open an issue:** Describe the problem or feature briefly and note whether Prisma schema changes are required.

@@ -7,7 +7,7 @@ const PLANNED_MARKER = '// Planned command';
 interface LoadedCommand {
   file: string;
   source: string;
-  data?: { name?: string };
+  data?: { name?: string; toJSON?: () => { name?: string; description?: string } };
   execute?: unknown;
 }
 
@@ -96,5 +96,64 @@ describe('command modules', () => {
       .map((command) => command.file);
 
     expect(unclassified).toEqual([]);
+  });
+});
+
+describe('implemented commands are publishable and documented (#40)', () => {
+  it('every implemented command serializes to a valid Discord payload', async () => {
+    const files = collectCommandFiles(COMMANDS_ROOT);
+    const loaded = await Promise.all(files.map(loadCommand));
+    const implemented = loaded.filter(
+      (command) => !command.source.trimStart().startsWith(PLANNED_MARKER),
+    );
+    expect(implemented.length).toBeGreaterThan(0);
+    const problems: string[] = [];
+    for (const command of implemented) {
+      let payload: { name?: string; description?: string } | undefined;
+      try {
+        payload = command.data?.toJSON?.();
+      } catch (error) {
+        problems.push(`${command.file}: toJSON() failed: ${String(error)}`);
+        continue;
+      }
+      if (!payload?.name || !/^[-_a-z0-9]{1,32}$/.test(payload.name)) {
+        problems.push(`${command.file}: invalid Discord command name "${payload?.name}"`);
+      }
+      if (!payload?.description || payload.description.length > 100) {
+        problems.push(`${command.file}: missing or overlong description`);
+      }
+      if (payload?.name !== command.data?.name) {
+        problems.push(`${command.file}: payload name differs from data.name`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('docs/reference/bot-commands.md matches implemented and planned files', async () => {
+    const files = collectCommandFiles(COMMANDS_ROOT);
+    const loaded = await Promise.all(files.map(loadCommand));
+    const doc = fs.readFileSync(
+      path.join(__dirname, '../../../docs/reference/bot-commands.md'),
+      'utf8',
+    );
+    const implementedSection = doc.split('## Planned')[0] ?? '';
+    const documented = [
+      ...implementedSection.matchAll(/\| `\/([^`]+)`\s+\| `(src\/bot\/commands\/[^`]+)`\s+\|/g),
+    ].map((match) => ({ name: match[1], file: (match[2] ?? '').replace('src/bot/commands/', '') }));
+    const implemented = loaded
+      .filter((command) => !command.source.trimStart().startsWith(PLANNED_MARKER))
+      .map((command) => ({ name: command.data?.name, file: command.file }))
+      .sort((a, b) => a.file.localeCompare(b.file));
+    expect(documented.sort((a, b) => a.file.localeCompare(b.file))).toEqual(implemented);
+
+    const plannedSection = doc.split('## Planned')[1] ?? '';
+    const documentedPlanned = [...plannedSection.matchAll(/`(src\/bot\/commands\/[^`]+)`/g)]
+      .map((match) => (match[1] ?? '').replace('src/bot/commands/', ''))
+      .sort();
+    const planned = loaded
+      .filter((command) => command.source.trimStart().startsWith(PLANNED_MARKER))
+      .map((command) => command.file)
+      .sort();
+    expect(documentedPlanned).toEqual(planned);
   });
 });

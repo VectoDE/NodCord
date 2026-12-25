@@ -1,6 +1,6 @@
 import modalSubmitEvent, {
-  EMBED_BUILDER_MODAL_ID,
-  buildEmbedFromModal,
+  CARD_BUILDER_MODAL_ID,
+  buildCardFromModal,
   isHttpUrl,
   parseHexColor,
 } from '@/bot/events/modalSubmit.event';
@@ -20,8 +20,8 @@ describe('modalSubmit event helpers', () => {
     expect(isHttpUrl('not a url')).toBe(false);
   });
 
-  it('builds an embed from the modal fields', () => {
-    const { embed, error } = buildEmbedFromModal({
+  it('builds a Components V2 card from the modal fields', () => {
+    const { card, error } = buildCardFromModal({
       title: 'Release',
       description: 'Version 1.0 is out.',
       color: '#57f287',
@@ -30,30 +30,30 @@ describe('modalSubmit event helpers', () => {
     });
 
     expect(error).toBeUndefined();
-    const json = embed?.toJSON();
-    expect(json?.title).toBe('Release');
-    expect(json?.description).toBe('Version 1.0 is out.');
-    expect(json?.color).toBe(0x57f287);
-    expect(json?.image?.url).toBe('https://example.com/image.png');
-    expect(json?.thumbnail?.url).toBe('https://example.com/thumb.png');
+    const text = card?.toText() ?? '';
+    expect(text).toContain('## Release');
+    expect(text).toContain('Version 1.0 is out.');
+    const json = JSON.stringify(card?.toContainer().toJSON());
+    expect(json).toContain('https://example.com/image.png');
+    expect(json).toContain('https://example.com/thumb.png');
   });
 
   it('ignores an invalid image URL instead of failing', () => {
-    const { embed } = buildEmbedFromModal({
+    const { card } = buildCardFromModal({
       title: 'Release',
       description: 'Version 1.0 is out.',
       color: '#57f287',
       image: 'javascript:alert(1)',
     });
 
-    expect(embed?.toJSON().image).toBeUndefined();
+    expect(JSON.stringify(card?.toContainer().toJSON())).not.toContain('javascript:');
   });
 
   it('rejects an invalid colour and empty texts', () => {
-    expect(buildEmbedFromModal({ title: 'a', description: 'b', color: 'red' }).error).toMatch(
+    expect(buildCardFromModal({ title: 'a', description: 'b', color: 'red' }).error).toMatch(
       /hex/i,
     );
-    expect(buildEmbedFromModal({ title: ' ', description: 'b', color: '#000000' }).error).toMatch(
+    expect(buildCardFromModal({ title: ' ', description: 'b', color: '#000000' }).error).toMatch(
       /empty/i,
     );
   });
@@ -71,8 +71,8 @@ describe('modalSubmit event', () => {
     };
   }
 
-  it('answers the embed builder modal with the built embed', async () => {
-    const interaction = fakeModal(EMBED_BUILDER_MODAL_ID, {
+  it('answers the card builder modal with the built card', async () => {
+    const interaction = fakeModal(CARD_BUILDER_MODAL_ID, {
       title: 'Hello',
       description: 'World',
       color: '#00ffff',
@@ -83,11 +83,11 @@ describe('modalSubmit event', () => {
     await modalSubmitEvent.execute({} as never, interaction as never);
 
     const payload = interaction.reply.mock.calls[0]?.[0] as {
-      embeds: Array<{ toJSON: () => { title?: string } }>;
-      ephemeral?: boolean;
+      components: Array<{ toJSON: () => unknown }>;
+      flags: number;
     };
-    expect(payload.ephemeral).toBe(true);
-    expect(payload.embeds[0]?.toJSON().title).toBe('Hello');
+    expect(payload.flags & (1 << 15)).toBe(1 << 15);
+    expect(JSON.stringify(payload.components[0]?.toJSON())).toContain('Hello');
   });
 
   it('ignores modals with another custom id', async () => {
@@ -99,7 +99,7 @@ describe('modalSubmit event', () => {
   });
 
   it('reports a validation error instead of crashing', async () => {
-    const interaction = fakeModal(EMBED_BUILDER_MODAL_ID, {
+    const interaction = fakeModal(CARD_BUILDER_MODAL_ID, {
       title: 'Hello',
       description: 'World',
       color: 'not-a-colour',
@@ -107,9 +107,9 @@ describe('modalSubmit event', () => {
 
     await modalSubmitEvent.execute({} as never, interaction as never);
 
-    expect(interaction.reply).toHaveBeenCalledWith({
-      content: expect.stringMatching(/hex/i),
-      ephemeral: true,
-    });
+    const payload = interaction.reply.mock.calls[0]?.[0] as {
+      components: Array<{ toJSON: () => unknown }>;
+    };
+    expect(JSON.stringify(payload.components[0]?.toJSON())).toMatch(/hex/i);
   });
 });

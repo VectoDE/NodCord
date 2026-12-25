@@ -45,6 +45,62 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- German description localizations for all 133 slash commands from the
+  message catalogs (`bot.command.<name>.description`, en/de), applied
+  centrally at command registration; visible English/German language
+  switcher in the web header (desktop and mobile) with the navigation
+  labels from the catalogs (#171).
+- Non-secret AI and SMS configuration moved from environment variables
+  into the database (`bot_setting` keys `aiProvider`/`aiModel`/
+  `aiEndpoint`/`aiTimeoutMs` and `smsProvider`/`smsBaseUrl`/`smsFrom`/
+  `smsMaxRetries`/`smsRetryDelayMs`/`smsRateLimitMs`), read at call time
+  and changeable at runtime; only the API keys/secrets stay in the
+  environment. Includes migration, seed defaults, tests, and the
+  configuration inventory in `docs/reference/configuration-inventory.md`
+  (#204, #171).
+- Node.js 24.22.1 as the runtime (instead of 20.19.0) and Stylelint 18
+  with stylelint-config-standard 41; deployment must run the same Node
+  version (#191).
+- Components V2 for all bot messages (send helpers with Discord limit
+  validation, including the commands from #170 batches 1 and 2 and the
+  dangerous/administrative commands) plus the `/setup` command and
+  dashboard Setup page on one shared, bilingual (en/de) settings source
+  (#172). `/embed-builder` is now `/card-builder`.
+- Bilingual i18n foundation (English default, German user-facing text,
+  prepared for more languages): typed message catalogs, locale
+  resolution (`?lang=`, cookie, `Accept-Language`, database
+  `defaultLocale` bot setting), English fallback; client error page,
+  `/help`, `/ping`, `/setup`, dashboard Setup, and the welcome message
+  use the catalogs (#171). Database bot-setting defaults now also cover
+  `defaultLocale`, `defaultPrefix`, and `guildPrefixCacheTtlMs`.
+- Implemented the dangerous/administrative bot commands in full (#170):
+  `/eval`, `/deploy`, `/database`, `/api`, `/broadcast`, `/logs`, `/reload`,
+  `/webhook`, `/membership`, `/nuke`, `/backup`, `/logging`; all 100 planned
+  commands from #170 are now implemented (132 registered, 0 planned).
+  Shared safety layer (`adminGuard.service.ts`): fail-closed owner/admin
+  checks, confirmation for destructive actions, rate limits, secret
+  redaction, audit logging; `/eval`, raw database queries and restart are
+  gated by database bot settings (`evalEnabled`, `databaseQueryEnabled`,
+  `deployRestartEnabled`) and off by default. `/impersonate` is restricted
+  to guild admins and audit-logged.
+- Bot command configuration is dynamic via the database instead of
+  hardcoded or env-based (#203): new `bot_setting` table with migration and
+  seed defaults for owner ID, API base URLs/language, XP/reputation tuning,
+  verify TTL, admin confirmation timeout, audit buffer limit, default
+  welcome message and feature gates; refreshed at runtime. Environment
+  variables remain only for secrets and the database connection.
+- Implemented 49 previously planned bot commands (first batch for #170,
+  including `/calculate`, `/poll`, `/ticket`, `/rps`, and owner-only
+  `/system`); 81 registered commands in total. Overview and notes in
+  `docs/reference/bot-commands.md`.
+- Implemented another 43 planned bot commands (second batch for #170, all
+  non-dangerous ones: including `/levels`, `/giveaway`, `/counting`,
+  `/connect-4`, `/weather`, `/automod` with filters, `/welcome`, `/verify`,
+  `/reaction-role`); 124 registered commands in total. The 8 dangerous
+  commands (`/eval`, `/deploy`, `/database`, `/nuke`, `/broadcast`,
+  `/reload`, `/webhook`, `/backup`) remain for a separate,
+  security-reviewed batch. Batch 2 state is in memory like `/reminder`
+  (reset on bot restart); details in `docs/reference/bot-commands.md`.
 - Generische API-Listen: `filter[field]=value` (mehrfach = IN),
   `sort`/`order` und `search`/`q` fuer alle 27 CRUD-Ressourcen, nur
   ueber Allowlisten (`crudListFields`), unbekannte Felder/Werte
@@ -57,7 +113,23 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   Release-Artefakt), generierte Release Notes, PR-Template, Releases-Doku,
   dieses Changelog (#124).
 
+- API key issuance for admins (`POST /api/v1/api-keys/issue`): keys in
+  `<id>.<secret>` format, plaintext shown only once in the response, only
+  a scrypt hash with pepper (`API_KEY_PEPPER`, fallback
+  `SESSION_SECRET`) stored in the database; database keys are checked on
+  the AI/AFK/logs routes (#39).
+
 ### Changed
+
+- The three former plain-text (V1) relays now send Components V2
+  containers (owner decision 2026-12-25, #172): the `/impersonate`
+  webhook relay (with the `with_components` opt-in a non-application
+  webhook needs; mentions stay disabled), prefix `say <text>`
+  (mention notifications preserved) and prefix `say dm` (mentions
+  disabled). Behaviour change: relayed text renders inside a
+  container, links no longer unfurl, and `/impersonate` no longer
+  looks like a plain message by the impersonated user. No bot message
+  remains on the V1 structure.
 
 - Version auf 1.0.0-beta.1 gesetzt (package.json, package-lock,
   OpenAPI, Roadmap); Tag/Release `v1.0.0-beta.1` folgt nach Absprache

@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -48,15 +50,16 @@ const emojiCommand: SlashCommandModule = {
 
     const resolved = resolveEmojiUrl(rawInput);
     if (!resolved) {
-      await interaction.reply({
-        content:
+      await interaction.reply(
+        v2Payload(
           'I can only enlarge custom server emojis (like `<:emoji:123>`) or direct image URLs.',
-        ephemeral: true,
-      });
+          { ephemeral: true },
+        ),
+      );
       return;
     }
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor(COLOR_PRIMARY)
       .setTitle(resolved.animated ? 'Animated emoji' : 'Emoji preview')
       .setDescription(`[Open original image](${resolved.url})`)
@@ -64,10 +67,7 @@ const emojiCommand: SlashCommandModule = {
       .setFooter({ text: `Requested by ${interaction.user.tag}` })
       .setTimestamp();
 
-    await interaction.reply({
-      embeds: [embed],
-      ephemeral: !isPublic,
-    });
+    await interaction.reply(v2Payload(card, { ephemeral: !isPublic }));
   },
 };
 

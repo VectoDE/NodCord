@@ -6,6 +6,7 @@ import {
   listChatSessions,
 } from '@/api/controllers/ai.controller';
 import { requireApiKey } from '@/middlewares/apiKeyMiddleware';
+import { prismaApiKeyStore } from '@/services/apiKey.service';
 import { type ValidatorFn, validationMiddleware, v } from '@/middlewares/validation.middleware';
 
 const router = Router();
@@ -56,8 +57,23 @@ const sessionValidator = validationMiddleware({
   },
 });
 
-router.post('/chat', requireApiKey(), chatValidator, createChatCompletion);
-router.get('/sessions', requireApiKey(), listValidator, listChatSessions);
-router.get('/sessions/:id', requireApiKey(), sessionValidator, getChatSession);
+router.post(
+  '/chat',
+  requireApiKey({ store: prismaApiKeyStore }),
+  chatValidator,
+  createChatCompletion,
+);
+router.get(
+  '/sessions',
+  requireApiKey({ store: prismaApiKeyStore }),
+  listValidator,
+  listChatSessions,
+);
+router.get(
+  '/sessions/:id',
+  requireApiKey({ store: prismaApiKeyStore }),
+  sessionValidator,
+  getChatSession,
+);
 
 export default router;

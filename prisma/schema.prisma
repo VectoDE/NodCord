@@ -4011,3 +4011,17 @@ model TranslationConsent {
   @@index([revokedAt], map: "idx_translation_consent_revoked")
   @@map("translation_consent")
 }
+
+/// Dynamic bot configuration (#203): settings, limits, texts and feature
+/// flags live in the database and are changeable at runtime. Environment
+/// variables are only for secrets and the database connection.
+model BotSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("bot_setting")
+}

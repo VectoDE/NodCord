@@ -3,12 +3,13 @@ import {
   ButtonBuilder,
   ButtonStyle,
   ComponentType,
-  EmbedBuilder,
   MessageFlags,
   SlashCommandBuilder,
   type ButtonInteraction,
   type ChatInputCommandInteraction,
 } from 'discord.js';
+
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import logger from '@/services/logger.service';
 import {
@@ -32,8 +33,8 @@ import type { SlashCommandModule } from '@/bot/types';
 /**
  * Zielsprachen in den ISO-Codes, die LibreTranslate seit PR #780 (April 2025)
  * über GET /languages liefert (u. a. `zh-Hans`, `zh-Hant`, `pt-BR`). Ältere
- * Versionen kennen nur `zh`, `zt` und `pb`: Der Server lehnt solche Anfragen ab,
- * der Nutzer bekommt dann die eigene Fehlermeldung zu HTTP 400. Welche Sprachen
+ * Versionen kennen nur `zh`, `zt` und `pb`: translateText wiederholt die
+ * Anfrage bei HTTP 400 einmal mit dem Legacy-Code (#132). Welche Sprachen
  * tatsächlich verfügbar sind, bestimmen die installierten Modelle des Servers
  * (siehe docs.libretranslate.com/guides/supported_languages/).
  * Max. 25 Discord-Choices.
@@ -130,8 +131,8 @@ function consentButtons() {
   );
 }
 
-export function buildResultEmbed(original: string, translated: string): EmbedBuilder {
-  return new EmbedBuilder()
+export function buildResultCard(original: string, translated: string): V2CardBuilder {
+  return new V2CardBuilder()
     .setTitle('Translation Result')
     .addFields(
       { name: 'Original', value: original.substring(0, 1024) || '-' },
@@ -173,11 +174,9 @@ async function ensureConsent(
   const userId = interaction.user.id;
   if (await deps.consentStore.hasConsent(userId, TRANSLATION_CONSENT_VERSION)) return 'already';
 
-  await interaction.reply({
-    content: CONSENT_NOTICE,
-    components: [consentButtons()],
-    flags: MessageFlags.Ephemeral,
-  });
+  await interaction.reply(
+    v2Payload(CONSENT_NOTICE, { actionRows: [consentButtons()], ephemeral: true }),
+  );
   const prompt = await interaction.fetchReply();
 
   let choice: ButtonInteraction;
@@ -188,26 +187,23 @@ async function ensureConsent(
       time: deps.consentTimeoutMs,
     });
   } catch {
-    await interaction.editReply({
-      content: 'No answer received. Nothing was sent for translation.',
-      components: [],
-    });
+    await interaction.editReply(
+      v2EditPayload('No answer received. Nothing was sent for translation.'),
+    );
     return 'denied';
   }
 
   if (choice.customId !== CONSENT_ACCEPT_ID) {
-    await choice.update({
-      content: 'Declined. Nothing was sent for translation.',
-      components: [],
-    });
+    await choice.update(v2EditPayload('Declined. Nothing was sent for translation.'));
     return 'denied';
   }
 
   await deps.consentStore.grant(userId, TRANSLATION_CONSENT_VERSION);
-  await choice.update({
-    content: 'Thanks, your consent is saved. Withdraw any time with `/translate-consent revoke`.',
-    components: [],
-  });
+  await choice.update(
+    v2EditPayload(
+      'Thanks, your consent is saved. Withdraw any time with `/translate-consent revoke`.',
+    ),
+  );
   return 'granted';
 }
 
@@ -221,24 +217,26 @@ export function createTranslateCommand(deps: TranslateDeps): SlashCommandModule 
       const userId = interaction.user.id;
 
       if (!deps.isConfigured()) {
-        await interaction.reply({ content: NOT_CONFIGURED_MESSAGE, flags: MessageFlags.Ephemeral });
+        await interaction.reply(v2Payload(NOT_CONFIGURED_MESSAGE, { ephemeral: true }));
         return;
       }
 
       if (text.length > MAX_TEXT_LENGTH) {
-        await interaction.reply({
-          content: `The text is too long (max. ${MAX_TEXT_LENGTH} characters).`,
-          flags: MessageFlags.Ephemeral,
-        });
+        await interaction.reply(
+          v2Payload(`The text is too long (max. ${MAX_TEXT_LENGTH} characters).`, {
+            ephemeral: true,
+          }),
+        );
         return;
       }
 
       const waitMs = deps.cooldown.remaining(userId);
       if (waitMs > 0) {
-        await interaction.reply({
-          content: `Please wait ${Math.ceil(waitMs / 1000)} s before the next translation.`,
-          flags: MessageFlags.Ephemeral,
-        });
+        await interaction.reply(
+          v2Payload(`Please wait ${Math.ceil(waitMs / 1000)} s before the next translation.`, {
+            ephemeral: true,
+          }),
+        );
         return;
       }
 
@@ -249,9 +247,9 @@ export function createTranslateCommand(deps: TranslateDeps): SlashCommandModule 
         logFailure(error);
         const content = 'Consent could not be checked. Nothing was sent for translation.';
         if (interaction.replied || interaction.deferred) {
-          await interaction.followUp({ content, flags: MessageFlags.Ephemeral });
+          await interaction.followUp(v2Payload(content, { ephemeral: true }));
         } else {
-          await interaction.reply({ content, flags: MessageFlags.Ephemeral });
+          await interaction.reply(v2Payload(content, { ephemeral: true }));
         }
         return;
       }
@@ -263,23 +261,21 @@ export function createTranslateCommand(deps: TranslateDeps): SlashCommandModule 
         await interaction.deferReply(hidden ? { flags: MessageFlags.Ephemeral } : {});
       }
 
-      const send = async (payload: { content?: string; embeds?: EmbedBuilder[] }) => {
+      const send = async (input: string | V2CardBuilder) => {
         if (viaFollowUp) {
-          await interaction.followUp(
-            hidden ? { ...payload, flags: MessageFlags.Ephemeral } : payload,
-          );
+          await interaction.followUp(v2Payload(input, { ephemeral: hidden }));
         } else {
-          await interaction.editReply(payload);
+          await interaction.editReply(v2EditPayload(input));
         }
       };
 
       deps.cooldown.start(userId);
       try {
         const { text: translated } = await deps.translate(text, language);
-        await send({ embeds: [buildResultEmbed(text, translated)] });
+        await send(buildResultCard(text, translated));
       } catch (error) {
         logFailure(error);
-        await send({ content: failureMessage(error) });
+        await send(failureMessage(error));
       }
     },
   };

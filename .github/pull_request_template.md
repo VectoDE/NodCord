@@ -1,23 +1,23 @@
 ## Plan
 
-<!-- Welches Issue wird umgesetzt? Vorgehen in Stichpunkten. -->
+<!-- Which issue does this implement? Approach in bullet points. -->
 
-Fixes #
+Refs #
 
-## Ergebnis
+## Result
 
-<!-- Was wurde konkret geändert? -->
+<!-- What was changed concretely? -->
 
 ## Tests / Checks
 
-- [ ] Typecheck grün
-- [ ] Tests grün (neue/geänderte Tests beschrieben)
-- [ ] Build grün
-- [ ] CodeQL ohne neue Alerts
+- [ ] Typecheck green
+- [ ] Tests green (new/changed tests described)
+- [ ] Build green
+- [ ] CodeQL without new alerts
 
-## Checkliste
+## Checklist
 
-- [ ] Keine Secrets, keine Zugangsdaten im Diff
-- [ ] CHANGELOG.md unter [Unreleased] ergänzt (falls nutzerrelevant)
-- [ ] Doku aktualisiert (falls Verhalten/Setup betroffen)
-- [ ] SemVer-Einstufung der Änderung: Patch / Minor / Major (siehe RELEASING.md)
+- [ ] No secrets, no credentials in the diff
+- [ ] CHANGELOG.md updated under [Unreleased] (if user-relevant)
+- [ ] Documentation updated (if behaviour/setup is affected)
+- [ ] SemVer classification of the change: Patch / Minor / Major (see RELEASING.md)

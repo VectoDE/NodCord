@@ -1,74 +1,70 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
 
+import { V2CardBuilder, V2_MAX_TEXT_LENGTH, v2Payload } from '@/bot/components/v2';
 import type { SlashCommandModule } from '@/bot/types';
+import { createTranslator, resolveLocale, translate } from '@/i18n';
+import type { SupportedLocale } from '@/i18n';
 
 export interface HelpEntry {
   name: string;
   description: string;
 }
 
-const FIELD_CHAR_LIMIT = 1024;
-const MAX_FIELDS = 25;
+/** Command-list budget: Discord text limit minus title/field/footer margin. */
+const HELP_TEXT_BUDGET = V2_MAX_TEXT_LENGTH - 400;
 
 function formatLine(entry: HelpEntry): string {
   return `**/${entry.name}** - ${entry.description}`;
 }
 
-function chunkLines(lines: string[], limit: number): string[] {
-  const chunks: string[] = [];
-  let current = '';
-
-  for (const line of lines) {
-    if (current.length > 0 && current.length + line.length + 1 > limit) {
-      chunks.push(current);
-      current = '';
-    }
-    current = current.length > 0 ? `${current}\n${line}` : line;
-  }
-
-  if (current.length > 0) {
-    chunks.push(current);
-  }
-
-  return chunks;
-}
-
-export function buildHelpEmbed(entries: HelpEntry[]): EmbedBuilder {
-  const embed = new EmbedBuilder().setColor(0x5865f2).setTitle('Slash Commands').setTimestamp();
+export function buildHelpCard(entries: HelpEntry[], locale: SupportedLocale = 'en'): V2CardBuilder {
+  const t = createTranslator(locale);
+  const card = new V2CardBuilder().setColor(0x5865f2).setTitle(t('bot.help.title')).setTimestamp();
 
   if (entries.length === 0) {
-    return embed.setDescription('No slash commands are registered.');
+    return card.setDescription(t('bot.help.empty'));
   }
 
   const sorted = [...entries].sort((a, b) => a.name.localeCompare(b.name));
-  const chunks = chunkLines(sorted.map(formatLine), FIELD_CHAR_LIMIT).slice(0, MAX_FIELDS);
+  const lines: string[] = [];
+  let used = 0;
+  for (const entry of sorted) {
+    const line = formatLine(entry);
+    if (used + line.length + 1 > HELP_TEXT_BUDGET) break;
+    lines.push(line);
+    used += line.length + 1;
+  }
 
-  chunks.forEach((chunk, index) => {
-    embed.addFields({
-      name: chunks.length === 1 ? 'Commands' : `Commands (${index + 1}/${chunks.length})`,
-      value: chunk,
-    });
-  });
-
-  return embed.setFooter({
-    text: `${sorted.length} command${sorted.length === 1 ? '' : 's'} available`,
+  card.addFields({ name: t('bot.help.commandsField'), value: lines.join('\n') });
+  const hidden = sorted.length - lines.length;
+  return card.setFooter({
+    text:
+      hidden > 0
+        ? t('bot.help.shownOfTotal', { shown: lines.length, total: sorted.length })
+        : sorted.length === 1
+          ? t('bot.help.availableOne')
+          : t('bot.help.availableOther', { count: sorted.length }),
   });
 }
 
 const helpCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
     .setName('help')
-    .setDescription('List every slash command the bot currently provides.'),
+    .setDescription(translate('en', 'bot.help.description'))
+    .setDescriptionLocalizations({ de: translate('de', 'bot.help.description') }),
   async execute(interaction, client) {
+    const locale = resolveLocale(interaction.locale, interaction.guildLocale);
+    const t = createTranslator(locale);
     const entries: HelpEntry[] = Array.from(client.commands.values()).map((command) => {
       const json = command.data.toJSON();
+      const localized = locale === 'de' ? json.description_localizations?.['de'] : undefined;
       return {
         name: json.name,
-        description: json.description ?? 'No description provided.',
+        description: localized ?? json.description ?? t('bot.help.noDescription'),
       };
     });
 
-    await interaction.reply({ embeds: [buildHelpEmbed(entries)], ephemeral: true });
+    await interaction.reply(v2Payload(buildHelpCard(entries, locale), { ephemeral: true }));
   },
 };
 
