@@ -33,14 +33,14 @@ switch on in the browser.
 
 Categories and their purpose:
 
-| Category      | Format                | Purpose                                             |
-| ------------- | --------------------- | --------------------------------------------------- |
-| Announcements | Announcement          | Release announcements, created automatically        |
-| Q&A           | Question and answer   | User questions; mark the accepted answer            |
-| Ideas         | Open-ended            | Feature ideas before they become issues             |
-| General       | Open-ended            | Everything else                                     |
-| Show and tell | Open-ended            | Community showcases                                 |
-| Polls         | Poll                  | Community votes                                     |
+| Category      | Format              | Purpose                                      |
+| ------------- | ------------------- | -------------------------------------------- |
+| Announcements | Announcement        | Release announcements, created automatically |
+| Q&A           | Question and answer | User questions; mark the accepted answer     |
+| Ideas         | Open-ended          | Feature ideas before they become issues      |
+| General       | Open-ended          | Everything else                              |
+| Show and tell | Open-ended          | Community showcases                          |
+| Polls         | Poll                | Community votes                              |
 
 - Discussion forms live in `.github/DISCUSSION_TEMPLATE/` (`q-and-a`,
   `ideas`, `announcements`); the file name must match the category
