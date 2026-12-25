@@ -76,8 +76,10 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
    ```bash
    npx prisma generate
    ```
-5. Create the schema in your MySQL database. No Prisma migrations are committed yet, so `prisma migrate deploy` has nothing to apply:
+5. Create the schema in your MySQL database. Committed migrations live in `prisma/migrations/`; apply them with `prisma migrate deploy` (`npm run prisma:migrate`), or sync the schema directly during development:
    ```bash
+   npm run prisma:migrate
+   # or, for a development database without migration history:
    npx prisma db push
    ```
 6. Start the development server:
@@ -114,7 +116,7 @@ Key npm scripts:
 - `npm run test:coverage` produces combined coverage reports (`text`, `lcov`, `cobertura`).
 - `npm run test:ci` chains linting, type checking, and coverage for CI/CD pipelines.
 - `npm run prisma:push` syncs the schema to the configured database (`prisma db push`).
-- `npm run prisma:migrate` runs `prisma migrate deploy`. It only applies committed migrations, and none exist yet.
+- `npm run prisma:migrate` runs `prisma migrate deploy` and applies the committed migrations in `prisma/migrations/`.
 - `npm run prisma:studio` opens the Prisma Studio UI for data inspection.
 
 ## Testing & Quality Assurance
@@ -134,8 +136,8 @@ All projects share `jest.setup.ts`, which enables `jest-extended` and unifies th
 The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It defines all models (e.g. users, roles, projects) and describes relations plus constraints for MySQL. Additional tips:
 
 - Copy `.env.example` to `.env` and set `DATABASE_URL`, e.g. `mysql://user:password@localhost:3306/nodcord`. The example value in `.env.example` points to PostgreSQL, the schema targets MySQL.
-- Use `npx prisma db push` (`npm run prisma:push`) to sync the schema. There is no `prisma/migrations/` directory yet.
-- Seed files live in `prisma/seeds/` (`rolesSeed.ts`, `usersSeed.ts`). `package.json` has no `prisma db seed` entry yet, so `npm run prisma:seed` has nothing to run.
+- Apply the committed migrations in `prisma/migrations/` with `npm run prisma:migrate` (`prisma migrate deploy`), or sync the schema directly to a development database with `npx prisma db push` (`npm run prisma:push`).
+- Seed files live in `prisma/seeds/` (`rolesSeed.ts`, `usersSeed.ts`, `botSettingsSeed.ts`). No seed entry is configured yet, so `npm run prisma:seed` has nothing to run; wiring the seed chain is tracked in the connectivity issue linked from the documentation index.
 
 ## Configuration
 
@@ -143,7 +145,7 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
 2. Provide the variables required from the following categories:
    - **Core runtime:** `NODE_ENV`, `TZ`
    - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`, `API_KEY_PEPPER`
-   - **Databases:** `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DISABLE_PRISMA`
+   - **Databases:** `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DATABASE_URL_TEST` (integration tests and CI), `DISABLE_PRISMA`
    - **Security:** `SESSION_SECRET`, JWT signing keys/secrets (the algorithm is the `jwtAlgorithm` database setting), `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`
    - **Reverse proxy:** `TRUST_PROXY_HOPS` (production: `2` for Cloudflare plus your own reverse proxy)
@@ -165,7 +167,7 @@ Further explanations live in the module-specific files under `src/configs/` and 
 
 ## Documentation
 
-Detailed architecture notes, installation guides, roadmaps, and process descriptions live inside [`docs/`](./docs). Key entry points:
+Detailed architecture notes, installation guides, roadmaps, and process descriptions live inside [`docs/`](./docs). The complete index of every document is [`docs/README.md`](./docs/README.md). Key entry points:
 
 - [`docs/guides/`](./docs/guides) – Installation, FAQ, support, and translation privacy guides
 - [`docs/guides/internationalization.md`](./docs/guides/internationalization.md) – Language standard (English default, German user-facing text) and i18n catalogs
@@ -176,7 +178,7 @@ Detailed architecture notes, installation guides, roadmaps, and process descript
 
 ## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening pull requests. It covers the branch strategy, TypeScript coding guidelines, and how to keep the Prisma schema in sync (`prisma db push` until the first migration is committed).
+Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening pull requests. It covers the branch strategy, TypeScript coding guidelines, and how to keep the Prisma schema in sync (committed migrations in `prisma/migrations/`, applied with `prisma migrate deploy`).
 
 ## Security
 
@@ -184,4 +186,4 @@ Security-relevant information can be found in [SECURITY.md](./SECURITY.md). Repo
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
+This project is licensed under the BSD 3-Clause License. See the [LICENSE](./LICENSE) file for details.
