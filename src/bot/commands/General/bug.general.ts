@@ -4,6 +4,7 @@ import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 import type { TextBasedChannel } from 'discord.js';
 
 import { settingString } from '@/bot/services/botConfig.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const REPORT_COOLDOWN_MS = 60_000;
@@ -26,17 +27,16 @@ const bugCommand: SlashCommandModule = {
         .setRequired(true),
     ),
   async execute(interaction, client) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     const userId = interaction.user.id;
     if (cooldownUsers.has(userId)) {
       await interaction.reply(
-        v2Payload('You are on a short cooldown. Please try again in a minute.', {
+        v2Payload(t('bot.bug.cooldown'), {
           ephemeral: true,
         }),
       );
@@ -45,24 +45,20 @@ const bugCommand: SlashCommandModule = {
 
     const message = interaction.options.getString('message', true).trim();
     if (message.length === 0) {
-      await interaction.reply(
-        v2Payload('Please provide a short description of the issue.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.bug.empty'), { ephemeral: true }));
       return;
     }
 
     const reportChannelId = settingString('discordReportChannelId');
     if (!reportChannelId) {
-      await interaction.reply(
-        v2Payload('The report channel has not been configured yet.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.bug.channelNotConfigured'), { ephemeral: true }));
       return;
     }
 
     const targetChannel = await client.channels.fetch(reportChannelId).catch(() => null);
     if (!targetChannel || !targetChannel.isTextBased()) {
       await interaction.reply(
-        v2Payload('I could not find a valid report channel. Please contact an administrator.', {
+        v2Payload(t('bot.bug.channelNotFound'), {
           ephemeral: true,
         }),
       );
@@ -71,7 +67,7 @@ const bugCommand: SlashCommandModule = {
 
     if (!canSendMessages(targetChannel)) {
       await interaction.reply(
-        v2Payload('The configured report channel does not allow sending messages.', {
+        v2Payload(t('bot.bug.channelCannotSend'), {
           ephemeral: true,
         }),
       );
@@ -81,17 +77,20 @@ const bugCommand: SlashCommandModule = {
     const guildName = interaction.guild.name;
     const reportCard = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('New Bug Report')
+      .setTitle(t('bot.bug.cardTitle'))
       .addFields(
-        { name: 'Server', value: `${guildName} (\`${interaction.guild.id}\`)` },
-        { name: 'Reported by', value: `${interaction.user.tag} (\`${interaction.user.id}\`)` },
+        { name: t('bot.bug.server'), value: `${guildName} (\`${interaction.guild.id}\`)` },
+        {
+          name: t('bot.bug.reportedBy'),
+          value: `${interaction.user.tag} (\`${interaction.user.id}\`)`,
+        },
       )
       .setDescription(message)
       .setTimestamp();
 
     const acknowledgementCard = new V2CardBuilder()
       .setColor('Blurple')
-      .setDescription('Thanks! Your report has been submitted to the development team.')
+      .setDescription(t('bot.bug.thanks'))
       .setTimestamp();
 
     await targetChannel.send(v2Payload(reportCard));

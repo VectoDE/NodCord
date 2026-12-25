@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { parseColor } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const colorCommand: SlashCommandModule = {
@@ -17,13 +18,16 @@ const colorCommand: SlashCommandModule = {
         .setMaxLength(32),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const value = interaction.options.getString('value', true);
     let color;
     try {
       color = parseColor(value);
     } catch (error) {
       await interaction.reply(
-        v2Payload(error instanceof Error ? error.message : 'Invalid colour.', { ephemeral: true }),
+        v2Payload(error instanceof Error ? error.message : t('bot.color.invalid'), {
+          ephemeral: true,
+        }),
       );
       return;
     }
@@ -38,7 +42,7 @@ const colorCommand: SlashCommandModule = {
           value: `hsl(${color.hsl.h}, ${color.hsl.s}%, ${color.hsl.l}%)`,
           inline: true,
         },
-        { name: 'Decimal', value: String(color.int), inline: true },
+        { name: t('bot.color.decimal'), value: String(color.int), inline: true },
       )
       .setTimestamp();
     await interaction.reply(v2Payload(card));

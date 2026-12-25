@@ -5,6 +5,7 @@ import { v2Payload } from '@/bot/components/v2';
 import { SlashCommandBuilder } from 'discord.js';
 
 import { generatePassword } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const generatorCommand: SlashCommandModule = {
@@ -37,11 +38,12 @@ const generatorCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'password') {
       const length = interaction.options.getInteger('length') ?? 20;
       await interaction.reply(
-        v2Payload(`Your generated password:\n\`\`\`\n${generatePassword(length)}\n\`\`\``, {
+        v2Payload(t('bot.generator.password', { password: generatePassword(length) }), {
           ephemeral: true,
         }),
       );
@@ -55,14 +57,14 @@ const generatorCommand: SlashCommandModule = {
     const max = interaction.options.getInteger('max', true);
     if (max < min || max - min > 1_000_000_000) {
       await interaction.reply(
-        v2Payload('Choose a range where max is at least min and at most one billion wide.', {
+        v2Payload(t('bot.generator.range'), {
           ephemeral: true,
         }),
       );
       return;
     }
     await interaction.reply(
-      v2Payload(`**${randomInt(min, max + 1)}** (between ${min} and ${max})`),
+      v2Payload(t('bot.generator.between', { value: randomInt(min, max + 1), min, max })),
     );
   },
 };

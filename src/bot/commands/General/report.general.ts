@@ -5,6 +5,7 @@ import { v2Payload } from '@/bot/components/v2';
 import prisma from '@/services/prisma.service';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const reportCommand: SlashCommandModule = {
@@ -22,17 +23,16 @@ const reportCommand: SlashCommandModule = {
         .setMaxLength(1000),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const target = interaction.options.getUser('user', true);
     const reason = interaction.options.getString('reason', true).trim();
     if (target.id === interaction.user.id) {
-      await interaction.reply(v2Payload('You cannot report yourself.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.report.self'), { ephemeral: true }));
       return;
     }
     if (target.bot) {
-      await interaction.reply(
-        v2Payload('Bots cannot be reported with this command.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.report.bot'), { ephemeral: true }));
       return;
     }
     const report = await prisma.report.create({
@@ -45,10 +45,9 @@ const reportCommand: SlashCommandModule = {
       },
     });
     await interaction.reply(
-      v2Payload(
-        `Thanks, your report about **${target.tag}** was recorded (ID: \`${report.id}\`). The moderation team will review it.`,
-        { ephemeral: true },
-      ),
+      v2Payload(t('bot.report.recorded', { target: target.tag, id: report.id }), {
+        ephemeral: true,
+      }),
     );
   },
 };

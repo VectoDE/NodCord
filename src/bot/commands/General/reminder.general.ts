@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { addReminder } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -32,6 +33,7 @@ const reminderCommand: SlashCommandModule = {
         .setMaxLength(500),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const minutes = interaction.options.getInteger('minutes', true);
     const text = interaction.options.getString('text', true).trim();
     const dueAt = Math.floor((Date.now() + minutes * 60_000) / 1000);
@@ -44,11 +46,13 @@ const reminderCommand: SlashCommandModule = {
         dueAt: dueAt * 1000,
       },
       async (reminder) => {
-        await user.send(v2Payload(`Reminder: ${reminder.text}`));
+        await user.send(v2Payload(t('bot.reminder.dm', { text: reminder.text })));
       },
     );
     await interaction.reply(
-      v2Payload(`I will remind you <t:${dueAt}:R> by DM: **${text}**`, { ephemeral: true }),
+      v2Payload(t('bot.reminder.confirm', { due: `<t:${dueAt}:R>`, text }), {
+        ephemeral: true,
+      }),
     );
   },
 };
