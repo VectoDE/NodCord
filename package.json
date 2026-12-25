@@ -149,7 +149,7 @@
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
-    "@types/body-parser": "^1.19.6",
+    "@types/body-parser": "^2.2.0",
     "@types/compression": "^1.8.1",
     "@types/connect-flash": "^0.0.40",
     "@types/connect-redis": "^0.0.23",
