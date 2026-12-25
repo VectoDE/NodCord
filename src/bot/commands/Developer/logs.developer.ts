@@ -13,6 +13,7 @@ import {
 import { v2Payload } from '@/bot/components/v2';
 
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -74,21 +75,25 @@ const logsCommand: SlashCommandModule = {
       sub.setName('audit').setDescription('Show the administrative audit trail.'),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireBotOwner(interaction))) return;
     if (!(await enforceRateLimit(interaction, 'logs', 10, 60_000))) return;
     const subcommand = interaction.options.getSubcommand();
 
     if (subcommand === 'audit') {
       const entries = getAuditTrail(20);
-      const lines = entries.map(
-        (entry) =>
-          `• ${entry.at.slice(0, 19).replace('T', ' ')} **${entry.action}** by ${entry.userId}: ${entry.detail}`,
+      const lines = entries.map((entry) =>
+        t('bot.logs.auditLine', {
+          at: entry.at.slice(0, 19).replace('T', ' '),
+          action: entry.action,
+          userId: entry.userId,
+          detail: entry.detail,
+        }),
       );
       await interaction.reply(
-        v2Payload(
-          truncate(lines.length ? lines.join('\n') : 'No audit entries yet in this process.', 1900),
-          { ephemeral: true },
-        ),
+        v2Payload(truncate(lines.length ? lines.join('\n') : t('bot.logs.auditNone'), 1900), {
+          ephemeral: true,
+        }),
       );
       return;
     }
@@ -97,14 +102,14 @@ const logsCommand: SlashCommandModule = {
     const level = interaction.options.getString('level') ?? undefined;
     const file = newestLogFile(path.join(process.cwd(), 'logs'));
     if (!file) {
-      await interaction.reply(v2Payload('No log file found.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.logs.noFile'), { ephemeral: true }));
       return;
     }
     await auditAdmin(interaction, 'logs.recent', `file=${path.basename(file)} lines=${lines}`);
     const content = fs.readFileSync(file, 'utf8');
     const tail = tailLines(content, lines, level).map((line) => redactSecrets(line));
     await interaction.reply(
-      v2Payload(`\`\`\`\n${truncate(tail.join('\n') || 'No matching log lines.', 1800)}\n\`\`\``, {
+      v2Payload(`\`\`\`\n${truncate(tail.join('\n') || t('bot.logs.noMatching'), 1800)}\n\`\`\``, {
         ephemeral: true,
       }),
     );

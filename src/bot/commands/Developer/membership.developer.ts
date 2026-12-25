@@ -9,6 +9,7 @@ import {
 } from '@/bot/services/adminGuard.service';
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -45,7 +46,8 @@ const membershipCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
-    if (!(await requireGuildAdmin(interaction, 'administer memberships'))) return;
+    const t = translatorForInteraction(interaction);
+    if (!(await requireGuildAdmin(interaction, t('bot.membership.action')))) return;
     if (!interaction.guild) return;
     if (!(await enforceRateLimit(interaction, 'membership', 5, 60_000, 'guild'))) return;
     const subcommand = interaction.options.getSubcommand();
@@ -54,9 +56,7 @@ const membershipCommand: SlashCommandModule = {
       const user = interaction.options.getUser('user', true);
       const member = await interaction.guild.members.fetch(user.id).catch(() => null);
       if (!member) {
-        await interaction.reply(
-          v2Payload('I could not find that member in this server.', { ephemeral: true }),
-        );
+        await interaction.reply(v2Payload(t('bot.membership.notFound'), { ephemeral: true }));
         return;
       }
       const roles = member.roles.cache
@@ -67,10 +67,23 @@ const membershipCommand: SlashCommandModule = {
           truncate(
             [
               `**${user.tag}** (\`${user.id}\`)`,
-              `Joined: ${member.joinedAt ? member.joinedAt.toISOString().slice(0, 10) : 'unknown'}`,
-              `Account created: ${user.createdAt.toISOString().slice(0, 10)}`,
-              `Roles (${roles.length}): ${roles.join(', ') || 'none'}`,
-              `Administrator: ${member.permissions.has(PermissionFlagsBits.Administrator) ? 'yes' : 'no'}`,
+              t('bot.membership.joined', {
+                date: member.joinedAt
+                  ? member.joinedAt.toISOString().slice(0, 10)
+                  : t('bot.common.unknown').toLowerCase(),
+              }),
+              t('bot.membership.accountCreated', {
+                date: user.createdAt.toISOString().slice(0, 10),
+              }),
+              t('bot.membership.roles', {
+                count: roles.length,
+                roles: roles.join(', ') || t('bot.membership.none'),
+              }),
+              t('bot.membership.administrator', {
+                value: member.permissions.has(PermissionFlagsBits.Administrator)
+                  ? t('bot.common.yes').toLowerCase()
+                  : t('bot.common.no').toLowerCase(),
+              }),
             ].join('\n'),
             1900,
           ),
@@ -86,13 +99,13 @@ const membershipCommand: SlashCommandModule = {
       estimate = await interaction.guild.members.prune({ days, dry: true });
     } catch {
       await interaction.reply(
-        v2Payload('I could not estimate the prune. Check my permissions.', { ephemeral: true }),
+        v2Payload(t('bot.membership.pruneEstimateFailed'), { ephemeral: true }),
       );
       return;
     }
     if (estimate === 0) {
       await interaction.reply(
-        v2Payload(`No members would be pruned (inactive ${days}+ days, no roles).`, {
+        v2Payload(t('bot.membership.pruneNone', { days }), {
           ephemeral: true,
         }),
       );
@@ -100,8 +113,8 @@ const membershipCommand: SlashCommandModule = {
     }
     const confirmed = await confirmDestructive(
       interaction,
-      `Prune ${estimate} member(s) who have been inactive for ${days}+ days and have no roles? They are kicked and must rejoin via an invite.`,
-      `Prune ${estimate}`,
+      t('bot.membership.pruneConfirm', { count: estimate, days }),
+      t('bot.membership.pruneButton', { count: estimate }),
     );
     if (!confirmed) return;
     const pruned = await interaction.guild.members.prune({
@@ -113,7 +126,7 @@ const membershipCommand: SlashCommandModule = {
       'membership.prune',
       `guild=${interaction.guild.id} days=${days} pruned=${pruned}`,
     );
-    await interaction.editReply(v2EditPayload(`Pruned ${pruned} member(s).`));
+    await interaction.editReply(v2EditPayload(t('bot.membership.pruned', { count: pruned })));
   },
 };
 
