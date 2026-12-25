@@ -5,6 +5,7 @@ import prisma from '@/client/lib/prisma';
 import authMiddleware from '@/middlewares/authentication.middleware';
 import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -47,7 +48,7 @@ router.get('/', async (_req: Request, res: Response) => {
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
       errortitle: 'API Overview Error',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -108,9 +109,9 @@ router.get('/keys/create', async (_req: Request, res: Response) => {
 // ------------------------------------------------------------
 router.get('/keys/update/:id', async (req: Request, res: Response) => {
   try {
-    // Der Pfadparameter ist die öffentliche Datensatz-ID (UUID) des Eintrags,
-    // nicht der geheime Schlüsselwert (`apiKey.key`). Der Schlüssel selbst wird
-    // nie über URL oder Query übertragen.
+    // The path parameter is the public record ID (UUID) of the entry,
+    // not the secret key value (`apiKey.key`). The key itself is never
+    // transmitted via URL or query.
     const recordId = (req.params as Record<string, string>)['id'] ?? '';
     const apiKey = await prisma.apiKey.findUnique({ where: { id: recordId } });
 
@@ -118,7 +119,7 @@ router.get('/keys/update/:id', async (req: Request, res: Response) => {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'API Key Not Found',
-        errormessage: 'Der angeforderte API-Schlüssel existiert nicht.',
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.apiKeyNotFound'),
         errorstatus: 404,
       });
     }

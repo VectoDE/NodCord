@@ -12,7 +12,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 > 💡 The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
 
-**Demo:** A static showcase page (no live backend, mock data is labelled as such) lives in [`pages/`](./pages); publishing it with GitHub Pages at <https://vectode.github.io/NodCord/> is tracked in #194 and not live yet.
+**Demo:** A static showcase page (no live backend, mock data is labelled as such) lives in [`pages/`](./pages); it is published with GitHub Pages at <https://vectode.github.io/NodCord/>.
 
 ## Table of Contents
 
@@ -144,7 +144,7 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
    - **Core runtime:** `NODE_ENV`, `TZ`
    - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`, `API_KEY_PEPPER`
    - **Databases:** `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DISABLE_PRISMA`
-   - **Security:** `SESSION_SECRET`, JWT signing keys/secrets and `JWT_ALG`, `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
+   - **Security:** `SESSION_SECRET`, JWT signing keys/secrets (the algorithm is the `jwtAlgorithm` database setting), `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`
    - **Reverse proxy:** `TRUST_PROXY_HOPS` (production: `2` for Cloudflare plus your own reverse proxy)
    - **Discord & bot:** `BOT_TOKEN`/`DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_SECRET` (the client/dev-guild/report-channel IDs are database bot settings)

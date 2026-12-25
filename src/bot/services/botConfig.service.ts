@@ -83,6 +83,15 @@ export const BOT_SETTING_DEFAULTS: Readonly<Record<string, unknown>> = {
   jwtAccessExpires: '15m',
   jwtRefreshExpires: '30d',
   jwtClockToleranceSec: 5,
+  // JWT signing algorithm (#204 key-rotation review): only HS256/RS256
+  // are accepted and anything else fails closed in jwt.util. Switching
+  // it invalidates issued tokens and requires the matching key/secret
+  // to be provisioned in the environment first.
+  jwtAlgorithm: 'HS256',
+  // Runtime-editable message catalog overrides (#171): a JSON object
+  // { locale: { messageKey: text } }. Invalid entries fall back to the
+  // shipped catalogs; see src/i18n/index.ts.
+  i18nOverrides: {},
   // Discord application/guild IDs (not secrets) and the self-hosted
   // LibreTranslate base URL; the API key stays in the environment (#204).
   discordClientId: '',

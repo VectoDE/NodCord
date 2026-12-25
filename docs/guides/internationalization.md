@@ -129,6 +129,12 @@ need a reason (for example Discord API limits or protocol constants).
   repository is inventoried and moved into the database step by step
   (inventoried in `docs/reference/configuration-inventory.md`, tracked in
   #204 and #171); new settings must be database-backed from the start.
-  Message catalogs are still shipped as typed code catalogs; making
-  catalog texts editable in the database at runtime, with the shipped
-  catalogs as safe fallbacks, is also tracked in #171.
+  Message catalogs are shipped as typed code catalogs and are also
+  editable at runtime through the `i18nOverrides` bot setting: a JSON
+  object `{ locale: { messageKey: text } }` in `bot_setting` overrides
+  individual texts without a redeploy once the settings cache refreshes.
+  Unknown locales/keys, empty or overlong texts, and overrides whose
+  `{placeholder}` set differs from the shipped English template are
+  ignored, so the shipped catalogs remain the safe fallback (#171).
+  Feature flags are likewise `bot_setting` rows and changeable at
+  runtime.
