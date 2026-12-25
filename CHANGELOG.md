@@ -27,6 +27,12 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- General bot commands are bilingual now: `/bug`, `/calculate`,
+  `/color`, `/convert`, `/define`, `/generator`, `/latest`, `/qr-code`,
+  `/quote`, `/reminder`, `/report`, `/short-link`, `/snipe` and
+  `/weather` answer from the en/de message catalogs (419 to 473 keys
+  per locale), including the quote texts and the reminder DM. Every
+  General command reply text is catalog-backed now. SemVer: Minor.
 - Decorative emojis removed from the README, bot texts and titles,
   prefix commands and dashboard code comments: real graphics and icons
   stay in place (README banner SVG, branding assets, Bootstrap Icons in

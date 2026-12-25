@@ -2,6 +2,7 @@ import { AttachmentBuilder, SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction } from '@/i18n';
 import { generateQRCodePNG } from '@/utils/qrCode.util';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -17,9 +18,10 @@ const qrCodeCommand: SlashCommandModule = {
         .setMaxLength(1000),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const text = interaction.options.getString('text', true).trim();
     if (!text) {
-      await interaction.reply(v2Payload('Please provide a text.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.qrcode.provideText'), { ephemeral: true }));
       return;
     }
     await interaction.deferReply();
@@ -27,11 +29,11 @@ const qrCodeCommand: SlashCommandModule = {
       const png = await generateQRCodePNG(text, { width: 512 });
       const attachment = new AttachmentBuilder(png, { name: 'qr-code.png' });
       const card = new V2CardBuilder()
-        .setDescription(`QR code for: ${text.slice(0, 200)}`)
+        .setDescription(t('bot.qrcode.description', { text: text.slice(0, 200) }))
         .setImage('attachment://qr-code.png');
       await interaction.editReply({ ...v2EditPayload(card), files: [attachment] });
     } catch {
-      await interaction.editReply(v2EditPayload('I could not generate a QR code for that input.'));
+      await interaction.editReply(v2EditPayload(t('bot.qrcode.failed')));
     }
   },
 };
