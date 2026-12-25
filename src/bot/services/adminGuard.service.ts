@@ -11,6 +11,7 @@ import {
 import type { ChatInputCommandInteraction } from 'discord.js';
 
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+import { createTranslator, resolveLocale } from '@/i18n';
 
 import logger from '@/services/logger.service';
 
@@ -27,7 +28,9 @@ import { settingBoolean, settingNumber, settingString } from './botConfig.servic
  *   text; everything user-visible passes through redactSecrets().
  * - Audit entries go to the structured logger, an in-memory ring buffer
  *   (readable via /logs), the database `log` table when available, and an
- *   optional Discord audit channel (/logging or adminAuditChannelId setting).
+ *   optional Discord audit channel: the per-guild `logChannelId` setup
+ *   setting in the database (set via /logging or /setup, #172), falling
+ *   back to the `adminAuditChannelId` bot setting.
  *   Audit failures never block the command, but they are logged.
  */
 
@@ -108,8 +111,9 @@ export async function enforceRateLimit(
   const result = adminRateLimiter.check(`${command}:${scope}:${scopeId}`, limit, windowMs);
   if (result.allowed) return true;
   const seconds = Math.max(1, Math.ceil(result.retryAfterMs / 1000));
+  const t = createTranslator(resolveLocale(interaction.locale, interaction.guildLocale));
   await interaction.reply(
-    v2Payload(`Rate limit reached for /${command}. Try again in ${seconds}s.`, { ephemeral: true }),
+    v2Payload(t('bot.admin.rateLimited', { command, seconds }), { ephemeral: true }),
   );
   return false;
 }
@@ -123,17 +127,16 @@ export async function requireGuildAdmin(
   interaction: ChatInputCommandInteraction,
   label: string,
 ): Promise<boolean> {
+  const t = createTranslator(resolveLocale(interaction.locale, interaction.guildLocale));
   if (!interaction.inGuild() || !interaction.guild) {
-    await interaction.reply(
-      v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-    );
+    await interaction.reply(v2Payload(t('bot.admin.guildOnly'), { ephemeral: true }));
     return false;
   }
   const isGuildOwner = interaction.guild.ownerId === interaction.user.id;
   const isAdmin = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ?? false;
   if (isGuildOwner || isAdmin) return true;
   await interaction.reply(
-    v2Payload(`You need Administrator permission to ${label}.`, { ephemeral: true }),
+    v2Payload(t('bot.admin.permissionRequired', { action: label }), { ephemeral: true }),
   );
   return false;
 }
@@ -147,16 +150,17 @@ export async function requireGuildAdmin(
 export async function confirmDestructive(
   interaction: ChatInputCommandInteraction,
   prompt: string,
-  confirmLabel = 'Confirm',
+  confirmLabel?: string,
 ): Promise<boolean> {
+  const t = createTranslator(resolveLocale(interaction.locale, interaction.guildLocale));
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId('admin-confirm')
-      .setLabel(confirmLabel)
+      .setLabel(confirmLabel ?? t('bot.admin.confirm'))
       .setStyle(ButtonStyle.Danger),
     new ButtonBuilder()
       .setCustomId('admin-cancel')
-      .setLabel('Cancel')
+      .setLabel(t('bot.admin.cancel'))
       .setStyle(ButtonStyle.Secondary),
   );
   const response = await interaction.reply(
@@ -172,14 +176,14 @@ export async function confirmDestructive(
       time: settingNumber('adminConfirmTimeoutMs', 30_000, 1_000),
     });
     if (confirmation.customId !== 'admin-confirm') {
-      await confirmation.update(v2EditPayload('Cancelled. Nothing was changed.'));
+      await confirmation.update(v2EditPayload(t('bot.admin.cancelled')));
       return false;
     }
-    await confirmation.update(v2EditPayload('Confirmed. Working…'));
+    await confirmation.update(v2EditPayload(t('bot.admin.confirmedWorking')));
     return true;
   } catch {
     await interaction
-      .editReply(v2EditPayload('Confirmation timed out. Nothing was changed.'))
+      .editReply(v2EditPayload(t('bot.admin.confirmTimedOut')))
       .catch(() => undefined);
     return false;
   }
@@ -199,8 +203,25 @@ function auditBufferLimit(): number {
 }
 const auditBuffer: AuditEntry[] = [];
 
-/** Per-guild audit channel configured via /logging (in memory). */
-export const loggingChannels = new Map<string, string>();
+/**
+ * Resolves the Discord audit channel for a guild (#172): the per-guild
+ * `logChannelId` setup setting stored in the database (written by
+ * /logging, /setup and the dashboard), falling back to the global
+ * `adminAuditChannelId` bot setting. Database failures fall back as
+ * well, so auditing never blocks the command.
+ */
+export async function resolveAuditChannelId(guildId: string | null): Promise<string | undefined> {
+  if (guildId) {
+    try {
+      const { default: repository } = await import('@/services/guildSettings.service');
+      const settings = await repository.load(guildId);
+      if (settings.logChannelId) return settings.logChannelId;
+    } catch (error) {
+      logger.error('[ADMIN-AUDIT] Failed to load guild log channel', { error });
+    }
+  }
+  return settingString('adminAuditChannelId') || undefined;
+}
 
 export function getAuditTrail(limit = 20): AuditEntry[] {
   return auditBuffer.slice(-Math.max(0, limit));
@@ -249,9 +270,7 @@ export async function auditAdmin(
     logger.error('[ADMIN-AUDIT] Failed to persist audit entry', { error });
   }
 
-  const channelId =
-    (entry.guildId ? loggingChannels.get(entry.guildId) : undefined) ??
-    (settingString('adminAuditChannelId') || undefined);
+  const channelId = await resolveAuditChannelId(entry.guildId);
   if (!channelId) return;
   try {
     const channel = await interaction.client.channels.fetch(channelId);

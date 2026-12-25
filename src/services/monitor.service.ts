@@ -23,6 +23,7 @@ import process from 'process';
 import { createRequire } from 'module';
 import type { Express, IRouter, Request, Response, NextFunction, Application } from 'express';
 
+import { settingString, settingValue } from '@/bot/services/botConfig.service';
 import { monitorLimiter } from '@/middlewares/httpRateLimit.middleware';
 import logger from '@/services/logger.service';
 
@@ -178,14 +179,20 @@ function resolveBotModule(): BotModule | null {
   return null;
 }
 
-function parseCloudNetEnv<T>(key: string, fallback: T): T {
-  const raw = process.env[key];
-  if (!raw) return fallback;
+/**
+ * CloudNet node/service lists are structured database bot settings
+ * (`cloudnetNodes` / `cloudnetServices`, #204). A JSON string value is
+ * also accepted so operators can paste JSON into the settings table.
+ */
+function cloudNetSetting<T>(key: string, fallback: T): T {
+  const raw = settingValue(key);
+  if (raw === undefined || raw === null || raw === '') return fallback;
+  if (typeof raw !== 'string') return raw as T;
   try {
     return JSON.parse(raw) as T;
   } catch (error) {
     const err = error instanceof Error ? error : new Error(String(error));
-    logger.warn('[MONITOR] Failed to parse CloudNet env', { key, error: err.message });
+    logger.warn('[MONITOR] Failed to parse CloudNet setting', { key, error: err.message });
     return fallback;
   }
 }
@@ -519,7 +526,7 @@ export async function getServers(): Promise<{ serverData: Array<Record<string, u
 }
 
 export async function getCloudNetNodes(): Promise<CloudNetNode[]> {
-  const raw = parseCloudNetEnv<unknown[]>('CLOUDNET_NODES_JSON', []);
+  const raw = cloudNetSetting<unknown[]>('cloudnetNodes', []);
   return raw
     .filter(
       (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null,
@@ -546,7 +553,7 @@ export async function getCloudNetNodes(): Promise<CloudNetNode[]> {
 }
 
 export async function getCloudNetServices(): Promise<CloudNetService[]> {
-  const raw = parseCloudNetEnv<unknown[]>('CLOUDNET_SERVICES_JSON', []);
+  const raw = cloudNetSetting<unknown[]>('cloudnetServices', []);
   return raw
     .filter(
       (entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null,
@@ -581,7 +588,7 @@ export async function getCloudNetServiceByName(name: string): Promise<CloudNetSe
 
 export async function getCloudNetStatus(): Promise<CloudNetStatusSummary> {
   const [nodes, services] = await Promise.all([getCloudNetNodes(), getCloudNetServices()]);
-  const statusEnv = sanitizeNodeStatus(process.env['CLOUDNET_STATUS']);
+  const statusEnv = sanitizeNodeStatus(settingString('cloudnetStatus'));
   const status: CloudNetStatusSummary['status'] =
     statusEnv !== 'unknown'
       ? statusEnv
@@ -591,7 +598,7 @@ export async function getCloudNetStatus(): Promise<CloudNetStatusSummary> {
 
   return {
     status,
-    version: process.env['CLOUDNET_VERSION'] ?? null,
+    version: settingString('cloudnetVersion') || null,
     nodes,
     services,
     lastUpdated: new Date().toISOString(),

@@ -4,7 +4,7 @@
 
 ## How it works
 
-- `LIBRETRANSLATE_URL` enables the command; without it the command stays off.
+- The `libretranslateUrl` database bot setting enables the command; without it the command stays off.
 - Only `https` is accepted, or `http` for localhost, private networks and Docker service names. Known public instances are refused.
 - Before the first translation the user sees an ephemeral notice with **Agree and translate** / **Decline**. Nothing is sent before consent.
 - Consent is stored in `translation_consent` (Discord user ID, time, notice version). Changing the notice raises `TRANSLATION_CONSENT_VERSION`, so users are asked again.

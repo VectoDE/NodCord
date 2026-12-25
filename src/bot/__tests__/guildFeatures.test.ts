@@ -187,3 +187,50 @@ describe('guildFeatures logic (issue #170 batch 2)', () => {
     expect(weatherDescription(0)).toBe('Clear sky');
   });
 });
+
+describe('guild feature settings persistence (#171/#172)', () => {
+  it('hydrates from the store and writes mutations through', async () => {
+    const {
+      configureGuildFeatureSettingsStore,
+      flushGuildFeatureSettings,
+      getGuildSettings,
+      hydrateGuildFeatureSettings,
+    } = await import('@/bot/services/guildFeatures.service');
+    const saved = new Map<string, unknown>();
+    configureGuildFeatureSettingsStore({
+      loadAll: async () => [
+        {
+          guildId: 'guild-9',
+          settings: { antiSpam: true, welcomeChannelId: '111222333444555666', countingCurrent: 41 },
+        },
+        { guildId: 'guild-bad', settings: { antiSpam: 'yes', countingCurrent: -5 } },
+      ],
+      save: async (guildId, settings) => {
+        saved.set(guildId, { ...settings });
+      },
+    });
+
+    await expect(hydrateGuildFeatureSettings()).resolves.toBe(2);
+    const settings = getGuildSettings('guild-9');
+    expect(settings.antiSpam).toBe(true);
+    expect(settings.welcomeChannelId).toBe('111222333444555666');
+    expect(settings.countingCurrent).toBe(41);
+    // Invalid stored values fall back to defaults.
+    expect(getGuildSettings('guild-bad').antiSpam).toBe(false);
+    expect(getGuildSettings('guild-bad').countingCurrent).toBe(0);
+
+    settings.raidProtect = true;
+    settings.countingCurrent = 42;
+    await flushGuildFeatureSettings();
+    expect(saved.get('guild-9')).toMatchObject({ raidProtect: true, countingCurrent: 42 });
+  });
+
+  it('works without a configured store (defaults, no persistence)', async () => {
+    const { flushGuildFeatureSettings, getGuildSettings, hydrateGuildFeatureSettings } =
+      await import('@/bot/services/guildFeatures.service');
+    await expect(hydrateGuildFeatureSettings()).resolves.toBe(0);
+    getGuildSettings('guild-x').antiCaps = true;
+    await expect(flushGuildFeatureSettings()).resolves.toBeUndefined();
+    expect(getGuildSettings('guild-x').antiCaps).toBe(true);
+  });
+});

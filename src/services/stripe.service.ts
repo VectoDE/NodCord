@@ -19,6 +19,8 @@
  */
 
 import Stripe from 'stripe';
+
+import { settingString } from '@/bot/services/botConfig.service';
 import { Prisma, PaymentMethod, PaymentStatus } from '../generated/prisma/client';
 import logger from '@/services/logger.service';
 import { safeAsync } from '@/utils/async.util';
@@ -57,8 +59,16 @@ const webhookLock = new Mutex();
 // Utility – Dynamic URLs
 // ============================================================
 
-const DEFAULT_SUCCESS_URL = process.env['STRIPE_SUCCESS_URL'] ?? '/success';
-const DEFAULT_CANCEL_URL = process.env['STRIPE_CANCEL_URL'] ?? '/cancel';
+/**
+ * Checkout redirect URLs are database bot settings (#204), read at call
+ * time; only the Stripe keys/secrets stay in the environment.
+ */
+export function resolveStripeRedirectUrls(): { successUrl: string; cancelUrl: string } {
+  return {
+    successUrl: settingString('stripeSuccessUrl'),
+    cancelUrl: settingString('stripeCancelUrl'),
+  };
+}
 
 function resolveStripeUrl(input: string | undefined, fallback: string): string {
   const target = input && input.trim().length > 0 ? input.trim() : fallback;
@@ -114,8 +124,8 @@ export const createProductCheckoutSession = safeAsync(
       mode: 'payment',
       customer_email: customerEmail,
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: resolveStripeUrl(successUrl, DEFAULT_SUCCESS_URL),
-      cancel_url: resolveStripeUrl(cancelUrl, DEFAULT_CANCEL_URL),
+      success_url: resolveStripeUrl(successUrl, resolveStripeRedirectUrls().successUrl),
+      cancel_url: resolveStripeUrl(cancelUrl, resolveStripeRedirectUrls().cancelUrl),
       automatic_tax: { enabled: true },
       billing_address_collection: 'auto',
     };
@@ -159,8 +169,8 @@ export const createSubscriptionCheckoutSession = safeAsync(
       mode: 'subscription',
       customer_email: customerEmail,
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: resolveStripeUrl(successUrl, DEFAULT_SUCCESS_URL),
-      cancel_url: resolveStripeUrl(cancelUrl, DEFAULT_CANCEL_URL),
+      success_url: resolveStripeUrl(successUrl, resolveStripeRedirectUrls().successUrl),
+      cancel_url: resolveStripeUrl(cancelUrl, resolveStripeRedirectUrls().cancelUrl),
       subscription_data: subscriptionData,
     };
 

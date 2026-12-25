@@ -9,6 +9,7 @@ import {
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
+import { settingString } from '@/bot/services/botConfig.service';
 import type { BotEventModule, NodCordClient } from '@/bot/types';
 
 const botPingEvent: BotEventModule<'messageCreate'> = {
@@ -16,7 +17,7 @@ const botPingEvent: BotEventModule<'messageCreate'> = {
   async execute(client: NodCordClient, message: Message) {
     if (message.author.bot) return;
 
-    const clientId = process.env['DISCORD_CLIENT_ID'] ?? client.user?.id ?? '';
+    const clientId = client.user?.id ?? settingString('discordClientId');
     if (!clientId) return;
 
     if (!message.content.startsWith(`<@${clientId}>`)) return;
@@ -42,7 +43,7 @@ const botPingEvent: BotEventModule<'messageCreate'> = {
       new ButtonBuilder()
         .setEmoji('🛡️')
         .setLabel('Support Server')
-        .setURL(process.env['DISCORD_SUPPORT_SERVER'] ?? 'https://discord.gg/')
+        .setURL(settingString('discordSupportServerUrl'))
         .setStyle(ButtonStyle.Link),
     );
 

@@ -16,6 +16,7 @@ import path from 'path';
 import jwt from 'jsonwebtoken';
 import type { JwtPayload, SignOptions, VerifyOptions, Secret, PrivateKey } from 'jsonwebtoken';
 import type { StringValue } from 'ms';
+import { settingNumber, settingString } from '@/bot/services/botConfig.service';
 import logger from '@/services/logger.service';
 
 // ============================================================
@@ -55,16 +56,32 @@ export interface CookieOptions {
 const NODE_ENV = process.env['NODE_ENV'] ?? 'development';
 const IS_PROD = NODE_ENV === 'production';
 
+// The algorithm stays in the environment: switching it is a key-rotation
+// decision, not a runtime setting (#204 inventory).
 const JWT_ALG = (process.env['JWT_ALG'] ?? 'HS256').toUpperCase() as 'HS256' | 'RS256';
-const JWT_ISSUER = process.env['JWT_ISSUER'] ?? 'nodcord';
-const JWT_AUDIENCE = process.env['JWT_AUDIENCE'] ?? 'nodcord-app';
 
-const JWT_ACCESS_EXPIRES: StringValue | number = (process.env['JWT_ACCESS_EXPIRES'] ??
-  '15m') as StringValue;
-const JWT_REFRESH_EXPIRES: StringValue | number = (process.env['JWT_REFRESH_EXPIRES'] ??
-  '30d') as StringValue;
+/**
+ * JWT claims and lifetimes are database bot settings (#204), read at call
+ * time. Changing issuer/audience invalidates previously issued tokens;
+ * signing keys/secrets stay in the environment.
+ */
+export interface JwtConfig {
+  issuer: string;
+  audience: string;
+  accessExpires: StringValue | number;
+  refreshExpires: StringValue | number;
+  clockToleranceSec: number;
+}
 
-const JWT_CLOCK_TOLERANCE_SEC = Number(process.env['JWT_CLOCK_TOLERANCE'] ?? '5');
+export function resolveJwtConfig(): JwtConfig {
+  return {
+    issuer: settingString('jwtIssuer'),
+    audience: settingString('jwtAudience'),
+    accessExpires: settingString('jwtAccessExpires') as StringValue,
+    refreshExpires: settingString('jwtRefreshExpires') as StringValue,
+    clockToleranceSec: settingNumber('jwtClockToleranceSec', 5),
+  };
+}
 
 const COOKIE_DOMAIN = process.env['COOKIE_DOMAIN'];
 const COOKIE_SECURE = (process.env['COOKIE_SECURE'] ?? (IS_PROD ? 'true' : 'false')) === 'true';
@@ -169,12 +186,13 @@ export function signAccessToken(
   opts?: Partial<SignOptions>,
 ): string {
   const { key, algorithm } = resolveSignKey();
+  const config = resolveJwtConfig();
 
   const options: SignOptions = {
     algorithm,
-    issuer: JWT_ISSUER,
-    audience: JWT_AUDIENCE,
-    expiresIn: JWT_ACCESS_EXPIRES,
+    issuer: config.issuer,
+    audience: config.audience,
+    expiresIn: config.accessExpires,
     ...(opts ?? {}),
   };
 
@@ -190,11 +208,12 @@ export function signAccessToken(
 export function verifyAccessToken(token: string): AccessTokenPayload {
   const { key, algorithms } = resolveVerifyKey();
   try {
+    const config = resolveJwtConfig();
     const verified = jwt.verify(token, key, {
       algorithms,
-      issuer: JWT_ISSUER,
-      audience: JWT_AUDIENCE,
-      clockTolerance: JWT_CLOCK_TOLERANCE_SEC,
+      issuer: config.issuer,
+      audience: config.audience,
+      clockTolerance: config.clockToleranceSec,
     } satisfies VerifyOptions);
 
     if (typeof verified === 'string') throw new InvalidTokenAuthError('Unexpected payload type');
@@ -217,11 +236,12 @@ export function signRefreshToken(
   const { key, algorithm } = resolveSignKey();
 
   const payload = { sub: subject, tokenType: 'refresh', ...extra };
+  const config = resolveJwtConfig();
   const options: SignOptions = {
     algorithm,
-    issuer: JWT_ISSUER,
-    audience: JWT_AUDIENCE,
-    expiresIn: JWT_REFRESH_EXPIRES,
+    issuer: config.issuer,
+    audience: config.audience,
+    expiresIn: config.refreshExpires,
     ...(opts ?? {}),
   };
 
@@ -237,11 +257,12 @@ export function signRefreshToken(
 export function verifyRefreshToken(token: string): RefreshTokenPayload {
   const { key, algorithms } = resolveVerifyKey();
   try {
+    const config = resolveJwtConfig();
     const verified = jwt.verify(token, key, {
       algorithms,
-      issuer: JWT_ISSUER,
-      audience: JWT_AUDIENCE,
-      clockTolerance: JWT_CLOCK_TOLERANCE_SEC,
+      issuer: config.issuer,
+      audience: config.audience,
+      clockTolerance: config.clockToleranceSec,
     } satisfies VerifyOptions);
 
     if (typeof verified === 'string') throw new InvalidTokenAuthError('Unexpected payload type');

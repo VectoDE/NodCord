@@ -14,6 +14,7 @@ import { Strategy as DiscordStrategy } from 'passport-discord';
 import type { Express, Request } from 'express';
 import type { Profile as DiscordProfile } from 'passport-discord';
 
+import { settingString } from '@/bot/services/botConfig.service';
 import logger from '@/services/logger.service';
 import { Once } from '@/utils/sync.util';
 import { safeAsync } from '@/utils/async.util';
@@ -168,7 +169,9 @@ function registerJwtStrategy(
 // -------------------------------------------------------------
 
 function registerDiscordStrategy(opts: PassportInitOptions): void {
-  const clientID = process.env['DISCORD_CLIENT_ID'] ?? '';
+  // Discord application ID is a database bot setting (#204); only the
+  // client secret stays in the environment.
+  const clientID = settingString('discordClientId');
   const clientSecret = process.env['DISCORD_CLIENT_SECRET'] ?? '';
 
   if (!clientID || !clientSecret) {

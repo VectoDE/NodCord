@@ -1,13 +1,26 @@
 import { randomBytes, randomInt } from 'crypto';
 
+import logger from '@/services/logger.service';
+
 import { settingBaseUrl, settingNumber, settingString } from './botConfig.service';
 
 /**
- * In-memory state and pure logic for the second batch of formerly planned
- * commands (issue #170). Like `/reminder`, this state lives only while the
- * bot process runs and is lost on restart; the command documentation says so
- * explicitly. Keeping the logic here makes every command file a thin Discord
- * adapter and lets the rules be unit-tested without a Discord connection.
+ * Guild feature settings and pure logic for the second batch of formerly
+ * planned commands (issue #170).
+ *
+ * The per-guild feature settings (automod toggles, welcome, counting,
+ * verification, raid protection) are database-backed (#171/#172): they
+ * are hydrated from the database at bot startup and every mutation is
+ * written through to the configured store, so they survive restarts and
+ * stay changeable at runtime. The audit log channel is not part of this
+ * object; it is the shared `logChannelId` setup setting (see /logging).
+ *
+ * Ephemeral runtime state further below (member stats, games, queues,
+ * giveaways, short links, verify challenges, spam/join windows) still
+ * lives only while the bot process runs; the command documentation says
+ * so explicitly. Keeping the logic here makes every command file a thin
+ * Discord adapter and lets the rules be unit-tested without a Discord
+ * connection.
  */
 
 export interface GuildSettings {
@@ -21,7 +34,6 @@ export interface GuildSettings {
   antiSpam: boolean;
   antiToken: boolean;
   autoMod: boolean;
-  loggingChannelId: string | null;
   modAi: boolean;
   raidProtect: boolean;
   verifyRoleId: string | null;
@@ -51,7 +63,6 @@ export function defaultGuildSettings(): GuildSettings {
     antiSpam: false,
     antiToken: true,
     autoMod: false,
-    loggingChannelId: null,
     modAi: false,
     raidProtect: false,
     verifyRoleId: null,
@@ -63,15 +74,131 @@ export function defaultGuildSettings(): GuildSettings {
   };
 }
 
-const settingsByGuild = new Map<string, GuildSettings>();
+/**
+ * Persistence for guild feature settings. The Prisma implementation
+ * (`src/services/guildFeaturesStore.service.ts`) stores them in the
+ * per-guild `Prefix` row (`metadata.features`), next to the setup
+ * settings, so both share one row per guild.
+ */
+export interface GuildFeatureSettingsStore {
+  loadAll: () => Promise<Array<{ guildId: string; settings: unknown }>>;
+  save: (guildId: string, settings: GuildSettings) => Promise<void>;
+}
 
+let featureSettingsStore: GuildFeatureSettingsStore | null = null;
+const settingsByGuild = new Map<string, GuildSettings>();
+const pendingSaves = new Map<string, ReturnType<typeof setTimeout>>();
+
+export function configureGuildFeatureSettingsStore(store: GuildFeatureSettingsStore | null): void {
+  featureSettingsStore = store;
+}
+
+const BOOLEAN_FIELDS = [
+  'antiAlt',
+  'antiAttachment',
+  'antiCaps',
+  'antiInvite',
+  'antiMassMention',
+  'antiSpam',
+  'antiToken',
+  'autoMod',
+  'modAi',
+  'raidProtect',
+] as const;
+const NUMBER_FIELDS = ['antiAltMinAgeDays', 'antiMassMentionLimit', 'countingCurrent'] as const;
+const NULLABLE_STRING_FIELDS = [
+  'verifyRoleId',
+  'welcomeChannelId',
+  'countingChannelId',
+  'countingLastUserId',
+] as const;
+
+/** Parses stored JSON back into typed settings; invalid values fall back. */
+export function parseGuildFeatureSettings(stored: unknown): GuildSettings {
+  const settings = defaultGuildSettings();
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return settings;
+  const raw = stored as Record<string, unknown>;
+  for (const field of BOOLEAN_FIELDS) {
+    if (typeof raw[field] === 'boolean') settings[field] = raw[field];
+  }
+  for (const field of NUMBER_FIELDS) {
+    const value = raw[field];
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+      settings[field] = value;
+    }
+  }
+  for (const field of NULLABLE_STRING_FIELDS) {
+    const value = raw[field];
+    if (typeof value === 'string' && value) settings[field] = value;
+    else if (value === null) settings[field] = null;
+  }
+  if (typeof raw['welcomeMessage'] === 'string' && raw['welcomeMessage']) {
+    settings.welcomeMessage = raw['welcomeMessage'];
+  }
+  return settings;
+}
+
+function scheduleSave(guildId: string): void {
+  if (!featureSettingsStore) return;
+  const existing = pendingSaves.get(guildId);
+  if (existing) clearTimeout(existing);
+  const timer = setTimeout(() => {
+    pendingSaves.delete(guildId);
+    void flushGuildFeatureSettings(guildId);
+  }, 500);
+  timer.unref?.();
+  pendingSaves.set(guildId, timer);
+}
+
+/** Writes pending (or one guild's) feature settings to the database now. */
+export async function flushGuildFeatureSettings(guildId?: string): Promise<void> {
+  if (!featureSettingsStore) return;
+  const guildIds = guildId ? [guildId] : [...pendingSaves.keys()];
+  for (const id of guildIds) {
+    const timer = pendingSaves.get(id);
+    if (timer) clearTimeout(timer);
+    pendingSaves.delete(id);
+    const settings = settingsByGuild.get(id);
+    if (!settings) continue;
+    try {
+      await featureSettingsStore.save(id, { ...settings });
+    } catch (error) {
+      logger.error('[BOT] Failed to persist guild feature settings', { guildId: id, error });
+    }
+  }
+}
+
+/**
+ * Loads every stored guild feature settings row into the cache. Called
+ * once at bot startup; returns how many guilds were hydrated.
+ */
+export async function hydrateGuildFeatureSettings(): Promise<number> {
+  if (!featureSettingsStore) return 0;
+  const rows = await featureSettingsStore.loadAll();
+  for (const row of rows) {
+    settingsByGuild.set(row.guildId, parseGuildFeatureSettings(row.settings));
+  }
+  return rows.length;
+}
+
+/**
+ * Returns the guild's feature settings. Mutations through the returned
+ * object are written through to the database (debounced), so existing
+ * command code that assigns fields persists automatically.
+ */
 export function getGuildSettings(guildId: string): GuildSettings {
   let settings = settingsByGuild.get(guildId);
   if (!settings) {
     settings = defaultGuildSettings();
     settingsByGuild.set(guildId, settings);
   }
-  return settings;
+  return new Proxy(settings, {
+    set(target, property, value) {
+      const ok = Reflect.set(target, property, value);
+      if (ok) scheduleSave(guildId);
+      return ok;
+    },
+  });
 }
 
 /** A feature is enforced when it is on itself or via the autoMod master switch. */
@@ -1010,8 +1137,11 @@ export function redactSecrets(text: string): string {
     .replace(/(token|password|secret|api[_-]?key)\s*[:=]\s*\S+/gi, '$1=[redacted]');
 }
 
-/** Test helper: clears every in-memory store. */
+/** Test helper: clears every in-memory store and the persistence store. */
 export function resetGuildFeatures(): void {
+  for (const timer of pendingSaves.values()) clearTimeout(timer);
+  pendingSaves.clear();
+  featureSettingsStore = null;
   settingsByGuild.clear();
   statsByKey.clear();
   birthdaysByKey.clear();

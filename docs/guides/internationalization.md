@@ -91,11 +91,13 @@ descriptions additionally register Discord localizations
 
 The i18n foundation (catalogs, locale resolution, language choice,
 tests) is in place. The client error page, `/help`, `/ping`, the
-`/setup` command, the dashboard Setup page, and the welcome message use
-the catalogs. All 133 slash commands register German description
-localizations from the catalogs, and the web header has a visible
-English/German language switcher (desktop and mobile) with navigation
-labels from the catalogs. Remaining hard-coded user-facing strings in other bot
+`/setup` command, the dashboard Setup page, the welcome message, the
+`/logging` replies, the shared admin safety layer (rate limit,
+permission, confirmation) and the contact form messages use the
+catalogs (215 keys per catalog). All 133 slash commands register German
+description localizations from the catalogs, and the web header has a
+visible English/German language switcher (desktop and mobile) with
+navigation labels from the catalogs. Remaining hard-coded user-facing strings in other bot
 commands, client views, and routers, and older German repository text
 (comments, docs, changelog, templates, workflows), are tracked as
 tasks in #171 and migrated step by step: whenever a file is touched,

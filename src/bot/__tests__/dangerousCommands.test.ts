@@ -21,8 +21,8 @@ import {
   adminRateLimiter,
   clearAuditTrail,
   getAuditTrail,
-  loggingChannels,
   redactSecrets,
+  resolveAuditChannelId,
 } from '@/bot/services/adminGuard.service';
 import type { NodCordClient } from '@/bot/types';
 import prisma from '@/services/prisma.service';
@@ -36,6 +36,9 @@ jest.mock('@/services/prisma.service', () => ({
       delete: jest.fn(),
     },
     log: { create: jest.fn() },
+    prefix: { findUnique: jest.fn(), upsert: jest.fn() },
+    antilink: { findUnique: jest.fn(), upsert: jest.fn() },
+    joinRole: { findFirst: jest.fn(), upsert: jest.fn(), updateMany: jest.fn() },
     user: { count: jest.fn() },
     $queryRawUnsafe: jest.fn(),
   },
@@ -143,6 +146,9 @@ const fakeClient = {
 const db = prisma as unknown as {
   apiKey: { findMany: jest.Mock; findUnique: jest.Mock; delete: jest.Mock };
   log: { create: jest.Mock };
+  prefix: { findUnique: jest.Mock; upsert: jest.Mock };
+  antilink: { findUnique: jest.Mock; upsert: jest.Mock };
+  joinRole: { findFirst: jest.Mock; upsert: jest.Mock; updateMany: jest.Mock };
   user: { count: jest.Mock };
   $queryRawUnsafe: jest.Mock;
 };
@@ -165,7 +171,24 @@ beforeEach(() => {
   db.$queryRawUnsafe.mockResolvedValue([{ ok: 1 }]);
   adminRateLimiter.reset();
   clearAuditTrail();
-  loggingChannels.clear();
+  // In-memory Prefix row backing the database guild settings repository,
+  // so /logging persistence is exercised through the real repository.
+  let prefixRow: { guildId: string; prefix: string; metadata: unknown } | null = null;
+  db.prefix.findUnique.mockImplementation(async () => prefixRow);
+  db.prefix.upsert.mockImplementation(
+    async (args: {
+      create: { guildId: string; prefix: string; metadata: unknown };
+      update: { prefix: string; metadata: unknown };
+    }) => {
+      prefixRow = prefixRow ? { ...prefixRow, ...args.update } : { ...args.create };
+      return prefixRow;
+    },
+  );
+  db.antilink.findUnique.mockResolvedValue(null);
+  db.antilink.upsert.mockResolvedValue({});
+  db.joinRole.findFirst.mockResolvedValue(null);
+  db.joinRole.upsert.mockResolvedValue({});
+  db.joinRole.updateMany.mockResolvedValue({ count: 0 });
   setBotSettingsCacheForTests({ ownerId: 'owner-1' });
 });
 
@@ -370,16 +393,36 @@ describe('admin commands', () => {
     expect(payload.files).toHaveLength(1);
   });
 
-  it('/logging set and status round-trip', async () => {
+  it('/logging persists the audit channel in the database settings (#172)', async () => {
+    const channelId = '123456789012345678';
     const set = fakeInteraction({
       subcommand: 'set',
-      channels: { channel: { id: 'log-chan', type: ChannelType.GuildText } },
+      channels: { channel: { id: channelId, type: ChannelType.GuildText } },
     });
     await loggingCommand.execute(set.interaction, fakeClient);
-    expect(loggingChannels.get('guild-1')).toBe('log-chan');
+    expect(v2Text(set.reply.mock.calls[0]?.[0])).toContain('stored in the database');
+    // Stored in the per-guild Prefix row (metadata.setup.logChannelId),
+    // the same setting /setup and the dashboard edit.
+    const upsert = db.prefix.upsert.mock.calls.at(-1)?.[0] as {
+      create: { metadata: { setup: { logChannelId: string } } };
+    };
+    expect(upsert.create.metadata.setup.logChannelId).toBe(channelId);
+    // The audit consumer resolves the channel from the database.
+    await expect(resolveAuditChannelId('guild-1')).resolves.toBe(channelId);
+
     const status = fakeInteraction({ subcommand: 'status' });
     await loggingCommand.execute(status.interaction, fakeClient);
-    expect(v2Text(status.reply.mock.calls[0]?.[0])).toContain('log-chan');
+    expect(v2Text(status.reply.mock.calls[0]?.[0])).toContain(channelId);
+
+    const disable = fakeInteraction({ subcommand: 'disable' });
+    await loggingCommand.execute(disable.interaction, fakeClient);
+    await expect(resolveAuditChannelId('guild-1')).resolves.toBeUndefined();
+  });
+
+  it('audit channel falls back to the adminAuditChannelId bot setting', async () => {
+    setBotSettingsCacheForTests({ ownerId: 'owner-1', adminAuditChannelId: '999888777666555444' });
+    await expect(resolveAuditChannelId('guild-1')).resolves.toBe('999888777666555444');
+    await expect(resolveAuditChannelId(null)).resolves.toBe('999888777666555444');
   });
 
   it('/impersonate denies non-admins', async () => {

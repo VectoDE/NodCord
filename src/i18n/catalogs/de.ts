@@ -61,6 +61,30 @@ export const de: Record<MessageKey, string> = {
   'bot.setup.welcomeChannelLabel': 'Willkommenskanal-ID (leer = keiner)',
   'bot.setup.logChannelLabel': 'Log-Kanal-ID (leer = keiner)',
   'bot.setup.joinRoleLabel': 'Beitrittsrollen-ID (leer = keine)',
+  'bot.logging.statusSet': 'Audit-Einträge werden in <#{channel}> gepostet.',
+  'bot.logging.statusUnset':
+    'Kein Audit-Kanal für diesen Server gesetzt. Einträge gehen weiterhin ins Bot-Log und in die Datenbank.',
+  'bot.logging.setDone':
+    'Audit-Einträge werden in <#{channel}> gepostet. Die Einstellung ist in der Datenbank gespeichert und bleibt nach Neustarts erhalten.',
+  'bot.logging.disabled': 'Audit-Kanal für diesen Server deaktiviert.',
+  'bot.logging.testSent': 'Test-Audit-Eintrag an den konfigurierten Kanal gesendet.',
+  'bot.logging.testNoChannel':
+    'Test-Audit-Eintrag ins Bot-Log und in die Datenbank geschrieben (kein Kanal konfiguriert).',
+  'bot.admin.rateLimited':
+    'Rate-Limit für /{command} erreicht. Bitte in {seconds}s erneut versuchen.',
+  'bot.admin.guildOnly': 'Dieser Command kann nur innerhalb eines Servers verwendet werden.',
+  'bot.admin.permissionRequired':
+    'Du brauchst Administrator-Berechtigung für diese Aktion ({action}).',
+  'bot.admin.confirm': 'Bestätigen',
+  'bot.admin.cancel': 'Abbrechen',
+  'bot.admin.cancelled': 'Abgebrochen. Es wurde nichts geändert.',
+  'bot.admin.confirmedWorking': 'Bestätigt. Wird ausgeführt…',
+  'bot.admin.confirmTimedOut': 'Bestätigung abgelaufen. Es wurde nichts geändert.',
+  'client.contact.success': 'Vielen Dank für Ihre Nachricht. Wir werden uns bald bei Ihnen melden.',
+  'client.contact.error':
+    'Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es später erneut.',
+  'client.contact.subject': 'Kontaktanfrage von {name}',
+  'client.contact.body': 'Name: {name}\nE-Mail: {email}\nNachricht:\n{message}',
   'client.nav.home': 'Start',
   'client.nav.news': 'Neuigkeiten',
   'client.nav.status': 'Status',
