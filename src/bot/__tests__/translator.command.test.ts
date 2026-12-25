@@ -128,9 +128,11 @@ function makeDeps(overrides: Partial<TranslateDeps> = {}) {
   return { deps, store, translate };
 }
 
-const embedOf = (call: unknown) =>
-  ((call as { embeds: Array<{ toJSON: () => Record<string, unknown> }> }).embeds[0]?.toJSON() ??
-    {}) as { footer?: { text?: string }; fields?: Array<{ value: string }> };
+const v2Text = (call: unknown): string => {
+  const payload = call as { components?: Array<{ toJSON: () => unknown }>; flags?: number };
+  expect((payload.flags ?? 0) & (1 << 15)).toBe(1 << 15);
+  return JSON.stringify(payload.components?.map((component) => component.toJSON()) ?? []);
+};
 
 const warnMock = logger.warn as jest.Mock;
 
@@ -144,9 +146,7 @@ describe('/translate', () => {
     const fake = fakeInteraction();
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
 
-    expect(fake.interaction.reply).toHaveBeenCalledWith(
-      expect.objectContaining({ content: NOT_CONFIGURED_MESSAGE }),
-    );
+    expect(v2Text(fake.interaction.reply.mock.calls[0]?.[0])).toContain(NOT_CONFIGURED_MESSAGE);
     expect(fake.interaction.fetchReply).not.toHaveBeenCalled();
     expect(translate).not.toHaveBeenCalled();
   });
@@ -156,15 +156,10 @@ describe('/translate', () => {
     const fake = fakeInteraction({ button: { customId: CONSENT_DECLINE_ID } });
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
 
-    const prompt = fake.interaction.reply.mock.calls[0] as unknown as [
-      { content: string; components: unknown[]; flags: unknown },
-    ];
-    expect(prompt[0].content).toContain('LibreTranslate');
-    expect(prompt[0].content).toContain('/translate-consent revoke');
-    expect(prompt[0].components).toHaveLength(1);
-    expect(fake.buttonUpdate).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.stringContaining('Declined') }),
-    );
+    const prompt = fake.interaction.reply.mock.calls[0]?.[0];
+    expect(v2Text(prompt)).toContain('LibreTranslate');
+    expect(v2Text(prompt)).toContain('/translate-consent revoke');
+    expect(v2Text(fake.buttonUpdate.mock.calls[0]?.[0])).toContain('Declined');
     expect(translate).not.toHaveBeenCalled();
     expect(store.rows.size).toBe(0);
   });
@@ -174,9 +169,7 @@ describe('/translate', () => {
     const fake = fakeInteraction({ button: 'timeout' });
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
 
-    expect(fake.interaction.editReply).toHaveBeenCalledWith(
-      expect.objectContaining({ components: [] }),
-    );
+    expect(v2Text(fake.interaction.editReply.mock.calls[0]?.[0])).toContain('No answer received');
     expect(translate).not.toHaveBeenCalled();
     expect(store.rows.size).toBe(0);
   });
@@ -200,8 +193,8 @@ describe('/translate', () => {
     expect(store.rows.get('user-1')?.version).toBe(TRANSLATION_CONSENT_VERSION);
     expect(translate).toHaveBeenCalledWith('Hallo Welt', 'en');
     const followUp = fake.interaction.followUp.mock.calls[0]?.[0];
-    expect(embedOf(followUp).footer?.text).toBe(TRANSLATION_FOOTER);
-    expect(embedOf(followUp).fields?.[1]?.value).toBe('[en] Hallo Welt');
+    expect(v2Text(followUp)).toContain(TRANSLATION_FOOTER);
+    expect(v2Text(followUp)).toContain('[en] Hallo Welt');
   });
 
   it('translates directly when consent is already stored', async () => {
@@ -214,7 +207,7 @@ describe('/translate', () => {
     expect(fake.interaction.deferReply).toHaveBeenCalled();
     expect(translate).toHaveBeenCalledTimes(1);
     const edit = fake.interaction.editReply.mock.calls[0]?.[0];
-    expect(embedOf(edit).footer?.text).toBe(TRANSLATION_FOOTER);
+    expect(v2Text(edit)).toContain(TRANSLATION_FOOTER);
   });
 
   it('asks again when the notice version changed', async () => {
@@ -236,9 +229,7 @@ describe('/translate', () => {
     await command.execute(second.asCommand, {} as never);
 
     expect(translate).toHaveBeenCalledTimes(1);
-    expect(second.interaction.reply).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.stringContaining('Please wait') }),
-    );
+    expect(v2Text(second.interaction.reply.mock.calls[0]?.[0])).toContain('Please wait');
   });
 
   it('does not translate if consent cannot be read', async () => {
@@ -254,9 +245,7 @@ describe('/translate', () => {
     const fake = fakeInteraction();
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
     expect(translate).not.toHaveBeenCalled();
-    expect(fake.interaction.reply).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.stringContaining('Nothing was sent') }),
-    );
+    expect(v2Text(fake.interaction.reply.mock.calls[0]?.[0])).toContain('Nothing was sent');
   });
 
   it('shows a language message for HTTP 400 from the server', async () => {
@@ -268,9 +257,7 @@ describe('/translate', () => {
     await store.grant('user-1', TRANSLATION_CONSENT_VERSION);
     const fake = fakeInteraction();
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
-    expect(fake.interaction.editReply).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.stringContaining('does not support') }),
-    );
+    expect(v2Text(fake.interaction.editReply.mock.calls[0]?.[0])).toContain('does not support');
   });
 
   it('rejects text above 1000 characters even if the option limit is bypassed', async () => {
@@ -280,9 +267,7 @@ describe('/translate', () => {
     await createTranslateCommand(deps).execute(fake.asCommand, {} as never);
 
     expect(translate).not.toHaveBeenCalled();
-    expect(fake.interaction.reply).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.stringContaining('too long') }),
-    );
+    expect(v2Text(fake.interaction.reply.mock.calls[0]?.[0])).toContain('too long');
   });
 
   it('logs only the error name and status, never the message or API key', async () => {
@@ -352,9 +337,7 @@ describe('/translate-consent', () => {
 
     expect(store.rows.has('user-1')).toBe(true);
     expect(store.rows.get('user-1')?.revokedAt).toBeInstanceOf(Date);
-    expect(fake.interaction.reply).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.stringContaining('withdrawn') }),
-    );
+    expect(v2Text(fake.interaction.reply.mock.calls[0]?.[0])).toContain('withdrawn');
   });
 
   it('after revoke, /translate asks again before sending', async () => {
@@ -374,9 +357,7 @@ describe('/translate-consent', () => {
     const store = new MemoryConsentStore();
     const fake = fakeInteraction({ subcommand: 'status' });
     await createTranslateConsentCommand(store).execute(fake.asCommand, {} as never);
-    expect(fake.interaction.reply).toHaveBeenCalledWith(
-      expect.objectContaining({ content: expect.stringContaining('not agreed') }),
-    );
+    expect(v2Text(fake.interaction.reply.mock.calls[0]?.[0])).toContain('not agreed');
   });
 });
 

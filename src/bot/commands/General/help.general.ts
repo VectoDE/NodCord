@@ -1,5 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
 
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 import type { SlashCommandModule } from '@/bot/types';
 
 export interface HelpEntry {
@@ -7,51 +8,37 @@ export interface HelpEntry {
   description: string;
 }
 
-const FIELD_CHAR_LIMIT = 1024;
-const MAX_FIELDS = 25;
+/** Text Display budget for the command list (Discord allows 4000 in total). */
+const HELP_TEXT_BUDGET = 3600;
 
 function formatLine(entry: HelpEntry): string {
   return `**/${entry.name}** - ${entry.description}`;
 }
 
-function chunkLines(lines: string[], limit: number): string[] {
-  const chunks: string[] = [];
-  let current = '';
-
-  for (const line of lines) {
-    if (current.length > 0 && current.length + line.length + 1 > limit) {
-      chunks.push(current);
-      current = '';
-    }
-    current = current.length > 0 ? `${current}\n${line}` : line;
-  }
-
-  if (current.length > 0) {
-    chunks.push(current);
-  }
-
-  return chunks;
-}
-
-export function buildHelpEmbed(entries: HelpEntry[]): EmbedBuilder {
-  const embed = new EmbedBuilder().setColor(0x5865f2).setTitle('Slash Commands').setTimestamp();
+export function buildHelpCard(entries: HelpEntry[]): V2CardBuilder {
+  const card = new V2CardBuilder().setColor(0x5865f2).setTitle('Slash Commands').setTimestamp();
 
   if (entries.length === 0) {
-    return embed.setDescription('No slash commands are registered.');
+    return card.setDescription('No slash commands are registered.');
   }
 
   const sorted = [...entries].sort((a, b) => a.name.localeCompare(b.name));
-  const chunks = chunkLines(sorted.map(formatLine), FIELD_CHAR_LIMIT).slice(0, MAX_FIELDS);
+  const lines: string[] = [];
+  let used = 0;
+  for (const entry of sorted) {
+    const line = formatLine(entry);
+    if (used + line.length + 1 > HELP_TEXT_BUDGET) break;
+    lines.push(line);
+    used += line.length + 1;
+  }
 
-  chunks.forEach((chunk, index) => {
-    embed.addFields({
-      name: chunks.length === 1 ? 'Commands' : `Commands (${index + 1}/${chunks.length})`,
-      value: chunk,
-    });
-  });
-
-  return embed.setFooter({
-    text: `${sorted.length} command${sorted.length === 1 ? '' : 's'} available`,
+  card.addFields({ name: 'Commands', value: lines.join('\n') });
+  const hidden = sorted.length - lines.length;
+  return card.setFooter({
+    text:
+      hidden > 0
+        ? `${lines.length} of ${sorted.length} commands shown (message limit)`
+        : `${sorted.length} command${sorted.length === 1 ? '' : 's'} available`,
   });
 }
 
@@ -68,7 +55,7 @@ const helpCommand: SlashCommandModule = {
       };
     });
 
-    await interaction.reply({ embeds: [buildHelpEmbed(entries)], ephemeral: true });
+    await interaction.reply(v2Payload(buildHelpCard(entries), { ephemeral: true }));
   },
 };
 

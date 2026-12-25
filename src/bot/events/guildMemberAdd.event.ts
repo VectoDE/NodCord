@@ -2,6 +2,9 @@ import { Events, PermissionFlagsBits } from 'discord.js';
 
 import logger from '@/services/logger.service';
 import prisma from '@/services/prisma.service';
+import prismaGuildSettingsRepository from '@/services/guildSettings.service';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { GuildMember } from 'discord.js';
 import type { BotEventModule } from '@/bot/types';
@@ -48,11 +51,31 @@ export async function applyJoinRole(member: GuildMember): Promise<string | null>
   return role.id;
 }
 
+/** Sends the configured welcome card (Components V2) when enabled in /setup. */
+export async function sendWelcomeMessage(member: GuildMember): Promise<boolean> {
+  if (member.user.bot) return false;
+  const settings = await prismaGuildSettingsRepository.load(member.guild.id);
+  if (!settings.welcomeEnabled || !settings.welcomeChannelId) return false;
+  const channel = member.guild.channels.cache.get(settings.welcomeChannelId);
+  if (!channel?.isTextBased() || channel.isDMBased()) return false;
+  const text =
+    settings.locale === 'de'
+      ? `Willkommen auf **${member.guild.name}**, <@${member.id}>!`
+      : `Welcome to **${member.guild.name}**, <@${member.id}>!`;
+  await channel.send(
+    v2Payload(new V2CardBuilder().setColor(0x57f287).setDescription(text), {
+      allowedMentions: { users: [member.id] },
+    }),
+  );
+  return true;
+}
+
 const guildMemberAddEvent: BotEventModule<'guildMemberAdd'> = {
   name: Events.GuildMemberAdd,
   async execute(_client, member) {
     try {
       await applyJoinRole(member);
+      await sendWelcomeMessage(member);
     } catch (error) {
       logger.error('[BOT] Failed to apply join role', {
         guildId: member.guild.id,

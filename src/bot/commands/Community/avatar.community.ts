@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -36,7 +38,7 @@ const avatarCommand: SlashCommandModule = {
       size: MAX_SIZE,
     });
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor(COLOR_PRIMARY)
       .setAuthor({
         name: `${targetUser.username}`,
@@ -48,10 +50,7 @@ const avatarCommand: SlashCommandModule = {
       .setFooter({ text: `Requested by ${interaction.user.tag}` })
       .setTimestamp();
 
-    await interaction.reply({
-      embeds: [embed],
-      ephemeral: !isPublic,
-    });
+    await interaction.reply(v2Payload(card, { ephemeral: !isPublic }));
   },
 };
 

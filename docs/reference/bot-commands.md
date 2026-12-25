@@ -37,7 +37,8 @@ Status of every command file under `src/bot/commands`. The bot registers a comma
 | `/timeout`           | `src/bot/commands/Moderation/timeout.moderation.ts`        |
 | `/warn`              | `src/bot/commands/Moderation/warn.moderation.ts`           |
 | `/buttons`           | `src/bot/commands/Other/buttons.other.ts`                  |
-| `/embed-builder`     | `src/bot/commands/Other/embedBuilder.other.ts`             |
+| `/card-builder`      | `src/bot/commands/Other/embedBuilder.other.ts`             |
+| `/setup`             | `src/bot/commands/General/setup.general.ts`                |
 
 ## Planned (not implemented yet)
 

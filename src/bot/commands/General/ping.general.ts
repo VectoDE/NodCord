@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2EditPayload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -9,13 +11,13 @@ const pingCommand: SlashCommandModule = {
   async execute(interaction) {
     await interaction.deferReply({ ephemeral: true });
 
-    await interaction.editReply('Pinging...');
+    await interaction.editReply(v2EditPayload('Pinging...'));
     const reply = await interaction.fetchReply();
 
     const latency = reply.createdTimestamp - interaction.createdTimestamp;
     const gatewayPing = Math.round(interaction.client.ws.ping);
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('Pong!')
       .addFields(
@@ -24,7 +26,7 @@ const pingCommand: SlashCommandModule = {
       )
       .setTimestamp();
 
-    await interaction.editReply({ content: '', embeds: [embed] });
+    await interaction.editReply(v2EditPayload(card));
   },
 };
 

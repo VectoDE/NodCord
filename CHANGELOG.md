@@ -35,6 +35,10 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Components V2 fuer alle Bot-Nachrichten (Sende-Helper mit Limit-Pruefung)
+  plus `/setup`-Command und Dashboard-Setup-Seite mit gemeinsamer
+  Einstellungsquelle (en/de) (#172). `/embed-builder` heisst jetzt
+  `/card-builder`.
 - Generische API-Listen: `filter[field]=value` (mehrfach = IN),
   `sort`/`order` und `search`/`q` fuer alle 27 CRUD-Ressourcen, nur
   ueber Allowlisten (`crudListFields`), unbekannte Felder/Werte

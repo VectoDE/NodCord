@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { User } from 'discord.js';
 import prisma from '@/services/prisma.service';
@@ -22,18 +24,16 @@ const warnCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
-      await interaction.reply({
-        content: 'You do not have permission to warn members.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('You do not have permission to warn members.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -50,22 +50,22 @@ const warnCommand: SlashCommandModule = {
       },
     });
 
-    const dmEmbed = new EmbedBuilder()
+    const dmCard = new V2CardBuilder()
       .setColor('Red')
       .setDescription(
         `You have received a warning in **${interaction.guild.name}**.\nReason: ${reason}`,
       )
       .setTimestamp();
 
-    await targetUser.send({ embeds: [dmEmbed] }).catch(() => undefined);
+    await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
 
-    const resultEmbed = new EmbedBuilder()
+    const resultCard = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(`Warned **${targetUser.tag}**.`)
       .addFields({ name: 'Reason', value: reason })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [resultEmbed] });
+    await interaction.reply(v2Payload(resultCard));
   },
 };
 

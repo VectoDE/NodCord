@@ -1,13 +1,16 @@
-import { EmbedBuilder, Events, type ModalSubmitInteraction } from 'discord.js';
+import { Events, type ModalSubmitInteraction } from 'discord.js';
 
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+
+import { handleSetupModal } from '@/bot/commands/General/setup.general';
 import type { BotEventModule } from '@/bot/types';
 
-export const EMBED_BUILDER_MODAL_ID = 'embed-builder.modal';
+export const CARD_BUILDER_MODAL_ID = 'card-builder.modal';
 
 export const TITLE_MAX_LENGTH = 256;
 export const DESCRIPTION_MAX_LENGTH = 4096;
 
-export interface EmbedBuilderFields {
+export interface CardBuilderFields {
   title: string;
   description: string;
   color: string;
@@ -15,8 +18,8 @@ export interface EmbedBuilderFields {
   thumbnail?: string;
 }
 
-export interface EmbedBuilderResult {
-  embed?: EmbedBuilder;
+export interface CardBuilderResult {
+  card?: V2CardBuilder;
   error?: string;
 }
 
@@ -35,7 +38,7 @@ export function isHttpUrl(value: string): boolean {
   }
 }
 
-export function buildEmbedFromModal(fields: EmbedBuilderFields): EmbedBuilderResult {
+export function buildCardFromModal(fields: CardBuilderFields): CardBuilderResult {
   const color = parseHexColor(fields.color);
   if (color === null) {
     return { error: 'The colour must be a hex value like `#5865f2`.' };
@@ -47,23 +50,23 @@ export function buildEmbedFromModal(fields: EmbedBuilderFields): EmbedBuilderRes
     return { error: 'Title and description must not be empty.' };
   }
 
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(color)
     .setTitle(title.slice(0, TITLE_MAX_LENGTH))
     .setDescription(description.slice(0, DESCRIPTION_MAX_LENGTH));
 
   if (fields.image && isHttpUrl(fields.image)) {
-    embed.setImage(fields.image);
+    card.setImage(fields.image);
   }
 
   if (fields.thumbnail && isHttpUrl(fields.thumbnail)) {
-    embed.setThumbnail(fields.thumbnail);
+    card.setThumbnail(fields.thumbnail);
   }
 
-  return { embed };
+  return { card };
 }
 
-function readFields(interaction: ModalSubmitInteraction): EmbedBuilderFields {
+function readFields(interaction: ModalSubmitInteraction): CardBuilderFields {
   const image = interaction.fields.getTextInputValue('image') || undefined;
   const thumbnail = interaction.fields.getTextInputValue('thumbnail') || undefined;
   return {
@@ -79,19 +82,19 @@ const modalSubmitEvent: BotEventModule<'interactionCreate'> = {
   name: Events.InteractionCreate,
   async execute(_client, interaction) {
     if (!interaction.isModalSubmit()) return;
-    if (interaction.customId !== EMBED_BUILDER_MODAL_ID) return;
+    if (await handleSetupModal(interaction)) return;
+    if (interaction.customId !== CARD_BUILDER_MODAL_ID) return;
 
-    const result = buildEmbedFromModal(readFields(interaction));
+    const result = buildCardFromModal(readFields(interaction));
 
-    if (!result.embed) {
-      await interaction.reply({
-        content: result.error ?? 'The embed could not be built.',
-        ephemeral: true,
-      });
+    if (!result.card) {
+      await interaction.reply(
+        v2Payload(result.error ?? 'The card could not be built.', { ephemeral: true }),
+      );
       return;
     }
 
-    await interaction.reply({ embeds: [result.embed], ephemeral: true });
+    await interaction.reply(v2Payload(result.card, { ephemeral: true }));
   },
 };
 
