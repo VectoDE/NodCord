@@ -56,6 +56,13 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Security
 
+- CSRF middleware handlers are plain Express functions reading the token
+  cookie/header by their literal names so CodeQL recognises the
+  double-submit check instead of reporting a false positive (#169).
+- CSP no longer allows `'unsafe-inline'` anywhere: style attributes were
+  removed from all views (`style-src-attr 'none'`), dynamic badge colours
+  use nonce `<style>` rules (#174).
+- `pm2` floor raised to `^7.1.2` (#115).
 - Rollen kommen ausschliesslich aus der Datenbank, nicht mehr aus JWT-Claims;
   Rollenentzug wirkt sofort, Token-Refresh laedt die Rolle frisch und lehnt
   geloeschte Nutzer ab (#108).

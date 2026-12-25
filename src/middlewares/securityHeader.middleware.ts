@@ -99,11 +99,11 @@ const DEFAULTS: NormalizedSecurityOptions = {
   cspDirectives: {
     'default-src': "'self'",
     'script-src': "'self'",
+    // No 'unsafe-inline' anywhere (#174): <style> elements are nonce-only
+    // (added per response below) and views must not use style attributes;
+    // dynamic badge colours use nonce <style> rules instead.
     'style-src': "'self'",
-    // Style attribute values are dynamic (team/tag colours, thumbnails).
-    // CSP3 browsers honour this narrower directive; <style> elements stay
-    // nonce-only. Planned removal is tracked in #174.
-    'style-src-attr': "'unsafe-inline'",
+    'style-src-attr': "'none'",
     'img-src': "'self' data:",
     'connect-src': "'self'",
     'font-src': "'self'",
