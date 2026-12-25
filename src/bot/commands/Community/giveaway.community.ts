@@ -3,7 +3,12 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
-import { getGiveaway, pickWinner, setGiveaway } from '@/bot/services/guildFeatures.service';
+import {
+  getGiveaway,
+  markGuildStateDirty,
+  pickWinner,
+  setGiveaway,
+} from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
 
 const ENTRY_EMOJI = '🎉';
@@ -96,6 +101,7 @@ const command: SlashCommandModule = {
       return;
     }
     giveaway.ended = true;
+    markGuildStateDirty(interaction.guild.id);
     const channel = await interaction.guild.channels.fetch(giveaway.channelId).catch(() => null);
     const entrants: string[] = [];
     if (channel?.isTextBased()) {

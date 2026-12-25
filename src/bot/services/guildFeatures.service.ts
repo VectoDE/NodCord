@@ -15,10 +15,12 @@ import { settingBaseUrl, settingNumber, settingString } from './botConfig.servic
  * stay changeable at runtime. The audit log channel is not part of this
  * object; it is the shared `logChannelId` setup setting (see /logging).
  *
- * Ephemeral runtime state further below (member stats, games, queues,
- * giveaways, short links, verify challenges, spam/join windows) still
- * lives only while the bot process runs; the command documentation says
- * so explicitly. Keeping the logic here makes every command file a thin
+ * The durable runtime state further below (member stats/XP, birthdays,
+ * marriages, quotes, notes, appeals, giveaways, queues, reaction roles,
+ * auto-translate preferences, short links and per-channel games) is
+ * database-backed the same way (#171/#172). Only proposals, verify
+ * challenges, sniped messages and spam/raid windows stay ephemeral.
+ * Keeping the logic here makes every command file a thin
  * Discord adapter and lets the rules be unit-tested without a Discord
  * connection.
  */
@@ -83,6 +85,9 @@ export function defaultGuildSettings(): GuildSettings {
 export interface GuildFeatureSettingsStore {
   loadAll: () => Promise<Array<{ guildId: string; settings: unknown }>>;
   save: (guildId: string, settings: GuildSettings) => Promise<void>;
+  /** Durable runtime state rows (`metadata.state`), see below. */
+  loadAllState?: () => Promise<Array<{ guildId: string; state: unknown }>>;
+  saveState?: (guildId: string, state: Record<string, unknown>) => Promise<void>;
 }
 
 let featureSettingsStore: GuildFeatureSettingsStore | null = null;
@@ -263,6 +268,7 @@ export function recordMessage(
     stats.xp += xpPerMessage();
     stats.lastXpAt = now;
   }
+  scheduleStateSave(guildId);
   return stats;
 }
 
@@ -331,6 +337,7 @@ export function giveReputation(
   }
   giver.lastRepAt = now;
   getMemberStats(guildId, toUserId).reputation += 1;
+  scheduleStateSave(guildId);
   return null;
 }
 
@@ -348,6 +355,7 @@ export function checkIn(
   const yesterday = new Date(now.getTime() - 86_400_000).toISOString().slice(0, 10);
   stats.streakDays = stats.lastCheckinDay === yesterday ? stats.streakDays + 1 : 1;
   stats.lastCheckinDay = today;
+  scheduleStateSave(guildId);
   return { streakDays: stats.streakDays, alreadyCheckedIn: false };
 }
 
@@ -371,6 +379,7 @@ export function parseBirthday(input: string): string | null {
 
 export function setBirthday(guildId: string, userId: string, monthDay: string): void {
   birthdaysByKey.set(`${guildId}:${userId}`, monthDay);
+  scheduleStateSave(guildId);
 }
 
 export function upcomingBirthdays(
@@ -413,6 +422,7 @@ export function acceptMarriage(guildId: string, userId: string): string | null {
   proposals.delete(`${guildId}:${userId}`);
   marriages.set(`${guildId}:${userId}`, proposer);
   marriages.set(`${guildId}:${proposer}`, userId);
+  scheduleStateSave(guildId);
   return proposer;
 }
 
@@ -421,6 +431,7 @@ export function divorce(guildId: string, userId: string): string | null {
   if (!partner) return null;
   marriages.delete(`${guildId}:${userId}`);
   marriages.delete(`${guildId}:${partner}`);
+  scheduleStateSave(guildId);
   return partner;
 }
 
@@ -441,6 +452,7 @@ export function addQuote(guildId: string, quote: QuoteEntry): number {
   const list = quotesByGuild.get(guildId) ?? [];
   list.push(quote);
   quotesByGuild.set(guildId, list);
+  scheduleStateSave(guildId);
   return list.length;
 }
 
@@ -470,6 +482,8 @@ export function addNote(
   const list = notesByGuild.get(guildId) ?? [];
   list.push(note);
   notesByGuild.set(guildId, list);
+  scheduleStateSave(guildId);
+  scheduleStateSave(GLOBAL_STATE_ID);
   return note;
 }
 
@@ -481,6 +495,7 @@ export function deleteNote(guildId: string, id: number): boolean {
   const list = notesByGuild.get(guildId) ?? [];
   const next = list.filter((note) => note.id !== id);
   notesByGuild.set(guildId, next);
+  if (next.length !== list.length) scheduleStateSave(guildId);
   return next.length !== list.length;
 }
 
@@ -501,6 +516,8 @@ export function addAppeal(guildId: string, userId: string, text: string): Appeal
   const list = appealsByGuild.get(guildId) ?? [];
   list.push(appeal);
   appealsByGuild.set(guildId, list);
+  scheduleStateSave(guildId);
+  scheduleStateSave(GLOBAL_STATE_ID);
   return appeal;
 }
 
@@ -516,6 +533,7 @@ export function resolveAppeal(
   const appeal = (appealsByGuild.get(guildId) ?? []).find((entry) => entry.id === id);
   if (!appeal || appeal.status !== 'open') return null;
   appeal.status = status;
+  scheduleStateSave(guildId);
   return appeal;
 }
 
@@ -536,6 +554,7 @@ const giveawaysByGuild = new Map<string, Giveaway>();
 
 export function setGiveaway(guildId: string, giveaway: Giveaway): void {
   giveawaysByGuild.set(guildId, giveaway);
+  scheduleStateSave(guildId);
 }
 
 export function getGiveaway(guildId: string): Giveaway | null {
@@ -562,6 +581,7 @@ export function queueAdd(guildId: string, entry: QueueEntry): number {
   const queue = queuesByGuild.get(guildId) ?? [];
   queue.push(entry);
   queuesByGuild.set(guildId, queue);
+  scheduleStateSave(guildId);
   return queue.length;
 }
 
@@ -570,12 +590,15 @@ export function queueList(guildId: string): QueueEntry[] {
 }
 
 export function queueSkip(guildId: string): QueueEntry | null {
-  return queuesByGuild.get(guildId)?.shift() ?? null;
+  const skipped = queuesByGuild.get(guildId)?.shift() ?? null;
+  if (skipped) scheduleStateSave(guildId);
+  return skipped;
 }
 
 export function queueClear(guildId: string): number {
   const size = queuesByGuild.get(guildId)?.length ?? 0;
   queuesByGuild.delete(guildId);
+  if (size) scheduleStateSave(guildId);
   return size;
 }
 
@@ -585,6 +608,7 @@ export function createShortLink(url: string): string {
   let code = randomBytes(4).toString('hex');
   while (shortLinks.has(code)) code = randomBytes(4).toString('hex');
   shortLinks.set(code, url);
+  scheduleStateSave(GLOBAL_STATE_ID);
   return code;
 }
 
@@ -647,6 +671,7 @@ export function addReactionRole(guildId: string, entry: ReactionRole): number {
   );
   list.push(entry);
   reactionRolesByGuild.set(guildId, list);
+  scheduleStateSave(guildId);
   return list.length;
 }
 
@@ -658,6 +683,7 @@ export function removeReactionRole(guildId: string, messageId: string, emoji: st
   const list = reactionRolesByGuild.get(guildId) ?? [];
   const next = list.filter((item) => !(item.messageId === messageId && item.emoji === emoji));
   reactionRolesByGuild.set(guildId, next);
+  if (next.length !== list.length) scheduleStateSave(guildId);
   return next.length !== list.length;
 }
 
@@ -679,6 +705,7 @@ export function setAutoTranslate(guildId: string, userId: string, language: stri
   const key = `${guildId}:${userId}`;
   if (language) autoTranslateByKey.set(key, language);
   else autoTranslateByKey.delete(key);
+  scheduleStateSave(guildId);
 }
 
 export function getAutoTranslate(guildId: string, userId: string): string | null {
@@ -831,6 +858,7 @@ export function ticTacToeBotMove(board: TicTacToeCell[]): number {
 
 export function startTicTacToe(channelId: string, game: TicTacToeGame): void {
   ticTacToeByChannel.set(channelId, game);
+  scheduleStateSave(GLOBAL_STATE_ID);
 }
 
 export function getTicTacToe(channelId: string): TicTacToeGame | null {
@@ -838,7 +866,7 @@ export function getTicTacToe(channelId: string): TicTacToeGame | null {
 }
 
 export function endTicTacToe(channelId: string): void {
-  ticTacToeByChannel.delete(channelId);
+  if (ticTacToeByChannel.delete(channelId)) scheduleStateSave(GLOBAL_STATE_ID);
 }
 
 export function renderTicTacToe(board: TicTacToeCell[]): string {
@@ -906,6 +934,7 @@ export function connect4Winner(board: Connect4Game['board']): 'R' | 'Y' | 'draw'
 
 export function startConnect4(channelId: string, game: Connect4Game): void {
   connect4ByChannel.set(channelId, game);
+  scheduleStateSave(GLOBAL_STATE_ID);
 }
 
 export function getConnect4(channelId: string): Connect4Game | null {
@@ -913,7 +942,7 @@ export function getConnect4(channelId: string): Connect4Game | null {
 }
 
 export function endConnect4(channelId: string): void {
-  connect4ByChannel.delete(channelId);
+  if (connect4ByChannel.delete(channelId)) scheduleStateSave(GLOBAL_STATE_ID);
 }
 
 export function renderConnect4(board: Connect4Game['board']): string {
@@ -950,6 +979,7 @@ export function startHangman(channelId: string, word?: string): HangmanGame {
     misses: 0,
   };
   hangmanByChannel.set(channelId, game);
+  scheduleStateSave(GLOBAL_STATE_ID);
   return game;
 }
 
@@ -958,7 +988,7 @@ export function getHangman(channelId: string): HangmanGame | null {
 }
 
 export function endHangman(channelId: string): void {
-  hangmanByChannel.delete(channelId);
+  if (hangmanByChannel.delete(channelId)) scheduleStateSave(GLOBAL_STATE_ID);
 }
 
 export function hangmanDisplay(game: HangmanGame): string {
@@ -975,6 +1005,7 @@ export function hangmanGuess(
   const normalized = letter.toLowerCase();
   if (game.guessed.includes(normalized)) return 'repeat';
   game.guessed.push(normalized);
+  scheduleStateSave(GLOBAL_STATE_ID);
   const hit = game.word.includes(normalized);
   if (!hit) game.misses += 1;
   if (game.word.split('').every((char) => game.guessed.includes(char))) return 'won';
@@ -1020,6 +1051,7 @@ const quizByChannel = new Map<string, QuizQuestion>();
 
 export function startQuiz(channelId: string, question: QuizQuestion): void {
   quizByChannel.set(channelId, question);
+  scheduleStateSave(GLOBAL_STATE_ID);
 }
 
 export function getQuiz(channelId: string): QuizQuestion | null {
@@ -1027,7 +1059,7 @@ export function getQuiz(channelId: string): QuizQuestion | null {
 }
 
 export function endQuiz(channelId: string): void {
-  quizByChannel.delete(channelId);
+  if (quizByChannel.delete(channelId)) scheduleStateSave(GLOBAL_STATE_ID);
 }
 
 // ---------------------------------------------------------------------------
@@ -1137,10 +1169,317 @@ export function redactSecrets(text: string): string {
     .replace(/(token|password|secret|api[_-]?key)\s*[:=]\s*\S+/gi, '$1=[redacted]');
 }
 
+// ---------------------------------------------------------------------------
+// Reminders (persisted in the global state, rescheduled at startup)
+// ---------------------------------------------------------------------------
+
+export interface Reminder {
+  id: string;
+  userId: string;
+  text: string;
+  dueAt: number;
+}
+
+const reminders: Reminder[] = [];
+const reminderTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+export function listReminders(): Reminder[] {
+  return [...reminders];
+}
+
+/**
+ * Stores a reminder and schedules its delivery. The sender is supplied
+ * by the caller (command or startup rescheduling) so this module stays
+ * free of a Discord client dependency.
+ */
+export function addReminder(reminder: Reminder, send: (reminder: Reminder) => Promise<void>): void {
+  reminders.push(reminder);
+  scheduleStateSave(GLOBAL_STATE_ID);
+  scheduleReminder(reminder, send);
+}
+
+export function scheduleReminder(
+  reminder: Reminder,
+  send: (reminder: Reminder) => Promise<void>,
+): void {
+  const existing = reminderTimers.get(reminder.id);
+  if (existing) clearTimeout(existing);
+  const delay = Math.max(0, reminder.dueAt - Date.now());
+  const timer = setTimeout(() => {
+    reminderTimers.delete(reminder.id);
+    const index = reminders.findIndex((entry) => entry.id === reminder.id);
+    if (index >= 0) reminders.splice(index, 1);
+    scheduleStateSave(GLOBAL_STATE_ID);
+    void send(reminder).catch(() => undefined);
+  }, delay);
+  timer.unref?.();
+  reminderTimers.set(reminder.id, timer);
+}
+
+/** Reschedules every stored reminder (overdue ones fire immediately). */
+export function rescheduleReminders(send: (reminder: Reminder) => Promise<void>): number {
+  for (const reminder of reminders) scheduleReminder(reminder, send);
+  return reminders.length;
+}
+
+// ---------------------------------------------------------------------------
+// Durable runtime state (#171/#172)
+// ---------------------------------------------------------------------------
+
+/**
+ * Member stats/XP, birthdays, marriages, quotes, mod notes, appeals,
+ * giveaways, music queues, reaction roles and auto-translate preferences
+ * are persisted per guild in the same `Prefix` row as the feature
+ * settings (`metadata.state`); short links, note/appeal counters and the
+ * per-channel games live in a global state row. Every mutation schedules
+ * a debounced write-through, and the state is hydrated at bot startup,
+ * so it survives restarts and stays changeable at runtime.
+ *
+ * Deliberately still ephemeral (minutes-long, security- or
+ * privacy-sensitive): marriage proposals, verify challenges (codes must
+ * not outlive a restart), sniped deleted messages, and the spam/raid
+ * detection windows.
+ */
+export const GLOBAL_STATE_ID = '__global__';
+
+const pendingStateSaves = new Map<string, ReturnType<typeof setTimeout>>();
+
+function scheduleStateSave(scopeId: string): void {
+  if (!featureSettingsStore?.saveState) return;
+  const existing = pendingStateSaves.get(scopeId);
+  if (existing) clearTimeout(existing);
+  const timer = setTimeout(() => {
+    pendingStateSaves.delete(scopeId);
+    void flushGuildFeatureState(scopeId);
+  }, 500);
+  timer.unref?.();
+  pendingStateSaves.set(scopeId, timer);
+}
+
+/** Marks a guild's runtime state as changed (for external mutations). */
+export function markGuildStateDirty(guildId: string): void {
+  scheduleStateSave(guildId);
+}
+
+/** Marks the global runtime state (short links, games) as changed. */
+export function markGlobalStateDirty(): void {
+  scheduleStateSave(GLOBAL_STATE_ID);
+}
+
+function entriesForGuild<T>(map: Map<string, T>, guildId: string): Record<string, T> {
+  const prefix = `${guildId}:`;
+  const out: Record<string, T> = {};
+  for (const [key, value] of map) {
+    if (key.startsWith(prefix)) out[key.slice(prefix.length)] = value;
+  }
+  return out;
+}
+
+/** Serialises one guild's durable runtime state for the database. */
+export function serializeGuildState(guildId: string): Record<string, unknown> {
+  return {
+    stats: entriesForGuild(statsByKey, guildId),
+    birthdays: entriesForGuild(birthdaysByKey, guildId),
+    marriages: entriesForGuild(marriages, guildId),
+    autoTranslate: entriesForGuild(autoTranslateByKey, guildId),
+    quotes: quotesByGuild.get(guildId) ?? [],
+    notes: notesByGuild.get(guildId) ?? [],
+    appeals: appealsByGuild.get(guildId) ?? [],
+    giveaway: giveawaysByGuild.get(guildId) ?? null,
+    queue: queuesByGuild.get(guildId) ?? [],
+    reactionRoles: reactionRolesByGuild.get(guildId) ?? [],
+  };
+}
+
+/** Serialises the global durable runtime state for the database. */
+export function serializeGlobalState(): Record<string, unknown> {
+  return {
+    shortLinks: Object.fromEntries(shortLinks),
+    noteCounter,
+    appealCounter,
+    ticTacToe: Object.fromEntries(ticTacToeByChannel),
+    connect4: Object.fromEntries(connect4ByChannel),
+    hangman: Object.fromEntries(hangmanByChannel),
+    quiz: Object.fromEntries(quizByChannel),
+    reminders: [...reminders],
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+function asString(value: unknown): string | null {
+  return typeof value === 'string' && value ? value : null;
+}
+function asNumber(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+function asArray(value: unknown, cap = 500): unknown[] {
+  return Array.isArray(value) ? value.slice(-cap) : [];
+}
+
+function parseMemberStats(value: unknown): MemberStats | null {
+  if (!isRecord(value)) return null;
+  return {
+    messages: asNumber(value['messages']),
+    xp: asNumber(value['xp']),
+    lastXpAt: asNumber(value['lastXpAt']),
+    reputation: asNumber(value['reputation']),
+    lastRepAt: asNumber(value['lastRepAt']),
+    streakDays: asNumber(value['streakDays']),
+    lastCheckinDay: asString(value['lastCheckinDay']),
+  };
+}
+
+/** Restores one guild's durable runtime state from stored JSON. */
+export function restoreGuildState(guildId: string, stored: unknown): void {
+  if (!isRecord(stored)) return;
+  const restoreKeyed = <T>(
+    raw: unknown,
+    map: Map<string, T>,
+    parse: (value: unknown) => T | null,
+  ): void => {
+    if (!isRecord(raw)) return;
+    for (const [userId, value] of Object.entries(raw)) {
+      const parsed = parse(value);
+      if (parsed !== null) map.set(`${guildId}:${userId}`, parsed);
+    }
+  };
+  restoreKeyed(stored['stats'], statsByKey, parseMemberStats);
+  restoreKeyed(stored['birthdays'], birthdaysByKey, asString);
+  restoreKeyed(stored['marriages'], marriages, asString);
+  restoreKeyed(stored['autoTranslate'], autoTranslateByKey, asString);
+
+  const quotes = asArray(stored['quotes']).filter(
+    (entry): entry is QuoteEntry =>
+      isRecord(entry) && asString(entry['text']) !== null && asString(entry['authorId']) !== null,
+  );
+  if (quotes.length) quotesByGuild.set(guildId, quotes);
+  const notes = asArray(stored['notes']).filter(
+    (entry): entry is ModNote =>
+      isRecord(entry) && typeof entry['id'] === 'number' && asString(entry['text']) !== null,
+  );
+  if (notes.length) notesByGuild.set(guildId, notes);
+  const appeals = asArray(stored['appeals']).filter(
+    (entry): entry is Appeal =>
+      isRecord(entry) &&
+      typeof entry['id'] === 'number' &&
+      (entry['status'] === 'open' ||
+        entry['status'] === 'accepted' ||
+        entry['status'] === 'denied'),
+  );
+  if (appeals.length) appealsByGuild.set(guildId, appeals);
+  const giveaway = stored['giveaway'];
+  if (
+    isRecord(giveaway) &&
+    asString(giveaway['messageId']) &&
+    asString(giveaway['channelId']) &&
+    typeof giveaway['endsAt'] === 'number'
+  ) {
+    giveawaysByGuild.set(guildId, {
+      messageId: giveaway['messageId'] as string,
+      channelId: giveaway['channelId'] as string,
+      prize: asString(giveaway['prize']) ?? '',
+      hostId: asString(giveaway['hostId']) ?? '',
+      endsAt: giveaway['endsAt'],
+      ended: giveaway['ended'] === true,
+    });
+  }
+  const queue = asArray(stored['queue']).filter(
+    (entry): entry is QueueEntry => isRecord(entry) && asString(entry['title']) !== null,
+  );
+  if (queue.length) queuesByGuild.set(guildId, queue);
+  const reactionRoles = asArray(stored['reactionRoles']).filter(
+    (entry): entry is ReactionRole =>
+      isRecord(entry) &&
+      asString(entry['messageId']) !== null &&
+      asString(entry['emoji']) !== null &&
+      asString(entry['roleId']) !== null,
+  );
+  if (reactionRoles.length) reactionRolesByGuild.set(guildId, reactionRoles);
+}
+
+/** Restores the global durable runtime state from stored JSON. */
+export function restoreGlobalState(stored: unknown): void {
+  if (!isRecord(stored)) return;
+  if (isRecord(stored['shortLinks'])) {
+    for (const [code, url] of Object.entries(stored['shortLinks'])) {
+      const target = asString(url);
+      if (target) shortLinks.set(code, target);
+    }
+  }
+  noteCounter = Math.max(noteCounter, asNumber(stored['noteCounter']));
+  appealCounter = Math.max(appealCounter, asNumber(stored['appealCounter']));
+  const restoreGames = <T>(raw: unknown, map: Map<string, T>): void => {
+    if (!isRecord(raw)) return;
+    for (const [channelId, game] of Object.entries(raw)) {
+      if (isRecord(game)) map.set(channelId, game as T);
+    }
+  };
+  restoreGames(stored['ticTacToe'], ticTacToeByChannel);
+  restoreGames(stored['connect4'], connect4ByChannel);
+  restoreGames(stored['hangman'], hangmanByChannel);
+  restoreGames(stored['quiz'], quizByChannel);
+  for (const entry of asArray(stored['reminders'], 1000)) {
+    if (
+      isRecord(entry) &&
+      asString(entry['id']) &&
+      asString(entry['userId']) &&
+      asString(entry['text']) &&
+      typeof entry['dueAt'] === 'number' &&
+      !reminders.some((reminder) => reminder.id === entry['id'])
+    ) {
+      reminders.push({
+        id: entry['id'] as string,
+        userId: entry['userId'] as string,
+        text: entry['text'] as string,
+        dueAt: entry['dueAt'],
+      });
+    }
+  }
+}
+
+/** Writes pending (or one scope's) runtime state to the database now. */
+export async function flushGuildFeatureState(scopeId?: string): Promise<void> {
+  if (!featureSettingsStore?.saveState) return;
+  const scopeIds = scopeId ? [scopeId] : [...pendingStateSaves.keys()];
+  for (const id of scopeIds) {
+    const timer = pendingStateSaves.get(id);
+    if (timer) clearTimeout(timer);
+    pendingStateSaves.delete(id);
+    try {
+      await featureSettingsStore.saveState(
+        id,
+        id === GLOBAL_STATE_ID ? serializeGlobalState() : serializeGuildState(id),
+      );
+    } catch (error) {
+      logger.error('[BOT] Failed to persist guild feature state', { guildId: id, error });
+    }
+  }
+}
+
+/**
+ * Loads every stored runtime-state row into memory. Called once at bot
+ * startup next to the settings hydration; returns how many rows loaded.
+ */
+export async function hydrateGuildFeatureState(): Promise<number> {
+  if (!featureSettingsStore?.loadAllState) return 0;
+  const rows = await featureSettingsStore.loadAllState();
+  for (const row of rows) {
+    if (row.guildId === GLOBAL_STATE_ID) restoreGlobalState(row.state);
+    else restoreGuildState(row.guildId, row.state);
+  }
+  return rows.length;
+}
+
 /** Test helper: clears every in-memory store and the persistence store. */
 export function resetGuildFeatures(): void {
   for (const timer of pendingSaves.values()) clearTimeout(timer);
   pendingSaves.clear();
+  for (const timer of pendingStateSaves.values()) clearTimeout(timer);
+  pendingStateSaves.clear();
+  noteCounter = 0;
+  appealCounter = 0;
   featureSettingsStore = null;
   settingsByGuild.clear();
   statsByKey.clear();
@@ -1163,4 +1502,7 @@ export function resetGuildFeatures(): void {
   connect4ByChannel.clear();
   hangmanByChannel.clear();
   quizByChannel.clear();
+  reminders.length = 0;
+  for (const timer of reminderTimers.values()) clearTimeout(timer);
+  reminderTimers.clear();
 }
