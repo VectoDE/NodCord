@@ -21,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 🧾 Versions overview
+// Versions overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -66,7 +66,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Create new entry (form)
+// Create new entry (form)
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
@@ -104,7 +104,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Edit entry
+// Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -168,7 +168,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Delete entry
+// Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -208,7 +208,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🏷️ Version Tags
+// Version Tags
 // ------------------------------------------------------------
 router.get('/tags', async (_req: Request, res: Response) => {
   try {
@@ -236,7 +236,7 @@ router.get('/tags', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🧑‍💻 Developer overview (from VersionDeveloper)
+// ‍Developer overview (from VersionDeveloper)
 // ------------------------------------------------------------
 router.get('/developers', async (_req: Request, res: Response) => {
   try {

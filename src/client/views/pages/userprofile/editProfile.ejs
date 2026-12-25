@@ -1,5 +1,6 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 
 <head>
   <meta charset="UTF-8" />
@@ -34,7 +35,7 @@
           </div>
 
           <div class="mb-6">
-            <label for="fullName" class="block text-lg font-medium text-gray-700 dark:text-gray-300">Vollständiger Name</label>
+            <label for="fullName" class="block text-lg font-medium text-gray-700 dark:text-gray-300"><%= tr('client.profile.fullName', 'Full name') %></label>
             <input type="text" id="fullName" name="fullName" value="<%= user.fullName %>" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring focus:ring-blue-500 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:focus:border-blue-500">
           </div>
 

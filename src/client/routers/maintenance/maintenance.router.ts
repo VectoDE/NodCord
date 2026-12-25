@@ -8,14 +8,14 @@ import createRouter from '@/client/routers/maintenance/create.maintenance.router
 
 const router = express.Router();
 
-// Alle Maintenance-Unterrouten einbinden
+// Mount all maintenance sub-routers
 router.use('/new-site', newSiteRouter);
 router.use('/change', changeRouter);
 router.use('/update', updateRouter);
 router.use('/release', releaseRouter);
 router.use('/create', createRouter);
 
-// Standardweiterleitung (z. B. auf die "new-site"-Seite)
+// Default redirect (to the "new-site" page)
 router.get('/', (_req, res) => res.redirect('/maintenance/new-site'));
 
 export default router;

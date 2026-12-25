@@ -23,7 +23,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 👥 Users overview
+// Users overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -70,7 +70,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Create new entry (form)
+// Create new entry (form)
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   res.render('pages/dashboard/users/createUser', {
@@ -87,7 +87,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Edit entry
+// Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -148,7 +148,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🔒 Update user password
+// Update user password
 // ------------------------------------------------------------
 router.post('/update/:id/password', async (req: Request, res: Response) => {
   try {
@@ -176,7 +176,7 @@ router.post('/update/:id/password', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Delete entry
+// Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -216,7 +216,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🧾 Show Users
+// Show Users
 // ------------------------------------------------------------
 router.get('/view/:id', async (req: Request, res: Response) => {
   try {

@@ -1,9 +1,10 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Client Übersicht</title>
+  <title><%= tr('client.dashboard.ui.clientOverview', 'Client overview') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -21,7 +22,7 @@
   <%- include('../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
     <div class="container mx-auto">
-      <h1 class="text-3xl font-semibold mb-4">Client Übersicht</h1>
+      <h1 class="text-3xl font-semibold mb-4"><%= tr('client.dashboard.ui.clientOverview', 'Client overview') %></h1>
 
       <!-- Client Status Section -->
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5 mb-4">
@@ -31,25 +32,25 @@
             <% if (clientStatus) { %>
               <%= clientStatus.isActive ? 'Aktiv' : 'Inaktiv' %>
             <% } else { %>
-              Nicht verfügbar
+              <%= tr('client.dashboard.ui.notAvailable', 'Not available') %>
             <% } %>
           </strong>
         </div>
         <form id="clientStatusForm" method="POST" action="/api/client/toggle" class="mt-4">
           <div class="mb-4">
-            <label for="clientStatus" class="block text-lg font-medium">Client Status ändern</label>
+            <label for="clientStatus" class="block text-lg font-medium"><%= tr('client.dashboard.ui.changeClientStatus', 'Change client status') %></label>
             <select id="clientStatus" name="isActive" class="form-select mt-1 block w-full select-black border-gray-300 dark:border-gray-600 rounded-lg">
-              <option value="true" <%= clientStatus.isActive ? 'selected' : '' %>>Aktiv</option>
-              <option value="false" <%= !clientStatus.isActive ? 'selected' : '' %>>Inaktiv</option>
+              <option value="true" <%= clientStatus.isActive ? 'selected' : '' %>><%= tr('client.dashboard.ui.active', 'Active') %></option>
+              <option value="false" <%= !clientStatus.isActive ? 'selected' : '' %>><%= tr('client.dashboard.ui.inactive', 'Inactive') %></option>
             </select>
           </div>
-          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Status ändern</button>
+          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"><%= tr('client.dashboard.ui.changeStatus', 'Change status') %></button>
         </form>
       </div>
 
       <!-- Client Overview Section -->
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5">
-        <h2 class="text-xl font-semibold">Client Übersicht:</h2>
+        <h2 class="text-xl font-semibold"><%= tr('client.dashboard.ui.clientOverview', 'Client overview') %>:</h2>
         <div class="mt-4">
           <p>Gesamtanzahl der Benutzer: <strong><%= totalUsers %></strong></p>
           <p>Gesamtanzahl der aktiven Clients: <strong><%= totalActiveClients %></strong></p>
@@ -75,11 +76,11 @@
       .then(response => response.json())
       .then(data => {
         console.log(data);
-        if (data.message === 'Clientstatus geändert') {
+        if (data) {
           location.reload();
         }
       })
-      .catch(error => console.error('Fehler:', error));
+      .catch(error => console.error('Error:', error));
     });
   </script>
 </body>

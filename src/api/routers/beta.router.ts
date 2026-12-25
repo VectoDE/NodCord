@@ -15,8 +15,8 @@ import { requireAnyRole } from '@/middlewares/role.middleware';
 const router = Router();
 
 router.use(routerLimiter);
-// Beta-Schluessel und globale Beta-Einstellungen sind Verwaltungsdaten:
-// wie im Dashboard nur fuer Admins (Review zu #152).
+// Beta keys and global beta settings are administration data: admins
+// only, as in the dashboard (review of #152).
 router.use(requireAuth(), requireAnyRole(['admin']));
 
 router.get('/keys', listBetaKeys);

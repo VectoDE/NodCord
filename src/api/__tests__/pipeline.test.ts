@@ -52,7 +52,7 @@ describe('applyCorsAndRateLimits (#91)', () => {
   it('sends Access-Control-Allow-Origin on 429 for an allowed origin', async () => {
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     let throttled: request.Response | undefined;
-    // Burst des Token-Buckets ist 30; spätestens danach kommt 429.
+    // The token bucket burst is 30; a 429 follows at the latest after that.
     const beforeThrottle: number[] = [];
     for (let i = 0; i < 40 && !throttled; i++) {
       const res = await request(base).get('/ping').set('Origin', ORIGIN);
@@ -68,7 +68,7 @@ describe('applyCorsAndRateLimits (#91)', () => {
 describe('routes registered later on a router mounted before 404 (#89)', () => {
   it('stays reachable', async () => {
     // Gleiches Muster wie in src/api/app.ts: Router vor dem 404-Handler,
-    // Routen kommen erst später dazu (startMonitor beim Serverstart).
+    // Routes are added later (startMonitor at server startup).
     const app = express();
     const monitorRouter = express.Router();
     app.use(monitorRouter);

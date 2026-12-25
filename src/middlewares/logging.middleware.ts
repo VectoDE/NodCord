@@ -110,7 +110,7 @@ export function loggingMiddleware() {
     const correlationId = getOrCreateCorrelationId(req);
     const method = req.method;
     const path = req.originalUrl || req.url;
-    // req.ip berücksichtigt `trust proxy`; der linke XFF-Eintrag wäre fälschbar.
+    // req.ip honours `trust proxy`; the leftmost XFF entry would be forgeable.
     const clientIp = req.ip || req.socket.remoteAddress || undefined;
 
     // minimal structured entry log

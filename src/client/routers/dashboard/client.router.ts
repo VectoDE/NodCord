@@ -22,7 +22,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 🖥️ Client System Overview
+// Client System Overview
 // ------------------------------------------------------------
 router.get('/', async (req: Request, res: Response) => {
   try {
@@ -59,7 +59,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ⚙️ Client Status / Details
+// Client Status / Details
 // ------------------------------------------------------------
 router.get('/status', async (req: Request, res: Response) => {
   try {
@@ -92,7 +92,7 @@ router.get('/status', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🧩 PM2 Prozessdetails
+// PM2 process details
 // ------------------------------------------------------------
 router.get('/processes', async (_req: Request, res: Response) => {
   try {

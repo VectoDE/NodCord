@@ -1,9 +1,9 @@
 import { normalizeOrigin } from '@/utils/origin.util';
 
 /**
- * Öffentliche Adresse für das Start-Log. Ist CLIENT_BASE_URL eine vollständige
- * URL (z. B. http://localhost:4000), wird sie unverändert genutzt; sonst wird
- * sie aus CLIENT_HTTPS (true/https), Host und Port zusammengesetzt.
+ * Public address for the startup log. If CLIENT_BASE_URL is a full URL
+ * (for example http://localhost:4000) it is used unchanged; otherwise it
+ * is composed from CLIENT_HTTPS (true/https), host and port.
  */
 export function resolveClientPublicUrl(
   port: number,
@@ -15,7 +15,7 @@ export function resolveClientPublicUrl(
 
   const httpsFlag = env['CLIENT_HTTPS']?.trim().toLowerCase();
   const protocol = httpsFlag === 'true' || httpsFlag === 'https' ? 'https' : 'http';
-  // Nur der Hostname: Benutzerdaten, Pfad und ein mitgegebener Port fallen weg.
+  // Hostname only: userinfo, path and a supplied port are dropped.
   const host =
     rawBase
       .replace(/^.*@/, '')

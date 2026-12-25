@@ -610,10 +610,10 @@ export async function getCloudNetStatus(): Promise<CloudNetStatusSummary> {
 // ============================================================
 
 /**
- * Startet die Metrik-Erfassung und registriert /health, /ready und /metrics
- * auf `app`. `app` kann ein Router sein, der schon vor dem 404-Handler
- * eingehängt ist; Routen auf der App selbst nach dem 404-Handler wären
- * nicht erreichbar.
+ * Starts metrics collection and registers /health, /ready and /metrics
+ * on `app`. `app` may be a router already mounted before the 404
+ * handler; routes on the app itself after the 404 handler would not be
+ * reachable.
  */
 export async function startMonitor(app: IRouter, options?: MonitorOptions): Promise<void> {
   await startOnce.run(async () => {
@@ -653,8 +653,8 @@ export async function startMonitor(app: IRouter, options?: MonitorOptions): Prom
         if (!data) {
           throw new Error('[MONITOR] Unable to compute readiness snapshot');
         }
-        // Anonyme Clients bekommen nur ok/Latenz je Abhängigkeit; die
-        // info-Details (inkl. Fehlertexten) bleiben intern (#110).
+        // Anonymous clients only get ok/latency per dependency; the info
+        // details (including error texts) stay internal (#110).
         const dependencies: Record<string, { ok: boolean; latencyMs?: number }> = {};
         for (const [name, dep] of Object.entries(data.dependencies)) {
           dependencies[name] =

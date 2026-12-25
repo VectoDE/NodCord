@@ -47,7 +47,7 @@ export interface RateLimiterOptions {
 
   /**
    * Derive a limiter key from the request.
-   * Default: apiKeyAuth.keyId -> user.id/sub -> client IP (req.ip gemäß `trust proxy`/TRUST_PROXY_HOPS -> remoteAddress)
+   * Default: apiKeyAuth.keyId -> user.id/sub -> client IP (req.ip per `trust proxy`/TRUST_PROXY_HOPS -> remoteAddress)
    */
   keyFn?: ((req: Request) => string | null | undefined) | undefined;
 
@@ -191,7 +191,7 @@ function defaultKeyFn(req: Request): string | null | undefined {
   const sub = (req as any).auth?.payload?.sub as string | undefined;
   if (sub) return `u:${sub}`;
 
-  // 3) IP: req.ip wertet X-Forwarded-For nur gemäß `trust proxy` aus
+  // 3) IP: req.ip evaluates X-Forwarded-For only per `trust proxy`
   //    (TRUST_PROXY_HOPS). Der linke XFF-Eintrag ist vom Client frei setzbar.
   const ip = resolveClientIp(req);
   if (ip) return `ip:${ip}`;

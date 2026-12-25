@@ -22,7 +22,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// ☁️ CloudNet services overview
+// CloudNet services overview
 // ------------------------------------------------------------
 router.get('/', async (req: Request, res: Response) => {
   try {
@@ -62,7 +62,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ⚙️ Show CloudNet services
+// Show CloudNet services
 // ------------------------------------------------------------
 router.get('/nodes', async (req: Request, res: Response) => {
   try {
@@ -99,7 +99,7 @@ router.get('/nodes', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🧩 Show CloudNet services
+// Show CloudNet services
 // ------------------------------------------------------------
 router.get('/services', async (req: Request, res: Response) => {
   try {
@@ -136,7 +136,7 @@ router.get('/services', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🔍 CloudNet Service Details
+// CloudNet Service Details
 // ------------------------------------------------------------
 router.get('/services/:name', async (req: Request, res: Response) => {
   try {

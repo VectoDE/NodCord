@@ -247,7 +247,7 @@ export function handleDiscordCallback() {
 
 /** Require at least one matching role */
 export function requireRole(roles: readonly string[]) {
-  // Rollenvergleich ohne Groß-/Kleinschreibung (#107).
+  // Role comparison is case-insensitive (#107).
   const set = new Set(roles.map((r) => r.toLowerCase()));
   return (req: Request, res: Response, next: NextFunction) => {
     const u = req.user as AuthUser | undefined;

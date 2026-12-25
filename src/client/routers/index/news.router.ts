@@ -2,6 +2,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import prisma from '@/client/lib/prisma';
 import logger from '@/services/logger.service';
+import { translatorFromLocals } from '@/i18n';
 
 const router = express.Router();
 
@@ -42,7 +43,7 @@ router.get('/:id', async (req: Request, res: Response) => {
       return res.status(404).render('pages/index/blogPost', {
         blog: null,
         logoImage: '/assets/img/logo.png',
-        errorstack: 'Blog-Post nicht gefunden.',
+        errorstack: translatorFromLocals(res.locals)('client.error.blogPostNotFound'),
       });
     }
 
@@ -56,7 +57,7 @@ router.get('/:id', async (req: Request, res: Response) => {
     res.status(500).render('pages/index/blogPost', {
       blog: null,
       logoImage: '/assets/img/logo.png',
-      errorstack: 'Fehler beim Abrufen des Blog-Posts.',
+      errorstack: translatorFromLocals(res.locals)('client.error.blogPostLoadFailed'),
     });
   }
 });

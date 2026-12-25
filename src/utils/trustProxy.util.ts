@@ -1,13 +1,13 @@
 /**
- * Wert für Express `trust proxy` aus TRUST_PROXY_HOPS.
+ * Value for Express `trust proxy` from TRUST_PROXY_HOPS.
  *
- * Anzahl der Reverse-Proxys vor der App (z. B. 1 = nur nginx,
- * 2 = Cloudflare + nginx, so der Produktionsbetrieb; siehe .env.example und
- * docs/guides/reverse-proxy.md). Ohne gültigen Wert gilt 1: Ein zu kleiner
- * Wert zählt schlimmstenfalls die Proxy-IP, ein zu großer macht die
- * Client-IP fälschbar.
- * 0 schaltet das Vertrauen ab. Nur ganze Zahlen 0-10, damit kein
- * Freitext wie "true" alle X-Forwarded-For-Einträge vertrauenswürdig macht.
+ * Number of reverse proxies in front of the app (for example 1 = nginx
+ * only, 2 = Cloudflare + nginx, as in production; see .env.example and
+ * docs/guides/reverse-proxy.md). Without a valid value, 1 applies: a
+ * value that is too small counts the proxy IP at worst, one that is too
+ * large makes the client IP forgeable.
+ * 0 disables trust. Integers 0-10 only, so free text such as "true"
+ * cannot make every X-Forwarded-For entry trustworthy.
  */
 export function resolveTrustProxyHops(
   raw: string | undefined = process.env['TRUST_PROXY_HOPS'],

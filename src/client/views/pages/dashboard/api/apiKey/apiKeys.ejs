@@ -1,9 +1,10 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API-Schlüssel Übersicht</title>
+  <title><%= tr('client.dashboard.ui.apiKeysOverview', 'API keys overview') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -17,9 +18,9 @@
     <div class="container mx-auto">
       <!-- Title -->
       <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-semibold">API-Schlüssel Übersicht</h1>
+        <h1 class="text-3xl font-semibold"><%= tr('client.dashboard.ui.apiKeysOverview', 'API keys overview') %></h1>
         <a href="/dashboard/api/keys/create" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow-md transition duration-300">
-          <i class="bi bi-plus-circle"></i> Neuer API-Schlüssel erstellen
+          <i class="bi bi-plus-circle"></i> <%= tr('client.dashboard.ui.createApiKey', 'Create a new API key') %>
         </a>
       </div>
 
@@ -45,11 +46,11 @@
                   <td class="py-3 px-4"><%= key.user.username ? key.user.username : 'Kein Benutzer' %></td>
                   <td class="py-3 px-4 flex space-x-2">
                     <a href="/dashboard/api/keys/edit/<%= key._id %>" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded shadow-md transition duration-300">
-                      <i class="bi bi-pencil-square"></i> Bearbeiten
+                      <i class="bi bi-pencil-square"></i> <%= tr('client.dashboard.ui.edit', 'Edit') %>
                     </a>
-                    <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/api/keys/delete/<%= key._id %>" method="POST" onsubmit="return confirm('Sind Sie sicher, dass Sie diesen API-Schlüssel löschen möchten?');" class="inline">
+                    <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/api/keys/delete/<%= key._id %>" method="POST" onsubmit="return confirm(<%- JSON.stringify(tr('client.dashboard.ui.confirmDeleteApiKey', 'Are you sure you want to delete this API key?')) %>);" class="inline">
                       <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded shadow-md transition duration-300">
-                        <i class="bi bi-trash"></i> Löschen
+                        <i class="bi bi-trash"></i> <%= tr('client.dashboard.ui.delete', 'Delete') %>
                       </button>
                     </form>
                   </td>
@@ -57,7 +58,7 @@
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="5" class="py-3 px-4 text-center text-gray-500 dark:text-gray-400">Keine API-Schlüssel gefunden.</td>
+                <td colspan="5" class="py-3 px-4 text-center text-gray-500 dark:text-gray-400"><%= tr('client.dashboard.ui.noApiKeys', 'No API keys found.') %></td>
               </tr>
             <% } %>
           </tbody>

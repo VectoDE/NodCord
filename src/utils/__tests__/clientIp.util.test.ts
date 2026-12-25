@@ -4,7 +4,7 @@ import request from 'supertest';
 import { resolveClientIp } from '@/utils/clientIp.util';
 import { resolveTrustProxyHops } from '@/utils/trustProxy.util';
 
-/** Kleine App, die die ermittelte Client-IP zurückgibt. */
+/** Small app that returns the resolved client IP. */
 function appWithHops(hops: string): express.Express {
   const app = express();
   app.set('trust proxy', resolveTrustProxyHops(hops));
@@ -30,12 +30,12 @@ describe('resolveClientIp', () => {
   });
 
   it('uses the address added by the single trusted proxy (hops=1)', async () => {
-    // Client setzt 6.6.6.6 selbst, der Proxy hängt die echte Adresse an.
+    // The client sets 6.6.6.6 itself, the proxy appends the real address.
     expect(await ipFor('1', '6.6.6.6, 198.51.100.20')).toBe('198.51.100.20');
   });
 
   it('skips Cloudflare and own proxy (hops=2) and rejects a spoofed left entry', async () => {
-    // Kette: gefälscht, echter Client (von Cloudflare angehängt), Cloudflare-Edge (vom eigenen Proxy angehängt)
+    // Chain: forged, real client (appended by Cloudflare), Cloudflare edge (appended by the own proxy)
     expect(await ipFor('2', '6.6.6.6, 198.51.100.20, 162.158.1.1')).toBe('198.51.100.20');
   });
 
