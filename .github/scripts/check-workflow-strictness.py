@@ -87,6 +87,7 @@ CALLERS = [
     "codeql.yml",
     "database.yml",
     "demo-screenshots.yml",
+    "discussions.yml",
     "dependabot-auto-merge.yml",
     "issue-checklist-guard.yml",
     "labeler.yml",
@@ -96,6 +97,7 @@ CALLERS = [
     "scorecard.yml",
     "security.yml",
     "weekly-release.yml",
+    "wiki.yml",
 ]
 
 # Workflows that may not declare top-level defaults or env.
