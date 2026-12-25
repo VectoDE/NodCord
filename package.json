@@ -100,7 +100,7 @@
     "@pm2/io": "^6.1.0",
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
-    "@sentry/cli": "^3.8.3",
+    "@sentry/cli": "^4.9.0",
     "@sentry/node": "^10.22.0",
     "@sentry/profiling-node": "^11.29.0",
     "archiver": "^8.0.0",
