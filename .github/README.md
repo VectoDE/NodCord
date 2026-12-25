@@ -8,7 +8,7 @@ the repository root.
 | --- | --- |
 | `workflows/` | All GitHub Actions workflows: three reusable building blocks (`_reusable-*.yml`) and thin callers for CI, CodeQL, security scans, Scorecard, database checks, Pages, demo screenshots, release banners, releases, weekly releases, Dependabot auto-merge, labeler, branch cleanup, the issue checklist guard and maintenance. No duplicate workflows, no temporary one-off workflows. |
 | `actions/setup-node/` | Composite action that installs Node from `package.json` engines and runs `npm ci` without install scripts, shared by the workflows. |
-| `scripts/` | Guard and release scripts that only run in GitHub automation: i18n catalog parity, emoji guard, documentation link check, version/changelog consistency, weekly release planning and release banner generation. Wired as `check:*`, `banner:*` and `release:weekly-plan` in `package.json`. |
+| `scripts/` | Guard and release scripts that only run in GitHub automation: i18n catalog parity, emoji guard, documentation link check, version/changelog consistency, workflow strictness and run annotation gates, weekly release planning and release banner generation. Wired as `check:*`, `banner:*` and `release:weekly-plan` in `package.json`. |
 | `ISSUE_TEMPLATE/` | Issue forms (bug report, feature request, documentation) plus `config.yml` contact links. Blank issues are disabled. |
 | `DISCUSSION_TEMPLATE/` | Discussion forms for Q&A, Ideas and Announcements. The file names must match discussion category slugs in the repository settings. |
 | `pull_request_template.md` | The pull request template with plan, result, tests and checklist. |
