@@ -91,8 +91,8 @@ The bot currently starts via `src/bot/index.ts` (called from `src/server.ts`) an
 
 - Schema file: `prisma/schema.prisma`
 - Default models: `User`, `Role`, `Project`, `Ticket` (extensible)
-- Migrations: `prisma/migrations/` (not committed yet)
-- Seeds: TypeScript files inside `prisma/seeds/` (`rolesSeed.ts`, `usersSeed.ts`); no `prisma db seed` entry is configured in `package.json` yet
+- Migrations: committed under `prisma/migrations/`, applied with `npm run prisma:migrate`
+- Seeds: TypeScript files inside `prisma/seeds/` (`rolesSeed.ts`, `usersSeed.ts`, `botSettingsSeed.ts`), run in that order by `npm run prisma:seed` through the seed entry in `prisma.config.ts`
 
 ## Directory Structure
 

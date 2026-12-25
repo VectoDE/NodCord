@@ -184,7 +184,7 @@
               Configuration
             </h2>
             <p>Configure NodCord with a `.env` file:</p>
-            <pre class="bg-gray-800 p-4 rounded-lg"><code>DISCORD_TOKEN=your_token_here
+            <pre class="bg-gray-800 p-4 rounded-lg"><code>DISCORD_BOT_TOKEN=your_token_here
 BOT_PREFIX=!</code></pre>
           </section>
 
@@ -201,7 +201,7 @@ client.on('ready', () => {
   console.log(`Logged in as ${client.user.tag}!`);
 });
 
-client.login(process.env.DISCORD_TOKEN);</code></pre>
+client.login(process.env.DISCORD_BOT_TOKEN);</code></pre>
           </section>
 
           <!-- API Reference Section -->

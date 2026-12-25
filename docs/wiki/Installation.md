@@ -43,5 +43,5 @@ npm start
 
 - **Prisma client missing**: run `npx prisma generate` after changing the schema or dependencies.
 - **Database connection errors**: check `DATABASE_URL`, that MySQL is running and that the schema was pushed.
-- **Bot not responding**: check `BOT_TOKEN`, `CLIENT_ID` and, for a test guild, `DEV_GUILD_ID`.
+- **Bot not responding**: check `DISCORD_BOT_TOKEN` in the environment and the `discordClientId` database bot setting, plus `discordDevGuildId` for a test guild.
 - **Dashboard login fails**: the Discord OAuth redirect URI must match `BASE_URL`/`CLIENT_BASE_URL` and the app settings in the Discord developer portal.
