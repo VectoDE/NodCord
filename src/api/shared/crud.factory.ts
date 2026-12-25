@@ -202,8 +202,11 @@ export function parseListQuery(
   }
 
   for (const [field, raw] of filterEntries) {
-    const type = fields.filterable[field];
-    if (!type) return { error: `Unknown filter field: ${field}` };
+    // Kanonischer Schluessel aus der Allowlist selbst, nie der rohe
+    // Nutzerwert als Property-Name (CodeQL: remote property injection).
+    const canonical = Object.keys(fields.filterable).find((key) => key === field);
+    const type = canonical ? fields.filterable[canonical] : undefined;
+    if (!canonical || !type) return { error: `Unknown filter field: ${field}` };
     const values = Array.isArray(raw) ? raw : [raw];
     const coerced: unknown[] = [];
     for (const entry of values) {
@@ -212,7 +215,7 @@ export function parseListQuery(
       if ('error' in result) return { error: `Invalid filter value for ${field}: ${result.error}` };
       coerced.push(result.value);
     }
-    conditions.push({ [field]: coerced.length === 1 ? coerced[0] : { in: coerced } });
+    conditions.push({ [canonical]: coerced.length === 1 ? coerced[0] : { in: coerced } });
   }
 
   const searchRaw = singleQueryValue(query['search']) ?? singleQueryValue(query['q']);
@@ -231,11 +234,12 @@ export function parseListQuery(
   const sort = singleQueryValue(query['sort']);
   const order = singleQueryValue(query['order']);
   if (sort !== undefined) {
-    if (!fields.filterable[sort]) return { error: `Unknown sort field: ${sort}` };
+    const canonicalSort = Object.keys(fields.filterable).find((key) => key === sort);
+    if (!canonicalSort) return { error: `Unknown sort field: ${sort}` };
     if (order !== undefined && order !== 'asc' && order !== 'desc') {
       return { error: 'order must be asc or desc' };
     }
-    orderBy = { [sort]: order ?? 'asc' };
+    orderBy = { [canonicalSort]: order ?? 'asc' };
   } else if (order !== undefined) {
     return { error: 'order requires sort' };
   }

@@ -38,7 +38,23 @@ export interface ContactRouterOptions {
   to: string;
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Deliberately regex-free (CodeQL: polynomial regex on user input). */
+function isValidEmail(email: string): boolean {
+  if (email.length > 320 || email.includes(' ') || email.includes('..')) return false;
+  const parts = email.split('@');
+  if (parts.length !== 2) return false;
+  const [local = '', domain = ''] = parts;
+  if (!local || local.startsWith('.') || local.endsWith('.')) return false;
+  const labels = domain.split('.');
+  if (labels.length < 2) return false;
+  return labels.every(
+    (label) =>
+      label.length > 0 &&
+      !label.startsWith('-') &&
+      !label.endsWith('-') &&
+      [...label].every((char) => /[A-Za-z0-9-]/.test(char)),
+  );
+}
 
 /** Validated contact form fields, or null when the submission is unusable. */
 export function parseContactSubmission(body: unknown): {
@@ -56,7 +72,7 @@ export function parseContactSubmission(body: unknown): {
   const cleanEmail = email.trim();
   const cleanMessage = message.trim();
   if (!cleanName || cleanName.length > 200) return null;
-  if (!EMAIL_PATTERN.test(cleanEmail) || cleanEmail.length > 320) return null;
+  if (!isValidEmail(cleanEmail)) return null;
   if (!cleanMessage || cleanMessage.length > 10_000) return null;
   return { name: cleanName, email: cleanEmail, message: cleanMessage };
 }
