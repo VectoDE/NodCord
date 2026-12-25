@@ -6,7 +6,7 @@ import { defaultGuildSettings } from '@/bot/settings/guildSettings';
 import prisma from '@/services/prisma.service';
 
 /**
- * Prisma-backed guild feature settings (#171/#172). They live in the
+ * Prisma-backed guild feature settings (the language-standard and Components V2 work). They live in the
  * existing per-guild `Prefix` row (`metadata.features`), next to the
  * `/setup` settings (`metadata.setup`), so one row per guild holds both
  * and no schema migration is needed. Saves merge into the existing

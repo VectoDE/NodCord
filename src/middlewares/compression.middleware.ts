@@ -162,7 +162,7 @@ export function compressionMiddleware(options?: CompressionOptions) {
       res.removeHeader('Content-Length');
 
       // Forward the compressed output to the real response. Without this
-      // wiring the client waits forever for a body (client startup bug, #38).
+      // wiring the client waits forever for a body (client startup bug).
       compressor.on('data', (chunk: Buffer) => originalWrite(chunk));
       compressor.on('end', () => originalEnd());
       compressor.on('error', (error: Error) => {

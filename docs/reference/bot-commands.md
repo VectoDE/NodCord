@@ -2,7 +2,7 @@
 
 Status of every command file under `src/bot/commands`. The bot registers a command only when the file exports a valid `data` + `execute` module. Files marked as planned are deliberate placeholders: they export nothing, are skipped on startup and are never published to Discord.
 
-Command names use kebab-case because Discord only allows lowercase slash-command names; planned names from issue #170 such as `/qrCode` therefore ship as `/qr-code`.
+Command names use kebab-case because Discord only allows lowercase slash-command names; planned names from the planned-commands work such as `/qrCode` therefore ship as `/qr-code`.
 
 ## Implemented (registered, 133)
 
@@ -145,22 +145,22 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 
 ## Planned (not implemented yet, 0)
 
-None. All 100 planned commands from issue #170 are implemented.
+None. All 100 planned commands from the planned-commands work are implemented.
 
 ## Notes
 
 - `src/bot/functions/commandHandler.function.ts` publishes exactly the locally registered commands and removes commands that no longer exist in the codebase from Discord.
 - Owner-only developer commands require the database `ownerId` bot setting and fail closed when it is missing. Dynamic bot configuration (settings, limits, texts, feature flags) lives in the database `bot_setting` table and is changeable at runtime; environment variables are only for secrets and the database connection.
-- Bot messages use Components V2 through `src/bot/components/v2.ts`, including the dangerous/administrative commands, the shared admin safety layer and the three former plain-text relays (`/impersonate` webhook relay, prefix `say <text>`, prefix `say dm`), converted by owner decision on 2026-12-25; the behaviour changes are documented in `docs/reference/components-v2-and-setup.md` (#172).
+- Bot messages use Components V2 through `src/bot/components/v2.ts`, including the dangerous/administrative commands, the shared admin safety layer and the three former plain-text relays (`/impersonate` webhook relay, prefix `say <text>`, prefix `say dm`), converted by owner decision on 2026-12-25; the behaviour changes are documented in `docs/reference/components-v2-and-setup.md`.
 - `/setup` and the dashboard Setup page share one database-backed, bilingual (en/de) guild-settings source (locale, prefix, welcome, log channel, anti-link, join role).
 - `/reminder` keeps reminders in memory: they are delivered by DM while the bot runs and are lost on restart.
 - `/mute` and `/deafen` are voice server-mute/deafen; for text channels use `/timeout`.
 - `/channel` intentionally has no delete subcommand; deleting channels stays a manual action.
 - `/feedback`, `/report` and `/ticket` store their entries in the existing database tables; `/history` and `/case` read stored warnings.
 - Shared, unit-tested command logic lives in `src/bot/services/commandToolkit.service.ts`; the dangerous/administrative safety layer lives in `src/bot/services/adminGuard.service.ts` (fail-closed owner/admin checks, confirmation, rate limits, secret redaction, audit logging; `/eval`, raw database queries and restart are gated by database bot settings and off by default).
-- Batch 2 (43 commands) guild feature settings (filter toggles, welcome channel/message, counting channel and count, verification role, anti-alt/raid protection) are database-backed: hydrated at bot startup from the per-guild `Prefix` row (`metadata.features`) and written through on every change, so they survive restarts (#171/#172). Ephemeral state still resets on restart like `/reminder`: activity, XP, streaks, reputation, birthdays, marriages, quotes, notes, appeals, giveaways, the music queue, short-link codes and game boards. Moving that state into the database is tracked in #171/#172. Shared logic and tests: `src/bot/services/guildFeatures.service.ts`.
+- Batch 2 (43 commands) guild feature settings (filter toggles, welcome channel/message, counting channel and count, verification role, anti-alt/raid protection) are database-backed: hydrated at bot startup from the per-guild `Prefix` row (`metadata.features`) and written through on every change, so they survive restarts (the language-standard and Components V2 work). Ephemeral state still resets on restart like `/reminder`: activity, XP, streaks, reputation, birthdays, marriages, quotes, notes, appeals, giveaways, the music queue, short-link codes and game boards. Moving that state into the database is tracked in the language-standard and Components V2 work. Shared logic and tests: `src/bot/services/guildFeatures.service.ts`.
 - Message filters (anti-caps/invite/attachment/mass-mention/spam/token and the rule-based `/mod-ai` check, master switch `/automod`) run in the `messageCreate` event; moderators with Manage Messages are exempt. `/anti-alt` and `/raid-protect` only alert moderators, they never kick.
 - `/api` and `/logs` are bot-owner-only and read-only; `/logs` redacts token-shaped values. `/snipe` and `/note` are moderator-only.
 - `/define` uses dictionaryapi.dev and `/weather` uses Open-Meteo (both without API keys); their base URLs and the weather language are database bot settings. `/music` manages a shared listening queue only; the bot ships no voice playback adapter and does not stream audio.
 - `/auto-translate` only translates messages of members who opted in for themselves and needs the operator's own LibreTranslate server, like `/translate`.
-- `/logging` stores the per-guild audit channel in the database as the shared `logChannelId` setup setting (the same setting `/setup` and the dashboard edit); the audit consumer and the moderation events read it from there, with the database `adminAuditChannelId` bot setting as global fallback (#172).
+- `/logging` stores the per-guild audit channel in the database as the shared `logChannelId` setup setting (the same setting `/setup` and the dashboard edit); the audit consumer and the moderation events read it from there, with the database `adminAuditChannelId` bot setting as global fallback.

@@ -13,7 +13,7 @@ languages.
 - **Other languages** (German first) exist only as user-facing text in
   the message catalogs: bot replies, command descriptions, dashboard
   and demo pages, and user-facing error messages. German repository
-  text outside the catalogs is converted to English (tracked in #171).
+  text outside the catalogs is converted to English (tracked in the language-standard migration).
 - User-facing strings are never hard-coded in bot commands, views, or
   routers. They live in the message catalogs under `src/i18n/catalogs/`
   and are referenced by typed message keys.
@@ -100,7 +100,7 @@ visible English/German language switcher (desktop and mobile) with
 navigation labels from the catalogs. Remaining hard-coded user-facing strings in other bot
 commands, client views, and routers, and older German repository text
 (comments, docs, changelog, templates, workflows), are tracked as
-tasks in #171 and migrated step by step: whenever a file is touched,
+tasks in the language-standard migration and migrated step by step: whenever a file is touched,
 its user-facing strings move into the catalogs and its repository text
 switches to English. New code must follow the standard above
 immediately.
@@ -128,13 +128,13 @@ need a reason (for example Discord API limits or protocol constants).
 - Remaining non-secret environment configuration elsewhere in the
   repository is inventoried and moved into the database step by step
   (inventoried in `docs/reference/configuration-inventory.md`, tracked in
-  #204 and #171); new settings must be database-backed from the start.
+  the database-backed configuration migration and the language-standard migration); new settings must be database-backed from the start.
   Message catalogs are shipped as typed code catalogs and are also
   editable at runtime through the `i18nOverrides` bot setting: a JSON
   object `{ locale: { messageKey: text } }` in `bot_setting` overrides
   individual texts without a redeploy once the settings cache refreshes.
   Unknown locales/keys, empty or overlong texts, and overrides whose
   `{placeholder}` set differs from the shipped English template are
-  ignored, so the shipped catalogs remain the safe fallback (#171).
+  ignored, so the shipped catalogs remain the safe fallback.
   Feature flags are likewise `bot_setting` rows and changeable at
   runtime.

@@ -1231,7 +1231,7 @@ model Feature {
 
 model Feedback {
   id           String   @id @default(uuid())
-  // Discord-ID des Erstellers; ownerUserId verknuepft sie mit User (#107).
+  // Discord-ID des Erstellers; ownerUserId verknuepft sie mit User.
   userId       String
   ownerUserId  String?
   guildId      String
@@ -3177,7 +3177,7 @@ model TeamMemberHistory {
 model Ticket {
   id          String       @id @default(uuid())
   guildId     String
-  // Discord-ID des Erstellers; ownerUserId verknuepft sie mit User (#107).
+  // Discord-ID des Erstellers; ownerUserId verknuepft sie mit User.
   userId      String
   ownerUserId String?
   title       String
@@ -3409,7 +3409,7 @@ model User {
   termsAccepted            Boolean   @default(false)
   termsAcceptedAt          DateTime?
   tenantId                 String?
-  // Verknuepfte Discord-ID fuer feedback/ticket-Besitzerbezug (#107).
+  // Verknuepfte Discord-ID fuer feedback/ticket-Besitzerbezug.
   discordId                String?   @unique
   passwordChangedAt        DateTime?
   loginAttempts            Int       @default(0)
@@ -4012,7 +4012,7 @@ model TranslationConsent {
   @@map("translation_consent")
 }
 
-/// Dynamic bot configuration (#203): settings, limits, texts and feature
+/// Dynamic bot configuration: settings, limits, texts and feature
 /// flags live in the database and are changeable at runtime. Environment
 /// variables are only for secrets and the database connection.
 model BotSetting {

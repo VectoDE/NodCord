@@ -10,7 +10,7 @@ import logger from '@/services/logger.service';
 /**
  * Non-secret contact-mail configuration lives in the database
  * (`bot_setting` keys `contactSmtpHost`, `contactSmtpPort`,
- * `contactSmtpSecure`, `contactSmtpUser`, `contactEmail`, #204) and is
+ * `contactSmtpSecure`, `contactSmtpUser`, `contactEmail`) and is
  * read at call time; only the password stays in the environment.
  */
 export interface ContactMailConfig {

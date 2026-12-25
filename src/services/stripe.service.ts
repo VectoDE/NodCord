@@ -60,7 +60,7 @@ const webhookLock = new Mutex();
 // ============================================================
 
 /**
- * Checkout redirect URLs are database bot settings (#204), read at call
+ * Checkout redirect URLs are database bot settings, read at call
  * time; only the Stripe keys/secrets stay in the environment.
  */
 export function resolveStripeRedirectUrls(): { successUrl: string; cancelUrl: string } {
@@ -407,7 +407,7 @@ export const handleStripeWebhook = async (req: Request, res: Response): Promise<
   let event: Stripe.Event;
 
   try {
-    // Hard reject without the raw body (#111): the signature covers the
+    // Hard reject without the raw body: the signature covers the
     // unchanged bytes; a re-serialised body could not be verified.
     const rawBody = (req as { rawBody?: unknown }).rawBody;
     if (!Buffer.isBuffer(rawBody) || rawBody.length === 0 || typeof sig !== 'string' || !sig) {

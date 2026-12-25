@@ -3,7 +3,7 @@ import { settingString } from '@/bot/services/botConfig.service';
 /**
  * Bot startup configuration. The token is a secret and stays in the
  * environment; the Discord application/guild IDs are database bot
- * settings (`discordClientId`, `discordDevGuildId`, #204), so this must
+ * settings (`discordClientId`, `discordDevGuildId`), so this must
  * be called after the bot settings were loaded from the database.
  */
 export interface BotConfig {

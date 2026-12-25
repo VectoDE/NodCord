@@ -1,6 +1,6 @@
 /**
  * @fileoverview
- * Prisma seeder for dynamic bot settings (#203).
+ * Prisma seeder for dynamic bot settings.
  * Idempotent: creates missing defaults, never overwrites operator changes.
  * The same defaults are seeded by the 20261225_bot_setting migration.
  */

@@ -287,7 +287,7 @@ describe('CRUD factory: IDOR bei owner-Ressourcen', () => {
 });
 
 describe('CRUD factory: Mass Assignment', () => {
-  it('create lehnt role, tenantId, userId und unbekannte Felder mit 400 ab (#107)', async () => {
+  it('create lehnt role, tenantId, userId und unbekannte Felder mit 400 ab', async () => {
     const db = memoryDelegate([]);
     const ctrl = controllerFor('favorite', crudPolicies.favorite, db);
     const out = await run(
@@ -339,7 +339,7 @@ describe('CRUD factory: Mass Assignment', () => {
     expect(db.update).toHaveBeenCalledWith(expect.objectContaining({ data: { name: 'B' } }));
   });
 
-  it('Mitglieder lesen Projekte ueber die Member-Tabelle, Fremde nicht (#107)', async () => {
+  it('Mitglieder lesen Projekte ueber die Member-Tabelle, Fremde nicht', async () => {
     const db = memoryDelegate([
       {
         id: 'p1',
@@ -367,7 +367,7 @@ describe('CRUD factory: Mass Assignment', () => {
     expect(db.update).not.toHaveBeenCalled();
   });
 
-  it('Gruppen-Mitglieder lesen, aber nur der Besitzer schreibt (#107)', async () => {
+  it('Gruppen-Mitglieder lesen, aber nur der Besitzer schreibt', async () => {
     const db = memoryDelegate([
       {
         id: 'g1',
@@ -403,7 +403,7 @@ describe('CRUD factory: Ausgabefilter (omit)', () => {
 
     const listed = await run(ctrl.list, makeReq({ user: admin }));
     const got = await run(ctrl.get, makeReq({ user: admin, id: 'u1' }));
-    // Passwort im Body ist ein unbekanntes Feld: 400, kein Schreiben (#107).
+    // Passwort im Body ist ein unbekanntes Feld: 400, kein Schreiben.
     const rejected = await run(
       ctrl.update,
       makeReq({ user: admin, id: 'u1', body: { fullname: 'N', password: 'plain' } }),
@@ -454,7 +454,7 @@ describe('CRUD factory: Tenant-Scope', () => {
     expect((await run(ctrl.get, makeReq({ user: tenantUser, id: 'tag-3' }))).status).toBe(404);
   });
 
-  it('create setzt den Tenant des Nutzers; tenantId im Body ist 400 (#107)', async () => {
+  it('create setzt den Tenant des Nutzers; tenantId im Body ist 400', async () => {
     const db = memoryDelegate([]);
     const ctrl = controllerFor('team', crudPolicies.team, db);
     const rejected = await run(
@@ -516,7 +516,7 @@ describe('CRUD factory: gesperrte Operationen', () => {
   });
 });
 
-describe('CRUD factory: Listen-Filter, Sortierung, Suche (#39)', () => {
+describe('CRUD factory: Listen-Filter, Sortierung, Suche', () => {
   const seed = (): Row[] => [
     {
       id: 'b1',

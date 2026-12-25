@@ -22,7 +22,7 @@ For an allowed origin `Access-Control-Allow-Origin` is set before the
 limiters run, so a `429` still carries the header and the browser shows the
 real status instead of a CORS error. The limiters run before the CORS origin
 check, so rejected origins and preflights are counted too; a foreign origin
-gets `403` without `Access-Control-Allow-Origin` (#91, #110).
+gets `403` without `Access-Control-Allow-Origin`.
 
 ## Shared store
 
@@ -34,5 +34,4 @@ As soon as the API runs with more than one instance (PM2 cluster, several
 containers), each instance counts on its own and the effective limit
 multiplies by the number of instances. In that case configure a shared store
 (for example Redis via `rate-limit-redis`) for all limiters. No Redis
-instance is required or configured today, so the memory store stays (#91,
-finding 47-4).
+instance is required or configured today, so the memory store stays (security finding 47-4).

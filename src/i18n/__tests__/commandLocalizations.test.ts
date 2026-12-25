@@ -23,7 +23,7 @@ function registeredCommandNames(): string[] {
   return names.sort();
 }
 
-describe('command description localizations (#171)', () => {
+describe('command description localizations', () => {
   it('every registered command has an English and German description', () => {
     const names = registeredCommandNames();
     expect(names.length).toBeGreaterThan(100);

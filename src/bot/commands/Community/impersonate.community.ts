@@ -55,7 +55,7 @@ const impersonateCommand: SlashCommandModule = {
         reason: `Impersonation via /impersonate by ${interaction.user.tag}`,
       });
 
-      // Components V2 relay (owner decision 2026-12-25, #172): the text
+      // Components V2 relay (owner decision 2026-12-25): the text
       // renders inside a container instead of as plain message content.
       // A channel webhook is not application-owned, so Discord only
       // honours the components with the `with_components` opt-in

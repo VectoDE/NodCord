@@ -18,7 +18,7 @@ import logger from '@/services/logger.service';
 import { settingBoolean, settingNumber, settingString } from './botConfig.service';
 
 /**
- * Shared safety layer for dangerous / administrative commands (issue #170):
+ * Shared safety layer for dangerous / administrative commands:
  * secret redaction, per-user rate limits, guild-admin checks, explicit
  * confirmation for destructive actions and audit logging.
  *
@@ -29,7 +29,7 @@ import { settingBoolean, settingNumber, settingString } from './botConfig.servic
  * - Audit entries go to the structured logger, an in-memory ring buffer
  *   (readable via /logs), the database `log` table when available, and an
  *   optional Discord audit channel: the per-guild `logChannelId` setup
- *   setting in the database (set via /logging or /setup, #172), falling
+ *   setting in the database (set via /logging or /setup), falling
  *   back to the `adminAuditChannelId` bot setting.
  *   Audit failures never block the command, but they are logged.
  */
@@ -62,7 +62,7 @@ export function hashForAudit(text: string): string {
   return createHash('sha256').update(text).digest('hex').slice(0, 16);
 }
 
-/** Database feature gates for the most dangerous features (#203). */
+/** Database feature gates for the most dangerous features. */
 export function isFeatureEnabled(key: string): boolean {
   return settingBoolean(key);
 }
@@ -197,14 +197,14 @@ export interface AuditEntry {
   detail: string;
 }
 
-/** Operator-configurable audit buffer size, read at call time (#203). */
+/** Operator-configurable audit buffer size, read at call time. */
 function auditBufferLimit(): number {
   return settingNumber('adminAuditBufferLimit', 200, 1);
 }
 const auditBuffer: AuditEntry[] = [];
 
 /**
- * Resolves the Discord audit channel for a guild (#172): the per-guild
+ * Resolves the Discord audit channel for a guild: the per-guild
  * `logChannelId` setup setting stored in the database (written by
  * /logging, /setup and the dashboard), falling back to the global
  * `adminAuditChannelId` bot setting. Database failures fall back as

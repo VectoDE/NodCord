@@ -73,7 +73,7 @@ if (isProd) {
 }
 
 app.use(loggingMiddleware());
-// http://localhost:3000 only outside production (#116).
+// http://localhost:3000 only outside production.
 const apiCorsOrigins = isProd
   ? ['https://nodcord.hauknetz.de']
   : ['https://nodcord.hauknetz.de', 'http://localhost:3000'];
@@ -91,7 +91,7 @@ app.use(
 );
 app.use(passport.initialize());
 
-// Wire up auth (#108/#107): register the JWT strategy and load users with
+// Wire up auth: register the JWT strategy and load users with
 // role + tenantId from the database (not only from the token), so role
 // and tenant changes take effect without a new token.
 const loadAuthUser = async (id: string) => {
@@ -128,7 +128,7 @@ function resolveDocsFile(name: string): string {
   return path.join(process.cwd(), 'docs', name);
 }
 
-// API documentation (#39): served only to authenticated users (owner
+// API documentation: served only to authenticated users (owner
 // decision). Swagger UI parses the YAML in the browser, so the server needs
 // no YAML dependency. The file is read once.
 let openApiSpec: string | undefined;
@@ -145,7 +145,7 @@ app.use(
 
 const crudRoutePolicies: Record<string, () => RequestHandler[]> = {
   '/api/v1/api-keys': () => [requireAnyRole(['admin'])],
-  // Bewerbungsweg (#107): Angemeldete duerfen sich bewerben (POST) und
+  // Bewerbungsweg: Angemeldete duerfen sich bewerben (POST) und
   // den eigenen Status lesen (GET, Owner-Policy); Freischaltung und
   // Loeschung nur durch Admins. requireDeveloperProgram wuerde
   // Nicht-Mitglieder schon vor der Bewerbung aussperren.
@@ -185,7 +185,7 @@ crudRoutes.forEach(({ path, router }) => {
   app.use(path, routerLimiter, requireAuth(), ...guards, router);
 });
 
-// Feature routers without the CRUD factory (#88): each router brings its
+// Feature routers without the CRUD factory: each router brings its
 // own limiters (routerLimiter or authLimiter) that run before requireAuth().
 // The paths match the routes inside the routers (/session, /discord, ...;
 // /keys, /system; /summary, /liveness, ...; /).
@@ -195,7 +195,7 @@ app.use('/api/v1/controlling', controllingRouter);
 app.use('/api/v1/profile', profileRouter);
 
 // startMonitor() registers the monitoring routes (/system/*) at startup,
-// so this router is mounted here, before the 404 handler (#89).
+// so this router is mounted here, before the 404 handler.
 export const monitorRouter = express.Router();
 app.use(monitorRouter);
 

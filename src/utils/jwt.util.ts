@@ -60,7 +60,7 @@ export type JwtAlgorithm = 'HS256' | 'RS256';
 
 /**
  * Signing algorithm from the database `jwtAlgorithm` bot setting, read at
- * call time (#204 key-rotation review). Only `HS256` and `RS256` are
+ * call time (key-rotation review). Only `HS256` and `RS256` are
  * accepted; any other value fails closed instead of silently falling
  * back, so a mistyped or tampered row can never downgrade verification
  * to an unexpected algorithm. Verification always allows exactly the
@@ -80,7 +80,7 @@ export function resolveJwtAlgorithm(): JwtAlgorithm {
 }
 
 /**
- * JWT claims and lifetimes are database bot settings (#204), read at call
+ * JWT claims and lifetimes are database bot settings, read at call
  * time. Changing issuer/audience invalidates previously issued tokens;
  * signing keys/secrets stay in the environment.
  */

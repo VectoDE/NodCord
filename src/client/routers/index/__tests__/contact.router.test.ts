@@ -7,10 +7,10 @@ import { createContactRouter, parseContactSubmission } from '../contact.router';
 /**
  * Contact form with real nodemailer (stream transport instead of SMTP):
  * proves the nodemailer 10 API (createTransport/sendMail) without a
- * staging account (#117). Sending through a real SMTP test account on
+ * staging account. Sending through a real SMTP test account on
  * staging remains an owner check.
  */
-describe('contact router (#117)', () => {
+describe('contact router', () => {
   function appWith(transporter: Parameters<typeof createContactRouter>[0]['transporter']) {
     const app = express();
     app.use(express.urlencoded({ extended: false }));

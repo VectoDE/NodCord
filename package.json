@@ -5,7 +5,7 @@
   "main": "dist/src/server.js",
   "type": "module",
   "private": false,
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "engines": {
     "node": "24.22.1",
     "npm": ">=11.6.2"
@@ -30,6 +30,7 @@
     "test:watch": "jest --config jest.config.cjs --watch",
     "test:coverage": "jest --config jest.config.cjs --coverage",
     "test:ci": "npm run lint && npm run typecheck && npm run test:coverage",
+    "check:issue-refs": "python3 scripts/check-issue-references.py",
     "test:api": "jest --config jest.config.cjs --selectProjects api",
     "test:bot": "jest --config jest.config.cjs --selectProjects bot",
     "test:views": "jest --config jest.config.cjs --selectProjects views",

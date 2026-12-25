@@ -19,7 +19,7 @@ const messageDeleteEvent: BotEventModule<'messageDelete'> = {
         deletedAt: Date.now(),
       });
     }
-    // The log channel is the database-backed `logChannelId` setup setting (#172).
+    // The log channel is the database-backed `logChannelId` setup setting.
     const logChannelId = await loadGuildLogChannelId(message.guild.id).catch(() => null);
     if (logChannelId && message.channelId !== logChannelId) {
       const channel = await message.guild.channels.fetch(logChannelId).catch(() => null);

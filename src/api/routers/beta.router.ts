@@ -16,7 +16,7 @@ const router = Router();
 
 router.use(routerLimiter);
 // Beta keys and global beta settings are administration data: admins
-// only, as in the dashboard (review of #152).
+// only, as in the dashboard (dashboard review).
 router.use(requireAuth(), requireAnyRole(['admin']));
 
 router.get('/keys', listBetaKeys);

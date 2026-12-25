@@ -68,7 +68,7 @@ async function handleSayText(ctx: PrefixCommandContext): Promise<void> {
     return;
   }
 
-  // Components V2 relay (owner decision 2026-12-25, #172): the text
+  // Components V2 relay (owner decision 2026-12-25): the text
   // renders inside a container; links no longer unfurl. Mention
   // notifications are preserved explicitly, as with the former plain
   // content relay (this command requires Manage Messages).
@@ -141,7 +141,7 @@ async function handleSayDM(ctx: PrefixCommandContext): Promise<void> {
   }
 
   try {
-    // Components V2 relay (owner decision 2026-12-25, #172): container
+    // Components V2 relay (owner decision 2026-12-25): container
     // instead of plain content, links no longer unfurl, mentions off.
     await user.send(v2Payload(content, { allowedMentions: { parse: [] } }));
     await message.reply(v2Payload(`📬 Message delivered to **${user.tag}**.`));

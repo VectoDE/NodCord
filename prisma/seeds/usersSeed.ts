@@ -49,7 +49,7 @@ type UserSeedDefinition = {
 
 const DEFAULT_TERMS_ACCEPTED_AT = '2024-01-01T00:00:00.000Z';
 // Seed identities and the bcrypt cost are fixed seed defaults in code
-// (#204): they run before any database configuration can exist, so they
+// because they run before any database configuration can exist, so they
 // are not environment configuration. Only seed passwords (secrets) come
 // from the environment.
 const DEFAULT_PASSWORD_FALLBACK = process.env['SEED_DEFAULT_USER_PASSWORD'] ?? 'ChangeMe123!';

@@ -2,15 +2,23 @@
 
 ![NodCord Banner](./public/branding/nodcord-banner.svg)
 
-[![CI](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
-![License: MIT](https://img.shields.io/badge/License-MIT-35C5E3.svg)
-![Node.js](https://img.shields.io/badge/node-24.22.1-F5A623)
-![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3.svg)
+[![CI](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/ci.yml?branch=main&label=tests&style=flat-square)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/codeql.yml?branch=main&label=CodeQL&style=flat-square)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
+[![Scorecard](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/scorecard.yml?branch=main&label=Scorecard&style=flat-square)](https://github.com/VectoDE/NodCord/actions/workflows/scorecard.yml)
+[![Snyk](https://img.shields.io/badge/Snyk-monitored-4C4A73?style=flat-square&logo=snyk&logoColor=white)](https://app.snyk.io/org/vectode)
+[![Release](https://img.shields.io/github/v/release/VectoDE/NodCord?label=release&style=flat-square)](https://github.com/VectoDE/NodCord/releases)
+[![Version](https://img.shields.io/github/package-json/v/VectoDE/NodCord?label=version&style=flat-square)](https://github.com/VectoDE/NodCord/blob/main/package.json)
+[![License: BSD-3-Clause](https://img.shields.io/github/license/VectoDE/NodCord?label=license&style=flat-square)](./LICENSE)
+[![Node.js 24.22.1](https://img.shields.io/badge/node-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/github/package-json/dependency-version/VectoDE/NodCord/dev/typescript?label=TypeScript&style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![discord.js](https://img.shields.io/github/package-json/dependency-version/VectoDE/NodCord/discord.js?label=discord.js&style=flat-square&logo=discord&logoColor=white)](https://discord.js.org/)
+[![Demo](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/pages.yml?branch=main&label=demo&style=flat-square)](https://vectode.github.io/NodCord/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3?style=flat-square)](./CONTRIBUTING.md)
 
 NodCord is a **TypeScript** service platform for Discord automation. The REST API is powered by Express.js, the integrated bot uses discord.js, and all persistence is handled through **Prisma** with a MySQL database. The goal is to provide a unified codebase so that the API, bot, and supporting tools all operate on the same data sources.
 
-> 💡 The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
+> The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
 
 **Demo:** A static showcase page (no live backend, mock data is labelled as such) lives in [`pages/`](./pages); it is published with GitHub Pages at <https://vectode.github.io/NodCord/>.
 
@@ -127,7 +135,7 @@ The test landscape is based on a Jest multi-project configuration:
 
 All projects share `jest.setup.ts`, which enables `jest-extended` and unifies the runtime environment. Test results are also exported as a JUnit file at `reports/junit/jest-junit.xml`, and coverage reports are collected inside `coverage/`.
 
-> 💡 Run `npm run test:watch -- --selectProjects api` to start any area in watch mode.
+> Run `npm run test:watch -- --selectProjects api` to start any area in watch mode.
 
 ## Database & Prisma
 
@@ -184,4 +192,4 @@ Security-relevant information can be found in [SECURITY.md](./SECURITY.md). Repo
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
+This project is licensed under the BSD 3-Clause License. See the [LICENSE](./LICENSE) file for details.

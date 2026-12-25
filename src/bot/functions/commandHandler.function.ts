@@ -116,7 +116,7 @@ export default function registerCommandHandler(client: NodCordClient): void {
         }
 
         // Description localizations for every command come from the
-        // message catalogs (#171); commands without a catalog entry keep
+        // message catalogs; commands without a catalog entry keep
         // their registered English description only.
         const localizations = commandDescriptionLocalizations(name);
         if (localizations && typeof command.data.setDescriptionLocalizations === 'function') {
