@@ -1,5 +1,7 @@
 import { Events, PermissionFlagsBits } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import logger from '@/services/logger.service';
 import { translateText } from '@/services/translation.service';
 
@@ -23,7 +25,7 @@ async function logToChannel(message: Message, text: string): Promise<void> {
   if (!settings.loggingChannelId) return;
   const channel = await message.guild.channels.fetch(settings.loggingChannelId).catch(() => null);
   if (channel?.isTextBased() && 'send' in channel) {
-    await channel.send(text.slice(0, 1900)).catch(() => undefined);
+    await channel.send(v2Payload(text.slice(0, 1900))).catch(() => undefined);
   }
 }
 
@@ -100,7 +102,7 @@ export async function handleGuildMessage(message: Message): Promise<void> {
     try {
       const result = await translateText(message.content.slice(0, 1000), target);
       if (result.text && result.text !== message.content) {
-        await message.reply(`🌐 ${result.text.slice(0, 1800)}`).catch(() => undefined);
+        await message.reply(v2Payload(`🌐 ${result.text.slice(0, 1800)}`)).catch(() => undefined);
       }
     } catch (error) {
       logger.debug('[BOT] Auto-translate failed', { guildId, error });

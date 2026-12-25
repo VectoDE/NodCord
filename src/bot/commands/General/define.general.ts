@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2EditPayload } from '@/bot/components/v2';
 
 import { fetchDefinition } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -16,10 +18,10 @@ const command: SlashCommandModule = {
     await interaction.deferReply();
     const definition = await fetchDefinition(word).catch(() => null);
     if (!definition) {
-      await interaction.editReply(`📖 No definition found for **${word}**.`);
+      await interaction.editReply(v2EditPayload(`📖 No definition found for **${word}**.`));
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle(`📖 ${definition.word}${definition.phonetic ? ` ${definition.phonetic}` : ''}`)
       .setDescription(
@@ -29,7 +31,7 @@ const command: SlashCommandModule = {
       )
       .setFooter({ text: 'Source: dictionaryapi.dev' })
       .setTimestamp();
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply(v2EditPayload(card));
   },
 };
 

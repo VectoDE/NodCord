@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { GuildMember, User } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -60,18 +62,16 @@ const timeoutCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
-      await interaction.reply({
-        content: 'You do not have permission to timeout members.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('You do not have permission to timeout members.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -80,10 +80,11 @@ const timeoutCommand: SlashCommandModule = {
     const timeoutSeconds = parseDuration(durationInput);
 
     if (timeoutSeconds === null) {
-      await interaction.reply({
-        content: 'Invalid duration. Use formats like `30m`, `2h`, or `1d` (maximum 28 days).',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Invalid duration. Use formats like `30m`, `2h`, or `1d` (maximum 28 days).', {
+          ephemeral: true,
+        }),
+      );
       return;
     }
 
@@ -93,25 +94,23 @@ const timeoutCommand: SlashCommandModule = {
     try {
       targetMember = await interaction.guild.members.fetch(targetUser.id);
     } catch {
-      await interaction.reply({
-        content: 'I could not find that member in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I could not find that member in this server.', { ephemeral: true }),
+      );
       return;
     }
 
     if (!targetMember.moderatable) {
-      await interaction.reply({
-        content: 'I cannot timeout that member due to role hierarchy.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I cannot timeout that member due to role hierarchy.', { ephemeral: true }),
+      );
       return;
     }
 
     const durationMs = timeoutSeconds * 1000;
     const expiryTimestamp = new Date(Date.now() + durationMs);
 
-    const dmEmbed = new EmbedBuilder()
+    const dmCard = new V2CardBuilder()
       .setColor('Red')
       .setDescription(
         `You have been timed out in **${interaction.guild.name}** until <t:${Math.floor(
@@ -119,22 +118,24 @@ const timeoutCommand: SlashCommandModule = {
         )}:R>.\nReason: ${reason}`,
       );
 
-    await targetUser.send({ embeds: [dmEmbed] }).catch(() => undefined);
+    await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
 
     try {
       await targetMember.timeout(durationMs, reason);
     } catch {
-      await interaction.reply({ content: 'I was unable to apply that timeout.', ephemeral: true });
+      await interaction.reply(
+        v2Payload('I was unable to apply that timeout.', { ephemeral: true }),
+      );
       return;
     }
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(`Timed out **${targetUser.tag}** for ${durationInput}.`)
       .addFields({ name: 'Reason', value: reason })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

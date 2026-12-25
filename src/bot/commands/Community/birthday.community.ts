@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import {
@@ -32,22 +34,20 @@ const command: SlashCommandModule = {
     if (interaction.options.getSubcommand() === 'set') {
       const parsed = parseBirthday(interaction.options.getString('date', true));
       if (!parsed) {
-        await interaction.reply({
-          content: 'Please use day.month, for example `24.12`.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('Please use day.month, for example `24.12`.', { ephemeral: true }),
+        );
         return;
       }
       setBirthday(interaction.guild.id, interaction.user.id, parsed);
       const [month, day] = parsed.split('-');
-      await interaction.reply({
-        content: `🎂 Birthday saved: **${day}.${month}**.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`🎂 Birthday saved: **${day}.${month}**.`, { ephemeral: true }),
+      );
       return;
     }
     const upcoming = upcomingBirthdays(interaction.guild.id);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Fuchsia')
       .setTitle('🎂 Upcoming birthdays')
       .setDescription(
@@ -67,7 +67,7 @@ const command: SlashCommandModule = {
           : 'No birthdays saved yet. Use `/birthday set`.',
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

@@ -6,6 +6,8 @@ import {
   loggingChannels,
   requireGuildAdmin,
 } from '@/bot/services/adminGuard.service';
+import { v2Payload } from '@/bot/components/v2';
+
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -46,12 +48,14 @@ const loggingCommand: SlashCommandModule = {
 
     if (subcommand === 'status') {
       const channelId = loggingChannels.get(guildId);
-      await interaction.reply({
-        content: channelId
-          ? `Audit entries are posted to <#${channelId}>.`
-          : 'No audit channel set for this server. Entries still go to the bot log and database.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          channelId
+            ? `Audit entries are posted to <#${channelId}>.`
+            : 'No audit channel set for this server. Entries still go to the bot log and database.',
+          { ephemeral: true },
+        ),
+      );
       return;
     }
 
@@ -59,30 +63,33 @@ const loggingCommand: SlashCommandModule = {
       const channel = interaction.options.getChannel('channel', true);
       loggingChannels.set(guildId, channel.id);
       await auditAdmin(interaction, 'logging.set', `guild=${guildId} channel=${channel.id}`);
-      await interaction.reply({
-        content: `Audit entries will be posted to <#${channel.id}>. The setting is kept in memory and resets on restart.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          `Audit entries will be posted to <#${channel.id}>. The setting is kept in memory and resets on restart.`,
+          { ephemeral: true },
+        ),
+      );
       return;
     }
 
     if (subcommand === 'disable') {
       loggingChannels.delete(guildId);
       await auditAdmin(interaction, 'logging.disable', `guild=${guildId}`);
-      await interaction.reply({
-        content: 'Audit channel disabled for this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Audit channel disabled for this server.', { ephemeral: true }),
+      );
       return;
     }
 
     await auditAdmin(interaction, 'logging.test', `guild=${guildId} test entry`);
-    await interaction.reply({
-      content: loggingChannels.has(guildId)
-        ? 'Test audit entry sent to the configured channel.'
-        : 'Test audit entry written to the bot log and database (no channel configured).',
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(
+        loggingChannels.has(guildId)
+          ? 'Test audit entry sent to the configured channel.'
+          : 'Test audit entry written to the bot log and database (no channel configured).',
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

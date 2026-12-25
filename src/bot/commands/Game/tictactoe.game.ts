@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import {
   endTicTacToe,
@@ -41,10 +43,11 @@ const command: SlashCommandModule = {
     if (interaction.options.getSubcommand() === 'start') {
       const opponent = interaction.options.getUser('opponent');
       if (opponent && (opponent.bot || opponent.id === interaction.user.id)) {
-        await interaction.reply({
-          content: 'Pick another member, or leave the opponent empty to play the bot.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('Pick another member, or leave the opponent empty to play the bot.', {
+            ephemeral: true,
+          }),
+        );
         return;
       }
       const game = {
@@ -54,25 +57,26 @@ const command: SlashCommandModule = {
       };
       startTicTacToe(interaction.channelId, game);
       await interaction.reply(
-        `❌⭕ ${interaction.user} (X) vs ${opponent ?? 'the bot'} (O)\n\`\`\`\n${renderTicTacToe(game.board)}\n\`\`\`\nX moves with \`/tic-tac-toe move\`.`,
+        v2Payload(
+          `❌⭕ ${interaction.user} (X) vs ${opponent ?? 'the bot'} (O)\n\`\`\`\n${renderTicTacToe(game.board)}\n\`\`\`\nX moves with \`/tic-tac-toe move\`.`,
+        ),
       );
       return;
     }
     const game = getTicTacToe(interaction.channelId);
     if (!game) {
-      await interaction.reply({
-        content: 'No game here. Start one with `/tic-tac-toe start`.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('No game here. Start one with `/tic-tac-toe start`.', { ephemeral: true }),
+      );
       return;
     }
     if (game.players[game.turn] !== interaction.user.id) {
-      await interaction.reply({ content: 'It is not your turn.', ephemeral: true });
+      await interaction.reply(v2Payload('It is not your turn.', { ephemeral: true }));
       return;
     }
     const cell = interaction.options.getInteger('cell', true) - 1;
     if (game.board[cell]) {
-      await interaction.reply({ content: 'That cell is taken.', ephemeral: true });
+      await interaction.reply(v2Payload('That cell is taken.', { ephemeral: true }));
       return;
     }
     game.board[cell] = game.turn === 0 ? 'X' : 'O';
@@ -91,11 +95,11 @@ const command: SlashCommandModule = {
         winner === 'draw'
           ? `🤝 Draw!\n${board}`
           : `🏆 ${winner === 'X' ? `<@${game.players[0]}>` : game.players[1] === 'bot' ? 'The bot' : `<@${game.players[1]}>`} wins!\n${board}`;
-      await interaction.reply(text);
+      await interaction.reply(v2Payload(text));
       return;
     }
     const next = game.players[1] === 'bot' ? interaction.user : `<@${game.players[game.turn]}>`;
-    await interaction.reply(`${board}\n${next} to move.`);
+    await interaction.reply(v2Payload(`${board}\n${next} to move.`));
   },
 };
 

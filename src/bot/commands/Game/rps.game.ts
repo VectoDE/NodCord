@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { pickRandom, rpsOutcome, type RpsChoice } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -27,7 +29,9 @@ const rpsCommand: SlashCommandModule = {
     const verdict =
       outcome === 'win' ? '🎉 You win!' : outcome === 'lose' ? '🤖 The bot wins!' : '🤝 Draw!';
     await interaction.reply(
-      `${interaction.user} chose ${EMOJI[player]} **${player}**, the bot chose ${EMOJI[bot]} **${bot}**. ${verdict}`,
+      v2Payload(
+        `${interaction.user} chose ${EMOJI[player]} **${player}**, the bot chose ${EMOJI[bot]} **${bot}**. ${verdict}`,
+      ),
     );
   },
 };

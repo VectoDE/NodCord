@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { pickRandom } from '@/bot/services/commandToolkit.service';
@@ -34,23 +36,22 @@ const command: SlashCommandModule = {
         addedById: interaction.user.id,
         at: Date.now(),
       });
-      await interaction.reply(`📌 Quote #${count} saved: “${text}” — ${author}`);
+      await interaction.reply(v2Payload(`📌 Quote #${count} saved: “${text}” — ${author}`));
       return;
     }
     const quotes = listQuotes(interaction.guild.id);
     if (quotes.length === 0) {
-      await interaction.reply({
-        content: 'The quote wall is empty. Add one with `/quote-wall add`.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('The quote wall is empty. Add one with `/quote-wall add`.', { ephemeral: true }),
+      );
       return;
     }
     if (subcommand === 'random') {
       const quote = pickRandom(quotes);
-      await interaction.reply(`📌 “${quote.text}” — <@${quote.authorId}>`);
+      await interaction.reply(v2Payload(`📌 “${quote.text}” — <@${quote.authorId}>`));
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('📌 Quote wall')
       .setDescription(
@@ -60,7 +61,7 @@ const command: SlashCommandModule = {
           .join('\n\n'),
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

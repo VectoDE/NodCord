@@ -1,5 +1,7 @@
 import { randomInt } from 'crypto';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { SlashCommandBuilder } from 'discord.js';
 
 import type { SlashCommandModule } from '@/bot/types';
@@ -20,7 +22,9 @@ const guessNumberCommand: SlashCommandModule = {
     const guess = interaction.options.getInteger('guess', true);
     const secret = randomInt(1, 101);
     if (guess === secret) {
-      await interaction.reply(`🎯 ${interaction.user} guessed **${guess}** — exactly right!`);
+      await interaction.reply(
+        v2Payload(`🎯 ${interaction.user} guessed **${guess}** — exactly right!`),
+      );
       return;
     }
     const hint = guess < secret ? 'higher' : 'lower';
@@ -28,7 +32,9 @@ const guessNumberCommand: SlashCommandModule = {
     const warmth =
       distance <= 5 ? '🔥 Very close!' : distance <= 15 ? '🌤️ Getting warm.' : '🧊 Cold.';
     await interaction.reply(
-      `${interaction.user} guessed **${guess}**. The number was **${secret}** — go ${hint} next time. ${warmth}`,
+      v2Payload(
+        `${interaction.user} guessed **${guess}**. The number was **${secret}** — go ${hint} next time. ${warmth}`,
+      ),
     );
   },
 };

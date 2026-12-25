@@ -9,6 +9,8 @@ import {
   enforceRateLimit,
   isFeatureEnabled,
 } from '@/bot/services/adminGuard.service';
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import { formatDurationMs, requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -74,17 +76,19 @@ const deployCommand: SlashCommandModule = {
     const subcommand = interaction.options.getSubcommand();
 
     if (subcommand === 'status') {
-      await interaction.reply({
-        content: [
-          `Version: ${packageVersion()}`,
-          `Node: ${process.version}`,
-          `Uptime: ${formatDurationMs(client.uptime ?? 0)}`,
-          `Guilds: ${client.guilds.cache.size}`,
-          `Registered commands: ${client.commands.size}`,
-          `Ping: ${client.ws.ping}ms`,
-        ].join('\n'),
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          [
+            `Version: ${packageVersion()}`,
+            `Node: ${process.version}`,
+            `Uptime: ${formatDurationMs(client.uptime ?? 0)}`,
+            `Guilds: ${client.guilds.cache.size}`,
+            `Registered commands: ${client.commands.size}`,
+            `Ping: ${client.ws.ping}ms`,
+          ].join('\n'),
+          { ephemeral: true },
+        ),
+      );
       return;
     }
 
@@ -98,22 +102,23 @@ const deployCommand: SlashCommandModule = {
       await auditAdmin(interaction, 'deploy.commands', `commands=${client.commands.size}`);
       try {
         await reregisterCommands(client.handleCommands, resolveCommandsDir());
-        await interaction.editReply({
-          content: `Slash commands re-registered: ${client.commandArray.length} published.`,
-        });
+        await interaction.editReply(
+          v2EditPayload(`Slash commands re-registered: ${client.commandArray.length} published.`),
+        );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        await interaction.editReply({ content: `Re-registering failed: ${message}` });
+        await interaction.editReply(v2EditPayload(`Re-registering failed: ${message}`));
       }
       return;
     }
 
     if (!isFeatureEnabled('deployRestartEnabled')) {
-      await interaction.reply({
-        content:
+      await interaction.reply(
+        v2Payload(
           'Restart is disabled. Set deployRestartEnabled=true in the bot settings (database) and run under a supervisor to enable it.',
-        ephemeral: true,
-      });
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     const confirmed = await confirmDestructive(
@@ -127,7 +132,7 @@ const deployCommand: SlashCommandModule = {
       'deploy.restart',
       `uptime=${formatDurationMs(client.uptime ?? 0)}`,
     );
-    await interaction.editReply({ content: 'Restarting…' });
+    await interaction.editReply(v2EditPayload('Restarting…'));
     void client.destroy();
     setTimeout(() => process.exit(0), 250);
   },

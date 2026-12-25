@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { getMemberStats, giveReputation, leaderboard } from '@/bot/services/guildFeatures.service';
@@ -31,20 +33,22 @@ const command: SlashCommandModule = {
     if (subcommand === 'give') {
       const user = interaction.options.getUser('user', true);
       if (user.bot) {
-        await interaction.reply({ content: 'Bots cannot receive reputation.', ephemeral: true });
+        await interaction.reply(v2Payload('Bots cannot receive reputation.', { ephemeral: true }));
         return;
       }
       const error = giveReputation(interaction.guild.id, interaction.user.id, user.id);
       await interaction.reply(
         error
-          ? { content: error, ephemeral: true }
-          : `⭐ ${interaction.user} gave reputation to ${user}. They now have **${getMemberStats(interaction.guild.id, user.id).reputation}**.`,
+          ? v2Payload(error, { ephemeral: true })
+          : v2Payload(
+              `⭐ ${interaction.user} gave reputation to ${user}. They now have **${getMemberStats(interaction.guild.id, user.id).reputation}**.`,
+            ),
       );
       return;
     }
     if (subcommand === 'leaderboard') {
       const top = leaderboard(interaction.guild.id, 'reputation');
-      const embed = new EmbedBuilder()
+      const card = new V2CardBuilder()
         .setColor('Gold')
         .setTitle('⭐ Reputation leaderboard')
         .setDescription(
@@ -53,12 +57,14 @@ const command: SlashCommandModule = {
             : 'No reputation given yet.',
         )
         .setTimestamp();
-      await interaction.reply({ embeds: [embed] });
+      await interaction.reply(v2Payload(card));
       return;
     }
     const user = interaction.options.getUser('user') ?? interaction.user;
     await interaction.reply(
-      `⭐ **${user.tag}** has **${getMemberStats(interaction.guild.id, user.id).reputation}** reputation.`,
+      v2Payload(
+        `⭐ **${user.tag}** has **${getMemberStats(interaction.guild.id, user.id).reputation}** reputation.`,
+      ),
     );
   },
 };

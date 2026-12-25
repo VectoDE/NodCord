@@ -9,6 +9,8 @@ import {
   redactSecrets,
   truncate,
 } from '@/bot/services/adminGuard.service';
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 import prisma from '@/services/prisma.service';
@@ -76,16 +78,16 @@ const databaseCommand: SlashCommandModule = {
       const started = Date.now();
       try {
         await (prisma as unknown as RawPrisma).$queryRawUnsafe('SELECT 1 AS ok');
-        await interaction.reply({
-          content: `Database reachable (${Date.now() - started}ms).`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(`Database reachable (${Date.now() - started}ms).`, { ephemeral: true }),
+        );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        await interaction.reply({
-          content: `Database check failed: ${truncate(redactSecrets(message), 300)}`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(`Database check failed: ${truncate(redactSecrets(message), 300)}`, {
+            ephemeral: true,
+          }),
+        );
       }
       return;
     }
@@ -104,22 +106,23 @@ const databaseCommand: SlashCommandModule = {
         }
       }
       await auditAdmin(interaction, 'database.counts', lines.join(', '));
-      await interaction.reply({ content: lines.join('\n'), ephemeral: true });
+      await interaction.reply(v2Payload(lines.join('\n'), { ephemeral: true }));
       return;
     }
 
     if (!isFeatureEnabled('databaseQueryEnabled')) {
-      await interaction.reply({
-        content:
+      await interaction.reply(
+        v2Payload(
           'Raw queries are disabled. Set databaseQueryEnabled=true in the bot settings (database) to enable them.',
-        ephemeral: true,
-      });
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     const sql = interaction.options.getString('sql', true);
     const problem = validateReadOnlyQuery(sql);
     if (problem) {
-      await interaction.reply({ content: `Query rejected: ${problem}`, ephemeral: true });
+      await interaction.reply(v2Payload(`Query rejected: ${problem}`, { ephemeral: true }));
       return;
     }
     const confirmed = await confirmDestructive(
@@ -141,14 +144,16 @@ const databaseCommand: SlashCommandModule = {
         (_key, value: unknown) => (typeof value === 'bigint' ? value.toString() : value),
         2,
       );
-      await interaction.editReply({
-        content: `\`\`\`json\n${truncate(redactSecrets(json ?? 'null'), 1800)}\n\`\`\`${Array.isArray(rows) && rows.length > MAX_QUERY_ROWS ? `\nShowing ${MAX_QUERY_ROWS} of ${rows.length} rows.` : ''}`,
-      });
+      await interaction.editReply(
+        v2EditPayload(
+          `\`\`\`json\n${truncate(redactSecrets(json ?? 'null'), 1800)}\n\`\`\`${Array.isArray(rows) && rows.length > MAX_QUERY_ROWS ? `\nShowing ${MAX_QUERY_ROWS} of ${rows.length} rows.` : ''}`,
+        ),
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      await interaction.editReply({
-        content: `Query failed: ${truncate(redactSecrets(message), 500)}`,
-      });
+      await interaction.editReply(
+        v2EditPayload(`Query failed: ${truncate(redactSecrets(message), 500)}`),
+      );
     }
   },
 };

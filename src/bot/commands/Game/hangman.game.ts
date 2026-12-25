@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import {
   endHangman,
@@ -33,42 +35,48 @@ const command: SlashCommandModule = {
     if (interaction.options.getSubcommand() === 'start') {
       const game = startHangman(interaction.channelId);
       await interaction.reply(
-        `🪢 New hangman word (${game.word.length} letters): **${hangmanDisplay(game)}**\nGuess with \`/hangman guess\`. Six misses end the game.`,
+        v2Payload(
+          `🪢 New hangman word (${game.word.length} letters): **${hangmanDisplay(game)}**\nGuess with \`/hangman guess\`. Six misses end the game.`,
+        ),
       );
       return;
     }
     const game = getHangman(interaction.channelId);
     if (!game) {
-      await interaction.reply({
-        content: 'No hangman game here. Start one with `/hangman start`.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('No hangman game here. Start one with `/hangman start`.', { ephemeral: true }),
+      );
       return;
     }
     const letter = interaction.options.getString('letter', true).toLowerCase();
     if (!/^[a-z]$/.test(letter)) {
-      await interaction.reply({ content: 'Please guess a single letter a-z.', ephemeral: true });
+      await interaction.reply(v2Payload('Please guess a single letter a-z.', { ephemeral: true }));
       return;
     }
     const result = hangmanGuess(game, letter);
     if (result === 'repeat') {
-      await interaction.reply({
-        content: `“${letter}” was already guessed. Word: **${hangmanDisplay(game)}**`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`“${letter}” was already guessed. Word: **${hangmanDisplay(game)}**`, {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     if (result === 'won' || result === 'lost') {
       endHangman(interaction.channelId);
       await interaction.reply(
-        result === 'won'
-          ? `🎉 ${interaction.user} solved it: **${game.word}**!`
-          : `💀 Out of misses — the word was **${game.word}**.`,
+        v2Payload(
+          result === 'won'
+            ? `🎉 ${interaction.user} solved it: **${game.word}**!`
+            : `💀 Out of misses — the word was **${game.word}**.`,
+        ),
       );
       return;
     }
     await interaction.reply(
-      `${result === 'hit' ? '✅' : '❌'} **${hangmanDisplay(game)}** — misses: ${game.misses}/6, guessed: ${game.guessed.join(', ')}`,
+      v2Payload(
+        `${result === 'hit' ? '✅' : '❌'} **${hangmanDisplay(game)}** — misses: ${game.misses}/6, guessed: ${game.guessed.join(', ')}`,
+      ),
     );
   },
 };

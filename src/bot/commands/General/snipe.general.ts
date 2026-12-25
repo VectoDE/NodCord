@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getSnipedMessage } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -25,12 +27,14 @@ const command: SlashCommandModule = {
       return;
     }
     const sniped = getSnipedMessage(interaction.channelId);
-    await interaction.reply({
-      content: sniped
-        ? `🎯 Deleted by **${sniped.authorTag}** <t:${Math.floor(sniped.deletedAt / 1000)}:R>: ${sniped.content.slice(0, 1500)}`
-        : '🎯 No deleted message recorded in this channel.',
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(
+        sniped
+          ? `🎯 Deleted by **${sniped.authorTag}** <t:${Math.floor(sniped.deletedAt / 1000)}:R>: ${sniped.content.slice(0, 1500)}`
+          : '🎯 No deleted message recorded in this channel.',
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

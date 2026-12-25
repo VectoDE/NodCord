@@ -18,7 +18,7 @@ The bot reuses `src/services` (translation, moderation, stripe, tickets, project
 
 - `BOT_TOKEN` and `CLIENT_ID` are required to log in.
 - `DEV_GUILD_ID` registers commands to one guild during development.
-- `OWNER_ID` identifies the operator for privileged flows.
+- The database `ownerId` bot setting identifies the operator for privileged flows; dynamic bot configuration lives in the database `bot_setting` table, environment variables are only for secrets and the database connection.
 - API calls from the bot use the internal API key (`BOT_API_KEY`).
 
 ## `/translate` and consent

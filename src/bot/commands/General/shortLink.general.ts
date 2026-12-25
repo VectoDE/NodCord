@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { createShortLink, resolveShortLink } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -43,19 +45,20 @@ const command: SlashCommandModule = {
       try {
         url = new URL(input);
       } catch {
-        await interaction.reply({ content: 'That is not a valid URL.', ephemeral: true });
+        await interaction.reply(v2Payload('That is not a valid URL.', { ephemeral: true }));
         return;
       }
       if (url.protocol !== 'https:') {
-        await interaction.reply({
-          content: 'Only https links can be shortened.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('Only https links can be shortened.', { ephemeral: true }),
+        );
         return;
       }
       const code = createShortLink(url.toString());
       await interaction.reply(
-        `🔗 Short code: \`${code}\` — resolve it with \`/short-link open code:${code}\`.`,
+        v2Payload(
+          `🔗 Short code: \`${code}\` — resolve it with \`/short-link open code:${code}\`.`,
+        ),
       );
       return;
     }
@@ -63,8 +66,8 @@ const command: SlashCommandModule = {
     const url = resolveShortLink(code);
     await interaction.reply(
       url
-        ? `🔗 \`${code.trim().toLowerCase()}\` → ${url}`
-        : { content: 'Unknown or expired short code.', ephemeral: true },
+        ? v2Payload(`🔗 \`${code.trim().toLowerCase()}\` → ${url}`)
+        : v2Payload('Unknown or expired short code.', { ephemeral: true }),
     );
   },
 };

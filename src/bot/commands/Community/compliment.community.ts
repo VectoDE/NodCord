@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { pickRandom } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -26,7 +28,7 @@ const complimentCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     const user = interaction.options.getUser('user') ?? interaction.user;
-    await interaction.reply(`💖 ${user}, ${pickRandom(COMPLIMENTS)}`);
+    await interaction.reply(v2Payload(`💖 ${user}, ${pickRandom(COMPLIMENTS)}`));
   },
 };
 

@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { queueAdd, queueClear, queueList, queueSkip } from '@/bot/services/guildFeatures.service';
@@ -35,23 +37,23 @@ const command: SlashCommandModule = {
     if (subcommand === 'add') {
       const track = interaction.options.getString('track', true).trim();
       const position = queueAdd(guildId, { title: track, requestedById: interaction.user.id });
-      await interaction.reply(`🎵 Added **${track}** at position **${position}**.`);
+      await interaction.reply(v2Payload(`🎵 Added **${track}** at position **${position}**.`));
       return;
     }
     if (subcommand === 'skip') {
       const skipped = queueSkip(guildId);
       await interaction.reply(
-        skipped ? `⏭️ Skipped **${skipped.title}**.` : '🎵 The queue is empty.',
+        v2Payload(skipped ? `⏭️ Skipped **${skipped.title}**.` : '🎵 The queue is empty.'),
       );
       return;
     }
     if (subcommand === 'stop') {
       const cleared = queueClear(guildId);
-      await interaction.reply(`⏹️ Queue cleared (${cleared} track(s) removed).`);
+      await interaction.reply(v2Payload(`⏹️ Queue cleared (${cleared} track(s) removed).`));
       return;
     }
     const queue = queueList(guildId);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('🎵 Listening queue')
       .setDescription(
@@ -64,7 +66,7 @@ const command: SlashCommandModule = {
       )
       .setFooter({ text: 'Queue only: this bot does not stream audio.' })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

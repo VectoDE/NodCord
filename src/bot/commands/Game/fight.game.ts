@@ -1,6 +1,8 @@
 import { randomInt } from 'crypto';
 
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+
+import { SlashCommandBuilder } from 'discord.js';
 
 import { pickRandom } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -18,7 +20,7 @@ const fightCommand: SlashCommandModule = {
     const challenger = interaction.user;
     const opponent = interaction.options.getUser('opponent', true);
     if (opponent.id === challenger.id) {
-      await interaction.reply({ content: 'You cannot fight yourself.', ephemeral: true });
+      await interaction.reply(v2Payload('You cannot fight yourself.', { ephemeral: true }));
       return;
     }
     let challengerHp = 100;
@@ -36,7 +38,7 @@ const fightCommand: SlashCommandModule = {
       }
     }
     const winner = challengerHp > opponentHp ? challenger : opponent;
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Red')
       .setTitle(`⚔️ ${challenger.username} vs ${opponent.username}`)
       .setDescription(rounds.join('\n'))
@@ -45,7 +47,7 @@ const fightCommand: SlashCommandModule = {
         value: `🏆 ${winner} wins with ${Math.max(challengerHp, opponentHp)} HP left!`,
       })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

@@ -1,4 +1,6 @@
-import { ChannelType, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { TextChannel } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -27,18 +29,16 @@ const enableSlowmodeCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels)) {
-      await interaction.reply({
-        content: 'You do not have permission to manage channels.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('You do not have permission to manage channels.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -46,28 +46,29 @@ const enableSlowmodeCommand: SlashCommandModule = {
     const channel = interaction.options.getChannel('channel') ?? interaction.channel ?? null;
 
     if (!channel || channel.type !== ChannelType.GuildText) {
-      await interaction.reply({ content: 'Please choose a valid text channel.', ephemeral: true });
+      await interaction.reply(
+        v2Payload('Please choose a valid text channel.', { ephemeral: true }),
+      );
       return;
     }
 
     try {
       await (channel as TextChannel).setRateLimitPerUser(duration);
     } catch {
-      await interaction.reply({
-        content: 'I was unable to update the channel slowmode.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I was unable to update the channel slowmode.', { ephemeral: true }),
+      );
       return;
     }
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(
         `${channel} now has slowmode set to **${duration}** second${duration === 1 ? '' : 's'}.`,
       )
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

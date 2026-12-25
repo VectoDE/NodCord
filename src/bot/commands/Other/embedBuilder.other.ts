@@ -7,35 +7,36 @@ import {
   TextInputStyle,
 } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import type { SlashCommandModule } from '@/bot/types';
 
-const embedBuilderCommand: SlashCommandModule = {
+const cardBuilderCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
-    .setName('embed-builder')
-    .setDescription('Open a modal that collects information to build a custom embed.')
+    .setName('card-builder')
+    .setDescription('Open a modal that collects information to build a custom card.')
     .setDefaultMemberPermissions(PermissionsBitField.Flags.Administrator),
   async execute(interaction) {
     if (!interaction.inGuild()) {
-      await interaction.reply({
-        content: 'You can only use this command inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('You can only use this command inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
-    const modal = new ModalBuilder().setTitle('Embed Builder').setCustomId('embed-builder.modal');
+    const modal = new ModalBuilder().setTitle('Card Builder').setCustomId('card-builder.modal');
 
     const titleInput = new TextInputBuilder()
       .setCustomId('title')
       .setLabel('Title')
-      .setPlaceholder('Enter the embed title')
+      .setPlaceholder('Enter the card title')
       .setRequired(true)
       .setStyle(TextInputStyle.Short);
 
     const descriptionInput = new TextInputBuilder()
       .setCustomId('description')
       .setLabel('Description')
-      .setPlaceholder('Enter the embed description')
+      .setPlaceholder('Enter the card description')
       .setRequired(true)
       .setStyle(TextInputStyle.Paragraph);
 
@@ -72,4 +73,4 @@ const embedBuilderCommand: SlashCommandModule = {
   },
 };
 
-export default embedBuilderCommand;
+export default cardBuilderCommand;

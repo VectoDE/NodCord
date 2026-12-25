@@ -3,14 +3,15 @@ import {
   ButtonBuilder,
   ButtonStyle,
   ComponentType,
-  EmbedBuilder,
   PermissionsBitField,
   type PermissionResolvable,
 } from 'discord.js';
 
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import type { PrefixCommandContext, PrefixCommandModule } from '@/bot/types';
 
-const EMBED_COLOR = 0x5865f2;
+const CARD_COLOR = 0x5865f2;
 const ERROR_COLOR = 0xff4d4d;
 const INFO_COLOR = 0x2b2d31;
 const PAGE_SIZE = 25;
@@ -44,22 +45,22 @@ function chunkModules<T>(items: readonly T[], size: number): T[][] {
   return result;
 }
 
-function buildErrorEmbed(message: string): EmbedBuilder {
-  return new EmbedBuilder().setColor(ERROR_COLOR).setDescription(message);
+function buildErrorCard(message: string): V2CardBuilder {
+  return new V2CardBuilder().setColor(ERROR_COLOR).setDescription(message);
 }
 
-function buildInfoEmbed(title: string, description: string): EmbedBuilder {
-  return new EmbedBuilder().setColor(INFO_COLOR).setTitle(title).setDescription(description);
+function buildInfoCard(title: string, description: string): V2CardBuilder {
+  return new V2CardBuilder().setColor(INFO_COLOR).setTitle(title).setDescription(description);
 }
 
-function buildListEmbed(
+function buildListCard(
   modules: readonly PrefixCommandModule[],
   prefix: string,
   pageIndex: number,
   totalPages: number,
-): EmbedBuilder {
-  const embed = new EmbedBuilder()
-    .setColor(EMBED_COLOR)
+): V2CardBuilder {
+  const card = new V2CardBuilder()
+    .setColor(CARD_COLOR)
     .setTitle('Prefix Commands')
     .setDescription(`Use ${'`'}${prefix}help <command>${'`'} for detailed information.`)
     .setFooter({ text: `Page ${pageIndex + 1} of ${totalPages}` });
@@ -68,13 +69,13 @@ function buildListEmbed(
     const aliases = mod.aliases?.length
       ? `**Aliases:** ${mod.aliases.map((alias) => `${prefix}${alias}`).join(', ')}`
       : '**Aliases:** none';
-    embed.addFields({
+    card.addFields({
       name: `${prefix}${mod.name}`,
       value: `${mod.description ?? 'No description provided.'}\\n${aliases}`,
     });
   });
 
-  return embed;
+  return card;
 }
 
 function buildPaginatorRow(current: number, total: number): ActionRowBuilder<ButtonBuilder> {
@@ -98,19 +99,20 @@ async function handleHelpList(ctx: PrefixCommandContext): Promise<void> {
   const modules = uniquePrefixModules(ctx);
 
   if (modules.length === 0) {
-    await message.reply({
-      embeds: [buildInfoEmbed('No Commands', 'There are currently no prefix commands registered.')],
-    });
+    await message.reply(
+      v2Payload(buildInfoCard('No Commands', 'There are currently no prefix commands registered.')),
+    );
     return;
   }
 
   const pages = chunkModules(modules, PAGE_SIZE);
   let pageIndex = 0;
 
-  const reply = await message.reply({
-    embeds: [buildListEmbed(pages[pageIndex]!, prefix, pageIndex, pages.length)],
-    components: pages.length > 1 ? [buildPaginatorRow(pageIndex, pages.length)] : [],
-  });
+  const reply = await message.reply(
+    v2Payload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length), {
+      actionRows: pages.length > 1 ? [buildPaginatorRow(pageIndex, pages.length)] : [],
+    }),
+  );
 
   if (pages.length <= 1) return;
 
@@ -127,47 +129,52 @@ async function handleHelpList(ctx: PrefixCommandContext): Promise<void> {
       pageIndex = Math.min(pageIndex + 1, pages.length - 1);
     } else if (interaction.customId === 'help_stop') {
       collector.stop('stopped');
-      await interaction.update({ components: [] });
+      await interaction.update(
+        v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length)),
+      );
       return;
     }
 
-    await interaction.update({
-      embeds: [buildListEmbed(pages[pageIndex]!, prefix, pageIndex, pages.length)],
-      components: [buildPaginatorRow(pageIndex, pages.length)],
-    });
+    await interaction.update(
+      v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length), {
+        actionRows: [buildPaginatorRow(pageIndex, pages.length)],
+      }),
+    );
   });
 
   collector.on('end', async (_, reason) => {
     if (reason === 'messageDelete') return;
     if (reply.editable) {
-      await reply.edit({ components: [] });
+      await reply.edit(
+        v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length)),
+      );
     }
   });
 }
 
-function buildCommandDetailsEmbed(
+function buildCommandDetailsCard(
   ctx: PrefixCommandContext,
   command: PrefixCommandModule,
-): EmbedBuilder {
+): V2CardBuilder {
   const { prefix } = ctx;
-  const embed = new EmbedBuilder()
-    .setColor(EMBED_COLOR)
+  const card = new V2CardBuilder()
+    .setColor(CARD_COLOR)
     .setTitle(`Command: ${prefix}${command.name}`)
     .setDescription(command.description ?? 'No description provided.');
 
   if (command.usage) {
-    embed.addFields({ name: 'Usage', value: `\`${prefix}${command.usage}\`` });
+    card.addFields({ name: 'Usage', value: `\`${prefix}${command.usage}\`` });
   }
 
   if (command.aliases?.length) {
-    embed.addFields({
+    card.addFields({
       name: 'Aliases',
       value: command.aliases.map((alias) => `${prefix}${alias}`).join(', '),
     });
   }
 
   if (command.requiredPermissions?.length) {
-    embed.addFields({
+    card.addFields({
       name: 'Required Permissions',
       value: command.requiredPermissions.map((perm) => formatPermissionResolvable(perm)).join(', '),
     });
@@ -184,7 +191,7 @@ function buildCommandDetailsEmbed(
       })
       .join('\n\n');
 
-    embed.addFields({ name: 'Subcommands', value: details });
+    card.addFields({ name: 'Subcommands', value: details });
   }
 
   if (command.subcommandGroups?.length) {
@@ -201,14 +208,14 @@ function buildCommandDetailsEmbed(
         })
         .join('\n\n');
 
-      embed.addFields({
+      card.addFields({
         name: `Group: ${group.name}`,
         value: `${group.description ?? 'No description provided.'}\n\n${entries}`,
       });
     });
   }
 
-  return embed;
+  return card;
 }
 
 async function handleHelpDetail(ctx: PrefixCommandContext): Promise<void> {
@@ -221,14 +228,14 @@ async function handleHelpDetail(ctx: PrefixCommandContext): Promise<void> {
 
   const command = ctx.client.prefix.get(query);
   if (!command) {
-    await message.reply({
-      embeds: [buildErrorEmbed(`❓ I couldn't find a prefix command named \`${query}\`.`)],
-    });
+    await message.reply(
+      v2Payload(buildErrorCard(`❓ I couldn't find a prefix command named \`${query}\`.`)),
+    );
     return;
   }
 
-  const embed = buildCommandDetailsEmbed(ctx, command);
-  await message.reply({ embeds: [embed] });
+  const card = buildCommandDetailsCard(ctx, command);
+  await message.reply(v2Payload(card));
 }
 
 const helpCommand: PrefixCommandModule = {

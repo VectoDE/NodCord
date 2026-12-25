@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import prisma from '@/services/prisma.service';
 
@@ -33,13 +35,12 @@ const caseCommand: SlashCommandModule = {
       where: { id, guildId: interaction.guild.id },
     });
     if (!warning) {
-      await interaction.reply({
-        content: 'No case with that ID exists in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('No case with that ID exists in this server.', { ephemeral: true }),
+      );
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Orange')
       .setTitle('🗂️ Moderation case')
       .addFields(
@@ -59,7 +60,7 @@ const caseCommand: SlashCommandModule = {
         { name: 'Appeal status', value: warning.appealStatus, inline: true },
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

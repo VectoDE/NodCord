@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionsBitField, SlashCommandBuilder } from 'discord.js';
+import { PermissionsBitField, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -9,19 +11,19 @@ const memberCountCommand: SlashCommandModule = {
     .setDefaultMemberPermissions(PermissionsBitField.Flags.SendMessages),
   async execute(interaction, client) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
     const clientUser = client.user;
     if (!clientUser) {
-      await interaction.reply({
-        content: 'The client user is not ready yet. Please try again in a moment.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('The client user is not ready yet. Please try again in a moment.', {
+          ephemeral: true,
+        }),
+      );
       return;
     }
 
@@ -32,7 +34,7 @@ const memberCountCommand: SlashCommandModule = {
     const botMembers = guild.members.cache.filter((member) => member.user.bot).size;
     const humanMembers = totalMembers - botMembers;
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setTitle(guild.name)
       .setColor('Blurple')
       .setThumbnail(clientUser.displayAvatarURL())
@@ -44,7 +46,7 @@ const memberCountCommand: SlashCommandModule = {
       .setFooter({ text: guild.name })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

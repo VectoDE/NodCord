@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings, modRiskScore } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -47,18 +49,19 @@ const command: SlashCommandModule = {
     }
     if (interaction.options.getSubcommand() === 'check') {
       const { score, reasons } = modRiskScore(interaction.options.getString('text', true));
-      await interaction.reply({
-        content: `Risk score: **${score}/100**${reasons.length ? ` — ${reasons.join(', ')}` : ' — no rule matched'}.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          `Risk score: **${score}/100**${reasons.length ? ` — ${reasons.join(', ')}` : ' — no rule matched'}.`,
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     const settings = getGuildSettings(interaction.guild.id);
     settings.modAi = interaction.options.getBoolean('enabled', true);
-    await interaction.reply({
-      content: `/mod-ai filter is now **${settings.modAi ? 'on' : 'off'}**.`,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(`/mod-ai filter is now **${settings.modAi ? 'on' : 'off'}**.`, { ephemeral: true }),
+    );
   },
 };
 

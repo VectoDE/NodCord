@@ -2,10 +2,11 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  EmbedBuilder,
   PermissionsBitField,
   SlashCommandBuilder,
 } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -33,10 +34,11 @@ const statsCommand: SlashCommandModule = {
   async execute(interaction, client) {
     const clientUser = client.user;
     if (!clientUser) {
-      await interaction.reply({
-        content: 'The client user is not ready yet. Please try again shortly.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('The client user is not ready yet. Please try again shortly.', {
+          ephemeral: true,
+        }),
+      );
       return;
     }
 
@@ -59,7 +61,7 @@ const statsCommand: SlashCommandModule = {
         ),
     );
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setAuthor({ name: clientUser.username, iconURL: clientUser.displayAvatarURL() })
       .setThumbnail(clientUser.displayAvatarURL())
@@ -76,7 +78,7 @@ const statsCommand: SlashCommandModule = {
       .setFooter({ text: `Bot ID: ${clientUser.id}` })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed], components: [buttons] });
+    await interaction.reply(v2Payload(card, { actionRows: [buttons] }));
   },
 };
 

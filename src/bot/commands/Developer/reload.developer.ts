@@ -5,6 +5,8 @@ import {
   confirmDestructive,
   enforceRateLimit,
 } from '@/bot/services/adminGuard.service';
+import { v2EditPayload } from '@/bot/components/v2';
+
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -35,12 +37,14 @@ const reloadCommand: SlashCommandModule = {
     await auditAdmin(interaction, 'reload', `commandsBefore=${client.commands.size}`);
     try {
       const folders = await reregisterCommands(client.handleCommands, resolveCommandsDir());
-      await interaction.editReply({
-        content: `Reloaded from ${folders.length} folders: ${client.commandArray.length} commands published. Changed code still needs a restart to take effect.`,
-      });
+      await interaction.editReply(
+        v2EditPayload(
+          `Reloaded from ${folders.length} folders: ${client.commandArray.length} commands published. Changed code still needs a restart to take effect.`,
+        ),
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      await interaction.editReply({ content: `Reload failed: ${message}` });
+      await interaction.editReply(v2EditPayload(`Reload failed: ${message}`));
     }
   },
 };

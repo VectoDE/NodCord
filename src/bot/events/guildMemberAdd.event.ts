@@ -2,9 +2,13 @@ import { Events, PermissionFlagsBits } from 'discord.js';
 
 import logger from '@/services/logger.service';
 import prisma from '@/services/prisma.service';
+import prismaGuildSettingsRepository from '@/services/guildSettings.service';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { accountAgeDays, getGuildSettings, isRaidJoin } from '@/bot/services/guildFeatures.service';
 import type { GuildMember } from 'discord.js';
+import { translate } from '@/i18n';
 import type { BotEventModule } from '@/bot/types';
 
 /**
@@ -49,30 +53,60 @@ export async function applyJoinRole(member: GuildMember): Promise<string | null>
   return role.id;
 }
 
+/** Sends the configured welcome card (Components V2) when enabled in /setup. */
+export async function sendWelcomeMessage(member: GuildMember): Promise<boolean> {
+  if (member.user.bot) return false;
+  const settings = await prismaGuildSettingsRepository.load(member.guild.id);
+  if (!settings.welcomeEnabled || !settings.welcomeChannelId) return false;
+  const channel = member.guild.channels.cache.get(settings.welcomeChannelId);
+  if (!channel?.isTextBased() || channel.isDMBased()) return false;
+  const text = translate(settings.locale, 'bot.welcome.message', {
+    guild: member.guild.name,
+    user: member.id,
+  });
+  await channel.send(
+    v2Payload(new V2CardBuilder().setColor(0x57f287).setDescription(text), {
+      allowedMentions: { users: [member.id] },
+    }),
+  );
+  return true;
+}
+
 async function alertModerators(member: GuildMember, text: string): Promise<void> {
   const settings = getGuildSettings(member.guild.id);
   if (settings.loggingChannelId) {
     const channel = await member.guild.channels.fetch(settings.loggingChannelId).catch(() => null);
     if (channel?.isTextBased() && 'send' in channel) {
-      await channel.send(text.slice(0, 1900)).catch(() => undefined);
+      await channel.send(v2Payload(text.slice(0, 1900))).catch(() => undefined);
       return;
     }
   }
   const owner = await member.guild.fetchOwner().catch(() => null);
-  await owner?.send(text.slice(0, 1900)).catch(() => undefined);
+  await owner?.send(v2Payload(text.slice(0, 1900))).catch(() => undefined);
 }
 
-/** Welcome message, anti-alt flag and raid alert for a new member. */
-export async function handleMemberJoin(member: GuildMember): Promise<void> {
+/**
+ * Batch-2 member-join features (issue #170): welcome text from the
+ * in-memory guild features, anti-alt flag and raid alert. The welcome
+ * text is skipped when the database-backed /setup welcome already sent
+ * one, so members never get two welcomes. Migrating the in-memory
+ * guild features to the database is tracked in #171/#172.
+ */
+export async function handleMemberJoin(
+  member: GuildMember,
+  options: { skipWelcome?: boolean } = {},
+): Promise<void> {
   if (member.user.bot) return;
   const settings = getGuildSettings(member.guild.id);
-  if (settings.welcomeChannelId) {
+  if (!options.skipWelcome && settings.welcomeChannelId) {
     const channel = await member.guild.channels.fetch(settings.welcomeChannelId).catch(() => null);
     if (channel?.isTextBased() && 'send' in channel) {
       const text = settings.welcomeMessage
         .replaceAll('{user}', `<@${member.id}>`)
         .replaceAll('{server}', member.guild.name);
-      await channel.send(text.slice(0, 1900)).catch(() => undefined);
+      await channel
+        .send(v2Payload(text.slice(0, 1900), { allowedMentions: { users: [member.id] } }))
+        .catch(() => undefined);
     }
   }
   if (settings.antiAlt) {
@@ -95,11 +129,31 @@ export async function handleMemberJoin(member: GuildMember): Promise<void> {
 const guildMemberAddEvent: BotEventModule<'guildMemberAdd'> = {
   name: Events.GuildMemberAdd,
   async execute(_client, member) {
+    // Join role and welcome message are independent features: a failure
+    // in one must not suppress the other.
     try {
       await applyJoinRole(member);
-      await handleMemberJoin(member);
     } catch (error) {
       logger.error('[BOT] Failed to apply join role', {
+        guildId: member.guild.id,
+        userId: member.id,
+        error,
+      });
+    }
+    let welcomeSent = false;
+    try {
+      welcomeSent = await sendWelcomeMessage(member);
+    } catch (error) {
+      logger.error('[BOT] Failed to send welcome message', {
+        guildId: member.guild.id,
+        userId: member.id,
+        error,
+      });
+    }
+    try {
+      await handleMemberJoin(member, { skipWelcome: welcomeSent });
+    } catch (error) {
+      logger.error('[BOT] Failed to handle member join features', {
         guildId: member.guild.id,
         userId: member.id,
         error,

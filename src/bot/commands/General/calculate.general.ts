@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { evaluateExpression } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -20,13 +22,15 @@ const calculateCommand: SlashCommandModule = {
     try {
       result = evaluateExpression(expression);
     } catch (error) {
-      await interaction.reply({
-        content: `Could not calculate that: ${error instanceof Error ? error.message : 'invalid expression'}`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          `Could not calculate that: ${error instanceof Error ? error.message : 'invalid expression'}`,
+          { ephemeral: true },
+        ),
+      );
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('Calculator')
       .addFields(
@@ -34,7 +38,7 @@ const calculateCommand: SlashCommandModule = {
         { name: 'Result', value: `**${result}**` },
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

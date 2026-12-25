@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -38,30 +40,29 @@ const muteCommand: SlashCommandModule = {
     const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply({
-        content: 'I could not find that member in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I could not find that member in this server.', { ephemeral: true }),
+      );
       return;
     }
     if (!member.voice.channel) {
-      await interaction.reply({
-        content: 'That member is not connected to a voice channel.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('That member is not connected to a voice channel.', { ephemeral: true }),
+      );
       return;
     }
     try {
       await member.voice.setMute(muted, reason);
     } catch {
-      await interaction.reply({
-        content: 'I was unable to change that voice mute.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I was unable to change that voice mute.', { ephemeral: true }),
+      );
       return;
     }
     await interaction.reply(
-      `${muted ? '🔇' : '🔊'} **${user.tag}** is now ${muted ? 'server-muted' : 'unmuted'} in voice. Reason: ${reason}`,
+      v2Payload(
+        `${muted ? '🔇' : '🔊'} **${user.tag}** is now ${muted ? 'server-muted' : 'unmuted'} in voice. Reason: ${reason}`,
+      ),
     );
   },
 };

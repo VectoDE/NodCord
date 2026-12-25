@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { parseColor } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -20,13 +22,12 @@ const colorCommand: SlashCommandModule = {
     try {
       color = parseColor(value);
     } catch (error) {
-      await interaction.reply({
-        content: error instanceof Error ? error.message : 'Invalid colour.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(error instanceof Error ? error.message : 'Invalid colour.', { ephemeral: true }),
+      );
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor(color.int)
       .setTitle(color.hex)
       .addFields(
@@ -40,7 +41,7 @@ const colorCommand: SlashCommandModule = {
         { name: 'Decimal', value: String(color.int), inline: true },
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

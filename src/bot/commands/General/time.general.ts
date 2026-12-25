@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -24,14 +26,15 @@ const timeCommand: SlashCommandModule = {
         timeStyle: 'long',
       }).format(now);
     } catch {
-      await interaction.reply({
-        content: `Unknown time zone \`${timeZone}\`. Use an IANA name like \`Europe/Berlin\`.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`Unknown time zone \`${timeZone}\`. Use an IANA name like \`Europe/Berlin\`.`, {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     const unix = Math.floor(now.getTime() / 1000);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('Current time')
       .addFields(
@@ -39,7 +42,7 @@ const timeCommand: SlashCommandModule = {
         { name: 'Your local time', value: `<t:${unix}:F> (<t:${unix}:R>)` },
       )
       .setTimestamp(now);
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

@@ -1,4 +1,6 @@
-import { AuditLogEvent, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { AuditLogEvent, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -33,10 +35,9 @@ const auditCommand: SlashCommandModule = {
       const logs = await interaction.guild.fetchAuditLogs({ limit });
       entries = [...logs.entries.values()];
     } catch {
-      await interaction.reply({
-        content: 'I could not read the audit log. Check my permissions.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I could not read the audit log. Check my permissions.', { ephemeral: true }),
+      );
       return;
     }
     const lines = entries.map((entry) => {
@@ -46,12 +47,12 @@ const auditCommand: SlashCommandModule = {
       const reason = entry.reason ? ` — ${entry.reason.slice(0, 120)}` : '';
       return `• **${action}** by ${executor} <t:${when}:R>${reason}`;
     });
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('📜 Audit log')
       .setDescription(lines.length > 0 ? lines.join('\n') : 'No audit log entries found.')
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { formatDurationMs } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -9,7 +11,7 @@ const statusCommand: SlashCommandModule = {
     .setDescription('Show bot status: servers, members, ping and uptime.'),
   async execute(interaction, client) {
     const members = client.guilds.cache.reduce((sum, guild) => sum + guild.memberCount, 0);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Green')
       .setTitle('🟢 Bot status')
       .addFields(
@@ -20,7 +22,7 @@ const statusCommand: SlashCommandModule = {
         { name: 'Uptime', value: formatDurationMs(client.uptime ?? 0), inline: true },
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

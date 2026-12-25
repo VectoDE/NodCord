@@ -1,5 +1,7 @@
 import { AttachmentBuilder, SlashCommandBuilder } from 'discord.js';
 
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import { generateQRCodePNG } from '@/utils/qrCode.util';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -17,19 +19,19 @@ const qrCodeCommand: SlashCommandModule = {
   async execute(interaction) {
     const text = interaction.options.getString('text', true).trim();
     if (!text) {
-      await interaction.reply({ content: 'Please provide a text.', ephemeral: true });
+      await interaction.reply(v2Payload('Please provide a text.', { ephemeral: true }));
       return;
     }
     await interaction.deferReply();
     try {
       const png = await generateQRCodePNG(text, { width: 512 });
       const attachment = new AttachmentBuilder(png, { name: 'qr-code.png' });
-      await interaction.editReply({
-        content: `QR code for: ${text.slice(0, 200)}`,
-        files: [attachment],
-      });
+      const card = new V2CardBuilder()
+        .setDescription(`QR code for: ${text.slice(0, 200)}`)
+        .setImage('attachment://qr-code.png');
+      await interaction.editReply({ ...v2EditPayload(card), files: [attachment] });
     } catch {
-      await interaction.editReply('I could not generate a QR code for that input.');
+      await interaction.editReply(v2EditPayload('I could not generate a QR code for that input.'));
     }
   },
 };
