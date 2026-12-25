@@ -10,6 +10,14 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Discussions and Wiki automation: wiki pages are validated and
+  published from `docs/wiki/` with a generated Changelog page, every
+  published release gets one announcement discussion, and stale
+  discussions are marked weekly. Stale wiki facts (licence, migrations,
+  production domain `nodcord.uplytech.de`) corrected.
+
+### Added
+
 - Guard check scripts wired in `package.json` (`check:i18n`,
   `check:emoji`, `check:links`, `check:version`,
   `release:weekly-plan`), weekly automatic release core
