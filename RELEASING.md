@@ -42,3 +42,23 @@ den Standard-GitHub-Runnern.
 Über den Connector nicht setzbar, in den Repo-Einstellungen zu aktivieren:
 `main` schützen mit Pflicht-PR, erforderlichen Status-Checks
 (Typecheck/Tests/Build, CodeQL), keine Force-Pushes.
+
+## Release-Banner
+
+Jedes Release bekommt ein Banner (PNG, 1600 × 500) mit Version und
+Release-Titel im Stil von `public/branding/nodcord-banner.svg`. Die Banner
+der Kette 0.1.0 bis 0.9.9 plus 1.0.0-beta.1 liegen unter
+`docs/releases/banners/` (Manifest: `titles.json`), erzeugt mit
+`scripts/generate-release-banner.py`. Ablauf je Release:
+
+1. Titel festlegen; weicht der tatsächliche Inhalt vom geplanten Scope ab,
+   Titel in `docs/releases/banners/titles.json` korrigieren.
+2. Banner erzeugen bzw. aktualisieren:
+   `python3 scripts/generate-release-banner.py --all` (oder einzeln mit
+   `--version`/`--title` für Releases nach der Beta) und
+   `npm run banner:check` ausführen.
+3. Banner als erste Zeile unter der Überschrift in die Release Notes
+   einbinden (Raw-URL auf `main`, Schema in
+   `docs/releases/banners/README.md`) und die PNG-Datei als
+   Release-Artefakt anhängen, auch bei rückwirkenden Meilensteinen ohne
+   npm-Artefakt.
