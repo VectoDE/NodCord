@@ -137,7 +137,7 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
 
 - Copy `.env.example` to `.env` and set `DATABASE_URL`, e.g. `mysql://user:password@localhost:3306/nodcord`. The example value in `.env.example` points to PostgreSQL, the schema targets MySQL.
 - Apply the committed migrations in `prisma/migrations/` with `npm run prisma:migrate` (`prisma migrate deploy`), or sync the schema directly to a development database with `npx prisma db push` (`npm run prisma:push`).
-- Seed files live in `prisma/seeds/` (`rolesSeed.ts`, `usersSeed.ts`, `botSettingsSeed.ts`). No seed entry is configured yet, so `npm run prisma:seed` has nothing to run; wiring the seed chain is tracked in the connectivity issue linked from the documentation index.
+- Seed files live in `prisma/seeds/` (`rolesSeed.ts`, `usersSeed.ts`, `botSettingsSeed.ts`). `npm run prisma:seed` runs all three in that order through the seed entry configured in `prisma.config.ts`; every seed is idempotent and never overwrites existing records or operator-changed bot settings.
 
 ## Configuration
 
@@ -145,7 +145,7 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
 2. Provide the variables required from the following categories:
    - **Core runtime:** `NODE_ENV`, `TZ`
    - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`, `API_KEY_PEPPER`
-   - **Databases:** `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DATABASE_URL_TEST` (integration tests and CI), `DISABLE_PRISMA`
+   - **Databases:** `DATABASE_URL`, `DATABASE_URL_TEST` (integration tests and CI), `DISABLE_PRISMA`
    - **Security:** `SESSION_SECRET`, JWT signing keys/secrets (the algorithm is the `jwtAlgorithm` database setting), `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`
    - **Reverse proxy:** `TRUST_PROXY_HOPS` (production: `2` for Cloudflare plus your own reverse proxy)
