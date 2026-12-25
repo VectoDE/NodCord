@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -33,32 +35,31 @@ const nicknameCommand: SlashCommandModule = {
     const nickname = interaction.options.getString('nickname')?.trim() || null;
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply({
-        content: 'I could not find that member in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I could not find that member in this server.', { ephemeral: true }),
+      );
       return;
     }
     if (!member.manageable) {
-      await interaction.reply({
-        content: 'I cannot change that nickname due to role hierarchy.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I cannot change that nickname due to role hierarchy.', { ephemeral: true }),
+      );
       return;
     }
     try {
       await member.setNickname(nickname, `Changed by ${interaction.user.tag}`);
     } catch {
-      await interaction.reply({
-        content: 'I was unable to change that nickname.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I was unable to change that nickname.', { ephemeral: true }),
+      );
       return;
     }
     await interaction.reply(
-      nickname
-        ? `✏️ Nickname of **${user.tag}** is now **${nickname}**.`
-        : `✏️ Nickname of **${user.tag}** was reset.`,
+      v2Payload(
+        nickname
+          ? `✏️ Nickname of **${user.tag}** is now **${nickname}**.`
+          : `✏️ Nickname of **${user.tag}** was reset.`,
+      ),
     );
   },
 };

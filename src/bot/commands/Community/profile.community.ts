@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -18,15 +20,14 @@ const profileCommand: SlashCommandModule = {
     const user = interaction.options.getUser('user') ?? interaction.user;
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply({
-        content: 'I could not find that member in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I could not find that member in this server.', { ephemeral: true }),
+      );
       return;
     }
     const accountAgeDays = Math.floor((Date.now() - user.createdTimestamp) / 86_400_000);
     const highestRole = member.roles.highest;
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor(member.displayColor || 'Blurple')
       .setAuthor({ name: member.displayName, iconURL: user.displayAvatarURL() })
       .setThumbnail(user.displayAvatarURL({ size: 256 }))
@@ -50,7 +51,7 @@ const profileCommand: SlashCommandModule = {
       )
       .setFooter({ text: `User ID: ${user.id}` })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

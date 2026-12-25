@@ -8,6 +8,8 @@ import {
   enforceRateLimit,
   requireGuildAdmin,
 } from '@/bot/services/adminGuard.service';
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -50,25 +52,23 @@ const nukeCommand: SlashCommandModule = {
       !channel ||
       (channel.type !== ChannelType.GuildText && channel.type !== ChannelType.GuildAnnouncement)
     ) {
-      await interaction.reply({
-        content: 'Only text channels can be nuked.',
-        ephemeral: true,
-      });
+      await interaction.reply(v2Payload('Only text channels can be nuked.', { ephemeral: true }));
       return;
     }
     if (isProtectedChannel(interaction.guild, channel.id)) {
-      await interaction.reply({
-        content: 'This is a protected server channel (system/rules/updates) and cannot be nuked.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          'This is a protected server channel (system/rules/updates) and cannot be nuked.',
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     const me = interaction.guild.members.me;
     if (!me?.permissions.has(PermissionFlagsBits.ManageChannels)) {
-      await interaction.reply({
-        content: 'I need the Manage Channels permission to nuke a channel.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I need the Manage Channels permission to nuke a channel.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -89,13 +89,14 @@ const nukeCommand: SlashCommandModule = {
       `guild=${interaction.guild.id} channel=${channel.name} oldId=${channel.id} newId=${clone.id}`,
     );
     await clone
-      .send({
-        content: `💥 Channel nuked by ${interaction.user}. All previous messages were deleted.`,
-        allowedMentions: { parse: [] },
-      })
+      .send(
+        v2Payload(`💥 Channel nuked by ${interaction.user}. All previous messages were deleted.`, {
+          allowedMentions: { parse: [] },
+        }),
+      )
       .catch(() => undefined);
     await interaction
-      .editReply({ content: `Nuked #${channel.name}. New channel: <#${clone.id}>` })
+      .editReply(v2EditPayload(`Nuked #${channel.name}. New channel: <#${clone.id}>`))
       .catch(() => undefined);
   },
 };

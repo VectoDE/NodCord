@@ -8,6 +8,8 @@ import {
   hashForAudit,
   requireGuildAdmin,
 } from '@/bot/services/adminGuard.service';
+import { v2Payload } from '@/bot/components/v2';
+
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -37,10 +39,9 @@ const impersonateCommand: SlashCommandModule = {
 
     const channel = interaction.channel;
     if (!channel || !('createWebhook' in channel)) {
-      await interaction.reply({
-        content: 'I can only impersonate users in text channels.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I can only impersonate users in text channels.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -62,15 +63,15 @@ const impersonateCommand: SlashCommandModule = {
         'impersonate',
         `target=${targetUser.id} channel=${channel.id} message sha256:${hashForAudit(messageContent)}`,
       );
-      await interaction.reply({
-        content: `${targetUser} has been impersonated below. This use was audit-logged.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`${targetUser} has been impersonated below. This use was audit-logged.`, {
+          ephemeral: true,
+        }),
+      );
     } catch {
-      await interaction.reply({
-        content: 'I was unable to create a webhook in this channel.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I was unable to create a webhook in this channel.', { ephemeral: true }),
+      );
     }
   },
 };

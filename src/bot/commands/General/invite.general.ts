@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { Collection, Invite } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -15,10 +17,9 @@ const invitesCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -28,11 +29,12 @@ const invitesCommand: SlashCommandModule = {
     try {
       invites = await interaction.guild.invites.fetch();
     } catch {
-      await interaction.reply({
-        content:
+      await interaction.reply(
+        v2Payload(
           'I could not fetch the invite list. Make sure I have the Manage Server permission.',
-        ephemeral: true,
-      });
+          { ephemeral: true },
+        ),
+      );
       return;
     }
 
@@ -40,13 +42,13 @@ const invitesCommand: SlashCommandModule = {
       .filter((invite) => invite.inviter?.id === targetUser.id)
       .reduce((total, invite) => total + (invite.uses ?? 0), 0);
 
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(
         `**${targetUser.tag}** currently has **${userInviteTotal}** invite${userInviteTotal === 1 ? '' : 's'}.`,
       );
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

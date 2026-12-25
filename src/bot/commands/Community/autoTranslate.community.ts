@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { getAutoTranslate, setAutoTranslate } from '@/bot/services/guildFeatures.service';
 import { LANGUAGE_CHOICES } from '@/bot/commands/Community/translator.community';
@@ -36,32 +38,37 @@ const command: SlashCommandModule = {
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'set') {
       if (!isTranslationConfigured()) {
-        await interaction.reply({
-          content: 'Translation is not configured on this bot, so auto-translate cannot run.',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('Translation is not configured on this bot, so auto-translate cannot run.', {
+            ephemeral: true,
+          }),
+        );
         return;
       }
       const language = interaction.options.getString('language', true);
       setAutoTranslate(guildId, interaction.user.id, language);
-      await interaction.reply({
-        content: `🌐 Your messages will be translated into **${language}** in this server. Turn it off with \`/auto-translate off\`.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          `🌐 Your messages will be translated into **${language}** in this server. Turn it off with \`/auto-translate off\`.`,
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     if (subcommand === 'off') {
       setAutoTranslate(guildId, interaction.user.id, null);
-      await interaction.reply({ content: '🌐 Auto-translate is off for you.', ephemeral: true });
+      await interaction.reply(v2Payload('🌐 Auto-translate is off for you.', { ephemeral: true }));
       return;
     }
     const current = getAutoTranslate(guildId, interaction.user.id);
-    await interaction.reply({
-      content: current
-        ? `🌐 Auto-translate is on for you (target: **${current}**).`
-        : '🌐 Auto-translate is off for you.',
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(
+        current
+          ? `🌐 Auto-translate is on for you (target: **${current}**).`
+          : '🌐 Auto-translate is off for you.',
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

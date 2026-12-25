@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2EditPayload } from '@/bot/components/v2';
 
 import { fetchWeather, weatherDescription } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -20,10 +22,10 @@ const command: SlashCommandModule = {
     await interaction.deferReply();
     const weather = await fetchWeather(place).catch(() => null);
     if (!weather) {
-      await interaction.editReply(`🌦️ No weather found for **${place}**.`);
+      await interaction.editReply(v2EditPayload(`🌦️ No weather found for **${place}**.`));
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Aqua')
       .setTitle(`🌦️ Weather in ${weather.place}${weather.country ? `, ${weather.country}` : ''}`)
       .addFields(
@@ -33,7 +35,7 @@ const command: SlashCommandModule = {
       )
       .setFooter({ text: 'Source: Open-Meteo' })
       .setTimestamp();
-    await interaction.editReply({ embeds: [embed] });
+    await interaction.editReply(v2EditPayload(card));
   },
 };
 

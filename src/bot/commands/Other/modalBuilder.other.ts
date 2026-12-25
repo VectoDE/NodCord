@@ -8,28 +8,28 @@ import {
 } from 'discord.js';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
-import { EMBED_BUILDER_MODAL_ID } from '@/bot/events/modalSubmit.event';
+import { CARD_BUILDER_MODAL_ID } from '@/bot/events/modalSubmit.event';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
- * Opens a modal form to build an embed; the modalSubmit event renders the
- * result. Same form the embed builder uses, available as its own command.
+ * Opens a modal form to build a card; the modalSubmit event renders the
+ * result. Same form the card builder uses, available as its own command.
  */
 const command: SlashCommandModule = {
   data: new SlashCommandBuilder()
     .setName('modal-builder')
-    .setDescription('Build an embed through a modal form.')
+    .setDescription('Build a card through a modal form.')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
   async execute(interaction) {
     if (!(await requireGuild(interaction))) return;
     if (
-      !(await requirePermission(interaction, PermissionFlagsBits.ManageMessages, 'build embeds'))
+      !(await requirePermission(interaction, PermissionFlagsBits.ManageMessages, 'build cards'))
     ) {
       return;
     }
     const modal = new ModalBuilder()
-      .setCustomId(EMBED_BUILDER_MODAL_ID)
-      .setTitle('Build an embed')
+      .setCustomId(CARD_BUILDER_MODAL_ID)
+      .setTitle('Build a card')
       .addComponents(
         new ActionRowBuilder<TextInputBuilder>().addComponents(
           new TextInputBuilder()

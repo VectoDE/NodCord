@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -55,19 +57,18 @@ const pollCommand: SlashCommandModule = {
       .filter((value): value is string => Boolean(value));
     const unique = [...new Set(options.map((option) => option.toLowerCase()))];
     if (unique.length !== options.length) {
-      await interaction.reply({
-        content: 'Poll options must be different from each other.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Poll options must be different from each other.', { ephemeral: true }),
+      );
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle(`📊 ${question}`)
       .setDescription(options.map((option, index) => `${REACTIONS[index]} ${option}`).join('\n\n'))
       .setFooter({ text: `Poll by ${interaction.user.tag} · Vote with the reactions below` })
       .setTimestamp();
-    const message = await interaction.reply({ embeds: [embed], fetchReply: true });
+    const message = await interaction.reply({ ...v2Payload(card), fetchReply: true });
     for (let index = 0; index < options.length; index += 1) {
       await message.react(REACTIONS[index] as string).catch(() => undefined);
     }

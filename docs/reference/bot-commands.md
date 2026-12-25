@@ -4,7 +4,7 @@ Status of every command file under `src/bot/commands`. The bot registers a comma
 
 Command names use kebab-case because Discord only allows lowercase slash-command names; planned names from issue #170 such as `/qrCode` therefore ship as `/qr-code`.
 
-## Implemented (registered, 132)
+## Implemented (registered, 133)
 
 | Command | File |
 | ------- | ---- |
@@ -41,6 +41,7 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/button-builder` | `src/bot/commands/Other/buttonBuilder.other.ts` |
 | `/buttons` | `src/bot/commands/Other/buttons.other.ts` |
 | `/calculate` | `src/bot/commands/General/calculate.general.ts` |
+| `/card-builder` | `src/bot/commands/Other/embedBuilder.other.ts` |
 | `/case` | `src/bot/commands/Moderation/case.moderation.ts` |
 | `/challenge` | `src/bot/commands/Community/challenge.community.ts` |
 | `/channel` | `src/bot/commands/Moderation/channel.moderation.ts` |
@@ -55,7 +56,6 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/deafen` | `src/bot/commands/Moderation/deafen.moderation.ts` |
 | `/define` | `src/bot/commands/General/define.general.ts` |
 | `/deploy` | `src/bot/commands/Developer/deploy.developer.ts` |
-| `/embed-builder` | `src/bot/commands/Other/embedBuilder.other.ts` |
 | `/embeds` | `src/bot/commands/Other/embeds.other.ts` |
 | `/emoji` | `src/bot/commands/Community/emoji.community.ts` |
 | `/eval` | `src/bot/commands/Developer/eval.developer.ts` |
@@ -109,6 +109,7 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/roleinfo` | `src/bot/commands/General/roleinfo.general.ts` |
 | `/rps` | `src/bot/commands/Game/rps.game.ts` |
 | `/serverinfo` | `src/bot/commands/General/serverinfo.general.ts` |
+| `/setup` | `src/bot/commands/General/setup.general.ts` |
 | `/shard` | `src/bot/commands/Developer/shard.developer.ts` |
 | `/ship` | `src/bot/commands/Game/ship.game.ts` |
 | `/short-link` | `src/bot/commands/General/shortLink.general.ts` |
@@ -145,3 +146,21 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 ## Planned (not implemented yet, 0)
 
 None. All 100 planned commands from issue #170 are implemented.
+
+## Notes
+
+- `src/bot/functions/commandHandler.function.ts` publishes exactly the locally registered commands and removes commands that no longer exist in the codebase from Discord.
+- Owner-only developer commands require the database `ownerId` bot setting and fail closed when it is missing. Dynamic bot configuration (settings, limits, texts, feature flags) lives in the database `bot_setting` table and is changeable at runtime; environment variables are only for secrets and the database connection.
+- Bot messages use Components V2 through `src/bot/components/v2.ts`, including the dangerous/administrative commands and the shared admin safety layer. Three deliberate plain-text relay exceptions (`/impersonate` webhook relay, prefix `say <text>`, prefix `say dm`) remain documented in `docs/reference/components-v2-and-setup.md` and tracked in #172.
+- `/setup` and the dashboard Setup page share one database-backed, bilingual (en/de) guild-settings source (locale, prefix, welcome, log channel, anti-link, join role).
+- `/reminder` keeps reminders in memory: they are delivered by DM while the bot runs and are lost on restart.
+- `/mute` and `/deafen` are voice server-mute/deafen; for text channels use `/timeout`.
+- `/channel` intentionally has no delete subcommand; deleting channels stays a manual action.
+- `/feedback`, `/report` and `/ticket` store their entries in the existing database tables; `/history` and `/case` read stored warnings.
+- Shared, unit-tested command logic lives in `src/bot/services/commandToolkit.service.ts`; the dangerous/administrative safety layer lives in `src/bot/services/adminGuard.service.ts` (fail-closed owner/admin checks, confirmation, rate limits, secret redaction, audit logging; `/eval`, raw database queries and restart are gated by database bot settings and off by default).
+- Batch 2 (43 commands) keeps much of its state in memory like `/reminder`: activity, XP, streaks, reputation, birthdays, marriages, quotes, notes, appeals, giveaways, the music queue, short-link codes, filter/welcome/logging/verification settings and game boards reset when the bot restarts. Moving that state into the database is tracked in #171/#172. Shared logic and tests: `src/bot/services/guildFeatures.service.ts`.
+- Message filters (anti-caps/invite/attachment/mass-mention/spam/token and the rule-based `/mod-ai` check, master switch `/automod`) run in the `messageCreate` event; moderators with Manage Messages are exempt. `/anti-alt` and `/raid-protect` only alert moderators, they never kick.
+- `/api` and `/logs` are bot-owner-only and read-only; `/logs` redacts token-shaped values. `/snipe` and `/note` are moderator-only.
+- `/define` uses dictionaryapi.dev and `/weather` uses Open-Meteo (both without API keys); their base URLs and the weather language are database bot settings. `/music` manages a shared listening queue only; the bot ships no voice playback adapter and does not stream audio.
+- `/auto-translate` only translates messages of members who opted in for themselves and needs the operator's own LibreTranslate server, like `/translate`.
+- `/logging` keeps the per-guild audit channel in memory (with the database `adminAuditChannelId` setting as fallback); persisting it per guild in the database is tracked in #172.

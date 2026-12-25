@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -40,10 +42,12 @@ const command: SlashCommandModule = {
     settings.antiAlt = interaction.options.getBoolean('enabled', true);
     const minAge = interaction.options.getInteger('min-age-days');
     if (minAge) settings.antiAltMinAgeDays = minAge;
-    await interaction.reply({
-      content: `/anti-alt is now **${settings.antiAlt ? 'on' : 'off'}** (accounts younger than ${settings.antiAltMinAgeDays} days are flagged, never auto-kicked).`,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(
+        `/anti-alt is now **${settings.antiAlt ? 'on' : 'off'}** (accounts younger than ${settings.antiAltMinAgeDays} days are flagged, never auto-kicked).`,
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

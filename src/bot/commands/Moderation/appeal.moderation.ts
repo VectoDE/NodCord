@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { addAppeal, listAppeals, resolveAppeal } from '@/bot/services/guildFeatures.service';
@@ -50,10 +52,11 @@ const command: SlashCommandModule = {
         interaction.user.id,
         interaction.options.getString('text', true).trim(),
       );
-      await interaction.reply({
-        content: `📨 Appeal #${appeal.id} submitted. The moderators will review it.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`📨 Appeal #${appeal.id} submitted. The moderators will review it.`, {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     if (
@@ -68,16 +71,18 @@ const command: SlashCommandModule = {
         interaction.options.getInteger('id', true),
         decision,
       );
-      await interaction.reply({
-        content: appeal
-          ? `📨 Appeal #${appeal.id} from <@${appeal.userId}> was **${decision}**.`
-          : 'No open appeal with that ID.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          appeal
+            ? `📨 Appeal #${appeal.id} from <@${appeal.userId}> was **${decision}**.`
+            : 'No open appeal with that ID.',
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     const appeals = listAppeals(interaction.guild.id);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('📨 Appeals')
       .setDescription(
@@ -92,7 +97,7 @@ const command: SlashCommandModule = {
           : 'No appeals yet.',
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

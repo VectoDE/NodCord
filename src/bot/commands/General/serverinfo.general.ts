@@ -1,4 +1,6 @@
-import { EmbedBuilder, GuildVerificationLevel, SlashCommandBuilder } from 'discord.js';
+import { GuildVerificationLevel, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -23,10 +25,9 @@ const serverInfoCommand: SlashCommandModule = {
     .setDescription('Display key information about this server.'),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -38,16 +39,16 @@ const serverInfoCommand: SlashCommandModule = {
     const verificationLevel = formatVerificationLevel(guild.verificationLevel);
     const boostCount = guild.premiumSubscriptionCount ?? 0;
 
-    const embed = new EmbedBuilder().setColor('Blurple').setTitle(guild.name).setTimestamp();
+    const card = new V2CardBuilder().setColor('Blurple').setTitle(guild.name).setTimestamp();
 
     if (iconUrl) {
-      embed.setThumbnail(iconUrl);
-      embed.setAuthor({ name: guild.name, iconURL: iconUrl });
+      card.setThumbnail(iconUrl);
+      card.setAuthor({ name: guild.name, iconURL: iconUrl });
     } else {
-      embed.setAuthor({ name: guild.name });
+      card.setAuthor({ name: guild.name });
     }
 
-    embed.addFields(
+    card.addFields(
       { name: 'Server ID', value: `\`${guild.id}\`` },
       { name: 'Owner', value: `${owner.user.tag} (\`${owner.id}\`)` },
       { name: 'Members', value: `${guild.memberCount}`, inline: true },
@@ -58,7 +59,7 @@ const serverInfoCommand: SlashCommandModule = {
       { name: 'Created', value: `<t:${createdTimestamp}:R>` },
     );
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

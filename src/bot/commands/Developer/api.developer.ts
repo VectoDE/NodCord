@@ -7,6 +7,8 @@ import {
   redactSecrets,
   truncate,
 } from '@/bot/services/adminGuard.service';
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import { settingBaseUrl } from '@/bot/services/botConfig.service';
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -53,16 +55,19 @@ const apiCommand: SlashCommandModule = {
         const response = await fetch(`${apiBaseUrl()}/system/health`, {
           signal: AbortSignal.timeout(5_000),
         });
-        await interaction.reply({
-          content: `API health: HTTP ${response.status} (${Date.now() - started}ms) at ${apiBaseUrl()}`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(
+            `API health: HTTP ${response.status} (${Date.now() - started}ms) at ${apiBaseUrl()}`,
+            { ephemeral: true },
+          ),
+        );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        await interaction.reply({
-          content: `API health check failed: ${truncate(redactSecrets(message), 300)}`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(`API health check failed: ${truncate(redactSecrets(message), 300)}`, {
+            ephemeral: true,
+          }),
+        );
       }
       return;
     }
@@ -92,16 +97,18 @@ const apiCommand: SlashCommandModule = {
           }) =>
             `• ${key.name} (\`${key.id}\`) owner=${key.userId} expires=${key.expiresAt.toISOString().slice(0, 10)} lastUsed=${key.lastUsedAt ? key.lastUsedAt.toISOString().slice(0, 10) : 'never'}`,
         );
-        await interaction.reply({
-          content: truncate(lines.length ? lines.join('\n') : 'No API keys found.', 1900),
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(truncate(lines.length ? lines.join('\n') : 'No API keys found.', 1900), {
+            ephemeral: true,
+          }),
+        );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        await interaction.reply({
-          content: `Listing API keys failed: ${truncate(redactSecrets(message), 300)}`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(`Listing API keys failed: ${truncate(redactSecrets(message), 300)}`, {
+            ephemeral: true,
+          }),
+        );
       }
       return;
     }
@@ -111,7 +118,7 @@ const apiCommand: SlashCommandModule = {
       .findUnique({ where: { id }, select: { id: true, name: true, userId: true } })
       .catch(() => null);
     if (!existing) {
-      await interaction.reply({ content: 'No API key with that id.', ephemeral: true });
+      await interaction.reply(v2Payload('No API key with that id.', { ephemeral: true }));
       return;
     }
     const confirmed = await confirmDestructive(
@@ -122,7 +129,7 @@ const apiCommand: SlashCommandModule = {
     if (!confirmed) return;
     await prisma.apiKey.delete({ where: { id } });
     await auditAdmin(interaction, 'api.revoke', `id=${id} name=${existing.name}`);
-    await interaction.editReply({ content: `API key "${existing.name}" revoked.` });
+    await interaction.editReply(v2EditPayload(`API key "${existing.name}" revoked.`));
   },
 };
 

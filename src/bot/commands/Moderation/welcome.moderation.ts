@@ -1,5 +1,7 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -52,23 +54,26 @@ const command: SlashCommandModule = {
       settings.welcomeChannelId = channel.id;
       const message = interaction.options.getString('message')?.trim();
       if (message) settings.welcomeMessage = message;
-      await interaction.reply({
-        content: `👋 Welcome messages go to <#${channel.id}>: “${settings.welcomeMessage}”`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`👋 Welcome messages go to <#${channel.id}>: “${settings.welcomeMessage}”`, {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     if (subcommand === 'off') {
       settings.welcomeChannelId = null;
-      await interaction.reply({ content: '👋 Welcome messages are off.', ephemeral: true });
+      await interaction.reply(v2Payload('👋 Welcome messages are off.', { ephemeral: true }));
       return;
     }
-    await interaction.reply({
-      content: settings.welcomeChannelId
-        ? `👋 Welcome messages go to <#${settings.welcomeChannelId}>: “${settings.welcomeMessage}”`
-        : '👋 Welcome messages are off. Set them up with `/welcome set`.',
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(
+        settings.welcomeChannelId
+          ? `👋 Welcome messages go to <#${settings.welcomeChannelId}>: “${settings.welcomeMessage}”`
+          : '👋 Welcome messages are off. Set them up with `/welcome set`.',
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

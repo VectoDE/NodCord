@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { dailyIndex } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -22,13 +24,13 @@ const challengeCommand: SlashCommandModule = {
     .setDescription('Show the community challenge of the day.'),
   async execute(interaction) {
     const index = dailyIndex('challenge', CHALLENGES.length);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Gold')
       .setTitle('🏆 Challenge of the day')
       .setDescription(CHALLENGES[index] as string)
       .setFooter({ text: 'A new challenge appears every day (UTC).' })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

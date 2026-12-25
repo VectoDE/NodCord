@@ -10,6 +10,8 @@ import {
   redactSecrets,
   truncate,
 } from '@/bot/services/adminGuard.service';
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -82,13 +84,12 @@ const logsCommand: SlashCommandModule = {
         (entry) =>
           `• ${entry.at.slice(0, 19).replace('T', ' ')} **${entry.action}** by ${entry.userId}: ${entry.detail}`,
       );
-      await interaction.reply({
-        content: truncate(
-          lines.length ? lines.join('\n') : 'No audit entries yet in this process.',
-          1900,
+      await interaction.reply(
+        v2Payload(
+          truncate(lines.length ? lines.join('\n') : 'No audit entries yet in this process.', 1900),
+          { ephemeral: true },
         ),
-        ephemeral: true,
-      });
+      );
       return;
     }
 
@@ -96,16 +97,17 @@ const logsCommand: SlashCommandModule = {
     const level = interaction.options.getString('level') ?? undefined;
     const file = newestLogFile(path.join(process.cwd(), 'logs'));
     if (!file) {
-      await interaction.reply({ content: 'No log file found.', ephemeral: true });
+      await interaction.reply(v2Payload('No log file found.', { ephemeral: true }));
       return;
     }
     await auditAdmin(interaction, 'logs.recent', `file=${path.basename(file)} lines=${lines}`);
     const content = fs.readFileSync(file, 'utf8');
     const tail = tailLines(content, lines, level).map((line) => redactSecrets(line));
-    await interaction.reply({
-      content: `\`\`\`\n${truncate(tail.join('\n') || 'No matching log lines.', 1800)}\n\`\`\``,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(`\`\`\`\n${truncate(tail.join('\n') || 'No matching log lines.', 1800)}\n\`\`\``, {
+        ephemeral: true,
+      }),
+    );
   },
 };
 

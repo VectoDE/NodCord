@@ -6,6 +6,8 @@ import {
   SlashCommandBuilder,
 } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -73,34 +75,31 @@ const buttonBuilderCommand: SlashCommandModule = {
       const rawUrl = interaction.options.getString(`url${index}`);
       if (!label && !rawUrl) continue;
       if (!label || !rawUrl) {
-        await interaction.reply({
-          content: `Button ${index} needs both a label and a URL.`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(`Button ${index} needs both a label and a URL.`, { ephemeral: true }),
+        );
         return;
       }
       let url: URL;
       try {
         url = new URL(rawUrl);
       } catch {
-        await interaction.reply({
-          content: `Button ${index} does not contain a valid URL.`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(`Button ${index} does not contain a valid URL.`, { ephemeral: true }),
+        );
         return;
       }
       if (url.protocol !== 'https:') {
-        await interaction.reply({
-          content: `Button ${index} must use an https URL.`,
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload(`Button ${index} must use an https URL.`, { ephemeral: true }),
+        );
         return;
       }
       row.addComponents(
         new ButtonBuilder().setLabel(label).setStyle(ButtonStyle.Link).setURL(url.toString()),
       );
     }
-    await interaction.reply({ content: text, components: [row] });
+    await interaction.reply(v2Payload(text, { actionRows: [row] }));
   },
 };
 

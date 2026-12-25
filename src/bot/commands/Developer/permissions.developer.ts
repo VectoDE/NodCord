@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { PermissionsBitField } from 'discord.js';
 import { requireGuild } from '@/bot/services/commandToolkit.service';
@@ -17,7 +19,7 @@ const permissionsCommand: SlashCommandModule = {
       const names = permissions.toArray();
       return names.length > 0 ? names.join(', ').slice(0, 1024) : 'None';
     };
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('🔐 Permissions')
       .addFields(
@@ -25,7 +27,7 @@ const permissionsCommand: SlashCommandModule = {
         { name: 'Bot', value: describe(me?.permissions) },
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

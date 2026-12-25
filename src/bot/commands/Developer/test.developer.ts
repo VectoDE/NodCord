@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { settingString } from '@/bot/services/botConfig.service';
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
@@ -25,7 +27,7 @@ const testCommand: SlashCommandModule = {
         'required for owner commands',
       ],
     ];
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor(checks.every(([, ok]) => ok) ? 'Green' : 'Orange')
       .setTitle('🧪 Self-check')
       .setDescription(
@@ -34,7 +36,7 @@ const testCommand: SlashCommandModule = {
           .join('\n'),
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

@@ -11,6 +11,8 @@ import {
   redactSecrets,
   truncate,
 } from '@/bot/services/adminGuard.service';
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -85,11 +87,12 @@ const evalCommand: SlashCommandModule = {
   async execute(interaction, client) {
     if (!(await requireBotOwner(interaction))) return;
     if (!isFeatureEnabled('evalEnabled')) {
-      await interaction.reply({
-        content:
+      await interaction.reply(
+        v2Payload(
           'Eval is disabled. Set evalEnabled=true in the bot settings (database) to enable it.',
-        ephemeral: true,
-      });
+          { ephemeral: true },
+        ),
+      );
       return;
     }
     if (!(await enforceRateLimit(interaction, 'eval', 5, 60_000))) return;
@@ -109,16 +112,19 @@ const evalCommand: SlashCommandModule = {
         userId: interaction.user.id,
         guildId: interaction.guildId,
       });
-      await interaction.reply({
-        content: `\`\`\`js\n${truncate(redactSecrets(output), 1800).replaceAll('```', '`​``')}\n\`\`\``,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(
+          `\`\`\`js\n${truncate(redactSecrets(output), 1800).replaceAll('```', '`​``')}\n\`\`\``,
+          { ephemeral: true },
+        ),
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      await interaction.reply({
-        content: `Evaluation failed: ${truncate(redactSecrets(message), 500)}`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`Evaluation failed: ${truncate(redactSecrets(message), 500)}`, {
+          ephemeral: true,
+        }),
+      );
     }
   },
 };

@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { pickRandom } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -23,13 +25,13 @@ const triviaCommand: SlashCommandModule = {
     .setDescription('Answer a trivia question. The solution is hidden as a spoiler.'),
   async execute(interaction) {
     const entry = pickRandom(QUESTIONS);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('🧠 Trivia')
       .setDescription(`${entry.question}\n\nAnswer: ||${entry.answer}||`)
       .setFooter({ text: 'Discuss in chat before revealing the spoiler.' })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

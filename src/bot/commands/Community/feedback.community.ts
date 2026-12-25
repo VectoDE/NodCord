@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import prisma from '@/services/prisma.service';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
@@ -37,10 +39,11 @@ const feedbackCommand: SlashCommandModule = {
         metadata: {},
       },
     });
-    await interaction.reply({
-      content: `Thanks for your feedback! It was recorded with ID \`${feedback.id}\`.`,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(`Thanks for your feedback! It was recorded with ID \`${feedback.id}\`.`, {
+        ephemeral: true,
+      }),
+    );
   },
 };
 

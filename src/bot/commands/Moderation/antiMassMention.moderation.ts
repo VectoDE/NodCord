@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -35,10 +37,12 @@ const command: SlashCommandModule = {
     settings.antiMassMention = interaction.options.getBoolean('enabled', true);
     const limit = interaction.options.getInteger('limit');
     if (limit) settings.antiMassMentionLimit = limit;
-    await interaction.reply({
-      content: `/anti-mass-mention is now **${settings.antiMassMention ? 'on' : 'off'}** (limit ${settings.antiMassMentionLimit} mentions).`,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(
+        `/anti-mass-mention is now **${settings.antiMassMention ? 'on' : 'off'}** (limit ${settings.antiMassMentionLimit} mentions).`,
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

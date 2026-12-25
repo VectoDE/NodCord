@@ -7,6 +7,8 @@ import {
   hashForAudit,
   truncate,
 } from '@/bot/services/adminGuard.service';
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -45,10 +47,7 @@ const broadcastCommand: SlashCommandModule = {
     let failed = 0;
     for (const guild of targets) {
       try {
-        await guild.systemChannel?.send({
-          content: message,
-          allowedMentions: { parse: [] },
-        });
+        await guild.systemChannel?.send(v2Payload(message, { allowedMentions: { parse: [] } }));
         sent += 1;
       } catch {
         failed += 1;
@@ -59,9 +58,11 @@ const broadcastCommand: SlashCommandModule = {
       'broadcast',
       `message sha256:${hashForAudit(message)} sent=${sent} failed=${failed}`,
     );
-    await interaction.editReply({
-      content: `Broadcast finished: ${sent} sent, ${failed} failed, ${client.guilds.cache.size - targets.length} guilds without a system channel skipped.`,
-    });
+    await interaction.editReply(
+      v2EditPayload(
+        `Broadcast finished: ${sent} sent, ${failed} failed, ${client.guilds.cache.size - targets.length} guilds without a system channel skipped.`,
+      ),
+    );
   },
 };
 

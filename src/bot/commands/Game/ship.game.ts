@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { shipPercent } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -17,10 +19,9 @@ const shipCommand: SlashCommandModule = {
     const first = interaction.options.getUser('first', true);
     const second = interaction.options.getUser('second', true);
     if (first.id === second.id) {
-      await interaction.reply({
-        content: 'Self-love is important, but pick two different members.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Self-love is important, but pick two different members.', { ephemeral: true }),
+      );
       return;
     }
     const percent = shipPercent(first.id, second.id);
@@ -34,12 +35,12 @@ const shipCommand: SlashCommandModule = {
           : percent >= 25
             ? 'It could work with effort.'
             : 'The stars say: just friends.';
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('LuminousVividPink')
       .setTitle('💘 Compatibility')
       .setDescription(`${first} × ${second}\n\n${bar}\n**${percent}%** — ${verdict}`)
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

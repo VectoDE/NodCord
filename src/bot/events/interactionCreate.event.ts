@@ -1,6 +1,10 @@
 import { Events, type ChatInputCommandInteraction, type Interaction } from 'discord.js';
 
+import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+
 import logger from '@/services/logger.service';
+
+import { handleSetupComponent } from '@/bot/commands/General/setup.general';
 
 import type { BotEventModule, NodCordClient } from '@/bot/types';
 
@@ -10,6 +14,14 @@ export const UNKNOWN_COMMAND_MESSAGE =
 const interactionCreateEvent: BotEventModule<'interactionCreate'> = {
   name: Events.InteractionCreate,
   async execute(client: NodCordClient, interaction: Interaction) {
+    if (interaction.isButton() || interaction.isStringSelectMenu()) {
+      try {
+        await handleSetupComponent(interaction);
+      } catch (error) {
+        logger.error('[BOT] Failed to handle setup component', { error });
+      }
+      return;
+    }
     if (!interaction.isChatInputCommand()) return;
 
     const command = client.commands.get(interaction.commandName);
@@ -18,7 +30,7 @@ const interactionCreateEvent: BotEventModule<'interactionCreate'> = {
       // (for example a command that was removed). Tell the user instead of
       // leaving the interaction unanswered.
       try {
-        await interaction.reply({ content: UNKNOWN_COMMAND_MESSAGE, ephemeral: true });
+        await interaction.reply(v2Payload(UNKNOWN_COMMAND_MESSAGE, { ephemeral: true }));
       } catch (error) {
         logger.warn('[BOT] Failed to answer unknown command', {
           command: interaction.commandName,
@@ -33,14 +45,13 @@ const interactionCreateEvent: BotEventModule<'interactionCreate'> = {
     } catch (error) {
       logger.error('[BOT] Failed to execute command', { command: interaction.commandName, error });
       if (interaction.deferred || interaction.replied) {
-        await interaction.editReply({
-          content: 'There was an error while executing this command!',
-        });
+        await interaction.editReply(
+          v2EditPayload('There was an error while executing this command!'),
+        );
       } else {
-        await interaction.reply({
-          content: 'There was an error while executing this command!',
-          ephemeral: true,
-        });
+        await interaction.reply(
+          v2Payload('There was an error while executing this command!', { ephemeral: true }),
+        );
       }
     }
   },

@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder, UserFlagsBitField } from 'discord.js';
+import { SlashCommandBuilder, UserFlagsBitField } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -37,13 +39,13 @@ const badgesCommand: SlashCommandModule = {
           ([, label]) => `🏅 ${label}`,
         )
       : [];
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setAuthor({ name: fetched.tag, iconURL: fetched.displayAvatarURL() })
       .setDescription(badges.length > 0 ? badges.join('\n') : 'This user has no profile badges.')
       .setFooter({ text: `User ID: ${fetched.id}` })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

@@ -1,4 +1,6 @@
-import { ChannelType, EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { ChannelType, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -18,13 +20,13 @@ const channelInfoCommand: SlashCommandModule = {
     const channelId = interaction.options.getChannel('channel')?.id ?? interaction.channelId;
     const channel = await interaction.guild.channels.fetch(channelId).catch(() => null);
     if (!channel) {
-      await interaction.reply({ content: 'That channel cannot be inspected.', ephemeral: true });
+      await interaction.reply(v2Payload('That channel cannot be inspected.', { ephemeral: true }));
       return;
     }
     const created = channel.createdTimestamp
       ? `<t:${Math.floor(channel.createdTimestamp / 1000)}:R>`
       : 'Unknown';
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle(`#${channel.name}`)
       .addFields(
@@ -50,7 +52,7 @@ const channelInfoCommand: SlashCommandModule = {
       )
       .setFooter({ text: `Channel ID: ${channel.id}` })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

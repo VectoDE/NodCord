@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { pickRandom } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -23,13 +25,12 @@ const roastCommand: SlashCommandModule = {
   async execute(interaction) {
     const user = interaction.options.getUser('user', true);
     if (user.bot) {
-      await interaction.reply({
-        content: 'Bots are immune to roasts. Nice try.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Bots are immune to roasts. Nice try.', { ephemeral: true }),
+      );
       return;
     }
-    await interaction.reply(`🔥 ${user}, ${pickRandom(ROASTS)}`);
+    await interaction.reply(v2Payload(`🔥 ${user}, ${pickRandom(ROASTS)}`));
   },
 };
 

@@ -1,4 +1,4 @@
-import { ChannelType, Collection, PermissionsBitField } from 'discord.js';
+import { ChannelType, Collection, MessageFlags, PermissionsBitField } from 'discord.js';
 
 import { setBotSettingsCacheForTests } from '@/bot/services/botConfig.service';
 
@@ -54,6 +54,24 @@ interface FakeOptions {
   channels?: Record<string, unknown>;
   attachments?: Record<string, unknown>;
   subcommand?: string;
+}
+
+interface V2PayloadLike {
+  components?: Array<{ toJSON: () => unknown }>;
+  flags?: number;
+  files?: unknown[];
+}
+
+function v2Text(payload: unknown): string {
+  const like = payload as V2PayloadLike;
+  expect((like.flags ?? 0) & MessageFlags.IsComponentsV2).toBe(MessageFlags.IsComponentsV2);
+  return JSON.stringify(like.components?.map((component) => component.toJSON()) ?? []);
+}
+
+function isEphemeral(payload: unknown): boolean {
+  return (
+    (((payload as V2PayloadLike).flags ?? 0) & MessageFlags.Ephemeral) === MessageFlags.Ephemeral
+  );
 }
 
 const ADMIN = new PermissionsBitField(PermissionsBitField.Flags.Administrator);
@@ -195,11 +213,11 @@ describe('/eval', () => {
       { user: { id: 'stranger', tag: 's#1', username: 's' } },
     );
     await evalCommand.execute(stranger.interaction, fakeClient);
-    expect(stranger.reply.mock.calls[0]?.[0]?.content).toContain('not authorised');
+    expect(v2Text(stranger.reply.mock.calls[0]?.[0])).toContain('not authorised');
 
     const gated = fakeInteraction({ strings: { code: '1+1' } });
     await evalCommand.execute(gated.interaction, fakeClient);
-    expect(gated.reply.mock.calls[0]?.[0]?.content).toContain('evalEnabled');
+    expect(v2Text(gated.reply.mock.calls[0]?.[0])).toContain('evalEnabled');
   });
 
   it('runs for the owner with the gate on and redacts the output', async () => {
@@ -209,8 +227,8 @@ describe('/eval', () => {
     });
     await evalCommand.execute(interaction, fakeClient);
     const payload = reply.mock.calls[0]?.[0];
-    expect(payload.ephemeral).toBe(true);
-    expect(payload.content).not.toContain('supersecretvalue');
+    expect(isEphemeral(payload)).toBe(true);
+    expect(v2Text(payload)).not.toContain('supersecretvalue');
     expect(getAuditTrail().some((entry) => entry.action === 'eval')).toBe(true);
     expect(getAuditTrail()[0]?.detail).not.toContain('supersecretvalue');
   });
@@ -231,7 +249,7 @@ describe('/database', () => {
       strings: { sql: 'SELECT 1' },
     });
     await databaseCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('databaseQueryEnabled');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('databaseQueryEnabled');
   });
 
   it('status reports reachability for the owner only', async () => {
@@ -240,7 +258,7 @@ describe('/database', () => {
       { user: { id: 'stranger', tag: 's#1', username: 's' } },
     );
     await databaseCommand.execute(stranger.interaction, fakeClient);
-    expect(stranger.reply.mock.calls[0]?.[0]?.content).toContain('not authorised');
+    expect(v2Text(stranger.reply.mock.calls[0]?.[0])).toContain('not authorised');
   });
 });
 
@@ -265,7 +283,7 @@ describe('/nuke', () => {
       },
     );
     await nukeCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('Administrator');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('Administrator');
     expect(channel.clone).not.toHaveBeenCalled();
   });
 
@@ -290,7 +308,7 @@ describe('/nuke', () => {
     const channel = nukeChannel('sys-1');
     const { interaction, reply } = fakeInteraction({ channels: { channel } });
     await nukeCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('protected');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('protected');
     expect(isProtectedChannel({ systemChannelId: 'sys-1' } as never, 'sys-1')).toBe(true);
   });
 });
@@ -302,7 +320,7 @@ describe('admin commands', () => {
       integers: { days: 7 },
     });
     await membershipCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('No members would be pruned');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('No members would be pruned');
   });
 
   it('/webhook list never shows tokens', async () => {
@@ -311,8 +329,8 @@ describe('admin commands', () => {
     const { interaction, reply, raw } = fakeInteraction({ subcommand: 'list' });
     (raw.guild as { fetchWebhooks: unknown }).fetchWebhooks = jest.fn().mockResolvedValue(hooks);
     await webhookCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('ci');
-    expect(reply.mock.calls[0]?.[0]?.content).not.toContain('SECRET');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('ci');
+    expect(v2Text(reply.mock.calls[0]?.[0])).not.toContain('SECRET');
   });
 
   it('/backup parse validates schema and channel types', () => {
@@ -348,7 +366,7 @@ describe('admin commands', () => {
     const { interaction, reply } = fakeInteraction({ subcommand: 'create' });
     await backupCommand.execute(interaction, fakeClient);
     const payload = reply.mock.calls[0]?.[0];
-    expect(payload.ephemeral).toBe(true);
+    expect(isEphemeral(payload)).toBe(true);
     expect(payload.files).toHaveLength(1);
   });
 
@@ -361,7 +379,7 @@ describe('admin commands', () => {
     expect(loggingChannels.get('guild-1')).toBe('log-chan');
     const status = fakeInteraction({ subcommand: 'status' });
     await loggingCommand.execute(status.interaction, fakeClient);
-    expect(status.reply.mock.calls[0]?.[0]?.content).toContain('log-chan');
+    expect(v2Text(status.reply.mock.calls[0]?.[0])).toContain('log-chan');
   });
 
   it('/impersonate denies non-admins', async () => {
@@ -377,7 +395,7 @@ describe('admin commands', () => {
       },
     );
     await impersonateCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('Administrator');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('Administrator');
   });
 });
 
@@ -385,8 +403,8 @@ describe('owner commands', () => {
   it('/api keys lists metadata without secrets', async () => {
     const { interaction, reply } = fakeInteraction({ subcommand: 'keys' });
     await apiCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('ci');
-    expect(reply.mock.calls[0]?.[0]?.ephemeral).toBe(true);
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('ci');
+    expect(isEphemeral(reply.mock.calls[0]?.[0])).toBe(true);
   });
 
   it('/broadcast sends with mentions disabled after confirmation', async () => {
@@ -401,21 +419,20 @@ describe('owner commands', () => {
       strings: { message: '@everyone hello' },
     });
     await broadcastCommand.execute(interaction, client);
-    expect(send).toHaveBeenCalledWith({
-      content: '@everyone hello',
-      allowedMentions: { parse: [] },
-    });
-    expect(editReply.mock.calls[0]?.[0]?.content).toContain('1 sent');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]?.allowedMentions).toEqual({ parse: [] });
+    expect(v2Text(send.mock.calls[0]?.[0])).toContain('@everyone hello');
+    expect(v2Text(editReply.mock.calls[0]?.[0])).toContain('1 sent');
   });
 
   it('/deploy status and restart gate', async () => {
     const status = fakeInteraction({ subcommand: 'status' });
     await deployCommand.execute(status.interaction, fakeClient);
-    expect(status.reply.mock.calls[0]?.[0]?.content).toContain('Registered commands');
+    expect(v2Text(status.reply.mock.calls[0]?.[0])).toContain('Registered commands');
 
     const restart = fakeInteraction({ subcommand: 'restart' });
     await deployCommand.execute(restart.interaction, fakeClient);
-    expect(restart.reply.mock.calls[0]?.[0]?.content).toContain('deployRestartEnabled');
+    expect(v2Text(restart.reply.mock.calls[0]?.[0])).toContain('deployRestartEnabled');
   });
 
   it('/logs audit shows recorded entries', async () => {
@@ -426,6 +443,6 @@ describe('owner commands', () => {
     await loggingCommand.execute(set.interaction, fakeClient);
     const { interaction, reply } = fakeInteraction({ subcommand: 'audit' });
     await logsCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('logging.set');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('logging.set');
   });
 });
