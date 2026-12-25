@@ -21,7 +21,7 @@ const permissionsCommand: SlashCommandModule = {
     };
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('🔐 Permissions')
+      .setTitle('Permissions')
       .addFields(
         { name: `Yours (${interaction.user.tag})`, value: describe(member?.permissions) },
         { name: 'Bot', value: describe(me?.permissions) },

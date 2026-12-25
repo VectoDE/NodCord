@@ -29,10 +29,10 @@ const testCommand: SlashCommandModule = {
     ];
     const card = new V2CardBuilder()
       .setColor(checks.every(([, ok]) => ok) ? 'Green' : 'Orange')
-      .setTitle('🧪 Self-check')
+      .setTitle('Self-check')
       .setDescription(
         checks
-          .map(([name, ok, detail]) => `${ok ? '✅' : '❌'} **${name}** — ${detail}`)
+          .map(([name, ok, detail]) => `${ok ? 'OK' : 'Failed'}: **${name}** — ${detail}`)
           .join('\n'),
       )
       .setTimestamp();

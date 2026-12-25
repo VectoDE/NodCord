@@ -10,6 +10,15 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Guard check scripts wired in `package.json` (`check:i18n`,
+  `check:emoji`, `check:links`, `check:version`,
+  `release:weekly-plan`), weekly automatic release core
+  (`scripts/weekly-release.py`, #225) and
+  `docs/github-workflows/README.md` now lists every active workflow
+  plus the prepared automation.
+
+### Added
+
 - Repository configuration completed: CODEOWNERS, SUPPORT.md, issue
   templates with default labels and contact links (security reports and
   questions are routed away from public issues), Dependabot labels and
@@ -27,6 +36,21 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- General bot commands are bilingual now: `/bug`, `/calculate`,
+  `/color`, `/convert`, `/define`, `/generator`, `/latest`, `/qr-code`,
+  `/quote`, `/reminder`, `/report`, `/short-link`, `/snipe` and
+  `/weather` answer from the en/de message catalogs (419 to 473 keys
+  per locale), including the quote texts and the reminder DM. Every
+  General command reply text is catalog-backed now. SemVer: Minor.
+- Decorative emojis removed from the README, bot texts and titles,
+  prefix commands and dashboard code comments: real graphics and icons
+  stay in place (README banner SVG, branding assets, Bootstrap Icons in
+  the dashboard, avatar/server thumbnails in bot cards), status is plain
+  text and bars use block characters. Only functional Discord symbols
+  (reactions for poll/giveaway/suggestions/votes, the counting
+  confirmation reaction and the Connect Four board) remain; the
+  allowlist is documented in CONTRIBUTING.md and comments/commit
+  messages are guarded by `scripts/check-emoji-guard.py`. SemVer: Patch.
 - GitHub Pages demo rebuilt as a static mirror of the official web
   interface: design, layout, colours and structure now follow
   `src/client/views` (header, hero, feature cards, call to action,

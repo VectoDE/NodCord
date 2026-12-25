@@ -36,7 +36,7 @@ const command: SlashCommandModule = {
       const game = startHangman(interaction.channelId);
       await interaction.reply(
         v2Payload(
-          `🪢 New hangman word (${game.word.length} letters): **${hangmanDisplay(game)}**\nGuess with \`/hangman guess\`. Six misses end the game.`,
+          `New hangman word (${game.word.length} letters): **${hangmanDisplay(game)}**\nGuess with \`/hangman guess\`. Six misses end the game.`,
         ),
       );
       return;
@@ -67,15 +67,15 @@ const command: SlashCommandModule = {
       await interaction.reply(
         v2Payload(
           result === 'won'
-            ? `🎉 ${interaction.user} solved it: **${game.word}**!`
-            : `💀 Out of misses — the word was **${game.word}**.`,
+            ? `${interaction.user} solved it: **${game.word}**!`
+            : `Out of misses — the word was **${game.word}**.`,
         ),
       );
       return;
     }
     await interaction.reply(
       v2Payload(
-        `${result === 'hit' ? '✅' : '❌'} **${hangmanDisplay(game)}** — misses: ${game.misses}/6, guessed: ${game.guessed.join(', ')}`,
+        `${result === 'hit' ? 'Hit' : 'Miss'}: **${hangmanDisplay(game)}** — misses: ${game.misses}/6, guessed: ${game.guessed.join(', ')}`,
       ),
     );
   },

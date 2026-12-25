@@ -40,11 +40,11 @@ const fightCommand: SlashCommandModule = {
     const winner = challengerHp > opponentHp ? challenger : opponent;
     const card = new V2CardBuilder()
       .setColor('Red')
-      .setTitle(`⚔️ ${challenger.username} vs ${opponent.username}`)
+      .setTitle(`${challenger.username} vs ${opponent.username}`)
       .setDescription(rounds.join('\n'))
       .addFields({
         name: 'Result',
-        value: `🏆 ${winner} wins with ${Math.max(challengerHp, opponentHp)} HP left!`,
+        value: `${winner} wins with ${Math.max(challengerHp, opponentHp)} HP left!`,
       })
       .setTimestamp();
     await interaction.reply(v2Payload(card));

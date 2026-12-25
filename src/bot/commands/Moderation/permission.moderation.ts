@@ -35,7 +35,7 @@ const permissionCommand: SlashCommandModule = {
     const names = member.permissions.toArray();
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle(`🔐 Permissions of ${user.tag}`)
+      .setTitle(`Permissions of ${user.tag}`)
       .setDescription(
         names.length > 0
           ? names
@@ -46,7 +46,7 @@ const permissionCommand: SlashCommandModule = {
       )
       .addFields({
         name: 'Administrator',
-        value: member.permissions.has(PermissionFlagsBits.Administrator) ? 'Yes ⚠️' : 'No',
+        value: member.permissions.has(PermissionFlagsBits.Administrator) ? 'Yes' : 'No',
         inline: true,
       })
       .setTimestamp();

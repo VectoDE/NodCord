@@ -25,7 +25,7 @@ const topicCommand: SlashCommandModule = {
   async execute(interaction) {
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('💬 Conversation starter')
+      .setTitle('Conversation starter')
       .setDescription(pickRandom(TOPICS))
       .setTimestamp();
     await interaction.reply(v2Payload(card));

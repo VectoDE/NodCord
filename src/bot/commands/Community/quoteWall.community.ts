@@ -36,7 +36,7 @@ const command: SlashCommandModule = {
         addedById: interaction.user.id,
         at: Date.now(),
       });
-      await interaction.reply(v2Payload(`📌 Quote #${count} saved: “${text}” — ${author}`));
+      await interaction.reply(v2Payload(`Quote #${count} saved: “${text}” — ${author}`));
       return;
     }
     const quotes = listQuotes(interaction.guild.id);
@@ -48,12 +48,12 @@ const command: SlashCommandModule = {
     }
     if (subcommand === 'random') {
       const quote = pickRandom(quotes);
-      await interaction.reply(v2Payload(`📌 “${quote.text}” — <@${quote.authorId}>`));
+      await interaction.reply(v2Payload(`“${quote.text}” — <@${quote.authorId}>`));
       return;
     }
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('📌 Quote wall')
+      .setTitle('Quote wall')
       .setDescription(
         quotes
           .slice(-10)

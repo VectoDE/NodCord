@@ -42,7 +42,7 @@ const caseCommand: SlashCommandModule = {
     }
     const card = new V2CardBuilder()
       .setColor('Orange')
-      .setTitle('🗂️ Moderation case')
+      .setTitle('Moderation case')
       .addFields(
         { name: 'Case ID', value: `\`${warning.id}\`` },
         { name: 'Member', value: `<@${warning.userId}>`, inline: true },

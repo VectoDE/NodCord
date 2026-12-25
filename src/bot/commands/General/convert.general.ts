@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { convertUnit, type ConvertUnit } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const UNITS: Array<{ name: string; value: ConvertUnit }> = [
@@ -43,6 +44,7 @@ const convertCommand: SlashCommandModule = {
         .addChoices(...UNITS),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const value = interaction.options.getNumber('value', true);
     const from = interaction.options.getString('from', true) as ConvertUnit;
     const to = interaction.options.getString('to', true) as ConvertUnit;
@@ -51,7 +53,7 @@ const convertCommand: SlashCommandModule = {
       result = convertUnit(value, from, to);
     } catch (error) {
       await interaction.reply(
-        v2Payload(error instanceof Error ? error.message : 'Conversion failed.', {
+        v2Payload(error instanceof Error ? error.message : t('bot.convert.failed'), {
           ephemeral: true,
         }),
       );

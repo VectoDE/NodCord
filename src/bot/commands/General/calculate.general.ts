@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { evaluateExpression } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const calculateCommand: SlashCommandModule = {
@@ -17,6 +18,7 @@ const calculateCommand: SlashCommandModule = {
         .setMaxLength(200),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const expression = interaction.options.getString('expression', true);
     let result: number;
     try {
@@ -24,7 +26,9 @@ const calculateCommand: SlashCommandModule = {
     } catch (error) {
       await interaction.reply(
         v2Payload(
-          `Could not calculate that: ${error instanceof Error ? error.message : 'invalid expression'}`,
+          t('bot.calculate.failed', {
+            message: error instanceof Error ? error.message : t('bot.calculate.invalidExpression'),
+          }),
           { ephemeral: true },
         ),
       );
@@ -32,10 +36,10 @@ const calculateCommand: SlashCommandModule = {
     }
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('Calculator')
+      .setTitle(t('bot.calculate.title'))
       .addFields(
-        { name: 'Expression', value: `\`${expression}\`` },
-        { name: 'Result', value: `**${result}**` },
+        { name: t('bot.calculate.expression'), value: `\`${expression}\`` },
+        { name: t('bot.calculate.result'), value: `**${result}**` },
       )
       .setTimestamp();
     await interaction.reply(v2Payload(card));

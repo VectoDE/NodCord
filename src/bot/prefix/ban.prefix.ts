@@ -61,8 +61,8 @@ async function confirmBanAction(
     .setAuthor(author)
     .setDescription(
       type === 'ban'
-        ? `🔨 **${target.user.tag}** was banned.`
-        : `✅ **${target.user.tag}** was unbanned.`,
+        ? `**${target.user.tag}** was banned.`
+        : `**${target.user.tag}** was unbanned.`,
     )
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp(Date.now());
@@ -79,19 +79,17 @@ async function handleBanAdd(ctx: PrefixCommandContext): Promise<void> {
   const member = await resolveTargetMember(ctx, args[0]);
 
   if (!member) {
-    await responseChannel.send(v2Payload('❌ Please specify a valid member to ban.'));
+    await responseChannel.send(v2Payload('Please specify a valid member to ban.'));
     return;
   }
 
   if (member.id === message.author.id) {
-    await responseChannel.send(v2Payload('❌ You cannot ban yourself.'));
+    await responseChannel.send(v2Payload('You cannot ban yourself.'));
     return;
   }
 
   if (!member.bannable) {
-    await responseChannel.send(
-      v2Payload('❌ I am unable to ban that member due to role hierarchy.'),
-    );
+    await responseChannel.send(v2Payload('I am unable to ban that member due to role hierarchy.'));
     return;
   }
 
@@ -110,7 +108,7 @@ async function handleBanAdd(ctx: PrefixCommandContext): Promise<void> {
     await guild.members.ban(member, { reason });
   } catch {
     await responseChannel.send(
-      v2Payload('⚠️ I encountered an error while attempting to ban that member.'),
+      v2Payload('I encountered an error while attempting to ban that member.'),
     );
     return;
   }
@@ -124,9 +122,7 @@ async function handleBanRemove(ctx: PrefixCommandContext): Promise<void> {
   if (!guild) return;
 
   if (args.length === 0) {
-    await message.reply(
-      v2Payload('❌ Please provide the user ID of the member you want to unban.'),
-    );
+    await message.reply(v2Payload('Please provide the user ID of the member you want to unban.'));
     return;
   }
 
@@ -137,16 +133,14 @@ async function handleBanRemove(ctx: PrefixCommandContext): Promise<void> {
   try {
     existingBan = await guild.bans.fetch(userId);
   } catch {
-    await message.reply(v2Payload('⚠️ I could not find a ban matching that user ID.'));
+    await message.reply(v2Payload('I could not find a ban matching that user ID.'));
     return;
   }
 
   try {
     await guild.bans.remove(existingBan.user, reason);
   } catch {
-    await message.reply(
-      v2Payload('⚠️ I was unable to remove that ban. Please check my permissions.'),
-    );
+    await message.reply(v2Payload('I was unable to remove that ban. Please check my permissions.'));
     return;
   }
 
@@ -175,7 +169,7 @@ async function handleBanList(ctx: PrefixCommandContext): Promise<void> {
 
   const bans = await guild.bans.fetch();
   if (bans.size === 0) {
-    await message.reply(v2Payload('👍 There are currently no banned users.'));
+    await message.reply(v2Payload('There are currently no banned users.'));
     return;
   }
 
@@ -183,7 +177,7 @@ async function handleBanList(ctx: PrefixCommandContext): Promise<void> {
   const slice = Array.from(bans.values()).slice(start, start + MAX_BANS_PER_PAGE);
 
   if (slice.length === 0) {
-    await message.reply(v2Payload('⚠️ That page does not exist.'));
+    await message.reply(v2Payload('That page does not exist.'));
     return;
   }
 

@@ -20,7 +20,7 @@ const command: SlashCommandModule = {
     const { level } = levelForXp(stats.xp);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle(`📈 Activity of ${user.tag}`)
+      .setTitle(`Activity of ${user.tag}`)
       .addFields(
         { name: 'Messages (this session)', value: String(stats.messages), inline: true },
         { name: 'XP', value: String(stats.xp), inline: true },

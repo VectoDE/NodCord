@@ -13,7 +13,7 @@ const statusCommand: SlashCommandModule = {
     const members = client.guilds.cache.reduce((sum, guild) => sum + guild.memberCount, 0);
     const card = new V2CardBuilder()
       .setColor('Green')
-      .setTitle('🟢 Bot status')
+      .setTitle('Bot status')
       .addFields(
         { name: 'Servers', value: String(client.guilds.cache.size), inline: true },
         { name: 'Members (cached)', value: String(members), inline: true },

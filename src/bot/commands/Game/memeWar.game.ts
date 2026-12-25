@@ -37,7 +37,7 @@ const command: SlashCommandModule = {
     const theme = THEMES[Math.floor(Math.random() * THEMES.length)];
     const message = await interaction.reply({
       ...v2Payload(
-        `🖼️ **Meme War!** ${interaction.user} 🆚 ${opponent}\nTheme: **${theme}**\nBoth post your best caption or meme below, then everyone votes: 1️⃣ for ${interaction.user}, 2️⃣ for ${opponent}.`,
+        `**Meme War!** ${interaction.user} vs ${opponent}\nTheme: **${theme}**\nBoth post your best caption or meme below, then everyone votes: 1️⃣ for ${interaction.user}, 2️⃣ for ${opponent}.`,
       ),
       fetchReply: true,
     });
