@@ -1,0 +1,15 @@
+# Default owner for everything in this repository.
+* @VectoDE
+
+# Configuration, automation and documentation
+/.github/ @VectoDE
+/docs/ @VectoDE
+*.md @VectoDE
+
+# Build, test and tooling configuration
+/package.json @VectoDE
+/package-lock.json @VectoDE
+/tsconfig*.json @VectoDE
+/jest.config.cjs @VectoDE
+/eslint.config.mjs @VectoDE
+/prisma/ @VectoDE
