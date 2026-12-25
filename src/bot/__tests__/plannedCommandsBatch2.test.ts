@@ -1,5 +1,7 @@
 import { Collection, PermissionsBitField } from 'discord.js';
 
+import { setBotSettingsCacheForTests } from '@/bot/services/botConfig.service';
+
 import achievementsCommand from '@/bot/commands/Community/achievements.community';
 import activityCommand from '@/bot/commands/Community/activity.community';
 import autoTranslateCommand from '@/bot/commands/Community/autoTranslate.community';
@@ -219,16 +221,14 @@ describe('batch 2 commands (issue #170)', () => {
   });
 
   it('/api and /logs are owner-only and fail closed', async () => {
-    const original = process.env['OWNER_ID'];
-    delete process.env['OWNER_ID'];
+    setBotSettingsCacheForTests({});
     const api = fakeInteraction();
     await apiCommand.execute(api.interaction, fakeClient);
-    expect(api.reply.mock.calls[0]?.[0]?.content).toContain('OWNER_ID');
+    expect(api.reply.mock.calls[0]?.[0]?.content).toContain('ownerId');
     const logs = fakeInteraction();
     await logsCommand.execute(logs.interaction, fakeClient);
-    expect(logs.reply.mock.calls[0]?.[0]?.content).toContain('OWNER_ID');
-    if (original === undefined) delete process.env['OWNER_ID'];
-    else process.env['OWNER_ID'] = original;
+    expect(logs.reply.mock.calls[0]?.[0]?.content).toContain('ownerId');
+    setBotSettingsCacheForTests({});
   });
 
   it('snipe and note refuse members without moderation permission', async () => {

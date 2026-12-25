@@ -7,13 +7,14 @@ import {
   redactSecrets,
   truncate,
 } from '@/bot/services/adminGuard.service';
+import { settingBaseUrl } from '@/bot/services/botConfig.service';
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 import prisma from '@/services/prisma.service';
 
 /**
  * /api — bot-owner API administration.
- * - status: health check against API_BASE_URL (default http://localhost:3000)
+ * - status: health check against the apiBaseUrl bot setting (database)
  * - keys: list API keys as metadata only — key material is never selected
  * - revoke: delete an API key by id (confirmed, audited)
  * Creating keys stays blocked here on purpose, matching the API policy that
@@ -21,7 +22,7 @@ import prisma from '@/services/prisma.service';
  */
 
 function apiBaseUrl(): string {
-  return (process.env['API_BASE_URL'] ?? 'http://localhost:3000').replace(/\/+$/, '');
+  return settingBaseUrl('apiBaseUrl');
 }
 
 const apiCommand: SlashCommandModule = {

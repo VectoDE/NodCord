@@ -5,7 +5,7 @@ import {
   confirmDestructive,
   enforceRateLimit,
   hashForAudit,
-  isEnvEnabled,
+  isFeatureEnabled,
   redactSecrets,
   truncate,
 } from '@/bot/services/adminGuard.service';
@@ -17,7 +17,7 @@ import prisma from '@/services/prisma.service';
  * /database — bot-owner database inspection.
  * - status: connectivity check with latency
  * - counts: row counts of a fixed allowlist of models
- * - query: single read-only SELECT, env-gated (DATABASE_QUERY_ENABLED=true),
+ * - query: single read-only SELECT, database-gated (databaseQueryEnabled=true in the bot settings),
  *   confirmed, rate-limited, row-capped and redacted. Writes are rejected
  *   by the validator before anything reaches the database.
  */
@@ -56,7 +56,9 @@ const databaseCommand: SlashCommandModule = {
     .addSubcommand((sub) =>
       sub
         .setName('query')
-        .setDescription('Run one read-only SELECT (requires DATABASE_QUERY_ENABLED=true).')
+        .setDescription(
+          'Run one read-only SELECT (requires databaseQueryEnabled=true in the bot settings).',
+        )
         .addStringOption((option) =>
           option
             .setName('sql')
@@ -106,10 +108,10 @@ const databaseCommand: SlashCommandModule = {
       return;
     }
 
-    if (!isEnvEnabled('DATABASE_QUERY_ENABLED')) {
+    if (!isFeatureEnabled('databaseQueryEnabled')) {
       await interaction.reply({
         content:
-          'Raw queries are disabled. Set DATABASE_QUERY_ENABLED=true in the environment to enable them.',
+          'Raw queries are disabled. Set databaseQueryEnabled=true in the bot settings (database) to enable them.',
         ephemeral: true,
       });
       return;

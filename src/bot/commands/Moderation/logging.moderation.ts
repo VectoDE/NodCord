@@ -11,7 +11,7 @@ import type { SlashCommandModule } from '@/bot/types';
 /**
  * /logging — configure where administrative audit entries are posted for
  * this guild (guild admins only). The setting is kept in memory and falls
- * back to ADMIN_AUDIT_CHANNEL_ID; audit entries are always written to the
+ * back to the adminAuditChannelId bot setting (database); audit entries are always written to the
  * structured log and the database log table as well.
  */
 

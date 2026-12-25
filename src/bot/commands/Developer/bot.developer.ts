@@ -1,8 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { settingString } from '@/bot/services/botConfig.service';
 import type { SlashCommandModule } from '@/bot/types';
-
-const ownerId = process.env['OWNER_ID'];
 
 const botBannerCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
@@ -15,9 +14,10 @@ const botBannerCommand: SlashCommandModule = {
         .setRequired(true),
     ),
   async execute(interaction, client) {
+    const ownerId = settingString('ownerId');
     if (!ownerId) {
       await interaction.reply({
-        content: 'The bot owner has not configured an OWNER_ID environment variable.',
+        content: 'The bot owner has not configured the ownerId bot setting in the database.',
         ephemeral: true,
       });
       return;

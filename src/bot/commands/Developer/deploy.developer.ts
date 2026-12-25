@@ -7,7 +7,7 @@ import {
   auditAdmin,
   confirmDestructive,
   enforceRateLimit,
-  isEnvEnabled,
+  isFeatureEnabled,
 } from '@/bot/services/adminGuard.service';
 import { formatDurationMs, requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -16,7 +16,7 @@ import type { SlashCommandModule } from '@/bot/types';
  * /deploy — bot-owner deployment actions.
  * - status: version, uptime, guilds, registered commands, Node version
  * - commands: re-register all slash commands with Discord (confirmed)
- * - restart: graceful shutdown, env-gated (DEPLOY_RESTART_ENABLED=true) and
+ * - restart: graceful shutdown, database-gated (deployRestartEnabled=true in the bot settings) and
  *   confirmed; only useful under a process supervisor that restarts the bot.
  */
 
@@ -64,7 +64,9 @@ const deployCommand: SlashCommandModule = {
     .addSubcommand((sub) =>
       sub
         .setName('restart')
-        .setDescription('Restart the bot process (requires DEPLOY_RESTART_ENABLED=true).'),
+        .setDescription(
+          'Restart the bot process (requires deployRestartEnabled=true in the bot settings).',
+        ),
     ),
   async execute(interaction, client) {
     if (!(await requireBotOwner(interaction))) return;
@@ -106,10 +108,10 @@ const deployCommand: SlashCommandModule = {
       return;
     }
 
-    if (!isEnvEnabled('DEPLOY_RESTART_ENABLED')) {
+    if (!isFeatureEnabled('deployRestartEnabled')) {
       await interaction.reply({
         content:
-          'Restart is disabled. Set DEPLOY_RESTART_ENABLED=true (and run under a supervisor) to enable it.',
+          'Restart is disabled. Set deployRestartEnabled=true in the bot settings (database) and run under a supervisor to enable it.',
         ephemeral: true,
       });
       return;

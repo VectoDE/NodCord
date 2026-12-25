@@ -1,5 +1,7 @@
 import { ChannelType, Collection, PermissionsBitField } from 'discord.js';
 
+import { setBotSettingsCacheForTests } from '@/bot/services/botConfig.service';
+
 import apiCommand from '@/bot/commands/Developer/api.developer';
 import broadcastCommand from '@/bot/commands/Developer/broadcast.developer';
 import databaseCommand, {
@@ -146,10 +148,7 @@ beforeEach(() => {
   adminRateLimiter.reset();
   clearAuditTrail();
   loggingChannels.clear();
-  process.env['OWNER_ID'] = 'owner-1';
-  delete process.env['EVAL_ENABLED'];
-  delete process.env['DATABASE_QUERY_ENABLED'];
-  delete process.env['DEPLOY_RESTART_ENABLED'];
+  setBotSettingsCacheForTests({ ownerId: 'owner-1' });
 });
 
 describe('admin guard primitives', () => {
@@ -200,11 +199,11 @@ describe('/eval', () => {
 
     const gated = fakeInteraction({ strings: { code: '1+1' } });
     await evalCommand.execute(gated.interaction, fakeClient);
-    expect(gated.reply.mock.calls[0]?.[0]?.content).toContain('EVAL_ENABLED');
+    expect(gated.reply.mock.calls[0]?.[0]?.content).toContain('evalEnabled');
   });
 
   it('runs for the owner with the gate on and redacts the output', async () => {
-    process.env['EVAL_ENABLED'] = 'true';
+    setBotSettingsCacheForTests({ ownerId: 'owner-1', evalEnabled: true });
     const { interaction, reply } = fakeInteraction({
       strings: { code: "'token=supersecretvalue'" },
     });
@@ -232,7 +231,7 @@ describe('/database', () => {
       strings: { sql: 'SELECT 1' },
     });
     await databaseCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('DATABASE_QUERY_ENABLED');
+    expect(reply.mock.calls[0]?.[0]?.content).toContain('databaseQueryEnabled');
   });
 
   it('status reports reachability for the owner only', async () => {
@@ -416,7 +415,7 @@ describe('owner commands', () => {
 
     const restart = fakeInteraction({ subcommand: 'restart' });
     await deployCommand.execute(restart.interaction, fakeClient);
-    expect(restart.reply.mock.calls[0]?.[0]?.content).toContain('DEPLOY_RESTART_ENABLED');
+    expect(restart.reply.mock.calls[0]?.[0]?.content).toContain('deployRestartEnabled');
   });
 
   it('/logs audit shows recorded entries', async () => {

@@ -12,7 +12,7 @@ import type { ChatInputCommandInteraction } from 'discord.js';
 
 import logger from '@/services/logger.service';
 
-import { envNumber } from './botConfig.service';
+import { settingBoolean, settingNumber, settingString } from './botConfig.service';
 
 /**
  * Shared safety layer for dangerous / administrative commands (issue #170):
@@ -20,12 +20,12 @@ import { envNumber } from './botConfig.service';
  * confirmation for destructive actions and audit logging.
  *
  * Design rules:
- * - Fail closed: a missing OWNER_ID or a disabled env gate means "no".
+ * - Fail closed: a missing ownerId setting or a disabled database gate means "no".
  * - Secrets never reach Discord, the audit trail or the log files in plain
  *   text; everything user-visible passes through redactSecrets().
  * - Audit entries go to the structured logger, an in-memory ring buffer
  *   (readable via /logs), the database `log` table when available, and an
- *   optional Discord audit channel (/logging or ADMIN_AUDIT_CHANNEL_ID).
+ *   optional Discord audit channel (/logging or adminAuditChannelId setting).
  *   Audit failures never block the command, but they are logged.
  */
 
@@ -57,9 +57,9 @@ export function hashForAudit(text: string): string {
   return createHash('sha256').update(text).digest('hex').slice(0, 16);
 }
 
-/** Env gates for the most dangerous features. Only the literal "true" enables. */
-export function isEnvEnabled(name: string): boolean {
-  return process.env[name] === 'true';
+/** Database feature gates for the most dangerous features (#203). */
+export function isFeatureEnabled(key: string): boolean {
+  return settingBoolean(key);
 }
 
 export interface RateLimitResult {
@@ -169,7 +169,7 @@ export async function confirmDestructive(
     const confirmation = await response.awaitMessageComponent({
       componentType: ComponentType.Button,
       filter: (button) => button.user.id === interaction.user.id,
-      time: envNumber('ADMIN_CONFIRM_TIMEOUT_MS', 30_000, 1_000),
+      time: settingNumber('adminConfirmTimeoutMs', 30_000, 1_000),
     });
     if (confirmation.customId !== 'admin-confirm') {
       await confirmation.update({ content: 'Cancelled. Nothing was changed.', components: [] });
@@ -195,7 +195,7 @@ export interface AuditEntry {
 
 /** Operator-configurable audit buffer size, read at call time (#203). */
 function auditBufferLimit(): number {
-  return envNumber('ADMIN_AUDIT_BUFFER_LIMIT', 200, 1);
+  return settingNumber('adminAuditBufferLimit', 200, 1);
 }
 const auditBuffer: AuditEntry[] = [];
 
@@ -251,7 +251,7 @@ export async function auditAdmin(
 
   const channelId =
     (entry.guildId ? loggingChannels.get(entry.guildId) : undefined) ??
-    process.env['ADMIN_AUDIT_CHANNEL_ID'];
+    (settingString('adminAuditChannelId') || undefined);
   if (!channelId) return;
   try {
     const channel = await interaction.client.channels.fetch(channelId);

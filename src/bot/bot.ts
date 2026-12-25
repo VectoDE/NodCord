@@ -27,6 +27,7 @@ import type {
   SlashCommandModule,
 } from '@/bot/types';
 import registerCommandHandler from '@/bot/functions/commandHandler.function';
+import { loadBotSettings, startBotSettingsRefresh } from '@/bot/services/botConfig.service';
 import registerEventHandler from '@/bot/functions/eventHandler.function';
 
 dotenv.config();
@@ -493,6 +494,16 @@ export async function getServers(): Promise<{ serverData: ServerInfo[] }> {
 }
 
 export async function startBot(): Promise<void> {
+  // Dynamic configuration lives in the database (#203); load it before
+  // commands run and keep it fresh so changes apply at runtime.
+  try {
+    const loaded = await loadBotSettings();
+    logger.info('[BOT] Loaded bot settings from database', { count: loaded });
+  } catch (error) {
+    logger.error('[BOT] Failed to load bot settings, using defaults', { error });
+  }
+  startBotSettingsRefresh();
+
   await loadPrefixCommands();
 
   const eventsPath = path.join(__dirname, 'events');

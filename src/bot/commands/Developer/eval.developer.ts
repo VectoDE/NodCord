@@ -7,7 +7,7 @@ import {
   auditAdmin,
   enforceRateLimit,
   hashForAudit,
-  isEnvEnabled,
+  isFeatureEnabled,
   redactSecrets,
   truncate,
 } from '@/bot/services/adminGuard.service';
@@ -19,7 +19,7 @@ import type { SlashCommandModule } from '@/bot/types';
  *
  * Safety model (honest): Node's vm module is NOT a security boundary, so the
  * real protection is the combination of (1) bot-owner check, (2) the
- * EVAL_ENABLED=true env gate (fail closed), (3) rate limiting, (4) ephemeral
+ * evalEnabled=true in the bot settings database gate (fail closed), (3) rate limiting, (4) ephemeral
  * replies, (5) secret redaction of the output and (6) audit logging of a
  * hash of the code, never the code itself. The vm context only exposes a
  * small read-only summary (no process, require or client token) and runs
@@ -71,7 +71,9 @@ export async function evaluateOwnerCode(
 const evalCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
     .setName('eval')
-    .setDescription('Evaluate JavaScript (bot owner only, requires EVAL_ENABLED=true).')
+    .setDescription(
+      'Evaluate JavaScript (bot owner only, requires evalEnabled=true in the bot settings).',
+    )
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addStringOption((option) =>
       option
@@ -82,9 +84,10 @@ const evalCommand: SlashCommandModule = {
     ),
   async execute(interaction, client) {
     if (!(await requireBotOwner(interaction))) return;
-    if (!isEnvEnabled('EVAL_ENABLED')) {
+    if (!isFeatureEnabled('evalEnabled')) {
       await interaction.reply({
-        content: 'Eval is disabled. Set EVAL_ENABLED=true in the environment to enable it.',
+        content:
+          'Eval is disabled. Set evalEnabled=true in the bot settings (database) to enable it.',
         ephemeral: true,
       });
       return;

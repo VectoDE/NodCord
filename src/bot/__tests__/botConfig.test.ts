@@ -1,43 +1,58 @@
-import { envBaseUrl, envNumber, envString } from '../services/botConfig.service';
+import {
+  loadBotSettings,
+  setBotSetting,
+  setBotSettingsCacheForTests,
+  settingBaseUrl,
+  settingBoolean,
+  settingNumber,
+  settingString,
+  type BotSettingStore,
+} from '../services/botConfig.service';
 import { fetchDefinition, fetchWeather, recordMessage } from '../services/guildFeatures.service';
 
-describe('botConfig env helpers (#203)', () => {
-  const names = [
-    'TEST_STRING',
-    'TEST_NUMBER',
-    'TEST_URL',
-    'DICTIONARY_API_BASE_URL',
-    'WEATHER_GEOCODING_API_BASE_URL',
-    'BOT_XP_COOLDOWN_MS',
-    'BOT_XP_PER_MESSAGE',
-  ];
-
+describe('database-backed bot settings (#203)', () => {
   afterEach(() => {
-    for (const name of names) delete process.env[name];
+    setBotSettingsCacheForTests({});
   });
 
-  it('falls back when unset, empty or invalid', () => {
-    expect(envString('TEST_STRING', 'fallback')).toBe('fallback');
-    process.env['TEST_STRING'] = '   ';
-    expect(envString('TEST_STRING', 'fallback')).toBe('fallback');
-    expect(envNumber('TEST_NUMBER', 42)).toBe(42);
-    process.env['TEST_NUMBER'] = 'not-a-number';
-    expect(envNumber('TEST_NUMBER', 42)).toBe(42);
-    process.env['TEST_NUMBER'] = '-5';
-    expect(envNumber('TEST_NUMBER', 42)).toBe(42);
+  it('falls back to documented defaults when rows are missing or invalid', () => {
+    expect(settingString('weatherLanguage')).toBe('en');
+    expect(settingNumber('xpCooldownMs')).toBe(60_000);
+    expect(settingBoolean('evalEnabled')).toBe(false);
+    setBotSettingsCacheForTests({ xpCooldownMs: 'not-a-number', weatherLanguage: '   ' });
+    expect(settingNumber('xpCooldownMs')).toBe(60_000);
+    expect(settingString('weatherLanguage')).toBe('en');
   });
 
-  it('uses env overrides read at call time', () => {
-    process.env['TEST_STRING'] = 'configured';
-    process.env['TEST_NUMBER'] = '7';
-    process.env['TEST_URL'] = 'https://example.test/api///';
-    expect(envString('TEST_STRING', 'fallback')).toBe('configured');
-    expect(envNumber('TEST_NUMBER', 42)).toBe(7);
-    expect(envBaseUrl('TEST_URL', 'https://default.test')).toBe('https://example.test/api');
+  it('loads settings from the database store and applies runtime changes', async () => {
+    const rows = new Map<string, unknown>([
+      ['ownerId', 'owner-9'],
+      ['evalEnabled', true],
+      ['apiBaseUrl', 'https://api.example.test///'],
+    ]);
+    const store: BotSettingStore = {
+      findMany: async () => [...rows.entries()].map(([key, value]) => ({ key, value })),
+      upsert: async ({ where, create, update }) => {
+        rows.set(where.key, rows.has(where.key) ? update.value : create.value);
+        return {};
+      },
+    };
+    await loadBotSettings(store);
+    expect(settingString('ownerId')).toBe('owner-9');
+    expect(settingBoolean('evalEnabled')).toBe(true);
+    expect(settingBaseUrl('apiBaseUrl')).toBe('https://api.example.test');
+
+    await setBotSetting('evalEnabled', false);
+    expect(settingBoolean('evalEnabled')).toBe(false);
+    expect(rows.get('evalEnabled')).toBe(false);
   });
 
-  it('dictionary and weather base URLs are configurable', async () => {
-    process.env['DICTIONARY_API_BASE_URL'] = 'https://dict.example.test/entries';
+  it('dictionary and weather base URLs come from settings', async () => {
+    setBotSettingsCacheForTests({
+      dictionaryApiBaseUrl: 'https://dict.example.test/entries',
+      weatherGeocodingApiBaseUrl: 'https://geo.example.test/search',
+      weatherLanguage: 'de',
+    });
     const seen: string[] = [];
     const fetchImpl = async (url: string) => {
       seen.push(url);
@@ -45,15 +60,13 @@ describe('botConfig env helpers (#203)', () => {
     };
     await fetchDefinition('hello', fetchImpl);
     expect(seen[0]).toBe('https://dict.example.test/entries/hello');
-
-    process.env['WEATHER_GEOCODING_API_BASE_URL'] = 'https://geo.example.test/search';
     await fetchWeather('Berlin', fetchImpl);
     expect(seen[1]).toContain('https://geo.example.test/search?name=Berlin');
+    expect(seen[1]).toContain('language=de');
   });
 
-  it('XP cooldown and amount are configurable', () => {
-    process.env['BOT_XP_COOLDOWN_MS'] = '0';
-    process.env['BOT_XP_PER_MESSAGE'] = '5';
+  it('XP cooldown and amount come from settings', () => {
+    setBotSettingsCacheForTests({ xpCooldownMs: 0, xpPerMessage: 5 });
     const firstXp = recordMessage('config-guild', 'config-user', 1_000).xp;
     const secondXp = recordMessage('config-guild', 'config-user', 1_001).xp;
     expect(secondXp - firstXp).toBe(5);

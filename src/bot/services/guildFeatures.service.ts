@@ -1,6 +1,6 @@
 import { randomBytes, randomInt } from 'crypto';
 
-import { envBaseUrl, envNumber, envString } from './botConfig.service';
+import { settingBaseUrl, settingNumber, settingString } from './botConfig.service';
 
 /**
  * In-memory state and pure logic for the second batch of formerly planned
@@ -36,7 +36,7 @@ export const DEFAULT_WELCOME_MESSAGE = 'Welcome {user} to {server}!';
 
 /** Operator-configurable default welcome message (#203). */
 export function defaultWelcomeMessage(): string {
-  return envString('BOT_DEFAULT_WELCOME_MESSAGE', DEFAULT_WELCOME_MESSAGE);
+  return settingString('defaultWelcomeMessage', DEFAULT_WELCOME_MESSAGE);
 }
 
 export function defaultGuildSettings(): GuildSettings {
@@ -118,10 +118,10 @@ export const XP_PER_MESSAGE = 15;
 
 /** Operator-configurable XP tuning, read at call time (#203). */
 export function xpCooldownMs(): number {
-  return envNumber('BOT_XP_COOLDOWN_MS', XP_COOLDOWN_MS);
+  return settingNumber('xpCooldownMs', XP_COOLDOWN_MS);
 }
 export function xpPerMessage(): number {
-  return envNumber('BOT_XP_PER_MESSAGE', XP_PER_MESSAGE);
+  return settingNumber('xpPerMessage', XP_PER_MESSAGE);
 }
 
 /** Records one message; XP is granted at most once per cooldown window. */
@@ -187,7 +187,7 @@ export const REP_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
 /** Operator-configurable reputation cooldown, read at call time (#203). */
 export function repCooldownMs(): number {
-  return envNumber('BOT_REP_COOLDOWN_MS', REP_COOLDOWN_MS);
+  return settingNumber('repCooldownMs', REP_COOLDOWN_MS);
 }
 
 /** Gives one reputation point; returns an error string or null on success. */
@@ -488,7 +488,7 @@ export function createVerifyChallenge(guildId: string, userId: string): string {
   const code = String(randomInt(100000, 1000000));
   verifyChallenges.set(`${guildId}:${userId}`, {
     code,
-    expiresAt: Date.now() + envNumber('BOT_VERIFY_TTL_MS', 10 * 60_000, 1_000),
+    expiresAt: Date.now() + settingNumber('verifyTtlMs', 10 * 60_000, 1_000),
   });
   return code;
 }
@@ -929,7 +929,7 @@ export async function fetchDefinition(
   fetchImpl: FetchLike = defaultFetch,
 ): Promise<Definition | null> {
   const response = await fetchImpl(
-    `${envBaseUrl('DICTIONARY_API_BASE_URL', 'https://api.dictionaryapi.dev/api/v2/entries/en')}/${encodeURIComponent(word.toLowerCase())}`,
+    `${settingBaseUrl('dictionaryApiBaseUrl')}/${encodeURIComponent(word.toLowerCase())}`,
   );
   if (!response.ok) return null;
   const data = (await response.json()) as Array<{
@@ -965,7 +965,7 @@ export async function fetchWeather(
   fetchImpl: FetchLike = defaultFetch,
 ): Promise<WeatherReport | null> {
   const geoResponse = await fetchImpl(
-    `${envBaseUrl('WEATHER_GEOCODING_API_BASE_URL', 'https://geocoding-api.open-meteo.com/v1/search')}?name=${encodeURIComponent(place)}&count=1&language=${encodeURIComponent(envString('WEATHER_LANGUAGE', 'en'))}&format=json`,
+    `${settingBaseUrl('weatherGeocodingApiBaseUrl')}?name=${encodeURIComponent(place)}&count=1&language=${encodeURIComponent(settingString('weatherLanguage'))}&format=json`,
   );
   if (!geoResponse.ok) return null;
   const geo = (await geoResponse.json()) as {
@@ -974,7 +974,7 @@ export async function fetchWeather(
   const location = geo.results?.[0];
   if (!location) return null;
   const forecastResponse = await fetchImpl(
-    `${envBaseUrl('WEATHER_API_BASE_URL', 'https://api.open-meteo.com/v1/forecast')}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,wind_speed_10m,weather_code`,
+    `${settingBaseUrl('weatherApiBaseUrl')}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,wind_speed_10m,weather_code`,
   );
   if (!forecastResponse.ok) return null;
   const forecast = (await forecastResponse.json()) as {
