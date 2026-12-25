@@ -234,3 +234,111 @@ describe('guild feature settings persistence (#171/#172)', () => {
     expect(getGuildSettings('guild-x').antiCaps).toBe(true);
   });
 });
+
+describe('guild feature state persistence (#171/#172)', () => {
+  it('round-trips durable state through the store and hydrates it back', async () => {
+    const service = await import('@/bot/services/guildFeatures.service');
+    const savedState = new Map<string, Record<string, unknown>>();
+    service.configureGuildFeatureSettingsStore({
+      loadAll: async () => [],
+      save: async () => undefined,
+      loadAllState: async () =>
+        [...savedState.entries()].map(([guildId, state]) => ({ guildId, state })),
+      saveState: async (guildId, state) => {
+        savedState.set(guildId, JSON.parse(JSON.stringify(state)) as Record<string, unknown>);
+      },
+    });
+
+    service.recordMessage('guild-1', 'user-1', 1_000);
+    service.setBirthday('guild-1', 'user-1', '03-04');
+    service.addQuote('guild-1', { text: 'hi', authorId: 'user-1', addedById: 'user-2', at: 5 });
+    const note = service.addNote('guild-1', 'user-1', 'mod-1', 'watch this');
+    service.setGiveaway('guild-1', {
+      messageId: 'm1',
+      channelId: 'c1',
+      prize: 'Nitro',
+      hostId: 'host-1',
+      endsAt: 999,
+      ended: false,
+    });
+    service.queueAdd('guild-1', { title: 'song', requestedById: 'user-1' });
+    service.setAutoTranslate('guild-1', 'user-1', 'de');
+    const code = service.createShortLink('https://example.com/page');
+    service.startTicTacToe('channel-1', {
+      board: ['X', null, null, null, 'O', null, null, null, null],
+      players: ['user-1', 'user-2'],
+      turn: 0,
+    });
+    await service.flushGuildFeatureState();
+    expect(savedState.has('guild-1')).toBe(true);
+    expect(savedState.has(service.GLOBAL_STATE_ID)).toBe(true);
+
+    // Simulate a restart: clear memory, keep the store, hydrate again.
+    const store = {
+      loadAll: async () => [],
+      save: async () => undefined,
+      loadAllState: async () =>
+        [...savedState.entries()].map(([guildId, state]) => ({ guildId, state })),
+      saveState: async () => undefined,
+    };
+    service.resetGuildFeatures();
+    service.configureGuildFeatureSettingsStore(store);
+    await expect(service.hydrateGuildFeatureState()).resolves.toBe(2);
+
+    expect(service.getMemberStats('guild-1', 'user-1').xp).toBe(15);
+    expect(service.upcomingBirthdays('guild-1', new Date('2026-03-01T00:00:00Z'))[0]?.userId).toBe(
+      'user-1',
+    );
+    expect(service.listQuotes('guild-1')).toHaveLength(1);
+    expect(service.listNotes('guild-1')[0]?.id).toBe(note.id);
+    expect(service.getGiveaway('guild-1')?.prize).toBe('Nitro');
+    expect(service.queueList('guild-1')).toHaveLength(1);
+    expect(service.getAutoTranslate('guild-1', 'user-1')).toBe('de');
+    expect(service.resolveShortLink(code)).toBe('https://example.com/page');
+    expect(service.getTicTacToe('channel-1')?.board[0]).toBe('X');
+    // Note ids keep increasing after the restart (counter is persisted).
+    expect(service.addNote('guild-1', 'user-1', 'mod-1', 'again').id).toBe(note.id + 1);
+  });
+
+  it('ignores invalid stored state instead of crashing', async () => {
+    const service = await import('@/bot/services/guildFeatures.service');
+    service.restoreGuildState('guild-2', {
+      stats: { 'user-1': { xp: 'lots' }, 'user-2': 'nope' },
+      quotes: [{ text: 42 }, null],
+      giveaway: { messageId: 7 },
+      queue: 'not-an-array',
+    });
+    expect(service.getMemberStats('guild-2', 'user-1').xp).toBe(0);
+    expect(service.listQuotes('guild-2')).toHaveLength(0);
+    expect(service.getGiveaway('guild-2')).toBeNull();
+    expect(service.queueList('guild-2')).toHaveLength(0);
+    service.restoreGuildState('guild-2', null);
+    service.restoreGlobalState('junk');
+  });
+
+  it('persists reminders and reschedules overdue ones', async () => {
+    const service = await import('@/bot/services/guildFeatures.service');
+    const sent: string[] = [];
+    service.addReminder(
+      { id: 'r1', userId: 'user-1', text: 'stretch', dueAt: Date.now() - 1_000 },
+      async (reminder) => {
+        sent.push(reminder.text);
+      },
+    );
+    expect(service.listReminders()).toHaveLength(1);
+    const globalState = service.serializeGlobalState();
+    service.resetGuildFeatures();
+    expect(service.listReminders()).toHaveLength(0);
+    service.restoreGlobalState(globalState);
+    expect(service.listReminders()).toHaveLength(1);
+    const count = service.rescheduleReminders(async (reminder) => {
+      sent.push(reminder.text);
+    });
+    expect(count).toBe(1);
+    for (let attempt = 0; attempt < 100 && sent.length === 0; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(sent).toContain('stretch');
+    expect(service.listReminders()).toHaveLength(0);
+  });
+});
