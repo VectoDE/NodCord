@@ -8,6 +8,19 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Changed
+
+- GitHub Pages demo rebuilt as a static mirror of the official web
+  interface: design, layout, colours and structure now follow
+  `src/client/views` (header, hero, feature cards, call to action,
+  testimonials, FAQ, dashboard sidebar and overview, footer) instead of a
+  generic landing page. All public views and every dashboard section are
+  available as clearly labelled mock-data views with disabled forms, in
+  English and German, with the project's own graphics. The command
+  explorer now lists all 133 implemented slash commands from
+  `docs/reference/bot-commands.md`. No backend, login, tokens or secrets
+  are involved.
+
 ### Fixed
 
 - Template e-mails can be sent again (#218): the canonical templates now
