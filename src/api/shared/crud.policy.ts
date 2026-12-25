@@ -721,6 +721,8 @@ export type CrudListFieldType = 'string' | 'number' | 'boolean' | 'date';
 export interface CrudListFields {
   /** Filter- und sortierbare Felder mit Typ (Allowlist). */
   filterable: Readonly<Record<string, CrudListFieldType>>;
+  /** Erlaubte Werte fuer Enum-Felder; andere Werte ergeben 400 statt Prisma-500. */
+  enums: Readonly<Record<string, readonly string[]>>;
   /** Textfelder, die die Suche (search/q) durchsucht. */
   searchable: readonly string[];
 }
@@ -741,6 +743,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {},
     searchable: ['name'],
   },
   blog: {
@@ -757,6 +760,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {},
     searchable: ['title', 'shortDescription', 'detailDescription', 'author'],
   },
   bug: {
@@ -769,6 +773,10 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       id: 'string',
       createdAt: 'date',
       updatedAt: 'date',
+    },
+    enums: {
+      severity: ['LOW', 'MEDIUM', 'HIGH'],
+      status: ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'],
     },
     searchable: ['title', 'description'],
   },
@@ -783,6 +791,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {},
     searchable: ['name', 'slug', 'description'],
   },
   chat: {
@@ -796,6 +805,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: { type: ['MEMBER_TO_MEMBER', 'MEMBER_TO_ORGANIZATION', 'MEMBER_TO_GROUP'] },
     searchable: ['title', 'topic'],
   },
   comment: {
@@ -809,6 +819,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: { status: ['PENDING', 'APPROVED', 'REJECTED', 'SPAM'] },
     searchable: ['content'],
   },
   company: {
@@ -823,6 +834,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       isArchived: 'boolean',
       id: 'string',
     },
+    enums: {},
     searchable: ['name', 'description', 'industry', 'headquarters', 'foundedDate', 'website'],
   },
   developerProgram: {
@@ -833,6 +845,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {},
     searchable: [],
   },
   favorite: {
@@ -843,6 +856,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       id: 'string',
       updatedAt: 'date',
     },
+    enums: { type: ['PROJECT', 'PRODUCT', 'TASK', 'COMPANY'] },
     searchable: [],
   },
   feedback: {
@@ -857,10 +871,12 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {},
     searchable: ['feedbackText', 'category'],
   },
   file: {
     filterable: { filename: 'string', url: 'string', id: 'string', updatedAt: 'date' },
+    enums: {},
     searchable: ['filename', 'url'],
   },
   group: {
@@ -873,6 +889,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: { visibility: ['PUBLIC', 'PRIVATE', 'SECRET'] },
     searchable: ['name', 'description'],
   },
   invoice: {
@@ -895,9 +912,17 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {
+      status: ['DRAFT', 'PENDING', 'SENT', 'PAID', 'OVERDUE', 'VOID', 'REFUNDED'],
+      deliveryMethod: ['EMAIL', 'PDF_DOWNLOAD', 'WEBHOOK', 'PORTAL'],
+    },
     searchable: ['number', 'currency', 'notes'],
   },
-  log: { filterable: { id: 'string', createdAt: 'date', updatedAt: 'date' }, searchable: [] },
+  log: {
+    filterable: { id: 'string', createdAt: 'date', updatedAt: 'date' },
+    enums: {},
+    searchable: [],
+  },
   newsletter: {
     filterable: {
       email: 'string',
@@ -907,6 +932,18 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       unsubscribedAt: 'date',
       id: 'string',
       updatedAt: 'date',
+    },
+    enums: {
+      status: [
+        'ACTIVE',
+        'TRIALING',
+        'PAST_DUE',
+        'CANCELLED',
+        'SUSPENDED',
+        'EXPIRED',
+        'UNSUBSCRIBED',
+        'BOUNCED',
+      ],
     },
     searchable: ['email', 'name', 'source'],
   },
@@ -921,6 +958,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: { status: ['PENDING', 'SHIPPED', 'DELIVERED', 'CANCELLED'] },
     searchable: ['trackingNumber'],
   },
   organization: {
@@ -933,6 +971,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {},
     searchable: ['name', 'description'],
   },
   payment: {
@@ -948,6 +987,18 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       isArchived: 'boolean',
       id: 'string',
       updatedAt: 'date',
+    },
+    enums: {
+      method: [
+        'CREDIT_CARD',
+        'APPLE_PAY',
+        'GOOGLE_PAY',
+        'AMAZON_PAY',
+        'STRIPE',
+        'PAYPAL',
+        'BANK_TRANSFER',
+      ],
+      status: ['PENDING', 'COMPLETED', 'FAILED'],
     },
     searchable: [],
   },
@@ -965,6 +1016,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       isArchived: 'boolean',
       id: 'string',
     },
+    enums: {},
     searchable: ['title', 'shortDescription', 'detailDescription', 'category', 'sku', 'currency'],
   },
   project: {
@@ -980,6 +1032,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       id: 'string',
       updatedAt: 'date',
     },
+    enums: { status: ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD'] },
     searchable: ['title', 'shortDescription', 'detailDescription'],
   },
   role: {
@@ -993,6 +1046,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {},
     searchable: ['name', 'displayName', 'color', 'description'],
   },
   subscriber: {
@@ -1005,6 +1059,18 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       id: 'string',
       createdAt: 'date',
       updatedAt: 'date',
+    },
+    enums: {
+      status: [
+        'ACTIVE',
+        'TRIALING',
+        'PAST_DUE',
+        'CANCELLED',
+        'SUSPENDED',
+        'EXPIRED',
+        'UNSUBSCRIBED',
+        'BOUNCED',
+      ],
     },
     searchable: ['email', 'name', 'source'],
   },
@@ -1019,6 +1085,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {},
     searchable: ['name', 'slug', 'description', 'color'],
   },
   task: {
@@ -1037,6 +1104,11 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: {
+      status: ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD'],
+      category: ['DEVELOPMENT', 'MARKETING', 'DESIGN', 'MANAGEMENT', 'OTHER'],
+      priority: ['LOW', 'MEDIUM', 'HIGH'],
+    },
     searchable: ['title', 'description'],
   },
   team: {
@@ -1052,6 +1124,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: { status: ['ACTIVE', 'INACTIVE'], type: ['PROJECT', 'DEPARTMENT', 'ESPORTS', 'OTHER'] },
     searchable: ['name', 'description', 'logo'],
   },
   ticket: {
@@ -1071,6 +1144,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: { status: ['OPEN', 'CLOSED'], priority: ['LOW', 'MEDIUM', 'HIGH'] },
     searchable: ['title', 'description', 'category'],
   },
   user: {
@@ -1087,6 +1161,7 @@ export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Ob
       createdAt: 'date',
       updatedAt: 'date',
     },
+    enums: { role: ['USER', 'ADMIN', 'MODERATOR'] },
     searchable: ['fullname', 'username', 'email', 'bio', 'profilePicture'],
   },
 });
@@ -1100,5 +1175,5 @@ export function listFieldsFor(resource: string, policy: CrudPolicy): CrudListFie
   for (const field of [...policy.writable, ...(policy.createOnly ?? []), 'id']) {
     if (!policy.omit.includes(field)) filterable[field] = 'string';
   }
-  return { filterable, searchable: Object.keys(filterable).filter((f) => f !== 'id') };
+  return { filterable, enums: {}, searchable: Object.keys(filterable).filter((f) => f !== 'id') };
 }

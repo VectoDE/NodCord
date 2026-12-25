@@ -211,6 +211,12 @@ export function parseListQuery(
     const coerced: unknown[] = [];
     for (const entry of values) {
       if (typeof entry !== 'string') return { error: `Invalid filter value for ${field}` };
+      const allowedEnumValues = fields.enums[canonical];
+      if (allowedEnumValues && entry !== 'null' && !allowedEnumValues.includes(entry)) {
+        return {
+          error: `Invalid filter value for ${field}: expected one of ${allowedEnumValues.join(', ')}`,
+        };
+      }
       const result = coerceFilterValue(entry, type);
       if ('error' in result) return { error: `Invalid filter value for ${field}: ${result.error}` };
       coerced.push(result.value);

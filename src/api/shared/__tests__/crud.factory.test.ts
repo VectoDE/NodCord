@@ -608,6 +608,25 @@ describe('CRUD factory: Listen-Filter, Sortierung, Suche (#39)', () => {
     expect(ids(out)).toEqual([]);
   });
 
+  it('ungueltige Enum-Filterwerte sind 400 statt Prisma-500', async () => {
+    const db = memoryDelegate([
+      { id: 'bug-1', title: 'x', status: 'OPEN', severity: 'LOW', tenantId: null },
+    ]);
+    const ctrl = controllerFor('bug', crudPolicies.bug, db);
+    const bad = await run(
+      ctrl.list,
+      makeReq({ user: admin, query: { filter: { status: 'bogus' } } }),
+    );
+    expect(bad.status).toBe(400);
+    expect(db.findMany).not.toHaveBeenCalled();
+    const good = await run(
+      ctrl.list,
+      makeReq({ user: admin, query: { filter: { status: 'OPEN' } } }),
+    );
+    expect(good.status).toBe(200);
+    expect(ids(good)).toEqual(['bug-1']);
+  });
+
   it('Suche ohne Textfelder ist 400 statt still leer', async () => {
     const ctrl = controllerFor('log', crudPolicies.log, memoryDelegate([]), { readOnly: true });
     const out = await run(ctrl.list, makeReq({ user: admin, query: { search: 'x' } }));

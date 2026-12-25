@@ -390,7 +390,15 @@ describe('crudListFields (Listen-Allowlisten, #39)', () => {
       path.join(__dirname, '../../../../prisma/schema.prisma'),
       'utf8',
     );
-    const enums = new Set([...schema.matchAll(/^enum (\w+)/gm)].map((m) => m[1]));
+    const enums = new Map<string, string[]>();
+    for (const match of schema.matchAll(/^enum (\w+) \{([\s\S]*?)^\}/gm)) {
+      const values: string[] = [];
+      for (const line of (match[2] ?? '').split('\n')) {
+        const value = line.trim().match(/^(\w+)(\s|$)/);
+        if (value && !line.trim().startsWith('//')) values.push(value[1] ?? '');
+      }
+      enums.set(match[1] ?? '', values);
+    }
     const models = new Map<string, Map<string, { type: string; list: boolean }>>();
     for (const match of schema.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)) {
       const fields = new Map<string, { type: string; list: boolean }>();
@@ -426,6 +434,7 @@ describe('crudListFields (Listen-Allowlisten, #39)', () => {
         ]),
       ];
       const filterable: Record<string, string> = {};
+      const enumFields: Record<string, string[]> = {};
       const searchable: string[] = [];
       for (const field of candidates) {
         const info = model?.get(field);
@@ -433,6 +442,8 @@ describe('crudListFields (Listen-Allowlisten, #39)', () => {
         const kind = typeMap[info.type] ?? (enums.has(info.type) ? 'string' : undefined);
         if (!kind) continue;
         filterable[field] = kind;
+        const enumValues = enums.get(info.type);
+        if (enumValues) enumFields[field] = enumValues;
         if (
           info.type === 'String' &&
           field !== 'id' &&
@@ -444,6 +455,7 @@ describe('crudListFields (Listen-Allowlisten, #39)', () => {
         }
       }
       expect(crudListFields[resource].filterable).toEqual(filterable);
+      expect(crudListFields[resource].enums).toEqual(enumFields);
       expect([...crudListFields[resource].searchable]).toEqual(searchable);
       // omit-Felder (Passwoerter, Tokens, Schluessel) nie filter-/suchbar.
       for (const field of policy.omit) {
