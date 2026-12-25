@@ -42,8 +42,7 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   validation, including the commands from #170 batches 1 and 2 and the
   dangerous/administrative commands) plus the `/setup` command and
   dashboard Setup page on one shared, bilingual (en/de) settings source
-  (#172). `/embed-builder` is now `/card-builder`. Three deliberate
-  plain-text relay exceptions remain documented in #172.
+  (#172). `/embed-builder` is now `/card-builder`.
 - Bilingual i18n foundation (English default, German user-facing text,
   prepared for more languages): typed message catalogs, locale
   resolution (`?lang=`, cookie, `Accept-Language`, database
@@ -98,6 +97,16 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   the AI/AFK/logs routes (#39).
 
 ### Changed
+
+- The three former plain-text (V1) relays now send Components V2
+  containers (owner decision 2026-12-25, #172): the `/impersonate`
+  webhook relay (with the `with_components` opt-in a non-application
+  webhook needs; mentions stay disabled), prefix `say <text>`
+  (mention notifications preserved) and prefix `say dm` (mentions
+  disabled). Behaviour change: relayed text renders inside a
+  container, links no longer unfurl, and `/impersonate` no longer
+  looks like a plain message by the impersonated user. No bot message
+  remains on the V1 structure.
 
 - Version auf 1.0.0-beta.1 gesetzt (package.json, package-lock,
   OpenAPI, Roadmap); Tag/Release `v1.0.0-beta.1` folgt nach Absprache
