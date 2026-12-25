@@ -139,7 +139,7 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
 1. Copy `.env.example` to `.env` in the project root (or populate the version provided by your secrets management system).
 2. Provide the variables required from the following categories:
    - **Core runtime:** `NODE_ENV`, `TZ`, `SERVICE_NAME`, `API_VERSION`, `API_STATUS`
-   - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`
+   - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`, `API_KEY_PEPPER`
    - **Databases:** `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DATABASE_STATUS`, `DISABLE_PRISMA`
    - **Security:** `SESSION_SECRET`, `JWT_*`, `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`

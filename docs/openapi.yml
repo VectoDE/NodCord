@@ -5,9 +5,13 @@ info:
   description: |
     REST API of NodCord. Every generic resource under `/api/v1/*` shares the
     same CRUD shape (list, create, read, update, delete) and the same response
-    envelope. Access rules per resource are documented in
-    `docs/reference/api-access-control.md`. The web documentation lives at
-    https://docs.nodcord.hauknetz.de/.
+    envelope. List endpoints accept `page` and `limit` plus, where the resource
+    allows it, `?<field>=<value>` filters, `?sort=<field>&order=asc|desc` and
+    `?search=<term>`. The allowlists per resource are in
+    `docs/reference/api-access-control.md`. Access rules per resource are
+    documented there as well. The web documentation lives at
+    https://docs.nodcord.hauknetz.de/ and is served behind authentication at
+    `/api/v1/docs`.
 servers:
   - url: https://api.nodcord.hauknetz.de
     description: Production
@@ -304,6 +308,39 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '405':
           $ref: '#/components/responses/MethodNotAllowed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/v1/api-keys/issue:
+    post:
+      tags: [api-keys]
+      summary: 'Issue an API key (admin only)'
+      description: 'Creates a key for the signed-in user and returns the plaintext exactly once. Only a peppered scrypt hash is stored.'
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                expiresAt:
+                  type: string
+                  format: date-time
+      responses:
+        '201':
+          $ref: '#/components/responses/Created201'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '429':
           $ref: '#/components/responses/RateLimited'
         '500':

@@ -75,6 +75,11 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   Release-Artefakt), generierte Release Notes, PR-Template, Releases-Doku,
   dieses Changelog (#124).
 
+- API-Key-Ausgabe fuer Admins (`POST /api/v1/api-keys/issue`): Schluessel
+  im Format `<id>.<secret>`, Klartext nur einmal in der Antwort, in der
+  Datenbank nur ein scrypt-Hash mit Pepper (`API_KEY_PEPPER`, Fallback
+  `SESSION_SECRET`); DB-Keys werden an AI-/AFK-/Logs-Routen geprueft (#39).
+
 ### Changed
 
 - Version auf 1.0.0-beta.1 gesetzt (package.json, package-lock,
