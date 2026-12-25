@@ -8,6 +8,15 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- Connectivity fixes from the end-to-end inventory: documentation index
+  (`docs/README.md`) links every document, PM2 shell scripts point at the
+  real single-process entry point (`dist/src/server.js`) instead of
+  non-existent files, `.env.example` lists `DATABASE_URL_TEST`, and the
+  README describes the committed Prisma migrations, all three seed files
+  and the BSD 3-Clause licence correctly.
+
 ### Changed
 
 - GitHub Pages demo rebuilt as a static mirror of the official web
