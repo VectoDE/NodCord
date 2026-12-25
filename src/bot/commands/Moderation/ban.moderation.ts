@@ -48,7 +48,7 @@ const banCommand: SlashCommandModule = {
 
     const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
 
-    let targetMember: GuildMember | null = null;
+    let targetMember: GuildMember | null;
     try {
       targetMember = await interaction.guild.members.fetch(targetUser.id);
     } catch {
