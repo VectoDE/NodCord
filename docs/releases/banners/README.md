@@ -17,7 +17,8 @@ NodCord-Banners aus `public/branding/nodcord-banner.svg`:
 
 `titles.json` ist das Manifest der Kette 0.1.0 bis 0.9.9 plus
 1.0.0-beta.1 (91 Einträge mit Version, Titel und Art). Für jede Version
-liegt hier das fertige Banner `v<version>.png`.
+gehört hierher das fertige Banner `v<version>.png`; das Einspielen der
+91 PNG-Dateien ist in #196 offen, bis dahin erzeugt `banner:release` sie lokal.
 
 - 0.1.0–0.4.6 tragen bewusst den generischen Titel „Rückwirkender
   Meilenstein“ und die Art `milestone`: Das sind nachträglich gesetzte
