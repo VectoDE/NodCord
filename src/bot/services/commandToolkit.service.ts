@@ -4,6 +4,8 @@ import { PermissionFlagsBits } from 'discord.js';
 
 import type { ChatInputCommandInteraction, PermissionResolvable } from 'discord.js';
 
+import { settingString } from './botConfig.service';
+
 /**
  * Shared helpers for slash commands: permission guards and the pure,
  * unit-testable logic behind the simpler commands. Keeping the logic here
@@ -32,16 +34,16 @@ export async function requirePermission(
   return false;
 }
 
-/** True only when OWNER_ID is configured and matches. Never defaults to open. */
+/** True only when the database setting `ownerId` matches. Never defaults to open. */
 export function isBotOwner(userId: string): boolean {
-  const ownerId = process.env['OWNER_ID'];
+  const ownerId = settingString('ownerId');
   return Boolean(ownerId) && userId === ownerId;
 }
 
 export async function requireBotOwner(interaction: ChatInputCommandInteraction): Promise<boolean> {
-  if (!process.env['OWNER_ID']) {
+  if (!settingString('ownerId')) {
     await interaction.reply({
-      content: 'The bot owner has not configured an OWNER_ID environment variable.',
+      content: 'The bot owner has not configured the ownerId bot setting in the database.',
       ephemeral: true,
     });
     return false;

@@ -4,7 +4,7 @@ Status of every command file under `src/bot/commands`. The bot registers a comma
 
 Command names use kebab-case because Discord only allows lowercase slash-command names; planned names from issue #170 such as `/qrCode` therefore ship as `/qr-code`.
 
-## Implemented (registered, 124)
+## Implemented (registered, 132)
 
 | Command | File |
 | ------- | ---- |
@@ -30,11 +30,13 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/automod` | `src/bot/commands/Moderation/autoMod.moderation.ts` |
 | `/autoresponder` | `src/bot/commands/Moderation/autoResponder.moderation.ts` |
 | `/avatar` | `src/bot/commands/Community/avatar.community.ts` |
+| `/backup` | `src/bot/commands/Moderation/backup.moderation.ts` |
 | `/badges` | `src/bot/commands/Community/badges.community.ts` |
 | `/ban` | `src/bot/commands/Moderation/ban.moderation.ts` |
 | `/ban-word` | `src/bot/commands/Moderation/banWord.moderation.ts` |
 | `/birthday` | `src/bot/commands/Community/birthday.community.ts` |
 | `/bot-banner` | `src/bot/commands/Developer/bot.developer.ts` |
+| `/broadcast` | `src/bot/commands/Developer/broadcast.developer.ts` |
 | `/bug` | `src/bot/commands/General/bug.general.ts` |
 | `/button-builder` | `src/bot/commands/Other/buttonBuilder.other.ts` |
 | `/buttons` | `src/bot/commands/Other/buttons.other.ts` |
@@ -49,11 +51,14 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/connect-4` | `src/bot/commands/Game/connect4.game.ts` |
 | `/convert` | `src/bot/commands/General/convert.general.ts` |
 | `/counting` | `src/bot/commands/Community/counting.community.ts` |
+| `/database` | `src/bot/commands/Developer/database.developer.ts` |
 | `/deafen` | `src/bot/commands/Moderation/deafen.moderation.ts` |
 | `/define` | `src/bot/commands/General/define.general.ts` |
+| `/deploy` | `src/bot/commands/Developer/deploy.developer.ts` |
 | `/embed-builder` | `src/bot/commands/Other/embedBuilder.other.ts` |
 | `/embeds` | `src/bot/commands/Other/embeds.other.ts` |
 | `/emoji` | `src/bot/commands/Community/emoji.community.ts` |
+| `/eval` | `src/bot/commands/Developer/eval.developer.ts` |
 | `/feedback` | `src/bot/commands/Community/feedback.community.ts` |
 | `/fight` | `src/bot/commands/Game/fight.game.ts` |
 | `/generator` | `src/bot/commands/General/generator.general.ts` |
@@ -81,6 +86,7 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/mute` | `src/bot/commands/Moderation/mute.moderation.ts` |
 | `/nickname` | `src/bot/commands/Moderation/nickname.moderation.ts` |
 | `/note` | `src/bot/commands/Moderation/note.moderation.ts` |
+| `/nuke` | `src/bot/commands/Moderation/nuke.moderation.ts` |
 | `/permission` | `src/bot/commands/Moderation/permission.moderation.ts` |
 | `/permissions` | `src/bot/commands/Developer/permissions.developer.ts` |
 | `/ping` | `src/bot/commands/General/ping.general.ts` |
@@ -94,6 +100,7 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/race` | `src/bot/commands/Game/race.game.ts` |
 | `/raid-protect` | `src/bot/commands/Moderation/raidProtect.moderation.ts` |
 | `/reaction-role` | `src/bot/commands/Moderation/reactionRole.moderation.ts` |
+| `/reload` | `src/bot/commands/Developer/reload.developer.ts` |
 | `/reminder` | `src/bot/commands/General/reminder.general.ts` |
 | `/report` | `src/bot/commands/General/report.general.ts` |
 | `/reputation` | `src/bot/commands/Community/reputation.community.ts` |
@@ -130,51 +137,11 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/verify` | `src/bot/commands/Moderation/verify.moderation.ts` |
 | `/warn` | `src/bot/commands/Moderation/warn.moderation.ts` |
 | `/weather` | `src/bot/commands/General/weather.general.ts` |
+| `/webhook` | `src/bot/commands/Developer/webhook.developer.ts` |
 | `/welcome` | `src/bot/commands/Moderation/welcome.moderation.ts` |
 | `/word-chain` | `src/bot/commands/Game/wordChain.game.ts` |
 | `/would-you-rather` | `src/bot/commands/Game/wouldyourather.game.ts` |
 
-## Planned (not implemented yet, 8)
+## Planned (not implemented yet, 0)
 
-| File                                                |
-| --------------------------------------------------- |
-| `src/bot/commands/Developer/broadcast.developer.ts` |
-| `src/bot/commands/Developer/database.developer.ts`  |
-| `src/bot/commands/Developer/deploy.developer.ts`    |
-| `src/bot/commands/Developer/eval.developer.ts`      |
-| `src/bot/commands/Developer/reload.developer.ts`    |
-| `src/bot/commands/Developer/webhook.developer.ts`   |
-| `src/bot/commands/Moderation/backup.moderation.ts`  |
-| `src/bot/commands/Moderation/nuke.moderation.ts`    |
-
-## Notes
-
-- Planned files start with a `// Planned command` marker so it is obvious that they are not broken code.
-- Empty event placeholders under `src/bot/events` are skipped at startup as well (`eventHandler.function.ts`).
-- `src/bot/functions/commandHandler.function.ts` publishes exactly the locally registered commands and removes commands that no longer exist in the codebase from Discord.
-- Owner-only developer commands (`/system`, `/shard`, `/test`) require the `OWNER_ID` environment variable and fail closed when it is missing.
-- `/reminder` keeps reminders in memory: they are delivered by DM while the bot runs and are lost on restart.
-- `/mute` and `/deafen` are voice server-mute/deafen; for text channels use `/timeout`.
-- `/channel` intentionally has no delete subcommand; deleting channels stays a manual action.
-- `/feedback`, `/report` and `/ticket` store their entries in the existing database tables; `/history` and `/case` read stored warnings.
-- Shared, unit-tested command logic lives in `src/bot/services/commandToolkit.service.ts`.
-- The remaining planned commands are the dangerous ones (`/eval`, `/deploy`,
-  `/database`, `/nuke`, `/broadcast`, `/reload`, `/webhook`, `/backup`); they
-  are implemented in a separate, security-reviewed strand.
-- Batch 2 (43 commands) keeps its state in memory like `/reminder`: activity,
-  XP, streaks, reputation, birthdays, marriages, quotes, notes, appeals,
-  giveaways, the music queue, short-link codes, filter/welcome/logging/
-  verification settings and game boards reset when the bot restarts. Shared
-  logic and tests: `src/bot/services/guildFeatures.service.ts`.
-- Message filters (anti-caps/invite/attachment/mass-mention/spam/token and
-  the rule-based `/mod-ai` check, master switch `/automod`) run in the
-  `messageCreate` event; moderators with Manage Messages are exempt.
-  `/anti-alt` and `/raid-protect` only alert moderators, they never kick.
-- `/api` and `/logs` are bot-owner-only and read-only; `/logs` redacts
-  token-shaped values. `/snipe` and `/note` are moderator-only.
-- `/define` uses dictionaryapi.dev and `/weather` uses Open-Meteo (both
-  without API keys). `/music` manages a shared listening queue only; the bot
-  ships no voice playback adapter and does not stream audio.
-- `/auto-translate` only translates messages of members who opted in for
-  themselves and needs the operator's own LibreTranslate server, like
-  `/translate`.
+None. All 100 planned commands from issue #170 are implemented.
