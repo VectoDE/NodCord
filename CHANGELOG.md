@@ -8,6 +8,21 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- Template e-mails can be sent again (#218): the canonical templates now
+  live in `src/assets/templates/emails/<locale>/<name>.html` with real
+  English and German HTML for every template name used in code
+  (registration verification, verification success, OAuth2 code, order
+  confirmation, shipping, ticket created, update notification); subjects
+  and plain-text bodies come from the en/de message catalogs (271 keys
+  per locale), interpolated values are HTML-escaped, and missing or
+  empty template files fail loudly instead of sending a blank mail. The
+  12 empty, unreferenced files under the former singular
+  `src/assets/template/emails/` were removed and the 9 empty code
+  samples under `src/assets/template/codes/` were filled in. A
+  regression test loads every template name in every locale.
+
 ### Changed
 
 - Release notes and manifest for the complete 0.1.0-0.9.9 plus
