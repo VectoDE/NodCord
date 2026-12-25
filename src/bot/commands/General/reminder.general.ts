@@ -2,12 +2,13 @@ import { SlashCommandBuilder } from 'discord.js';
 
 import { v2Payload } from '@/bot/components/v2';
 
+import { addReminder } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
- * In-memory reminders: they are delivered by DM while the bot keeps running
- * and are lost on restart. That limit is stated in the reply instead of
- * pretending the reminder is persisted.
+ * Reminders are persisted in the database (#171/#172) and rescheduled
+ * at bot startup, so they survive restarts; overdue reminders are
+ * delivered immediately after startup.
  */
 const MAX_MINUTES = 7 * 24 * 60;
 
@@ -35,16 +36,19 @@ const reminderCommand: SlashCommandModule = {
     const text = interaction.options.getString('text', true).trim();
     const dueAt = Math.floor((Date.now() + minutes * 60_000) / 1000);
     const user = interaction.user;
-    const timer = setTimeout(() => {
-      void user.send(v2Payload(`⏰ Reminder: ${text}`)).catch(() => undefined);
-    }, minutes * 60_000);
-    timer.unref();
+    addReminder(
+      {
+        id: `${user.id}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`,
+        userId: user.id,
+        text,
+        dueAt: dueAt * 1000,
+      },
+      async (reminder) => {
+        await user.send(v2Payload(`Reminder: ${reminder.text}`));
+      },
+    );
     await interaction.reply(
-      v2Payload(
-        `⏰ I will remind you <t:${dueAt}:R> by DM: **${text}**\n` +
-          'Note: reminders are kept in memory and are lost if the bot restarts.',
-        { ephemeral: true },
-      ),
+      v2Payload(`I will remind you <t:${dueAt}:R> by DM: **${text}**`, { ephemeral: true }),
     );
   },
 };

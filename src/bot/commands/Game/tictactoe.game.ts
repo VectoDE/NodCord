@@ -6,6 +6,7 @@ import { requireGuild } from '@/bot/services/commandToolkit.service';
 import {
   endTicTacToe,
   getTicTacToe,
+  markGlobalStateDirty,
   renderTicTacToe,
   startTicTacToe,
   ticTacToeBotMove,
@@ -88,6 +89,7 @@ const command: SlashCommandModule = {
     } else if (!winner) {
       game.turn = game.turn === 0 ? 1 : 0;
     }
+    markGlobalStateDirty();
     const board = `\`\`\`\n${renderTicTacToe(game.board)}\n\`\`\``;
     if (winner) {
       endTicTacToe(interaction.channelId);
