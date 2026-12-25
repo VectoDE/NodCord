@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -15,10 +17,10 @@ const roleInfoCommand: SlashCommandModule = {
     const roleOption = interaction.options.getRole('role', true);
     const role = await interaction.guild.roles.fetch(roleOption.id).catch(() => null);
     if (!role) {
-      await interaction.reply({ content: 'I could not find that role.', ephemeral: true });
+      await interaction.reply(v2Payload('I could not find that role.', { ephemeral: true }));
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor(role.color || 'Blurple')
       .setTitle(role.name)
       .addFields(
@@ -36,7 +38,7 @@ const roleInfoCommand: SlashCommandModule = {
       )
       .setFooter({ text: `Role ID: ${role.id}` })
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

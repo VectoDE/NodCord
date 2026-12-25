@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { addNote, deleteNote, listNotes } from '@/bot/services/guildFeatures.service';
@@ -57,23 +59,21 @@ const command: SlashCommandModule = {
         interaction.user.id,
         interaction.options.getString('text', true).trim(),
       );
-      await interaction.reply({
-        content: `📝 Note #${note.id} saved for ${user}.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`📝 Note #${note.id} saved for ${user}.`, { ephemeral: true }),
+      );
       return;
     }
     if (subcommand === 'delete') {
       const removed = deleteNote(interaction.guild.id, interaction.options.getInteger('id', true));
-      await interaction.reply({
-        content: removed ? '📝 Note deleted.' : 'No note with that ID.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(removed ? '📝 Note deleted.' : 'No note with that ID.', { ephemeral: true }),
+      );
       return;
     }
     const user = interaction.options.getUser('user');
     const notes = listNotes(interaction.guild.id, user?.id);
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle(user ? `📝 Notes about ${user.tag}` : '📝 Moderator notes')
       .setDescription(
@@ -88,7 +88,7 @@ const command: SlashCommandModule = {
           : 'No notes yet.',
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

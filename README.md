@@ -31,6 +31,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 - REST API with a TypeScript controller layer and strongly typed responses
 - Discord bot that shares services and database access through Prisma
 - MySQL as the central data source (run locally via Docker or use a hosted instance)
+- Bilingual user interface (English default, German available, further languages prepared): language choice via `?lang=en|de`, cookie, `Accept-Language`, or `DEFAULT_LOCALE`, with English fallback — see [Internationalization](./docs/guides/internationalization.md)
 - Modular structure (API, bot, client, Prisma seeds, scripts) for easy extensions
 - Extensive project and migration documentation inside the `docs/` directory
 - Enterprise-ready test layout (API, bot, and EJS views) including coverage reports and JUnit output
@@ -164,6 +165,7 @@ Further explanations live in the module-specific files under `src/configs/` and 
 Detailed architecture notes, installation guides, roadmaps, and process descriptions live inside [`docs/`](./docs). Key entry points:
 
 - [`docs/guides/`](./docs/guides) – Installation, FAQ, support, and translation privacy guides
+- [`docs/guides/internationalization.md`](./docs/guides/internationalization.md) – Language standard (English default, German text content) and i18n catalogs
 - [`docs/overview/`](./docs/overview) – Architecture, components, and data flows
 - [`docs/planning/`](./docs/planning) – Migration plans toward full Prisma adoption
 - [`docs/reference/`](./docs/reference) – Technical references and workflows

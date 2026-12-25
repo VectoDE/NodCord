@@ -4,7 +4,7 @@ Status of every command file under `src/bot/commands`. The bot registers a comma
 
 Command names use kebab-case because Discord only allows lowercase slash-command names; planned names from issue #170 such as `/qrCode` therefore ship as `/qr-code`.
 
-## Implemented (registered, 124)
+## Implemented (registered, 125)
 
 | Command | File |
 | ------- | ---- |
@@ -51,7 +51,7 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/counting` | `src/bot/commands/Community/counting.community.ts` |
 | `/deafen` | `src/bot/commands/Moderation/deafen.moderation.ts` |
 | `/define` | `src/bot/commands/General/define.general.ts` |
-| `/embed-builder` | `src/bot/commands/Other/embedBuilder.other.ts` |
+| `/card-builder` | `src/bot/commands/Other/embedBuilder.other.ts` |
 | `/embeds` | `src/bot/commands/Other/embeds.other.ts` |
 | `/emoji` | `src/bot/commands/Community/emoji.community.ts` |
 | `/feedback` | `src/bot/commands/Community/feedback.community.ts` |
@@ -102,6 +102,7 @@ Command names use kebab-case because Discord only allows lowercase slash-command
 | `/roleinfo` | `src/bot/commands/General/roleinfo.general.ts` |
 | `/rps` | `src/bot/commands/Game/rps.game.ts` |
 | `/serverinfo` | `src/bot/commands/General/serverinfo.general.ts` |
+| `/setup` | `src/bot/commands/General/setup.general.ts` |
 | `/shard` | `src/bot/commands/Developer/shard.developer.ts` |
 | `/ship` | `src/bot/commands/Game/ship.game.ts` |
 | `/short-link` | `src/bot/commands/General/shortLink.general.ts` |

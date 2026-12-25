@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { GuildMember, User } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -16,18 +18,16 @@ const kickCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply({
-        content: 'This command can only be used inside a server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+      );
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.KickMembers)) {
-      await interaction.reply({
-        content: 'You do not have permission to kick members.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('You do not have permission to kick members.', { ephemeral: true }),
+      );
       return;
     }
 
@@ -35,7 +35,7 @@ const kickCommand: SlashCommandModule = {
     const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
 
     if (targetUser.id === interaction.user.id) {
-      await interaction.reply({ content: 'You cannot kick yourself.', ephemeral: true });
+      await interaction.reply(v2Payload('You cannot kick yourself.', { ephemeral: true }));
       return;
     }
 
@@ -43,42 +43,40 @@ const kickCommand: SlashCommandModule = {
     try {
       targetMember = await interaction.guild.members.fetch(targetUser.id);
     } catch {
-      await interaction.reply({
-        content: 'That user is not currently in this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('That user is not currently in this server.', { ephemeral: true }),
+      );
       return;
     }
 
     if (!targetMember.kickable) {
-      await interaction.reply({
-        content: 'I cannot kick that member due to role hierarchy.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('I cannot kick that member due to role hierarchy.', { ephemeral: true }),
+      );
       return;
     }
 
-    const dmEmbed = new EmbedBuilder()
+    const dmCard = new V2CardBuilder()
       .setColor('Red')
       .setDescription(`You have been kicked from **${interaction.guild.name}**.\nReason: ${reason}`)
       .setTimestamp();
 
-    await targetMember.send({ embeds: [dmEmbed] }).catch(() => undefined);
+    await targetMember.send(v2Payload(dmCard)).catch(() => undefined);
 
     try {
       await targetMember.kick(reason);
     } catch {
-      await interaction.reply({ content: 'I was unable to kick that member.', ephemeral: true });
+      await interaction.reply(v2Payload('I was unable to kick that member.', { ephemeral: true }));
       return;
     }
 
-    const resultEmbed = new EmbedBuilder()
+    const resultCard = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(`Successfully kicked **${targetUser.tag}**.`)
       .addFields({ name: 'Reason', value: reason })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [resultEmbed] });
+    await interaction.reply(v2Payload(resultCard));
   },
 };
 

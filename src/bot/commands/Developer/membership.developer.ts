@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -15,13 +17,12 @@ const command: SlashCommandModule = {
     const user = interaction.options.getUser('user') ?? interaction.user;
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply({
-        content: 'That user is not a member of this server.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('That user is not a member of this server.', { ephemeral: true }),
+      );
       return;
     }
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle(`🪪 Membership of ${user.tag}`)
       .addFields(
@@ -45,7 +46,7 @@ const command: SlashCommandModule = {
         },
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply(v2Payload(card));
   },
 };
 

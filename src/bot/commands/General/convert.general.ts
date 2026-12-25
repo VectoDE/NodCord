@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { convertUnit, type ConvertUnit } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -48,14 +50,15 @@ const convertCommand: SlashCommandModule = {
     try {
       result = convertUnit(value, from, to);
     } catch (error) {
-      await interaction.reply({
-        content: error instanceof Error ? error.message : 'Conversion failed.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(error instanceof Error ? error.message : 'Conversion failed.', {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     const rounded = Math.round(result * 1e6) / 1e6;
-    await interaction.reply(`**${value} ${from}** = **${rounded} ${to}**`);
+    await interaction.reply(v2Payload(`**${value} ${from}** = **${rounded} ${to}**`));
   },
 };
 

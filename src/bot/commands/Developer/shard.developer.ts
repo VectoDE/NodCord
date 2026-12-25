@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -10,7 +12,7 @@ const shardCommand: SlashCommandModule = {
   async execute(interaction, client) {
     if (!(await requireBotOwner(interaction))) return;
     const shardId = interaction.guild?.shardId ?? client.ws.shards.first()?.id ?? 0;
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('🧩 Shards')
       .addFields(
@@ -24,7 +26,7 @@ const shardCommand: SlashCommandModule = {
         },
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

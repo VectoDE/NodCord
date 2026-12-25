@@ -1,5 +1,7 @@
 import { randomInt, randomUUID } from 'crypto';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { SlashCommandBuilder } from 'discord.js';
 
 import { generatePassword } from '@/bot/services/commandToolkit.service';
@@ -38,26 +40,30 @@ const generatorCommand: SlashCommandModule = {
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'password') {
       const length = interaction.options.getInteger('length') ?? 20;
-      await interaction.reply({
-        content: `Your generated password:\n\`\`\`\n${generatePassword(length)}\n\`\`\``,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`Your generated password:\n\`\`\`\n${generatePassword(length)}\n\`\`\``, {
+          ephemeral: true,
+        }),
+      );
       return;
     }
     if (subcommand === 'uuid') {
-      await interaction.reply({ content: `\`${randomUUID()}\``, ephemeral: true });
+      await interaction.reply(v2Payload(`\`${randomUUID()}\``, { ephemeral: true }));
       return;
     }
     const min = interaction.options.getInteger('min', true);
     const max = interaction.options.getInteger('max', true);
     if (max < min || max - min > 1_000_000_000) {
-      await interaction.reply({
-        content: 'Choose a range where max is at least min and at most one billion wide.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('Choose a range where max is at least min and at most one billion wide.', {
+          ephemeral: true,
+        }),
+      );
       return;
     }
-    await interaction.reply(`🎲 **${randomInt(min, max + 1)}** (between ${min} and ${max})`);
+    await interaction.reply(
+      v2Payload(`🎲 **${randomInt(min, max + 1)}** (between ${min} and ${max})`),
+    );
   },
 };
 

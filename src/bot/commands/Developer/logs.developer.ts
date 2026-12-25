@@ -1,4 +1,6 @@
 import { readdir, readFile, stat } from 'fs/promises';
+
+import { v2Payload } from '@/bot/components/v2';
 import path from 'path';
 
 import { SlashCommandBuilder } from 'discord.js';
@@ -58,7 +60,7 @@ const command: SlashCommandModule = {
       newest = null;
     }
     if (!newest) {
-      await interaction.reply({ content: 'No log file found.', ephemeral: true });
+      await interaction.reply(v2Payload('No log file found.', { ephemeral: true }));
       return;
     }
     const content = await readFile(path.join(logDir, newest), 'utf8').catch(() => '');
@@ -67,10 +69,12 @@ const command: SlashCommandModule = {
         '\n',
       ),
     );
-    await interaction.reply({
-      content: `🧾 Last lines of \`${newest}\` (redacted):\n\`\`\`\n${tail.slice(0, 1700)}\n\`\`\``,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(
+        `🧾 Last lines of \`${newest}\` (redacted):\n\`\`\`\n${tail.slice(0, 1700)}\n\`\`\``,
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

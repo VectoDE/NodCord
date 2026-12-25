@@ -1,5 +1,7 @@
 import { randomInt } from 'crypto';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { PermissionFlagsBits } from 'discord.js';
 
 import type { ChatInputCommandInteraction, PermissionResolvable } from 'discord.js';
@@ -12,10 +14,9 @@ import type { ChatInputCommandInteraction, PermissionResolvable } from 'discord.
 
 export async function requireGuild(interaction: ChatInputCommandInteraction): Promise<boolean> {
   if (interaction.inGuild() && interaction.guild) return true;
-  await interaction.reply({
-    content: 'This command can only be used inside a server.',
-    ephemeral: true,
-  });
+  await interaction.reply(
+    v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+  );
   return false;
 }
 
@@ -25,10 +26,9 @@ export async function requirePermission(
   label: string,
 ): Promise<boolean> {
   if (interaction.memberPermissions?.has(permission)) return true;
-  await interaction.reply({
-    content: `You do not have permission to ${label}.`,
-    ephemeral: true,
-  });
+  await interaction.reply(
+    v2Payload(`You do not have permission to ${label}.`, { ephemeral: true }),
+  );
   return false;
 }
 
@@ -40,17 +40,17 @@ export function isBotOwner(userId: string): boolean {
 
 export async function requireBotOwner(interaction: ChatInputCommandInteraction): Promise<boolean> {
   if (!process.env['OWNER_ID']) {
-    await interaction.reply({
-      content: 'The bot owner has not configured an OWNER_ID environment variable.',
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload('The bot owner has not configured an OWNER_ID environment variable.', {
+        ephemeral: true,
+      }),
+    );
     return false;
   }
   if (!isBotOwner(interaction.user.id)) {
-    await interaction.reply({
-      content: 'You are not authorised to use this command.',
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload('You are not authorised to use this command.', { ephemeral: true }),
+    );
     return false;
   }
   return true;

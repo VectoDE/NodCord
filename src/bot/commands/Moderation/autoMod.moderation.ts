@@ -1,4 +1,6 @@
-import { EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
@@ -48,14 +50,14 @@ const command: SlashCommandModule = {
       ([key, label]) =>
         `${settings[key] || settings.autoMod ? '✅' : '⬜'} ${label}${settings.autoMod && !settings[key] ? ' (via master switch)' : ''}`,
     );
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('🛡️ AutoMod')
       .setDescription(
         `Master switch: **${settings.autoMod ? 'on' : 'off'}**\n\n${lines.join('\n')}`,
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

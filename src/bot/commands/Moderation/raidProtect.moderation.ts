@@ -1,5 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -29,10 +31,11 @@ const command: SlashCommandModule = {
     }
     const settings = getGuildSettings(interaction.guild.id);
     settings.raidProtect = interaction.options.getBoolean('enabled', true);
-    await interaction.reply({
-      content: `/raid-protect is now **${settings.raidProtect ? 'on' : 'off'}**.`,
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(`/raid-protect is now **${settings.raidProtect ? 'on' : 'off'}**.`, {
+        ephemeral: true,
+      }),
+    );
   },
 };
 

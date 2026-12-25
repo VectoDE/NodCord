@@ -5,7 +5,6 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import {
   Client,
   Collection,
-  EmbedBuilder,
   GatewayIntentBits,
   OAuth2Scopes,
   PermissionsBitField,
@@ -13,9 +12,13 @@ import {
   type GuildMember,
   type PermissionResolvable,
 } from 'discord.js';
+
 import dotenv from 'dotenv';
 
 import logger from '@/services/logger.service';
+import prismaGuildSettingsRepository from '@/services/guildSettings.service';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { getBotConfig } from '@/bot/config';
 import type {
@@ -136,22 +139,26 @@ async function ensurePermissions(
   const invoker = ctx.message.member;
   const missingInvoker = invoker?.permissions.missing(permissions) ?? [];
   if (missingInvoker.length > 0) {
-    await ctx.message.reply({
-      content: `❌ You are missing the following permissions: ${missingInvoker
-        .map(formatPermissionName)
-        .join(', ')}`,
-    });
+    await ctx.message.reply(
+      v2Payload(
+        `❌ You are missing the following permissions: ${missingInvoker
+          .map(formatPermissionName)
+          .join(', ')}`,
+      ),
+    );
     return false;
   }
 
   const botMember = guild.members.me;
   const missingBot = botMember?.permissions.missing(permissions) ?? [];
   if (missingBot.length > 0) {
-    await ctx.message.reply({
-      content: `❌ I am missing the following permissions to execute this command: ${missingBot
-        .map(formatPermissionName)
-        .join(', ')}`,
-    });
+    await ctx.message.reply(
+      v2Payload(
+        `❌ I am missing the following permissions to execute this command: ${missingBot
+          .map(formatPermissionName)
+          .join(', ')}`,
+      ),
+    );
     return false;
   }
 
@@ -160,13 +167,13 @@ async function ensurePermissions(
 
 async function sendCommandUsage(ctx: PrefixCommandContext): Promise<void> {
   const { command, message, prefix, commandName } = ctx;
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(0x5865f2)
     .setTitle(`Command: ${prefix}${commandName}`)
     .setDescription(command.description ?? 'No description provided.');
 
   if (command.usage) {
-    embed.addFields({ name: 'Usage', value: `\`${prefix}${command.usage}\`` });
+    card.addFields({ name: 'Usage', value: `\`${prefix}${command.usage}\`` });
   }
 
   if (command.subcommands?.length) {
@@ -179,7 +186,7 @@ async function sendCommandUsage(ctx: PrefixCommandContext): Promise<void> {
         return `**${sub.name}** — ${description}\n${trigger}`;
       })
       .join('\n\n');
-    embed.addFields({ name: 'Subcommands', value: detail });
+    card.addFields({ name: 'Subcommands', value: detail });
   }
 
   if (command.subcommandGroups?.length) {
@@ -195,11 +202,11 @@ async function sendCommandUsage(ctx: PrefixCommandContext): Promise<void> {
           return `• **${sub.name}** — ${sub.description ?? 'No description provided.'}\n${triggers}`;
         })
         .join('\n');
-      embed.addFields({ name: `Group: ${group.name}`, value: `${groupHeader}\n${options}` });
+      card.addFields({ name: `Group: ${group.name}`, value: `${groupHeader}\n${options}` });
     }
   }
 
-  await message.reply({ embeds: [embed] });
+  await message.reply(v2Payload(card));
 }
 
 async function sendGroupUsage(
@@ -207,7 +214,7 @@ async function sendGroupUsage(
   group: PrefixSubcommandGroup,
 ): Promise<void> {
   const { message, prefix, command } = ctx;
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(0x5865f2)
     .setTitle(`Group: ${group.name}`)
     .setDescription(group.description ?? 'No description provided.');
@@ -219,9 +226,9 @@ async function sendGroupUsage(
     return `• **${sub.name}** — ${sub.description ?? 'No description provided.'}\n${triggers}`;
   });
 
-  embed.addFields({ name: 'Subcommands', value: entries.join('\n') });
+  card.addFields({ name: 'Subcommands', value: entries.join('\n') });
 
-  await message.reply({ embeds: [embed] });
+  await message.reply(v2Payload(card));
 }
 
 async function executeSubcommand(
@@ -300,9 +307,29 @@ async function executePrefixCommand(
   await sendCommandUsage(ctx);
 }
 
+const guildPrefixCache = new Map<string, { prefix: string; expiresAt: number }>();
+
+async function resolveGuildPrefix(guildId: string): Promise<string> {
+  const cached = guildPrefixCache.get(guildId);
+  if (cached && cached.expiresAt > Date.now()) return cached.prefix;
+  let prefix = botConfig.prefix ?? '!';
+  try {
+    const settings = await prismaGuildSettingsRepository.load(guildId);
+    prefix = settings.prefix || prefix;
+  } catch (error) {
+    logger.warn('[BOT] Could not load guild prefix, using default', { guildId, error });
+  }
+  const ttlMs = Number(process.env['GUILD_PREFIX_CACHE_TTL_MS']);
+  guildPrefixCache.set(guildId, {
+    prefix,
+    expiresAt: Date.now() + (Number.isFinite(ttlMs) && ttlMs >= 0 ? ttlMs : 60_000),
+  });
+  return prefix;
+}
+
 client.on('messageCreate', async (message) => {
   if (message.author.bot || !message.guild) return;
-  const prefix = botConfig.prefix ?? '!';
+  const prefix = await resolveGuildPrefix(message.guild.id);
   if (!message.content.startsWith(prefix)) return;
 
   const args = message.content.slice(prefix.length).trim().split(/\s+/);
@@ -338,7 +365,9 @@ client.on('messageCreate', async (message) => {
         error as Error,
       );
     } else {
-      await message.reply('❌ An unexpected error occurred while executing that command.');
+      await message.reply(
+        v2Payload('❌ An unexpected error occurred while executing that command.'),
+      );
     }
   }
 });

@@ -1,9 +1,6 @@
-import {
-  EmbedBuilder,
-  PermissionsBitField,
-  type GuildMember,
-  type GuildTextBasedChannel,
-} from 'discord.js';
+import { PermissionsBitField, type GuildMember, type GuildTextBasedChannel } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import type { PrefixCommandContext, PrefixCommandModule } from '@/bot/types';
 
@@ -68,28 +65,30 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
   const target = await resolveMember(ctx, args[0]);
 
   if (!target) {
-    await channel.send('❌ Please specify a valid member to mute.');
+    await channel.send(v2Payload('❌ Please specify a valid member to mute.'));
     return;
   }
 
   if (target.id === message.author.id) {
-    await channel.send('❌ You cannot mute yourself.');
+    await channel.send(v2Payload('❌ You cannot mute yourself.'));
     return;
   }
 
   if (!target.moderatable) {
-    await channel.send('❌ I am unable to mute that member due to role hierarchy.');
+    await channel.send(v2Payload('❌ I am unable to mute that member due to role hierarchy.'));
     return;
   }
 
   if (!args[1]) {
-    await channel.send('⚠️ Please provide a duration (e.g. `15m`, `2h`, `3d`).');
+    await channel.send(v2Payload('⚠️ Please provide a duration (e.g. `15m`, `2h`, `3d`).'));
     return;
   }
 
   const parsedSeconds = parseDuration(args[1]);
   if (parsedSeconds === null) {
-    await channel.send('⚠️ Invalid duration. Use formats like `30m`, `2h`, or `1d` (max 28 days).');
+    await channel.send(
+      v2Payload('⚠️ Invalid duration. Use formats like `30m`, `2h`, or `1d` (max 28 days).'),
+    );
     return;
   }
 
@@ -97,7 +96,7 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
 
   if (parsedSeconds === 0) {
     await target.timeout(null, reason);
-    await channel.send(`✅ **${target.user.tag}** has been unmuted.`);
+    await channel.send(v2Payload(`✅ **${target.user.tag}** has been unmuted.`));
     return;
   }
 
@@ -107,11 +106,13 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
   try {
     await target.timeout(durationMs, reason);
   } catch {
-    await channel.send('⚠️ I could not apply that mute. Do I have the correct permissions?');
+    await channel.send(
+      v2Payload('⚠️ I could not apply that mute. Do I have the correct permissions?'),
+    );
     return;
   }
 
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(0xf97316)
     .setDescription(
       `🔇 Muted **${target.user.tag}** until <t:${Math.floor(expiresAt.getTime() / 1000)}:R>.`,
@@ -119,9 +120,9 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp();
 
-  await channel.send({ embeds: [embed] });
+  await channel.send(v2Payload(card));
 
-  const dmEmbed = new EmbedBuilder()
+  const dmCard = new V2CardBuilder()
     .setColor(0xf97316)
     .setDescription(
       `You have been muted in **${guild.name}** until <t:${Math.floor(
@@ -130,7 +131,7 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
     )
     .setTimestamp();
 
-  await target.send({ embeds: [dmEmbed] }).catch(() => undefined);
+  await target.send(v2Payload(dmCard)).catch(() => undefined);
 }
 
 async function handleMuteRemove(ctx: PrefixCommandContext): Promise<void> {
@@ -141,7 +142,7 @@ async function handleMuteRemove(ctx: PrefixCommandContext): Promise<void> {
   const channel = message.channel as GuildTextBasedChannel;
   const target = await resolveMember(ctx, args[0]);
   if (!target) {
-    await channel.send('❌ Please specify a valid member to unmute.');
+    await channel.send(v2Payload('❌ Please specify a valid member to unmute.'));
     return;
   }
 
@@ -150,17 +151,17 @@ async function handleMuteRemove(ctx: PrefixCommandContext): Promise<void> {
   try {
     await target.timeout(null, reason);
   } catch {
-    await channel.send('⚠️ I was unable to remove that mute.');
+    await channel.send(v2Payload('⚠️ I was unable to remove that mute.'));
     return;
   }
 
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(0x57f287)
     .setDescription(`✅ **${target.user.tag}** has been unmuted.`)
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp();
 
-  await channel.send({ embeds: [embed] });
+  await channel.send(v2Payload(card));
 }
 
 async function handleMuteStatus(ctx: PrefixCommandContext): Promise<void> {
@@ -170,12 +171,12 @@ async function handleMuteStatus(ctx: PrefixCommandContext): Promise<void> {
 
   const target = await resolveMember(ctx, args[0]);
   if (!target) {
-    await message.reply('❌ Please specify a valid member.');
+    await message.reply(v2Payload('❌ Please specify a valid member.'));
     return;
   }
 
   const until = target.communicationDisabledUntilTimestamp;
-  const embed = new EmbedBuilder()
+  const card = new V2CardBuilder()
     .setColor(0x5865f2)
     .setAuthor({ name: target.user.tag, iconURL: target.displayAvatarURL() })
     .setDescription(
@@ -185,7 +186,7 @@ async function handleMuteStatus(ctx: PrefixCommandContext): Promise<void> {
     )
     .setTimestamp();
 
-  await message.reply({ embeds: [embed] });
+  await message.reply(v2Payload(card));
 }
 
 const muteCommand: PrefixCommandModule = {

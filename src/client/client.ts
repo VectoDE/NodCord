@@ -20,6 +20,8 @@ import { compressionMiddleware } from '@/middlewares/compression.middleware';
 import { loggingMiddleware, errorLoggingMiddleware } from '@/middlewares/logging.middleware';
 import { resolveTrustProxyHops } from '@/utils/trustProxy.util';
 import { resolveClientPublicUrl } from '@/utils/clientUrl.util';
+import { createTranslator, type Translator } from '@/i18n';
+import { localeMiddleware } from '@/i18n/locale.middleware';
 
 import indexRoutes from '@/client/routers/index.router';
 import { normalizeOrigin, parseOriginList } from '@/utils/origin.util';
@@ -40,6 +42,8 @@ client.set('trust proxy', resolveTrustProxyHops());
 client.use(express.urlencoded({ extended: true }));
 client.use(express.json());
 client.use(cookieParser());
+// Locale resolution (language choice, cookie, Accept-Language, English fallback)
+client.use(localeMiddleware);
 
 // --------------------------------------------------------
 // Sicherheits-Setup (Session, CORS, CSRF)
@@ -231,18 +235,27 @@ client.use((err: any, req: Request, res: Response, _next: NextFunction) => {
 
   const wantsJson = req.xhr || acceptsJson;
 
+  const t = (res.locals['t'] as Translator | undefined) ?? createTranslator('en');
+
   const payload = {
     isAuthenticated,
     logoImage: '/assets/img/logo.png',
     logo404: '/assets/img/404.png',
-    errortitle: statusCode === 401 ? 'Unauthorized' : statusCode === 404 ? 'Not Found' : 'Error',
+    locale: (res.locals['locale'] as string | undefined) ?? 'en',
+    errortitle: t(
+      statusCode === 401
+        ? 'client.error.unauthorized'
+        : statusCode === 404
+          ? 'client.error.notFound'
+          : 'client.error.title',
+    ),
     // 4xx-Meldung nur, wenn der Fehler sie ausdrücklich freigibt (http-errors: expose).
     errormessage:
       statusCode < 500 && err.expose === true && typeof err.message === 'string'
         ? err.message
         : statusCode >= 500
-          ? 'Ein interner Fehler ist aufgetreten.'
-          : 'Die Anfrage konnte nicht verarbeitet werden.',
+          ? t('client.error.internal')
+          : t('client.error.requestFailed'),
     errorstatus: statusCode,
     // Nur bei ausdrücklich gesetztem NODE_ENV=development, nie als Rückfall.
     errorstack: process.env['NODE_ENV'] === 'development' ? err.stack : null,

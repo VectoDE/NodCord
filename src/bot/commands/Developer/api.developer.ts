@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -13,7 +15,7 @@ const command: SlashCommandModule = {
     .setDescription('Show API status (bot owner only, read-only).'),
   async execute(interaction, client) {
     if (!(await requireBotOwner(interaction))) return;
-    const embed = new EmbedBuilder()
+    const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle('🔌 API status')
       .addFields(
@@ -30,7 +32,7 @@ const command: SlashCommandModule = {
         },
       )
       .setTimestamp();
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply(v2Payload(card, { ephemeral: true }));
   },
 };
 

@@ -35,6 +35,16 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Components V2 for all bot messages (send helpers with Discord limit
+  validation, including the commands from #170 batches 1 and 2) plus
+  the `/setup` command and dashboard Setup page on one shared,
+  bilingual (en/de) settings source (#172). `/embed-builder` is now
+  `/card-builder`.
+- Bilingual i18n foundation (English default, German user-facing text,
+  prepared for more languages): typed message catalogs, locale
+  resolution (`?lang=`, cookie, `Accept-Language`, `DEFAULT_LOCALE`),
+  English fallback; client error page, `/help`, `/ping`, `/setup`,
+  dashboard Setup, and the welcome message use the catalogs (#171).
 - Implemented 49 previously planned bot commands (first batch for #170,
   including `/calculate`, `/poll`, `/ticket`, `/rps`, and owner-only
   `/system`); 81 registered commands in total. Overview and notes in

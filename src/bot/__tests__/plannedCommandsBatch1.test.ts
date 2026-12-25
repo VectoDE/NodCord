@@ -1,4 +1,4 @@
-import { Collection, PermissionsBitField } from 'discord.js';
+import { Collection, MessageFlags, PermissionsBitField } from 'discord.js';
 
 import calculateCommand from '@/bot/commands/General/calculate.general';
 import convertCommand from '@/bot/commands/General/convert.general';
@@ -45,6 +45,23 @@ function fakeInteraction(options: FakeOptions = {}, overrides: Record<string, un
   return { interaction: interaction as never, reply };
 }
 
+interface V2PayloadLike {
+  components?: Array<{ toJSON: () => unknown }>;
+  flags?: number;
+}
+
+function v2Text(payload: unknown): string {
+  const like = payload as V2PayloadLike;
+  expect((like.flags ?? 0) & MessageFlags.IsComponentsV2).toBe(MessageFlags.IsComponentsV2);
+  return JSON.stringify(like.components?.map((component) => component.toJSON()) ?? []);
+}
+
+function isEphemeral(payload: unknown): boolean {
+  return (
+    (((payload as V2PayloadLike).flags ?? 0) & MessageFlags.Ephemeral) === MessageFlags.Ephemeral
+  );
+}
+
 const fakeClient = {
   commands: new Collection(),
   guilds: { cache: new Collection() },
@@ -57,22 +74,21 @@ describe('batch 1 commands (issue #170)', () => {
   it('/calculate replies with the result and rejects code input', async () => {
     const good = fakeInteraction({ strings: { expression: '(2 + 3) * 4' } });
     await calculateCommand.execute(good.interaction, fakeClient);
-    const embed = good.reply.mock.calls[0]?.[0]?.embeds?.[0]?.toJSON();
-    expect(embed.fields[1].value).toBe('**20**');
+    expect(v2Text(good.reply.mock.calls[0]?.[0])).toContain('**20**');
 
     const bad = fakeInteraction({ strings: { expression: 'process.exit()' } });
     await calculateCommand.execute(bad.interaction, fakeClient);
-    expect(bad.reply.mock.calls[0]?.[0]?.ephemeral).toBe(true);
+    expect(isEphemeral(bad.reply.mock.calls[0]?.[0])).toBe(true);
   });
 
   it('/convert converts and rejects mixed families', async () => {
     const good = fakeInteraction({ numbers: { value: 1 }, strings: { from: 'km', to: 'm' } });
     await convertCommand.execute(good.interaction, fakeClient);
-    expect(good.reply.mock.calls[0]?.[0]).toContain('1000 m');
+    expect(v2Text(good.reply.mock.calls[0]?.[0])).toContain('1000 m');
 
     const bad = fakeInteraction({ numbers: { value: 1 }, strings: { from: 'm', to: 'kg' } });
     await convertCommand.execute(bad.interaction, fakeClient);
-    expect(bad.reply.mock.calls[0]?.[0]?.ephemeral).toBe(true);
+    expect(isEphemeral(bad.reply.mock.calls[0]?.[0])).toBe(true);
   });
 
   it('/generator password is ephemeral', async () => {
@@ -82,14 +98,14 @@ describe('batch 1 commands (issue #170)', () => {
     });
     await generatorCommand.execute(interaction, fakeClient);
     const payload = reply.mock.calls[0]?.[0];
-    expect(payload.ephemeral).toBe(true);
-    expect(payload.content).toContain('password');
+    expect(isEphemeral(payload)).toBe(true);
+    expect(v2Text(payload)).toContain('password');
   });
 
   it('/rps announces both choices', async () => {
     const { interaction, reply } = fakeInteraction({ strings: { choice: 'rock' } });
     await rpsCommand.execute(interaction, fakeClient);
-    expect(String(reply.mock.calls[0]?.[0])).toContain('rock');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('rock');
   });
 
   it('/poll adds one reaction per option and rejects duplicates', async () => {
@@ -105,7 +121,7 @@ describe('batch 1 commands (issue #170)', () => {
       strings: { question: 'Q?', option1: 'Same', option2: 'same' },
     });
     await pollCommand.execute(duplicate.interaction, fakeClient);
-    expect(duplicate.reply.mock.calls[0]?.[0]?.ephemeral).toBe(true);
+    expect(isEphemeral(duplicate.reply.mock.calls[0]?.[0])).toBe(true);
   });
 
   it('/system is owner-only and fails closed', async () => {
@@ -113,17 +129,17 @@ describe('batch 1 commands (issue #170)', () => {
     delete process.env['OWNER_ID'];
     const unconfigured = fakeInteraction();
     await systemCommand.execute(unconfigured.interaction, fakeClient);
-    expect(unconfigured.reply.mock.calls[0]?.[0]?.content).toContain('OWNER_ID');
+    expect(v2Text(unconfigured.reply.mock.calls[0]?.[0])).toContain('OWNER_ID');
 
     process.env['OWNER_ID'] = 'someone-else';
     const stranger = fakeInteraction();
     await systemCommand.execute(stranger.interaction, fakeClient);
-    expect(stranger.reply.mock.calls[0]?.[0]?.content).toContain('not authorised');
+    expect(v2Text(stranger.reply.mock.calls[0]?.[0])).toContain('not authorised');
 
     process.env['OWNER_ID'] = 'user-1';
     const owner = fakeInteraction();
     await systemCommand.execute(owner.interaction, fakeClient);
-    expect(owner.reply.mock.calls[0]?.[0]?.embeds).toHaveLength(1);
+    expect(owner.reply.mock.calls[0]?.[0]?.components).toHaveLength(1);
 
     if (original === undefined) delete process.env['OWNER_ID'];
     else process.env['OWNER_ID'] = original;
@@ -135,7 +151,7 @@ describe('batch 1 commands (issue #170)', () => {
       { memberPermissions: new PermissionsBitField(0n) },
     );
     await nicknameCommand.execute(interaction, fakeClient);
-    expect(reply.mock.calls[0]?.[0]?.content).toContain('do not have permission');
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('do not have permission');
   });
 
   it('/button-builder only accepts https URLs', async () => {
@@ -143,7 +159,7 @@ describe('batch 1 commands (issue #170)', () => {
       strings: { text: 'Hi', label1: 'Click', url1: 'http://example.com' },
     });
     await buttonBuilderCommand.execute(bad.interaction, fakeClient);
-    expect(bad.reply.mock.calls[0]?.[0]?.content).toContain('https');
+    expect(v2Text(bad.reply.mock.calls[0]?.[0])).toContain('https');
 
     const good = fakeInteraction({
       strings: { text: 'Hi', label1: 'Click', url1: 'https://example.com' },

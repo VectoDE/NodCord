@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { pickRandom, requireGuild } from '@/bot/services/commandToolkit.service';
 import { QUIZ_QUESTIONS, endQuiz, getQuiz, startQuiz } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -28,24 +30,27 @@ const command: SlashCommandModule = {
       const question = pickRandom(QUIZ_QUESTIONS);
       startQuiz(interaction.channelId, question);
       await interaction.reply(
-        `❓ **${question.question}**\n${question.options.map((option, i) => `${i + 1}. ${option}`).join('\n')}\nAnswer with \`/quiz answer\`.`,
+        v2Payload(
+          `❓ **${question.question}**\n${question.options.map((option, i) => `${i + 1}. ${option}`).join('\n')}\nAnswer with \`/quiz answer\`.`,
+        ),
       );
       return;
     }
     const question = getQuiz(interaction.channelId);
     if (!question) {
-      await interaction.reply({
-        content: 'No quiz is running here. Start one with `/quiz start`.',
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload('No quiz is running here. Start one with `/quiz start`.', { ephemeral: true }),
+      );
       return;
     }
     const choice = interaction.options.getInteger('option', true) - 1;
     endQuiz(interaction.channelId);
     await interaction.reply(
-      choice === question.answerIndex
-        ? `✅ Correct, ${interaction.user}! The answer was **${question.options[question.answerIndex]}**.`
-        : `❌ Not quite, ${interaction.user}. The correct answer was **${question.options[question.answerIndex]}**.`,
+      v2Payload(
+        choice === question.answerIndex
+          ? `✅ Correct, ${interaction.user}! The answer was **${question.options[question.answerIndex]}**.`
+          : `❌ Not quite, ${interaction.user}. The correct answer was **${question.options[question.answerIndex]}**.`,
+      ),
     );
   },
 };

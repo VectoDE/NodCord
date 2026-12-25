@@ -1,5 +1,7 @@
 import { SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { pickRandom } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -34,7 +36,9 @@ const truthOrDareCommand: SlashCommandModule = {
     const type = interaction.options.getString('type', true);
     const prompt = type === 'truth' ? pickRandom(TRUTHS) : pickRandom(DARES);
     await interaction.reply(
-      `${type === 'truth' ? '🤔 Truth' : '😈 Dare'} for ${interaction.user}: **${prompt}**`,
+      v2Payload(
+        `${type === 'truth' ? '🤔 Truth' : '😈 Dare'} for ${interaction.user}: **${prompt}**`,
+      ),
     );
   },
 };

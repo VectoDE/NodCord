@@ -1,5 +1,7 @@
 import { Events } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { getGuildSettings, recordDeletedMessage } from '@/bot/services/guildFeatures.service';
 import type { BotEventModule } from '@/bot/types';
 
@@ -24,7 +26,9 @@ const messageDeleteEvent: BotEventModule<'messageDelete'> = {
       if (channel?.isTextBased() && 'send' in channel) {
         await channel
           .send(
-            `🗑️ Message by ${message.author ?? 'unknown'} deleted in <#${message.channelId}>: ${(message.content ?? '').slice(0, 500)}`,
+            v2Payload(
+              `🗑️ Message by ${message.author ?? 'unknown'} deleted in <#${message.channelId}>: ${(message.content ?? '').slice(0, 500)}`,
+            ),
           )
           .catch(() => undefined);
       }

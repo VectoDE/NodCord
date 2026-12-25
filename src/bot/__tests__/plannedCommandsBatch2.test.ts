@@ -1,4 +1,4 @@
-import { Collection, PermissionsBitField } from 'discord.js';
+import { Collection, MessageFlags, PermissionsBitField } from 'discord.js';
 
 import achievementsCommand from '@/bot/commands/Community/achievements.community';
 import activityCommand from '@/bot/commands/Community/activity.community';
@@ -143,6 +143,23 @@ const fakeClient = {
 
 beforeEach(() => resetGuildFeatures());
 
+interface V2PayloadLike {
+  components?: Array<{ toJSON: () => unknown }>;
+  flags?: number;
+}
+
+function v2Text(payload: unknown): string {
+  const like = payload as V2PayloadLike;
+  expect((like.flags ?? 0) & MessageFlags.IsComponentsV2).toBe(MessageFlags.IsComponentsV2);
+  return JSON.stringify(like.components?.map((component) => component.toJSON()) ?? []);
+}
+
+function isEphemeral(payload: unknown): boolean {
+  return (
+    (((payload as V2PayloadLike).flags ?? 0) & MessageFlags.Ephemeral) === MessageFlags.Ephemeral
+  );
+}
+
 describe('batch 2 commands (issue #170)', () => {
   it('registers 43 commands with valid unique Discord names', () => {
     expect(ALL_BATCH2).toHaveLength(43);
@@ -159,7 +176,7 @@ describe('batch 2 commands (issue #170)', () => {
       { memberPermissions: new PermissionsBitField(0n) },
     );
     await antiCapsCommand.execute(denied.interaction, fakeClient);
-    expect(denied.reply.mock.calls[0]?.[0]?.content).toContain('do not have permission');
+    expect(v2Text(denied.reply.mock.calls[0]?.[0])).toContain('do not have permission');
     expect(getGuildSettings('guild-1').antiCaps).toBe(false);
 
     const allowed = fakeInteraction({ booleans: { enabled: true } });
@@ -171,31 +188,30 @@ describe('batch 2 commands (issue #170)', () => {
     const toggle = fakeInteraction({ subcommand: 'toggle', booleans: { enabled: true } });
     await autoModCommand.execute(toggle.interaction, fakeClient);
     expect(getGuildSettings('guild-1').autoMod).toBe(true);
-    const embed = toggle.reply.mock.calls[0]?.[0]?.embeds?.[0]?.toJSON();
-    expect(embed.description).toContain('Anti-caps');
+    expect(v2Text(toggle.reply.mock.calls[0]?.[0])).toContain('Anti-caps');
   });
 
   it('streak check-in and reputation give work end to end', async () => {
     const checkin = fakeInteraction({ subcommand: 'checkin' });
     await streakCommand.execute(checkin.interaction, fakeClient);
-    expect(String(checkin.reply.mock.calls[0]?.[0])).toContain('Checked in');
+    expect(v2Text(checkin.reply.mock.calls[0]?.[0])).toContain('Checked in');
 
     const give = fakeInteraction({
       subcommand: 'give',
       users: { user: { id: 'user-2', tag: 'target#0002', bot: false } },
     });
     await reputationCommand.execute(give.interaction, fakeClient);
-    expect(String(give.reply.mock.calls[0]?.[0])).toContain('gave reputation');
+    expect(v2Text(give.reply.mock.calls[0]?.[0])).toContain('gave reputation');
   });
 
   it('birthday set rejects invalid dates and saves valid ones', async () => {
     const bad = fakeInteraction({ subcommand: 'set', strings: { date: '31.02' } });
     await birthdayCommand.execute(bad.interaction, fakeClient);
-    expect(bad.reply.mock.calls[0]?.[0]?.ephemeral).toBe(true);
+    expect(isEphemeral(bad.reply.mock.calls[0]?.[0])).toBe(true);
 
     const good = fakeInteraction({ subcommand: 'set', strings: { date: '24.12' } });
     await birthdayCommand.execute(good.interaction, fakeClient);
-    expect(good.reply.mock.calls[0]?.[0]?.content).toContain('24.12');
+    expect(v2Text(good.reply.mock.calls[0]?.[0])).toContain('24.12');
   });
 
   it('short-link only accepts https and resolves its code', async () => {
@@ -204,18 +220,18 @@ describe('batch 2 commands (issue #170)', () => {
       strings: { url: 'http://example.com' },
     });
     await shortLinkCommand.execute(bad.interaction, fakeClient);
-    expect(bad.reply.mock.calls[0]?.[0]?.content).toContain('https');
+    expect(v2Text(bad.reply.mock.calls[0]?.[0])).toContain('https');
 
     const good = fakeInteraction({
       subcommand: 'create',
       strings: { url: 'https://example.com/page' },
     });
     await shortLinkCommand.execute(good.interaction, fakeClient);
-    const code = String(good.reply.mock.calls[0]?.[0]).match(/`([0-9a-f]{8})`/)?.[1];
+    const code = v2Text(good.reply.mock.calls[0]?.[0]).match(/`([0-9a-f]{8})`/)?.[1];
     expect(code).toBeTruthy();
     const open = fakeInteraction({ subcommand: 'open', strings: { code: code ?? '' } });
     await shortLinkCommand.execute(open.interaction, fakeClient);
-    expect(String(open.reply.mock.calls[0]?.[0])).toContain('https://example.com/page');
+    expect(v2Text(open.reply.mock.calls[0]?.[0])).toContain('https://example.com/page');
   });
 
   it('/api and /logs are owner-only and fail closed', async () => {
@@ -223,10 +239,10 @@ describe('batch 2 commands (issue #170)', () => {
     delete process.env['OWNER_ID'];
     const api = fakeInteraction();
     await apiCommand.execute(api.interaction, fakeClient);
-    expect(api.reply.mock.calls[0]?.[0]?.content).toContain('OWNER_ID');
+    expect(v2Text(api.reply.mock.calls[0]?.[0])).toContain('OWNER_ID');
     const logs = fakeInteraction();
     await logsCommand.execute(logs.interaction, fakeClient);
-    expect(logs.reply.mock.calls[0]?.[0]?.content).toContain('OWNER_ID');
+    expect(v2Text(logs.reply.mock.calls[0]?.[0])).toContain('OWNER_ID');
     if (original === undefined) delete process.env['OWNER_ID'];
     else process.env['OWNER_ID'] = original;
   });
@@ -235,7 +251,7 @@ describe('batch 2 commands (issue #170)', () => {
     const noPerms = { memberPermissions: new PermissionsBitField(0n) };
     const snipe = fakeInteraction({}, noPerms);
     await snipeCommand.execute(snipe.interaction, fakeClient);
-    expect(snipe.reply.mock.calls[0]?.[0]?.content).toContain('do not have permission');
+    expect(v2Text(snipe.reply.mock.calls[0]?.[0])).toContain('do not have permission');
 
     const note = fakeInteraction(
       {
@@ -246,7 +262,7 @@ describe('batch 2 commands (issue #170)', () => {
       noPerms,
     );
     await noteCommand.execute(note.interaction, fakeClient);
-    expect(note.reply.mock.calls[0]?.[0]?.content).toContain('do not have permission');
+    expect(v2Text(note.reply.mock.calls[0]?.[0])).toContain('do not have permission');
   });
 
   it('tic-tac-toe against the bot answers with a bot move', async () => {
@@ -254,7 +270,7 @@ describe('batch 2 commands (issue #170)', () => {
     await tictactoeCommand.execute(start.interaction, fakeClient);
     const move = fakeInteraction({ subcommand: 'move', integers: { cell: 1 } });
     await tictactoeCommand.execute(move.interaction, fakeClient);
-    expect(String(move.reply.mock.calls[0]?.[0])).toContain('O');
+    expect(v2Text(move.reply.mock.calls[0]?.[0])).toContain('O');
   });
 
   it('modals and modal-builder open a modal', async () => {

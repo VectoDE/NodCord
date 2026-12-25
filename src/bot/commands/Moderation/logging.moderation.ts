@@ -1,5 +1,7 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -39,23 +41,24 @@ const command: SlashCommandModule = {
     if (subcommand === 'set') {
       const channel = interaction.options.getChannel('channel', true);
       settings.loggingChannelId = channel.id;
-      await interaction.reply({
-        content: `🧾 Moderation logs now go to <#${channel.id}>.`,
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(`🧾 Moderation logs now go to <#${channel.id}>.`, { ephemeral: true }),
+      );
       return;
     }
     if (subcommand === 'off') {
       settings.loggingChannelId = null;
-      await interaction.reply({ content: '🧾 Moderation logging is off.', ephemeral: true });
+      await interaction.reply(v2Payload('🧾 Moderation logging is off.', { ephemeral: true }));
       return;
     }
-    await interaction.reply({
-      content: settings.loggingChannelId
-        ? `🧾 Moderation logs go to <#${settings.loggingChannelId}>.`
-        : '🧾 Moderation logging is off. Set a channel with `/logging set`.',
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(
+        settings.loggingChannelId
+          ? `🧾 Moderation logs go to <#${settings.loggingChannelId}>.`
+          : '🧾 Moderation logging is off. Set a channel with `/logging set`.',
+        { ephemeral: true },
+      ),
+    );
   },
 };
 

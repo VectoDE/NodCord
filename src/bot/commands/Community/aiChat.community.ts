@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2EditPayload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 import {
@@ -88,7 +90,7 @@ const aiChatCommand: SlashCommandModule = {
         ? truncate(assistantMessage.content)
         : 'I could not produce an answer.';
 
-      const embed = new EmbedBuilder()
+      const card = new V2CardBuilder()
         .setColor(0x5865f2)
         .setAuthor({
           name: 'NodCord AI Assistant',
@@ -114,7 +116,7 @@ const aiChatCommand: SlashCommandModule = {
         const total =
           response.usage.totalTokens ??
           (response.usage.promptTokens ?? 0) + (response.usage.completionTokens ?? 0);
-        embed.addFields({
+        card.addFields({
           name: 'Token Usage',
           value: `${response.usage.promptTokens ?? '—'} prompt / ${
             response.usage.completionTokens ?? '—'
@@ -126,7 +128,7 @@ const aiChatCommand: SlashCommandModule = {
       if (includeHistory) {
         try {
           const session = await fetchAiSession(response.session.id);
-          embed.addFields({
+          card.addFields({
             name: 'Recent History',
             value: formatHistory(session.messages),
           });
@@ -135,20 +137,18 @@ const aiChatCommand: SlashCommandModule = {
         }
       }
 
-      await interaction.editReply({ embeds: [embed] });
+      await interaction.editReply(v2EditPayload(card));
     } catch (error) {
       if (error instanceof AiServiceUnavailableError) {
-        await interaction.editReply({
-          content: `⚠️ ${error.message}`,
-        });
+        await interaction.editReply(v2EditPayload(`⚠️ ${error.message}`));
         return;
       }
 
       const message = error instanceof Error ? error.message : 'Unknown AI error';
       logger.error('[AI] Command failed', { error: message });
-      await interaction.editReply({
-        content: `I could not contact the AI service. Details: ${message}`,
-      });
+      await interaction.editReply(
+        v2EditPayload(`I could not contact the AI service. Details: ${message}`),
+      );
     }
   },
 };

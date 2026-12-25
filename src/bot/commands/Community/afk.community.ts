@@ -1,4 +1,6 @@
-import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder } from 'discord.js';
+
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import type { SlashCommandModule } from '@/bot/types';
 import {
@@ -14,16 +16,16 @@ const COLOR_PRIMARY = 0x5865f2;
 const COLOR_SUCCESS = 0x57f287;
 const COLOR_WARNING = 0xfacc15;
 
-function buildSuccessEmbed(title: string, description: string): EmbedBuilder {
-  return new EmbedBuilder().setColor(COLOR_SUCCESS).setTitle(title).setDescription(description);
+function buildSuccessCard(title: string, description: string): V2CardBuilder {
+  return new V2CardBuilder().setColor(COLOR_SUCCESS).setTitle(title).setDescription(description);
 }
 
-function buildInfoEmbed(title: string, description: string): EmbedBuilder {
-  return new EmbedBuilder().setColor(COLOR_PRIMARY).setTitle(title).setDescription(description);
+function buildInfoCard(title: string, description: string): V2CardBuilder {
+  return new V2CardBuilder().setColor(COLOR_PRIMARY).setTitle(title).setDescription(description);
 }
 
-function buildWarningEmbed(description: string): EmbedBuilder {
-  return new EmbedBuilder().setColor(COLOR_WARNING).setDescription(description);
+function buildWarningCard(description: string): V2CardBuilder {
+  return new V2CardBuilder().setColor(COLOR_WARNING).setDescription(description);
 }
 
 function unixTimestamp(dateIso: string | Date): number {
@@ -60,10 +62,11 @@ const afkCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!interaction.inGuild() || !interaction.guildId) {
-      await interaction.reply({
-        embeds: [buildWarningEmbed('This command can only be used inside a guild.')],
-        ephemeral: true,
-      });
+      await interaction.reply(
+        v2Payload(buildWarningCard('This command can only be used inside a guild.'), {
+          ephemeral: true,
+        }),
+      );
       return;
     }
 
@@ -81,21 +84,23 @@ const afkCommand: SlashCommandModule = {
         if (status) {
           setCacheEntry(guildId, userId, status);
           const since = unixTimestamp(status.setAt);
-          const embed = buildSuccessEmbed(
+          const card = buildSuccessCard(
             'AFK enabled',
             `Reason: **${status.message}**\nSince: <t:${since}:F> (<t:${since}:R>)`,
           );
-          await interaction.editReply({ embeds: [embed] });
+          await interaction.editReply(v2EditPayload(card));
         } else {
-          await interaction.editReply({
-            embeds: [buildWarningEmbed('Unable to persist AFK status. Please try again later.')],
-          });
+          await interaction.editReply(
+            v2EditPayload(
+              buildWarningCard('Unable to persist AFK status. Please try again later.'),
+            ),
+          );
         }
       } catch (error) {
         logger.error('[AFK] Failed to set AFK status', { guildId, userId, error });
         const reason =
           error instanceof AfkServiceError ? error.message : 'Unable to reach the AFK service.';
-        await interaction.editReply({ embeds: [buildWarningEmbed(reason)] });
+        await interaction.editReply(v2EditPayload(buildWarningCard(reason)));
       }
       return;
     }
@@ -106,21 +111,21 @@ const afkCommand: SlashCommandModule = {
       try {
         const existing = await fetchAfkStatus(guildId, userId);
         if (!existing) {
-          await interaction.editReply({
-            embeds: [buildWarningEmbed('You are not marked as AFK.')],
-          });
+          await interaction.editReply(
+            v2EditPayload(buildWarningCard('You are not marked as AFK.')),
+          );
           return;
         }
 
         await clearAfkStatus(guildId, userId);
-        await interaction.editReply({
-          embeds: [buildSuccessEmbed('AFK removed', 'Welcome back!')],
-        });
+        await interaction.editReply(
+          v2EditPayload(buildSuccessCard('AFK removed', 'Welcome back!')),
+        );
       } catch (error) {
         logger.error('[AFK] Failed to clear AFK status', { guildId, userId, error });
         const reason =
           error instanceof AfkServiceError ? error.message : 'Unable to reach the AFK service.';
-        await interaction.editReply({ embeds: [buildWarningEmbed(reason)] });
+        await interaction.editReply(v2EditPayload(buildWarningCard(reason)));
       }
       return;
     }
@@ -132,31 +137,30 @@ const afkCommand: SlashCommandModule = {
       try {
         const status = await fetchAfkStatus(guildId, target.id);
         if (!status) {
-          await interaction.editReply({
-            embeds: [buildWarningEmbed(`${target.tag} is currently not marked as AFK.`)],
-          });
+          await interaction.editReply(
+            v2EditPayload(buildWarningCard(`${target.tag} is currently not marked as AFK.`)),
+          );
           return;
         }
 
         const since = unixTimestamp(status.setAt);
-        const embed = buildInfoEmbed(
+        const card = buildInfoCard(
           `${target.username} is AFK`,
           `Reason: **${status.message}**\nSet: <t:${since}:F> (<t:${since}:R>)`,
         );
-        await interaction.editReply({ embeds: [embed] });
+        await interaction.editReply(v2EditPayload(card));
       } catch (error) {
         logger.error('[AFK] Failed to fetch AFK status', { guildId, target: target.id, error });
         const reason =
           error instanceof AfkServiceError ? error.message : 'Unable to reach the AFK service.';
-        await interaction.editReply({ embeds: [buildWarningEmbed(reason)] });
+        await interaction.editReply(v2EditPayload(buildWarningCard(reason)));
       }
       return;
     }
 
-    await interaction.reply({
-      embeds: [buildWarningEmbed('Unknown subcommand.')],
-      ephemeral: true,
-    });
+    await interaction.reply(
+      v2Payload(buildWarningCard('Unknown subcommand.'), { ephemeral: true }),
+    );
   },
 };
 

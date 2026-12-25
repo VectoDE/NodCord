@@ -1,5 +1,7 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
+import { v2Payload } from '@/bot/components/v2';
+
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
 import type { SlashCommandModule } from '@/bot/types';
@@ -35,9 +37,11 @@ const command: SlashCommandModule = {
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'status') {
       await interaction.reply(
-        settings.countingChannelId
-          ? `🔢 Current count: **${settings.countingCurrent}** in <#${settings.countingChannelId}>. Next number: **${settings.countingCurrent + 1}**.`
-          : '🔢 Counting is not set up yet. A moderator can use `/counting setup`.',
+        v2Payload(
+          settings.countingChannelId
+            ? `🔢 Current count: **${settings.countingCurrent}** in <#${settings.countingChannelId}>. Next number: **${settings.countingCurrent + 1}**.`
+            : '🔢 Counting is not set up yet. A moderator can use `/counting setup`.',
+        ),
       );
       return;
     }
@@ -56,13 +60,15 @@ const command: SlashCommandModule = {
       settings.countingCurrent = 0;
       settings.countingLastUserId = null;
       await interaction.reply(
-        `🔢 Counting starts in <#${channel.id}> — post **1** to begin. One number per member in a row.`,
+        v2Payload(
+          `🔢 Counting starts in <#${channel.id}> — post **1** to begin. One number per member in a row.`,
+        ),
       );
       return;
     }
     settings.countingCurrent = 0;
     settings.countingLastUserId = null;
-    await interaction.reply('🔢 Count reset to **0**. Next number: **1**.');
+    await interaction.reply(v2Payload('🔢 Count reset to **0**. Next number: **1**.'));
   },
 };
 
