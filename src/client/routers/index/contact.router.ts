@@ -1,9 +1,8 @@
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { Request, Response, Router } from 'express';
 import nodemailer from 'nodemailer';
+import type { Transporter } from 'nodemailer';
 import logger from '@/services/logger.service';
-
-const router = express.Router();
 
 const CONTACT_HOST = process.env['CONTACT_SMTP_HOST'] ?? '';
 const CONTACT_PORT = Number(process.env['CONTACT_SMTP_PORT'] ?? 587);
@@ -16,7 +15,7 @@ const contactMailerConfigured = Boolean(
   CONTACT_HOST && CONTACT_USER && CONTACT_PASS && CONTACT_EMAIL,
 );
 
-const transporter = contactMailerConfigured
+const defaultTransporter: Transporter | null = contactMailerConfigured
   ? nodemailer.createTransport({
       host: CONTACT_HOST,
       port: CONTACT_PORT,
@@ -32,50 +31,97 @@ if (!contactMailerConfigured) {
   logger.warn('[CONTACT] Contact mailer disabled – missing SMTP configuration.');
 }
 
-// Send contact form
-router.post('/', async (req: Request, res: Response) => {
-  const { name, email, message } = req.body;
+export interface ContactRouterOptions {
+  /** Null disables sending (form redirects with error). */
+  transporter: Pick<Transporter, 'sendMail'> | null;
+  from: string;
+  to: string;
+}
 
-  if (!transporter || !contactMailerConfigured) {
-    logger.warn('[CONTACT] Skipping contact mail send – mailer not configured.');
-    res.redirect('/contact?error=true');
-    return;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Validated contact form fields, or null when the submission is unusable. */
+export function parseContactSubmission(body: unknown): {
+  name: string;
+  email: string;
+  message: string;
+} | null {
+  if (!body || typeof body !== 'object') return null;
+  const { name, email, message } = body as Record<string, unknown>;
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof message !== 'string') {
+    return null;
   }
+  // No line breaks in the subject line (header injection), bounded sizes.
+  const cleanName = name.replace(/[\r\n]+/g, ' ').trim();
+  const cleanEmail = email.trim();
+  const cleanMessage = message.trim();
+  if (!cleanName || cleanName.length > 200) return null;
+  if (!EMAIL_PATTERN.test(cleanEmail) || cleanEmail.length > 320) return null;
+  if (!cleanMessage || cleanMessage.length > 10_000) return null;
+  return { name: cleanName, email: cleanEmail, message: cleanMessage };
+}
 
-  const mailOptions = {
-    from: CONTACT_USER,
-    to: CONTACT_EMAIL,
-    subject: `Kontaktanfrage von ${name}`,
-    text: `Name: ${name}\nE-Mail: ${email}\nNachricht:\n${message}`,
-  };
+export function createContactRouter(options: ContactRouterOptions): Router {
+  const router = express.Router();
 
-  try {
-    await transporter.sendMail(mailOptions);
-    res.redirect('/contact?success=true');
-  } catch (error) {
-    logger.error('Error sending contact mail', { error });
-    res.redirect('/contact?error=true');
-  }
-});
+  // Send contact form
+  router.post('/', async (req: Request, res: Response) => {
+    if (!options.transporter) {
+      logger.warn('[CONTACT] Skipping contact mail send – mailer not configured.');
+      res.redirect('/contact?error=true');
+      return;
+    }
 
-// Contact page
-router.get('/', (req: Request, res: Response) => {
-  const query = req.query as Record<string, string>;
-  const successMessage =
-    query['success'] === 'true'
-      ? 'Vielen Dank für Ihre Nachricht. Wir werden uns bald bei Ihnen melden.'
-      : null;
-  const errorMessage =
-    query['error'] === 'true'
-      ? 'Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es später erneut.'
-      : null;
+    const submission = parseContactSubmission(req.body);
+    if (!submission) {
+      res.redirect('/contact?error=true');
+      return;
+    }
 
-  res.render('pages/index/contact', {
-    successMessage,
-    errorMessage,
-    logoImage: '/assets/img/logo.png',
-    isAuthenticated: res.locals['isAuthenticated'] ?? false,
+    const mailOptions = {
+      from: options.from,
+      to: options.to,
+      replyTo: submission.email,
+      subject: `Kontaktanfrage von ${submission.name}`,
+      text: `Name: ${submission.name}\nE-Mail: ${submission.email}\nNachricht:\n${submission.message}`,
+    };
+
+    try {
+      await options.transporter.sendMail(mailOptions);
+      res.redirect('/contact?success=true');
+    } catch (error) {
+      logger.error('Error sending contact mail', { error });
+      res.redirect('/contact?error=true');
+    }
   });
+
+  // Contact page
+  router.get('/', (req: Request, res: Response) => {
+    const query = req.query as Record<string, string>;
+    const successMessage =
+      query['success'] === 'true'
+        ? 'Vielen Dank für Ihre Nachricht. Wir werden uns bald bei Ihnen melden.'
+        : null;
+    const errorMessage =
+      query['error'] === 'true'
+        ? 'Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es später erneut.'
+        : null;
+
+    res.render('pages/index/contact', {
+      successMessage,
+      errorMessage,
+      logoImage: '/assets/img/logo.png',
+      isAuthenticated: res.locals['isAuthenticated'] ?? false,
+    });
+  });
+
+  return router;
+}
+
+const router = createContactRouter({
+  transporter: defaultTransporter,
+  from: CONTACT_USER,
+  to: CONTACT_EMAIL,
 });
 
 export default router;

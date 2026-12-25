@@ -1,5 +1,9 @@
+import fs from 'fs';
+import path from 'path';
+
 import {
   SERVER_CONTROLLED_FIELDS,
+  crudListFields,
   authorize,
   buildScopeWhere,
   buildWriteData,
@@ -377,5 +381,75 @@ describe('Security-Reste #107/#108', () => {
       'role',
     ]);
     expect(findUnknownFields(crudPolicies.user, true, { role: 'ADMIN' }, 'update')).toEqual([]);
+  });
+});
+
+describe('crudListFields (Listen-Allowlisten, #39)', () => {
+  it('stimmt mit Policies und prisma/schema.prisma ueberein (Drift-Guard)', () => {
+    const schema = fs.readFileSync(
+      path.join(__dirname, '../../../../prisma/schema.prisma'),
+      'utf8',
+    );
+    const enums = new Set([...schema.matchAll(/^enum (\w+)/gm)].map((m) => m[1]));
+    const models = new Map<string, Map<string, { type: string; list: boolean }>>();
+    for (const match of schema.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)) {
+      const fields = new Map<string, { type: string; list: boolean }>();
+      for (const line of (match[2] ?? '').split('\n')) {
+        const field = line.trim().match(/^(\w+)\s+(\w+)(\[\]|\?)?(\s|$)/);
+        if (field && !line.trim().startsWith('//')) {
+          fields.set(field[1] ?? '', { type: field[2] ?? '', list: field[3] === '[]' });
+        }
+      }
+      models.set(match[1] ?? '', fields);
+    }
+    const typeMap: Record<string, string> = {
+      String: 'string',
+      Int: 'number',
+      Float: 'number',
+      Decimal: 'number',
+      BigInt: 'number',
+      Boolean: 'boolean',
+      DateTime: 'date',
+    };
+
+    for (const [resource, policy] of entries) {
+      const model = models.get(resource.charAt(0).toUpperCase() + resource.slice(1));
+      expect(model).toBeDefined();
+      const candidates = [
+        ...new Set([
+          ...policy.writable,
+          ...(policy.createOnly ?? []),
+          ...(policy.privilegedWritable ?? []),
+          'id',
+          'createdAt',
+          'updatedAt',
+        ]),
+      ];
+      const filterable: Record<string, string> = {};
+      const searchable: string[] = [];
+      for (const field of candidates) {
+        const info = model?.get(field);
+        if (!info || info.list || policy.omit.includes(field)) continue;
+        const kind = typeMap[info.type] ?? (enums.has(info.type) ? 'string' : undefined);
+        if (!kind) continue;
+        filterable[field] = kind;
+        if (
+          info.type === 'String' &&
+          field !== 'id' &&
+          !field.endsWith('Id') &&
+          field !== 'picture' &&
+          field !== 'icon'
+        ) {
+          searchable.push(field);
+        }
+      }
+      expect(crudListFields[resource].filterable).toEqual(filterable);
+      expect([...crudListFields[resource].searchable]).toEqual(searchable);
+      // omit-Felder (Passwoerter, Tokens, Schluessel) nie filter-/suchbar.
+      for (const field of policy.omit) {
+        expect(crudListFields[resource].filterable).not.toHaveProperty(field);
+        expect(crudListFields[resource].searchable).not.toContain(field);
+      }
+    }
   });
 });

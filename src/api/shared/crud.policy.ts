@@ -714,3 +714,391 @@ export function stripOmitted<T>(policy: CrudPolicy, record: T): T {
   for (const field of policy.omit) delete copy[field];
   return copy as T;
 }
+
+/** Feldtyp fuer Listen-Filter/Sortierung (#39). */
+export type CrudListFieldType = 'string' | 'number' | 'boolean' | 'date';
+
+export interface CrudListFields {
+  /** Filter- und sortierbare Felder mit Typ (Allowlist). */
+  filterable: Readonly<Record<string, CrudListFieldType>>;
+  /** Textfelder, die die Suche (search/q) durchsucht. */
+  searchable: readonly string[];
+}
+
+/**
+ * Listen-Allowlisten je Ressource (#39): beschreibbare skalare Felder
+ * (inkl. createOnly/privilegedWritable, in der Ausgabe ohnehin sichtbar)
+ * plus id/createdAt/updatedAt (falls im Modell vorhanden), ohne
+ * omit-Felder. Ein Drift-Guard-Test gleicht die Tabelle mit
+ * prisma/schema.prisma und den Policies ab.
+ */
+export const crudListFields: Readonly<Record<CrudResource, CrudListFields>> = Object.freeze({
+  apiKey: {
+    filterable: {
+      name: 'string',
+      expiresAt: 'date',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['name'],
+  },
+  blog: {
+    filterable: {
+      picture: 'string',
+      title: 'string',
+      shortDescription: 'string',
+      detailDescription: 'string',
+      projectId: 'string',
+      author: 'string',
+      publishedAt: 'date',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['title', 'shortDescription', 'detailDescription', 'author'],
+  },
+  bug: {
+    filterable: {
+      title: 'string',
+      description: 'string',
+      severity: 'string',
+      status: 'string',
+      projectId: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['title', 'description'],
+  },
+  category: {
+    filterable: {
+      name: 'string',
+      slug: 'string',
+      description: 'string',
+      icon: 'string',
+      isActive: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['name', 'slug', 'description'],
+  },
+  chat: {
+    filterable: {
+      type: 'string',
+      title: 'string',
+      topic: 'string',
+      isArchived: 'boolean',
+      archivedAt: 'date',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['title', 'topic'],
+  },
+  comment: {
+    filterable: {
+      content: 'string',
+      blogId: 'string',
+      parentId: 'string',
+      authorId: 'string',
+      status: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['content'],
+  },
+  company: {
+    filterable: {
+      name: 'string',
+      description: 'string',
+      industry: 'string',
+      headquarters: 'string',
+      foundedDate: 'string',
+      employees: 'number',
+      website: 'string',
+      isArchived: 'boolean',
+      id: 'string',
+    },
+    searchable: ['name', 'description', 'industry', 'headquarters', 'foundedDate', 'website'],
+  },
+  developerProgram: {
+    filterable: {
+      userId: 'string',
+      isActive: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: [],
+  },
+  favorite: {
+    filterable: {
+      type: 'string',
+      itemId: 'string',
+      userId: 'string',
+      id: 'string',
+      updatedAt: 'date',
+    },
+    searchable: [],
+  },
+  feedback: {
+    filterable: {
+      guildId: 'string',
+      feedbackText: 'string',
+      category: 'string',
+      userId: 'string',
+      resolvedAt: 'date',
+      ownerUserId: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['feedbackText', 'category'],
+  },
+  file: {
+    filterable: { filename: 'string', url: 'string', id: 'string', updatedAt: 'date' },
+    searchable: ['filename', 'url'],
+  },
+  group: {
+    filterable: {
+      name: 'string',
+      description: 'string',
+      visibility: 'string',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['name', 'description'],
+  },
+  invoice: {
+    filterable: {
+      billingProfileId: 'string',
+      subscriptionId: 'string',
+      number: 'string',
+      status: 'string',
+      issuedAt: 'date',
+      dueDate: 'date',
+      paidAt: 'date',
+      currency: 'string',
+      subtotal: 'number',
+      taxTotal: 'number',
+      discountTotal: 'number',
+      total: 'number',
+      deliveryMethod: 'string',
+      notes: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['number', 'currency', 'notes'],
+  },
+  log: { filterable: { id: 'string', createdAt: 'date', updatedAt: 'date' }, searchable: [] },
+  newsletter: {
+    filterable: {
+      email: 'string',
+      name: 'string',
+      status: 'string',
+      source: 'string',
+      unsubscribedAt: 'date',
+      id: 'string',
+      updatedAt: 'date',
+    },
+    searchable: ['email', 'name', 'source'],
+  },
+  order: {
+    filterable: {
+      customerId: 'string',
+      totalAmount: 'number',
+      status: 'string',
+      trackingNumber: 'string',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['trackingNumber'],
+  },
+  organization: {
+    filterable: {
+      name: 'string',
+      description: 'string',
+      foundedDate: 'date',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['name', 'description'],
+  },
+  payment: {
+    filterable: {
+      userId: 'string',
+      amount: 'number',
+      method: 'string',
+      status: 'string',
+      transactionId: 'string',
+      billingProfileId: 'string',
+      invoiceId: 'string',
+      processedAt: 'date',
+      isArchived: 'boolean',
+      id: 'string',
+      updatedAt: 'date',
+    },
+    searchable: [],
+  },
+  product: {
+    filterable: {
+      picture: 'string',
+      title: 'string',
+      shortDescription: 'string',
+      detailDescription: 'string',
+      price: 'number',
+      category: 'string',
+      stock: 'number',
+      sku: 'string',
+      currency: 'string',
+      isArchived: 'boolean',
+      id: 'string',
+    },
+    searchable: ['title', 'shortDescription', 'detailDescription', 'category', 'sku', 'currency'],
+  },
+  project: {
+    filterable: {
+      picture: 'string',
+      title: 'string',
+      shortDescription: 'string',
+      detailDescription: 'string',
+      status: 'string',
+      startDate: 'date',
+      endDate: 'date',
+      isArchived: 'boolean',
+      id: 'string',
+      updatedAt: 'date',
+    },
+    searchable: ['title', 'shortDescription', 'detailDescription'],
+  },
+  role: {
+    filterable: {
+      name: 'string',
+      displayName: 'string',
+      color: 'string',
+      description: 'string',
+      isDefault: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['name', 'displayName', 'color', 'description'],
+  },
+  subscriber: {
+    filterable: {
+      email: 'string',
+      name: 'string',
+      status: 'string',
+      source: 'string',
+      unsubscribedAt: 'date',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['email', 'name', 'source'],
+  },
+  tag: {
+    filterable: {
+      name: 'string',
+      slug: 'string',
+      description: 'string',
+      color: 'string',
+      isActive: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['name', 'slug', 'description', 'color'],
+  },
+  task: {
+    filterable: {
+      status: 'string',
+      title: 'string',
+      description: 'string',
+      category: 'string',
+      assignedToId: 'string',
+      teamId: 'string',
+      dueDate: 'date',
+      priority: 'string',
+      estimateHours: 'number',
+      isArchived: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['title', 'description'],
+  },
+  team: {
+    filterable: {
+      name: 'string',
+      description: 'string',
+      status: 'string',
+      type: 'string',
+      logo: 'string',
+      isArchived: 'boolean',
+      ownerId: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['name', 'description', 'logo'],
+  },
+  ticket: {
+    filterable: {
+      guildId: 'string',
+      title: 'string',
+      description: 'string',
+      category: 'string',
+      userId: 'string',
+      status: 'string',
+      assignedToId: 'string',
+      priority: 'string',
+      slaDueAt: 'date',
+      isArchived: 'boolean',
+      ownerUserId: 'string',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['title', 'description', 'category'],
+  },
+  user: {
+    filterable: {
+      fullname: 'string',
+      username: 'string',
+      email: 'string',
+      bio: 'string',
+      profilePicture: 'string',
+      role: 'string',
+      isVerified: 'boolean',
+      isBetaTester: 'boolean',
+      id: 'string',
+      createdAt: 'date',
+      updatedAt: 'date',
+    },
+    searchable: ['fullname', 'username', 'email', 'bio', 'profilePicture'],
+  },
+});
+
+/** Listen-Allowliste einer Ressource; unbekannte Ressourcen fallen auf
+ * die beschreibbaren Felder (als Text) zurueck, omit bleibt gesperrt. */
+export function listFieldsFor(resource: string, policy: CrudPolicy): CrudListFields {
+  const known = (crudListFields as Record<string, CrudListFields>)[resource];
+  if (known) return known;
+  const filterable: Record<string, CrudListFieldType> = {};
+  for (const field of [...policy.writable, ...(policy.createOnly ?? []), 'id']) {
+    if (!policy.omit.includes(field)) filterable[field] = 'string';
+  }
+  return { filterable, searchable: Object.keys(filterable).filter((f) => f !== 'id') };
+}
