@@ -112,7 +112,7 @@
     "cli-table3": "^0.6.5",
     "compression": "^1.8.2",
     "connect-flash": "^0.1.1",
-    "connect-redis": "^9.0.0",
+    "connect-redis": "^11.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "discord.js": "^14.24.0",
