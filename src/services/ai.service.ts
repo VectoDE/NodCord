@@ -272,7 +272,7 @@ export async function requestPublicAiCompletion(
 
     const message = error instanceof Error ? error.message : String(error);
     logger.error('[AI] Completion failed', { error: message });
-    throw new Error(message || 'AI provider request failed');
+    throw new Error(message || 'AI provider request failed', { cause: error });
   }
 }
 
