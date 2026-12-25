@@ -124,6 +124,8 @@ code are the V2 edit payload clearing those fields, or plain data
 fields/parameters that are not Discord sends.
 
 Known follow-ups tracked in #171/#172: full bilingual (en/de) coverage
-of all command texts, moving the in-memory guild-feature state and the
-`/logging` audit channel into the database, and a consumer for the
-stored `logChannelId` setup setting.
+of all command texts and moving the remaining ephemeral guild-feature
+state (activity, XP, games, queues, giveaways) into the database. The
+guild feature settings and the `/logging` audit channel are
+database-backed, and the stored `logChannelId` setup setting has
+consumers (audit entries and moderation events).

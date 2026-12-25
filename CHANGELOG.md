@@ -35,6 +35,29 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- `/logging` audit channel persisted per guild in the database as the
+  shared `logChannelId` setup setting (same setting as `/setup` and the
+  dashboard), with consumers for audit entries and moderation events and
+  the `adminAuditChannelId` bot setting as global fallback; guild
+  feature settings (automod toggles, welcome, counting, verification,
+  raid protection) are database-backed as well, hydrated at startup and
+  written through on change (#172, #171).
+- Non-secret configuration moved from environment variables into the
+  database (`bot_setting`): status/version labels, CloudNet
+  node/service lists, SMTP/contact-mail configuration, Stripe redirect
+  URLs, public Discord IDs, JWT claims/lifetimes and the LibreTranslate
+  base URL, read at call time and changeable at runtime; only secrets
+  and the database connection stay in the environment. Includes
+  migration `20261227_dynamic_config_bot_settings`, seed defaults,
+  tests, and the updated configuration inventory; `.env.example` drops
+  from 80 to 44 keys. Operators copy previous environment values into
+  the new rows once (empty ID/URL rows keep the previous behaviour;
+  changing `jwtIssuer`/`jwtAudience` invalidates issued tokens) (#204).
+- `/logging`, admin safety-layer and contact-form texts moved into the
+  en/de message catalogs (215 keys per catalog); German comments in the
+  CRUD policy/factory, the translation service and configuration files
+  converted to English (#171).
+
 - Statische GitHub-Pages-Demo unter `pages/` mit Landingpage, Explorer der
   32 implementierten Slash-Commands und als Mock gekennzeichneten Beispielen;
   Deployment über den Workflow `.github/workflows/pages.yml`.
@@ -58,7 +81,8 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   validation, including the commands from #170 batches 1 and 2 and the
   dangerous/administrative commands) plus the `/setup` command and
   dashboard Setup page on one shared, bilingual (en/de) settings source
-  (#172). `/embed-builder` is now `/card-builder`.
+  (#172). `/embed-builder` is now `/card-builder`. Three deliberate
+  plain-text relay exceptions remain documented in #172.
 - Bilingual i18n foundation (English default, German user-facing text,
   prepared for more languages): typed message catalogs, locale
   resolution (`?lang=`, cookie, `Accept-Language`, database
@@ -113,16 +137,6 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   the AI/AFK/logs routes (#39).
 
 ### Changed
-
-- The three former plain-text (V1) relays now send Components V2
-  containers (owner decision 2026-12-25, #172): the `/impersonate`
-  webhook relay (with the `with_components` opt-in a non-application
-  webhook needs; mentions stay disabled), prefix `say <text>`
-  (mention notifications preserved) and prefix `say dm` (mentions
-  disabled). Behaviour change: relayed text renders inside a
-  container, links no longer unfurl, and `/impersonate` no longer
-  looks like a plain message by the impersonated user. No bot message
-  remains on the V1 structure.
 
 - Version auf 1.0.0-beta.1 gesetzt (package.json, package-lock,
   OpenAPI, Roadmap); Tag/Release `v1.0.0-beta.1` folgt nach Absprache

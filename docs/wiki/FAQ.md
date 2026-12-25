@@ -16,7 +16,7 @@ Most likely `SESSION_SECRET` is missing or too weak. It needs at least 32 charac
 In [`docs/openapi.yml`](https://github.com/VectoDE/NodCord/blob/main/docs/openapi.yml). The API runs under `/api/v1`.
 
 **Why is `/translate` not available?**
-`LIBRETRANSLATE_URL` is empty or invalid. Only a self-hosted LibreTranslate server is accepted.
+The `libretranslateUrl` database bot setting is empty or invalid. Only a self-hosted LibreTranslate server is accepted.
 
 **How do I withdraw translation consent?**
 In Discord with `/translate-consent revoke`. See [Translation-and-Privacy](Translation-and-Privacy).

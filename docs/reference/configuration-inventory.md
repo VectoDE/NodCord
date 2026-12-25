@@ -3,10 +3,10 @@
 Owner rule: dynamic configuration lives in the database and is changeable
 at runtime; environment variables are only for secrets and the database
 connection. This inventory classifies every configuration key measured on
-2026-12-25 after PR #211: 74 `process.env` keys in `src/` (396 reads) and
-90 keys in `.env.example`. Keys only present in `.env.example` (seed,
-database URLs, LibreTranslate) are included, so the table covers
-91 keys in total.
+2026-12-25 after PR #211 and updated after the follow-up slice: 44 keys
+remain in `.env.example`, and the table covers 93 keys in total
+(including keys already moved out of the environment and the two
+CloudNet JSON keys the first inventory missed).
 
 Categories:
 
@@ -18,110 +18,115 @@ Categories:
   stays in the environment unless a later change proves a safe
   database-backed read at the same point (17 keys).
 - **Database (done)** — already moved to `bot_setting` /
-  `system_setting`, read at runtime (10 keys in
-  this table; earlier slices: `defaultLocale`, `defaultPrefix`,
-  `guildPrefixCacheTtlMs`, `ownerId`, API key issuance limits).
+  `system_setting`, read at runtime, or removed as a fixed seed code
+  default (48 keys in this table; earlier slices:
+  `defaultLocale`, `defaultPrefix`, `guildPrefixCacheTtlMs`, `ownerId`,
+  API key issuance limits).
 - **Dynamic (todo)** — non-secret and runtime-changeable in principle;
   move to the database in follow-up slices with migrations, seeds,
   runtime reads with fallbacks, tests, and documentation
-  (37 keys). This issue stays open until this
-  category is empty.
+  (1 key: `JWT_ALG`, which stays in the environment
+  until a key-rotation review proves a safe database-backed read,
+  because switching the algorithm is a security decision). This issue
+  stays open until this category is empty.
 
-| Key                          | Category            | Note                                                                         |
-| ---------------------------- | ------------------- | ---------------------------------------------------------------------------- |
-| `ACCESS_TOKEN_SECRET`        | Secret              | JWT signing secret                                                           |
-| `API_BASE_URL`               | Startup             | API base URL used by dashboard routers (97 reads); move with router refactor |
-| `API_HTTPS`                  | Startup             | Scheme for API URL building in dashboard routers                             |
-| `API_KEY`                    | Secret              | Shared API key                                                               |
-| `API_KEY_PEPPER`             | Secret              | API key hash pepper                                                          |
-| `API_PORT`                   | Startup             | API listen port / URL building in dashboard routers                          |
-| `API_STATUS`                 | Dynamic (todo)      | Reported API status text                                                     |
-| `API_VERSION`                | Dynamic (todo)      | Reported API version label                                                   |
-| `BASE_URL`                   | Startup             | Public base URL (callback/origin checks)                                     |
-| `BOT_API_KEY`                | Secret              | Bot-to-API shared key                                                        |
-| `BOT_TOKEN`                  | Secret              | Discord bot token (legacy name)                                              |
-| `CLIENT_BASE_URL`            | Startup             | Client base URL (CORS/CSRF origin allowlist)                                 |
-| `CLIENT_HTTPS`               | Startup             | Client scheme                                                                |
-| `CLIENT_ID`                  | Dynamic (todo)      | Discord client ID (legacy name)                                              |
-| `CLIENT_PORT`                | Startup             | Client listen port                                                           |
-| `CLIENT_TRUSTED_ORIGINS`     | Startup             | CORS/CSRF origin allowlist; security boundary, keep in env                   |
-| `CLOUDNET_STATUS`            | Dynamic (todo)      | Reported CloudNet status text                                                |
-| `CLOUDNET_VERSION`           | Dynamic (todo)      | Reported CloudNet version label                                              |
-| `CONTACT_EMAIL`              | Dynamic (todo)      | Public contact address                                                       |
-| `CONTACT_SMTP_HOST`          | Dynamic (todo)      | Contact SMTP host                                                            |
-| `CONTACT_SMTP_PASS`          | Secret              | Contact SMTP password                                                        |
-| `CONTACT_SMTP_PORT`          | Dynamic (todo)      | Contact SMTP port                                                            |
-| `CONTACT_SMTP_SECURE`        | Dynamic (todo)      | Contact SMTP TLS flag                                                        |
-| `CONTACT_SMTP_USER`          | Dynamic (todo)      | Contact SMTP user name                                                       |
-| `COOKIE_DOMAIN`              | Startup             | Cookie domain (session setup)                                                |
-| `COOKIE_SECURE`              | Startup             | Secure cookie flag (session setup)                                           |
-| `CSRF_SECRET`                | Secret              | CSRF signing secret                                                          |
-| `DATABASE_STATUS`            | Dynamic (todo)      | Reported database status text                                                |
-| `DATABASE_URL`               | Database connection | Primary database URL                                                         |
-| `DATABASE_URL_TEST`          | Database connection | Test database URL (test code)                                                |
-| `DEV_DATABASE_URL`           | Database connection | Development database URL                                                     |
-| `DEV_GUILD_ID`               | Dynamic (todo)      | Development guild ID (legacy name)                                           |
-| `DISABLE_PRISMA`             | Startup             | Disables Prisma at boot                                                      |
-| `DISCORD_BOT_TOKEN`          | Secret              | Discord bot token                                                            |
-| `DISCORD_CLIENT_ID`          | Dynamic (todo)      | Discord application client ID (not a secret)                                 |
-| `DISCORD_CLIENT_SECRET`      | Secret              | Discord OAuth client secret                                                  |
-| `DISCORD_DEV_GUILD_ID`       | Dynamic (todo)      | Development guild ID                                                         |
-| `DISCORD_REPORT_CHANNEL`     | Dynamic (todo)      | Bug report channel ID                                                        |
-| `DISCORD_SUPPORT_SERVER`     | Dynamic (todo)      | Support server invite/ID                                                     |
-| `JWT_ACCESS_EXPIRES`         | Dynamic (todo)      | Access token lifetime                                                        |
-| `JWT_ALG`                    | Dynamic (todo)      | JWT algorithm; move only with key-rotation review                            |
-| `JWT_AUDIENCE`               | Dynamic (todo)      | JWT audience claim                                                           |
-| `JWT_CLOCK_TOLERANCE`        | Dynamic (todo)      | JWT clock tolerance                                                          |
-| `JWT_ISSUER`                 | Dynamic (todo)      | JWT issuer claim                                                             |
-| `JWT_PRIVATE_KEY`            | Secret              | JWT private key material                                                     |
-| `JWT_PRIVATE_KEY_PATH`       | Startup             | Path to JWT private key file                                                 |
-| `JWT_PUBLIC_KEY`             | Secret              | JWT public key material (paired with private key)                            |
-| `JWT_PUBLIC_KEY_PATH`        | Startup             | Path to JWT public key file                                                  |
-| `JWT_REFRESH_EXPIRES`        | Dynamic (todo)      | Refresh token lifetime                                                       |
-| `JWT_SECRET`                 | Secret              | JWT signing secret                                                           |
-| `LIBRETRANSLATE_API_KEY`     | Secret              | LibreTranslate API key                                                       |
-| `LIBRETRANSLATE_URL`         | Dynamic (todo)      | Self-hosted LibreTranslate URL; SSRF allowlist rules must move with it       |
-| `NODE_ENV`                   | Startup             | Process environment; selects behaviour before DB access                      |
-| `PORT`                       | Startup             | Listen port (process binding)                                                |
-| `PROD_DATABASE_URL`          | Database connection | Production database URL                                                      |
-| `PUBLIC_AI_API_KEY`          | Secret              | AI provider API key                                                          |
-| `PUBLIC_AI_ENDPOINT`         | Database (done)     | Moved to `bot_setting` key `aiEndpoint` (#204)                               |
-| `PUBLIC_AI_MODEL`            | Database (done)     | Moved to `bot_setting` key `aiModel` (#204)                                  |
-| `PUBLIC_AI_PROVIDER`         | Database (done)     | Moved to `bot_setting` key `aiProvider` (#204)                               |
-| `PUBLIC_AI_TIMEOUT_MS`       | Database (done)     | Moved to `bot_setting` key `aiTimeoutMs` (#204)                              |
-| `SEED_ADMIN_EMAIL`           | Dynamic (todo)      | Seed admin email (seed-time)                                                 |
-| `SEED_ADMIN_USERNAME`        | Dynamic (todo)      | Seed admin user name (seed-time)                                             |
-| `SEED_BCRYPT_COST`           | Dynamic (todo)      | Seed bcrypt cost (seed-time)                                                 |
-| `SEED_DEFAULT_USER_PASSWORD` | Secret              | Seed user password (seed-time only)                                          |
-| `SEED_MODERATOR_EMAIL`       | Dynamic (todo)      | Seed moderator email (seed-time)                                             |
-| `SEED_MODERATOR_USERNAME`    | Dynamic (todo)      | Seed moderator user name (seed-time)                                         |
-| `SEED_USER_EMAIL`            | Dynamic (todo)      | Seed user email (seed-time)                                                  |
-| `SEED_USER_USERNAME`         | Dynamic (todo)      | Seed user name (seed-time)                                                   |
-| `SERVICE_NAME`               | Dynamic (todo)      | Reported service name                                                        |
-| `SESSION_SECRET`             | Secret              | Session signing secret                                                       |
-| `SMS_API_KEY`                | Secret              | SMS provider account key                                                     |
-| `SMS_API_SECRET`             | Secret              | SMS provider secret                                                          |
-| `SMS_BASE_URL`               | Database (done)     | Moved to `bot_setting` key `smsBaseUrl` (#204)                               |
-| `SMS_FROM`                   | Database (done)     | Moved to `bot_setting` key `smsFrom` (#204)                                  |
-| `SMS_MAX_RETRIES`            | Database (done)     | Moved to `bot_setting` key `smsMaxRetries` (#204)                            |
-| `SMS_PROVIDER`               | Database (done)     | Moved to `bot_setting` key `smsProvider` (#204)                              |
-| `SMS_RATE_LIMIT_MS`          | Database (done)     | Moved to `bot_setting` key `smsRateLimitMs` (#204)                           |
-| `SMS_RETRY_DELAY_MS`         | Database (done)     | Moved to `bot_setting` key `smsRetryDelayMs` (#204)                          |
-| `SMTP_HOST`                  | Dynamic (todo)      | SMTP host                                                                    |
-| `SMTP_PASS`                  | Secret              | SMTP password                                                                |
-| `SMTP_PORT`                  | Dynamic (todo)      | SMTP port                                                                    |
-| `SMTP_SECURE`                | Dynamic (todo)      | SMTP TLS flag                                                                |
-| `SMTP_USER`                  | Dynamic (todo)      | SMTP user name                                                               |
-| `STAGING_DATABASE_URL`       | Database connection | Staging database URL                                                         |
-| `STRIPE_CANCEL_URL`          | Dynamic (todo)      | Checkout cancel redirect URL                                                 |
-| `STRIPE_SECRET_KEY`          | Secret              | Stripe secret key                                                            |
-| `STRIPE_SUCCESS_URL`         | Dynamic (todo)      | Checkout success redirect URL                                                |
-| `STRIPE_WEBHOOK_SECRET`      | Secret              | Stripe webhook signing secret                                                |
-| `TEST_DATABASE_URL`          | Database connection | Test database URL                                                            |
-| `TRUST_PROXY_HOPS`           | Startup             | Reverse-proxy hop count; security boundary, keep in env                      |
-| `TZ`                         | Startup             | Process time zone                                                            |
+| Key                          | Category            | Note                                                                                                       |
+| ---------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `ACCESS_TOKEN_SECRET`        | Secret              | JWT signing secret                                                                                         |
+| `API_BASE_URL`               | Startup             | API base URL used by dashboard routers (97 reads); move with router refactor                               |
+| `API_HTTPS`                  | Startup             | Scheme for API URL building in dashboard routers                                                           |
+| `API_KEY`                    | Secret              | Shared API key                                                                                             |
+| `API_KEY_PEPPER`             | Secret              | API key hash pepper                                                                                        |
+| `API_PORT`                   | Startup             | API listen port / URL building in dashboard routers                                                        |
+| `API_STATUS`                 | Database (done)     | Moved to `bot_setting` key `apiStatus` (#204)                                                              |
+| `API_VERSION`                | Database (done)     | Moved to `bot_setting` key `apiVersion` (#204)                                                             |
+| `BASE_URL`                   | Startup             | Public base URL (callback/origin checks)                                                                   |
+| `BOT_API_KEY`                | Secret              | Bot-to-API shared key                                                                                      |
+| `BOT_TOKEN`                  | Secret              | Discord bot token (legacy name)                                                                            |
+| `CLIENT_BASE_URL`            | Startup             | Client base URL (CORS/CSRF origin allowlist)                                                               |
+| `CLIENT_HTTPS`               | Startup             | Client scheme                                                                                              |
+| `CLIENT_ID`                  | Database (done)     | Moved to `bot_setting` key `discordClientId` (#204)                                                        |
+| `CLIENT_PORT`                | Startup             | Client listen port                                                                                         |
+| `CLIENT_TRUSTED_ORIGINS`     | Startup             | CORS/CSRF origin allowlist; security boundary, keep in env                                                 |
+| `CLOUDNET_STATUS`            | Database (done)     | Moved to `bot_setting` key `cloudnetStatus` (#204)                                                         |
+| `CLOUDNET_VERSION`           | Database (done)     | Moved to `bot_setting` key `cloudnetVersion` (#204)                                                        |
+| `CLOUDNET_NODES_JSON`        | Database (done)     | Moved to `bot_setting` key `cloudnetNodes` (JSON array) (#204)                                             |
+| `CLOUDNET_SERVICES_JSON`     | Database (done)     | Moved to `bot_setting` key `cloudnetServices` (JSON array) (#204)                                          |
+| `CONTACT_EMAIL`              | Database (done)     | Moved to `bot_setting` key `contactEmail` (#204)                                                           |
+| `CONTACT_SMTP_HOST`          | Database (done)     | Moved to `bot_setting` key `contactSmtpHost` (#204)                                                        |
+| `CONTACT_SMTP_PASS`          | Secret              | Contact SMTP password                                                                                      |
+| `CONTACT_SMTP_PORT`          | Database (done)     | Moved to `bot_setting` key `contactSmtpPort` (#204)                                                        |
+| `CONTACT_SMTP_SECURE`        | Database (done)     | Moved to `bot_setting` key `contactSmtpSecure` (#204)                                                      |
+| `CONTACT_SMTP_USER`          | Database (done)     | Moved to `bot_setting` key `contactSmtpUser` (#204)                                                        |
+| `COOKIE_DOMAIN`              | Startup             | Cookie domain (session setup)                                                                              |
+| `COOKIE_SECURE`              | Startup             | Secure cookie flag (session setup)                                                                         |
+| `CSRF_SECRET`                | Secret              | CSRF signing secret                                                                                        |
+| `DATABASE_STATUS`            | Database (done)     | Moved to `bot_setting` key `databaseStatus` (#204)                                                         |
+| `DATABASE_URL`               | Database connection | Primary database URL                                                                                       |
+| `DATABASE_URL_TEST`          | Database connection | Test database URL (test code)                                                                              |
+| `DEV_DATABASE_URL`           | Database connection | Development database URL                                                                                   |
+| `DEV_GUILD_ID`               | Database (done)     | Moved to `bot_setting` key `discordDevGuildId` (#204)                                                      |
+| `DISABLE_PRISMA`             | Startup             | Disables Prisma at boot                                                                                    |
+| `DISCORD_BOT_TOKEN`          | Secret              | Discord bot token                                                                                          |
+| `DISCORD_CLIENT_ID`          | Database (done)     | Moved to `bot_setting` key `discordClientId` (#204)                                                        |
+| `DISCORD_CLIENT_SECRET`      | Secret              | Discord OAuth client secret                                                                                |
+| `DISCORD_DEV_GUILD_ID`       | Database (done)     | Moved to `bot_setting` key `discordDevGuildId` (#204)                                                      |
+| `DISCORD_REPORT_CHANNEL`     | Database (done)     | Moved to `bot_setting` key `discordReportChannelId` (#204)                                                 |
+| `DISCORD_SUPPORT_SERVER`     | Database (done)     | Moved to `bot_setting` key `discordSupportServerUrl` (#204)                                                |
+| `JWT_ACCESS_EXPIRES`         | Database (done)     | Moved to `bot_setting` key `jwtAccessExpires` (#204)                                                       |
+| `JWT_ALG`                    | Dynamic (todo)      | JWT algorithm; move only with key-rotation review                                                          |
+| `JWT_AUDIENCE`               | Database (done)     | Moved to `bot_setting` key `jwtAudience` (#204)                                                            |
+| `JWT_CLOCK_TOLERANCE`        | Database (done)     | Moved to `bot_setting` key `jwtClockToleranceSec` (#204)                                                   |
+| `JWT_ISSUER`                 | Database (done)     | Moved to `bot_setting` key `jwtIssuer` (#204)                                                              |
+| `JWT_PRIVATE_KEY`            | Secret              | JWT private key material                                                                                   |
+| `JWT_PRIVATE_KEY_PATH`       | Startup             | Path to JWT private key file                                                                               |
+| `JWT_PUBLIC_KEY`             | Secret              | JWT public key material (paired with private key)                                                          |
+| `JWT_PUBLIC_KEY_PATH`        | Startup             | Path to JWT public key file                                                                                |
+| `JWT_REFRESH_EXPIRES`        | Database (done)     | Moved to `bot_setting` key `jwtRefreshExpires` (#204)                                                      |
+| `JWT_SECRET`                 | Secret              | JWT signing secret                                                                                         |
+| `LIBRETRANSLATE_API_KEY`     | Secret              | LibreTranslate API key                                                                                     |
+| `LIBRETRANSLATE_URL`         | Database (done)     | Moved to `bot_setting` key `libretranslateUrl` (#204)                                                      |
+| `NODE_ENV`                   | Startup             | Process environment; selects behaviour before DB access                                                    |
+| `PORT`                       | Startup             | Listen port (process binding)                                                                              |
+| `PROD_DATABASE_URL`          | Database connection | Production database URL                                                                                    |
+| `PUBLIC_AI_API_KEY`          | Secret              | AI provider API key                                                                                        |
+| `PUBLIC_AI_ENDPOINT`         | Database (done)     | Moved to `bot_setting` key `aiEndpoint` (#204)                                                             |
+| `PUBLIC_AI_MODEL`            | Database (done)     | Moved to `bot_setting` key `aiModel` (#204)                                                                |
+| `PUBLIC_AI_PROVIDER`         | Database (done)     | Moved to `bot_setting` key `aiProvider` (#204)                                                             |
+| `PUBLIC_AI_TIMEOUT_MS`       | Database (done)     | Moved to `bot_setting` key `aiTimeoutMs` (#204)                                                            |
+| `SEED_ADMIN_EMAIL`           | Database (done)     | Removed: seed identity/cost is a fixed code default, seeds run before database configuration exists (#204) |
+| `SEED_ADMIN_USERNAME`        | Database (done)     | Removed: seed identity/cost is a fixed code default, seeds run before database configuration exists (#204) |
+| `SEED_BCRYPT_COST`           | Database (done)     | Removed: seed identity/cost is a fixed code default, seeds run before database configuration exists (#204) |
+| `SEED_DEFAULT_USER_PASSWORD` | Secret              | Seed user password (seed-time only)                                                                        |
+| `SEED_MODERATOR_EMAIL`       | Database (done)     | Removed: seed identity/cost is a fixed code default, seeds run before database configuration exists (#204) |
+| `SEED_MODERATOR_USERNAME`    | Database (done)     | Removed: seed identity/cost is a fixed code default, seeds run before database configuration exists (#204) |
+| `SEED_USER_EMAIL`            | Database (done)     | Removed: seed identity/cost is a fixed code default, seeds run before database configuration exists (#204) |
+| `SEED_USER_USERNAME`         | Database (done)     | Removed: seed identity/cost is a fixed code default, seeds run before database configuration exists (#204) |
+| `SERVICE_NAME`               | Database (done)     | Moved to `bot_setting` key `serviceName` (#204)                                                            |
+| `SESSION_SECRET`             | Secret              | Session signing secret                                                                                     |
+| `SMS_API_KEY`                | Secret              | SMS provider account key                                                                                   |
+| `SMS_API_SECRET`             | Secret              | SMS provider secret                                                                                        |
+| `SMS_BASE_URL`               | Database (done)     | Moved to `bot_setting` key `smsBaseUrl` (#204)                                                             |
+| `SMS_FROM`                   | Database (done)     | Moved to `bot_setting` key `smsFrom` (#204)                                                                |
+| `SMS_MAX_RETRIES`            | Database (done)     | Moved to `bot_setting` key `smsMaxRetries` (#204)                                                          |
+| `SMS_PROVIDER`               | Database (done)     | Moved to `bot_setting` key `smsProvider` (#204)                                                            |
+| `SMS_RATE_LIMIT_MS`          | Database (done)     | Moved to `bot_setting` key `smsRateLimitMs` (#204)                                                         |
+| `SMS_RETRY_DELAY_MS`         | Database (done)     | Moved to `bot_setting` key `smsRetryDelayMs` (#204)                                                        |
+| `SMTP_HOST`                  | Database (done)     | Moved to `bot_setting` key `smtpHost` (#204)                                                               |
+| `SMTP_PASS`                  | Secret              | SMTP password                                                                                              |
+| `SMTP_PORT`                  | Database (done)     | Moved to `bot_setting` key `smtpPort` (#204)                                                               |
+| `SMTP_SECURE`                | Database (done)     | Moved to `bot_setting` key `smtpSecure` (#204)                                                             |
+| `SMTP_USER`                  | Database (done)     | Moved to `bot_setting` key `smtpUser` (#204)                                                               |
+| `STAGING_DATABASE_URL`       | Database connection | Staging database URL                                                                                       |
+| `STRIPE_CANCEL_URL`          | Database (done)     | Moved to `bot_setting` key `stripeCancelUrl` (#204)                                                        |
+| `STRIPE_SECRET_KEY`          | Secret              | Stripe secret key                                                                                          |
+| `STRIPE_SUCCESS_URL`         | Database (done)     | Moved to `bot_setting` key `stripeSuccessUrl` (#204)                                                       |
+| `STRIPE_WEBHOOK_SECRET`      | Secret              | Stripe webhook signing secret                                                                              |
+| `TEST_DATABASE_URL`          | Database connection | Test database URL                                                                                          |
+| `TRUST_PROXY_HOPS`           | Startup             | Reverse-proxy hop count; security boundary, keep in env                                                    |
+| `TZ`                         | Startup             | Process time zone                                                                                          |
 
-## Moved in this slice
+## Moved in the AI/SMS slice
 
 AI provider configuration (`aiProvider`, `aiModel`, `aiEndpoint`,
 `aiTimeoutMs`) and SMS configuration (`smsProvider`, `smsBaseUrl`,
@@ -137,3 +142,35 @@ migrated keys were removed from `.env.example`.
 Note: the previous code defaults for SMS retry/rate-limit delays
 (300 ms / 500 ms) are kept as the database defaults; `.env.example`
 previously documented 1000 ms for both, which never matched the code.
+
+## Moved in the dynamic-configuration slice
+
+Status/version labels (`serviceName`, `apiStatus`, `apiVersion`,
+`databaseStatus`, `cloudnetStatus`, `cloudnetVersion`), the CloudNet
+node/service lists (`cloudnetNodes`, `cloudnetServices` as JSON
+arrays), SMTP and contact-mail configuration (`smtpHost`, `smtpPort`,
+`smtpSecure`, `smtpUser`, `contactSmtpHost`, `contactSmtpPort`,
+`contactSmtpSecure`, `contactSmtpUser`, `contactEmail`), Stripe
+checkout redirect URLs (`stripeSuccessUrl`, `stripeCancelUrl`), public
+Discord IDs/URLs (`discordClientId`, `discordDevGuildId`,
+`discordReportChannelId`, `discordSupportServerUrl`), JWT claims and
+lifetimes (`jwtIssuer`, `jwtAudience`, `jwtAccessExpires`,
+`jwtRefreshExpires`, `jwtClockToleranceSec`) and the LibreTranslate
+base URL (`libretranslateUrl`, SSRF validation unchanged) are
+`bot_setting` rows seeded by migration
+`20261227_dynamic_config_bot_settings` and by the bot-settings seed,
+read at call time. Only the matching secrets stay in the environment
+(SMTP/contact passwords, Stripe keys, Discord client secret, JWT
+signing keys/secrets, LibreTranslate API key). Seed identities and the
+seed bcrypt cost are fixed code defaults now: seeds run before any
+database configuration can exist, so they are not environment
+configuration; only seed passwords come from the environment. The
+migrated keys were removed from `.env.example` (80 to 44 keys).
+Operators copy previous environment values into the new rows once;
+empty ID/URL rows keep the previous "not configured" behaviour, and
+changing `jwtIssuer`/`jwtAudience` invalidates previously issued
+tokens. Database settings are loaded before the API, bot and client
+start and refreshed periodically, so changes apply at runtime.
+
+Remaining: `JWT_ALG` (key-rotation review) and the startup category
+above.

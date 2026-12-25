@@ -16,6 +16,7 @@ import {
 import dotenv from 'dotenv';
 
 import logger from '@/services/logger.service';
+import prismaGuildFeatureSettingsStore from '@/services/guildFeaturesStore.service';
 import prismaGuildSettingsRepository from '@/services/guildSettings.service';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
@@ -24,6 +25,10 @@ import {
   settingNumber,
   startBotSettingsRefresh,
 } from '@/bot/services/botConfig.service';
+import {
+  configureGuildFeatureSettingsStore,
+  hydrateGuildFeatureSettings,
+} from '@/bot/services/guildFeatures.service';
 import { defaultGuildSettings } from '@/bot/settings/guildSettings';
 
 import { getBotConfig } from '@/bot/config';
@@ -84,8 +89,6 @@ export const client = new Client({
 client.commands = new Collection<string, SlashCommandModule>();
 client.prefix = new Collection<string, PrefixCommandModule>();
 client.commandArray = [];
-
-const botConfig = getBotConfig();
 
 registerCommandHandler(client);
 registerEventHandler(client);
@@ -536,6 +539,20 @@ export async function startBot(): Promise<void> {
     logger.error('[BOT] Failed to load bot settings, using defaults', { error });
   }
   startBotSettingsRefresh();
+
+  // Guild feature settings are database-backed (#171/#172): hydrate the
+  // cache before commands/events run and write mutations through.
+  configureGuildFeatureSettingsStore(prismaGuildFeatureSettingsStore);
+  try {
+    const hydrated = await hydrateGuildFeatureSettings();
+    logger.info('[BOT] Loaded guild feature settings from database', { count: hydrated });
+  } catch (error) {
+    logger.error('[BOT] Failed to load guild feature settings, using defaults', { error });
+  }
+
+  // Read after the database settings are loaded: the Discord client ID
+  // is a bot setting, only the token comes from the environment (#204).
+  const botConfig = getBotConfig();
 
   await loadPrefixCommands();
 

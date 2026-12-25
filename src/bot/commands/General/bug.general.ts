@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 import type { TextBasedChannel } from 'discord.js';
 
+import { settingString } from '@/bot/services/botConfig.service';
 import type { SlashCommandModule } from '@/bot/types';
 
 const REPORT_COOLDOWN_MS = 60_000;
@@ -50,7 +51,7 @@ const bugCommand: SlashCommandModule = {
       return;
     }
 
-    const reportChannelId = process.env['DISCORD_REPORT_CHANNEL'];
+    const reportChannelId = settingString('discordReportChannelId');
     if (!reportChannelId) {
       await interaction.reply(
         v2Payload('The report channel has not been configured yet.', { ephemeral: true }),

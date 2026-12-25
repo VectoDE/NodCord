@@ -2,7 +2,8 @@ import { Events } from 'discord.js';
 
 import { v2Payload } from '@/bot/components/v2';
 
-import { getGuildSettings, recordDeletedMessage } from '@/bot/services/guildFeatures.service';
+import { recordDeletedMessage } from '@/bot/services/guildFeatures.service';
+import { loadGuildLogChannelId } from '@/services/guildSettings.service';
 import type { BotEventModule } from '@/bot/types';
 
 /** Records the last deleted message per channel for `/snipe` and logging. */
@@ -18,11 +19,10 @@ const messageDeleteEvent: BotEventModule<'messageDelete'> = {
         deletedAt: Date.now(),
       });
     }
-    const settings = getGuildSettings(message.guild.id);
-    if (settings.loggingChannelId && message.channelId !== settings.loggingChannelId) {
-      const channel = await message.guild.channels
-        .fetch(settings.loggingChannelId)
-        .catch(() => null);
+    // The log channel is the database-backed `logChannelId` setup setting (#172).
+    const logChannelId = await loadGuildLogChannelId(message.guild.id).catch(() => null);
+    if (logChannelId && message.channelId !== logChannelId) {
+      const channel = await message.guild.channels.fetch(logChannelId).catch(() => null);
       if (channel?.isTextBased() && 'send' in channel) {
         await channel
           .send(

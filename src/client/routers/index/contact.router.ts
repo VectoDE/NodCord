@@ -2,40 +2,78 @@ import express from 'express';
 import type { Request, Response, Router } from 'express';
 import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
+
+import { settingBoolean, settingNumber, settingString } from '@/bot/services/botConfig.service';
+import { createTranslator, type Translator } from '@/i18n';
 import logger from '@/services/logger.service';
 
-const CONTACT_HOST = process.env['CONTACT_SMTP_HOST'] ?? '';
-const CONTACT_PORT = Number(process.env['CONTACT_SMTP_PORT'] ?? 587);
-const CONTACT_SECURE = process.env['CONTACT_SMTP_SECURE'] === 'true';
-const CONTACT_USER = process.env['CONTACT_SMTP_USER'] ?? '';
-const CONTACT_PASS = process.env['CONTACT_SMTP_PASS'] ?? '';
-const CONTACT_EMAIL = process.env['CONTACT_EMAIL'] ?? '';
+/**
+ * Non-secret contact-mail configuration lives in the database
+ * (`bot_setting` keys `contactSmtpHost`, `contactSmtpPort`,
+ * `contactSmtpSecure`, `contactSmtpUser`, `contactEmail`, #204) and is
+ * read at call time; only the password stays in the environment.
+ */
+export interface ContactMailConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  email: string;
+}
 
-const contactMailerConfigured = Boolean(
-  CONTACT_HOST && CONTACT_USER && CONTACT_PASS && CONTACT_EMAIL,
-);
+export function resolveContactMailConfig(): ContactMailConfig {
+  return {
+    host: settingString('contactSmtpHost'),
+    port: settingNumber('contactSmtpPort', 587, 1),
+    secure: settingBoolean('contactSmtpSecure'),
+    user: settingString('contactSmtpUser'),
+    email: settingString('contactEmail'),
+  };
+}
 
-const defaultTransporter: Transporter | null = contactMailerConfigured
-  ? nodemailer.createTransport({
-      host: CONTACT_HOST,
-      port: CONTACT_PORT,
-      secure: CONTACT_SECURE,
-      auth: {
-        user: CONTACT_USER,
-        pass: CONTACT_PASS,
-      },
-    })
-  : null;
+export function isContactMailerConfigured(): boolean {
+  const config = resolveContactMailConfig();
+  return Boolean(config.host && config.user && config.email && process.env['CONTACT_SMTP_PASS']);
+}
 
-if (!contactMailerConfigured) {
-  logger.warn('[CONTACT] Contact mailer disabled – missing SMTP configuration.');
+let cachedTransporter: { signature: string; transporter: Transporter } | null = null;
+
+/** Lazily (re)creates the transporter when the database config changes. */
+function getDefaultTransporter(): Transporter | null {
+  if (!isContactMailerConfigured()) return null;
+  const config = resolveContactMailConfig();
+  const signature = JSON.stringify(config);
+  if (cachedTransporter?.signature !== signature) {
+    cachedTransporter = {
+      signature,
+      transporter: nodemailer.createTransport({
+        host: config.host,
+        port: config.port,
+        secure: config.secure,
+        auth: {
+          user: config.user,
+          pass: process.env['CONTACT_SMTP_PASS'] ?? '',
+        },
+      }),
+    };
+  }
+  return cachedTransporter.transporter;
+}
+
+function translator(res: Response): Translator {
+  return (res.locals['t'] as Translator | undefined) ?? createTranslator('en');
 }
 
 export interface ContactRouterOptions {
-  /** Null disables sending (form redirects with error). */
-  transporter: Pick<Transporter, 'sendMail'> | null;
-  from: string;
-  to: string;
+  /** Null disables sending (form redirects with error). A function is
+   * resolved per request so database configuration applies at runtime. */
+  transporter: Pick<Transporter, 'sendMail'> | null | (() => Pick<Transporter, 'sendMail'> | null);
+  from: string | (() => string);
+  to: string | (() => string);
+}
+
+function resolveOption<T>(value: T | (() => T)): T {
+  return typeof value === 'function' ? (value as () => T)() : value;
 }
 
 /** Deliberately regex-free (CodeQL: polynomial regex on user input). */
@@ -82,7 +120,8 @@ export function createContactRouter(options: ContactRouterOptions): Router {
 
   // Send contact form
   router.post('/', async (req: Request, res: Response) => {
-    if (!options.transporter) {
+    const transporter = resolveOption(options.transporter);
+    if (!transporter) {
       logger.warn('[CONTACT] Skipping contact mail send – mailer not configured.');
       res.redirect('/contact?error=true');
       return;
@@ -94,16 +133,21 @@ export function createContactRouter(options: ContactRouterOptions): Router {
       return;
     }
 
+    const t = translator(res);
     const mailOptions = {
-      from: options.from,
-      to: options.to,
+      from: resolveOption(options.from),
+      to: resolveOption(options.to),
       replyTo: submission.email,
-      subject: `Kontaktanfrage von ${submission.name}`,
-      text: `Name: ${submission.name}\nE-Mail: ${submission.email}\nNachricht:\n${submission.message}`,
+      subject: t('client.contact.subject', { name: submission.name }),
+      text: t('client.contact.body', {
+        name: submission.name,
+        email: submission.email,
+        message: submission.message,
+      }),
     };
 
     try {
-      await options.transporter.sendMail(mailOptions);
+      await transporter.sendMail(mailOptions);
       res.redirect('/contact?success=true');
     } catch (error) {
       logger.error('Error sending contact mail', { error });
@@ -114,14 +158,9 @@ export function createContactRouter(options: ContactRouterOptions): Router {
   // Contact page
   router.get('/', (req: Request, res: Response) => {
     const query = req.query as Record<string, string>;
-    const successMessage =
-      query['success'] === 'true'
-        ? 'Vielen Dank für Ihre Nachricht. Wir werden uns bald bei Ihnen melden.'
-        : null;
-    const errorMessage =
-      query['error'] === 'true'
-        ? 'Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es später erneut.'
-        : null;
+    const t = translator(res);
+    const successMessage = query['success'] === 'true' ? t('client.contact.success') : null;
+    const errorMessage = query['error'] === 'true' ? t('client.contact.error') : null;
 
     res.render('pages/index/contact', {
       successMessage,
@@ -135,9 +174,9 @@ export function createContactRouter(options: ContactRouterOptions): Router {
 }
 
 const router = createContactRouter({
-  transporter: defaultTransporter,
-  from: CONTACT_USER,
-  to: CONTACT_EMAIL,
+  transporter: getDefaultTransporter,
+  from: () => resolveContactMailConfig().user,
+  to: () => resolveContactMailConfig().email,
 });
 
 export default router;
