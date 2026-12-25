@@ -1964,43 +1964,74 @@ function bindSectionSearch() {
   });
 }
 
-const ROUTES = new Map([
-  ['/', () => homeView()],
-  ['/news', () => newsView()],
-  ['/status', () => statusView()],
-  ['/versions', () => versionsView()],
-  ['/about', () => aboutView()],
-  ['/contact', () => contactView()],
-  ['/login', () => loginView()],
-  ['/register', () => registerView()],
-  ['/documentation', () => docsView()],
-  ['/info', () => infoView()],
-  ['/discord-bots', () => discordView('bots')],
-  ['/discord-servers', () => discordView('servers')],
-  ['/discord-members', () => discordView('members')],
-  ['/helpdesk', () => helpdeskView()],
-  ['/support', () => supportView()],
-  ['/helpdesk/create', () => ticketCreateView()],
-  ['/profile', () => profileView()],
-  ['/profile/edit', () => profileEditView()],
-  ['/profile/settings', () => settingsView()],
-  ['/legal/imprint', () => legalView('imprint')],
-  ['/legal/privacy', () => legalView('privacy')],
-  ['/legal/terms', () => legalView('terms')],
-  ['/verify', () => verifyView('code')],
-  ['/verify/beta', () => verifyView('beta')],
-  ['/verify/email', () => verifyView('email')],
-  ['/maintenance', () => maintenanceView()],
-  ['/dashboard', () => dashboardOverview()],
-]);
+function routeView(route) {
+  switch (route) {
+    case '/':
+      return homeView();
+    case '/news':
+      return newsView();
+    case '/status':
+      return statusView();
+    case '/versions':
+      return versionsView();
+    case '/about':
+      return aboutView();
+    case '/contact':
+      return contactView();
+    case '/login':
+      return loginView();
+    case '/register':
+      return registerView();
+    case '/documentation':
+      return docsView();
+    case '/info':
+      return infoView();
+    case '/discord-bots':
+      return discordView('bots');
+    case '/discord-servers':
+      return discordView('servers');
+    case '/discord-members':
+      return discordView('members');
+    case '/helpdesk':
+      return helpdeskView();
+    case '/support':
+      return supportView();
+    case '/helpdesk/create':
+      return ticketCreateView();
+    case '/profile':
+      return profileView();
+    case '/profile/edit':
+      return profileEditView();
+    case '/profile/settings':
+      return settingsView();
+    case '/legal/imprint':
+      return legalView('imprint');
+    case '/legal/privacy':
+      return legalView('privacy');
+    case '/legal/terms':
+      return legalView('terms');
+    case '/verify':
+      return verifyView('code');
+    case '/verify/beta':
+      return verifyView('beta');
+    case '/verify/email':
+      return verifyView('email');
+    case '/maintenance':
+      return maintenanceView();
+    case '/dashboard':
+      return dashboardOverview();
+    default:
+      return null;
+  }
+}
 
 function render() {
   const route = location.hash.replace(/^#/, '') || '/';
   renderChrome(route);
   let html;
-  const routeView = ROUTES.get(route);
-  if (routeView) {
-    html = routeView();
+  const routed = routeView(route);
+  if (routed !== null) {
+    html = routed;
   } else if (route.startsWith('/news/post-')) {
     html = blogPostView(route.slice('/news/'.length));
   } else if (route.startsWith('/helpdesk/ticket-')) {
