@@ -9,7 +9,7 @@ import type { SlashCommandModule } from '@/bot/types';
 type BypassPermission =
   | 'ManageChannels'
   | 'ManageGuild'
-  | 'CardLinks'
+  | 'EmbedLinks'
   | 'AttachFiles'
   | 'ManageMessages'
   | 'Administrator';
@@ -17,7 +17,7 @@ type BypassPermission =
 const PERMISSION_CHOICES: Array<{ name: string; value: BypassPermission }> = [
   { name: 'Manage Channels', value: 'ManageChannels' },
   { name: 'Manage Server', value: 'ManageGuild' },
-  { name: 'Embed Links', value: 'CardLinks' },
+  { name: 'Embed Links', value: 'EmbedLinks' },
   { name: 'Attach Files', value: 'AttachFiles' },
   { name: 'Manage Messages', value: 'ManageMessages' },
   { name: 'Administrator', value: 'Administrator' },

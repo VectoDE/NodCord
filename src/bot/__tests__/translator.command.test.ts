@@ -66,7 +66,7 @@ interface FakeOptions {
 }
 
 function fakeInteraction(opts: FakeOptions = {}) {
-  const buttonUpdate = jest.fn().mockResolvedValue(undefined);
+  const buttonUpdate = jest.fn(async (_payload: unknown) => undefined);
   const state = { replied: false, deferred: false };
   const awaitMessageComponent = jest.fn(
     async ({ filter }: { filter: (i: { user: { id: string } }) => boolean }) => {
@@ -96,14 +96,14 @@ function fakeInteraction(opts: FakeOptions = {}) {
       getBoolean: jest.fn(() => opts.hidden ?? null),
       getSubcommand: jest.fn(() => opts.subcommand ?? 'status'),
     },
-    reply: jest.fn(async () => {
+    reply: jest.fn(async (_payload: unknown) => {
       state.replied = true;
     }),
     deferReply: jest.fn(async () => {
       state.deferred = true;
     }),
-    editReply: jest.fn().mockResolvedValue(undefined),
-    followUp: jest.fn().mockResolvedValue(undefined),
+    editReply: jest.fn(async (_payload: unknown) => undefined),
+    followUp: jest.fn(async (_payload: unknown) => undefined),
     fetchReply: jest.fn(async () => ({ awaitMessageComponent })),
   };
   return {
