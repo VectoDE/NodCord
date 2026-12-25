@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: release-chain
@@ -26,16 +27,20 @@ jobs:
           python -m pip install --quiet Pillow
           python scripts/generate-release-banner.py --all
           ls docs/releases/banners/*.png | wc -l
-      - name: Commit banners to main
+      - name: Commit banners and open a pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B release-chain-banners
           git add docs/releases/banners/*.png
           if git diff --cached --quiet; then
             echo "No banner changes"
           else
             git commit -m "Add release banners for the release chain [skip ci]"
-            git push origin HEAD:main
+            git push --force origin release-chain-banners
+            gh pr create --base main --head release-chain-banners --title "Add release banners for the release chain" --body "Generated release banners for all 91 releases in the release chain." || gh pr view release-chain-banners --json url --jq .url
           fi
       - name: Create or update all releases from the manifest
         env:
