@@ -98,7 +98,7 @@ async function handleKickPrune(ctx: PrefixCommandContext): Promise<void> {
 
   const reason = args.slice(1).join(' ') || DEFAULT_REASON;
 
-  let removed = 0;
+  let removed: number;
   try {
     removed = await guild.members.prune({ days, reason, dry: false, count: true });
   } catch {
