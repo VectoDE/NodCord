@@ -5,13 +5,30 @@ import prisma from '@/services/prisma.service';
 import { safeAsync } from '@/utils/async.util';
 import { standardResponse } from '@/utils/response.util';
 
-const DEFAULT_VALIDITY_DAYS = 90;
-const MAX_NAME_LENGTH = 100;
+export interface ApiKeyIssueConfig {
+  defaultValidityDays: number;
+  maxNameLength: number;
+}
+
+function positiveInt(raw: string | undefined, fallback: number, max: number): number {
+  const value = raw === undefined ? Number.NaN : Number.parseInt(raw, 10);
+  return Number.isInteger(value) && value >= 1 && value <= max ? value : fallback;
+}
+
+/** Issuance limits are deployment configuration, not fixed code values. */
+export function resolveApiKeyIssueConfig(
+  env: Record<string, string | undefined> = process.env,
+): ApiKeyIssueConfig {
+  return {
+    defaultValidityDays: positiveInt(env['API_KEY_DEFAULT_VALIDITY_DAYS'], 90, 3650),
+    maxNameLength: positiveInt(env['API_KEY_MAX_NAME_LENGTH'], 100, 255),
+  };
+}
 
 /** Accepts an ISO date in the future, otherwise the default validity. */
-function resolveExpiry(raw: unknown): Date | null {
+export function resolveExpiry(raw: unknown, defaultValidityDays: number): Date | null {
   if (raw === undefined) {
-    return new Date(Date.now() + DEFAULT_VALIDITY_DAYS * 24 * 60 * 60 * 1000);
+    return new Date(Date.now() + defaultValidityDays * 24 * 60 * 60 * 1000);
   }
   if (typeof raw === 'string') {
     const date = new Date(raw);
@@ -31,15 +48,16 @@ export const issueApiKey = safeAsync(async (req: Request, res: Response) => {
     return;
   }
 
+  const config = resolveApiKeyIssueConfig();
   const body = (req.body ?? {}) as { name?: unknown; expiresAt?: unknown };
   if (
     body.name !== undefined &&
-    (typeof body.name !== 'string' || body.name.trim().length > MAX_NAME_LENGTH)
+    (typeof body.name !== 'string' || body.name.trim().length > config.maxNameLength)
   ) {
     standardResponse(res, 400, { error: 'Invalid name' }, 'Invalid name');
     return;
   }
-  const expiresAt = resolveExpiry(body.expiresAt);
+  const expiresAt = resolveExpiry(body.expiresAt, config.defaultValidityDays);
   if (!expiresAt) {
     standardResponse(res, 400, { error: 'Invalid expiresAt' }, 'Invalid expiresAt');
     return;
