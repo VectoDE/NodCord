@@ -101,7 +101,7 @@ def main() -> int:
         for problem in problems:
             print(f"ERROR: {problem}", file=sys.stderr)
         print(
-            No emojis in comments or commit messages. "
+            "No emojis in comments or commit messages. "
             "Use plain English text or a real icon/graphic.",
             file=sys.stderr,
         )
