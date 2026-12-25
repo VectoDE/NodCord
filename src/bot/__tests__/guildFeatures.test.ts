@@ -335,7 +335,9 @@ describe('guild feature state persistence (#171/#172)', () => {
       sent.push(reminder.text);
     });
     expect(count).toBe(1);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    for (let attempt = 0; attempt < 100 && sent.length === 0; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
     expect(sent).toContain('stretch');
     expect(service.listReminders()).toHaveLength(0);
   });
