@@ -35,6 +35,10 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- 49 bisher geplante Bot-Befehle implementiert (erste Charge zu #170, u. a.
+  `/calculate`, `/poll`, `/ticket`, `/rps`, `/system` nur für den Bot-Owner);
+  insgesamt 81 registrierte Befehle, 51 bleiben geplant. Übersicht und
+  Hinweise in `docs/reference/bot-commands.md`.
 - Generische API-Listen: `filter[field]=value` (mehrfach = IN),
   `sort`/`order` und `search`/`q` fuer alle 27 CRUD-Ressourcen, nur
   ueber Allowlisten (`crudListFields`), unbekannte Felder/Werte

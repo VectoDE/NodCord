@@ -1,1 +1,77 @@
-// Planned command, not implemented yet. This placeholder intentionally exports nothing, so the command is not registered.
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+
+import { requireGuild } from '@/bot/services/commandToolkit.service';
+import type { SlashCommandModule } from '@/bot/types';
+
+const REACTIONS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
+
+const pollCommand: SlashCommandModule = {
+  data: new SlashCommandBuilder()
+    .setName('poll')
+    .setDescription('Start a poll with up to five options. Vote with reactions.')
+    .addStringOption((option) =>
+      option
+        .setName('question')
+        .setDescription('The poll question.')
+        .setRequired(true)
+        .setMaxLength(300),
+    )
+    .addStringOption((option) =>
+      option.setName('option1').setDescription('First option.').setRequired(true).setMaxLength(100),
+    )
+    .addStringOption((option) =>
+      option
+        .setName('option2')
+        .setDescription('Second option.')
+        .setRequired(true)
+        .setMaxLength(100),
+    )
+    .addStringOption((option) =>
+      option
+        .setName('option3')
+        .setDescription('Third option.')
+        .setRequired(false)
+        .setMaxLength(100),
+    )
+    .addStringOption((option) =>
+      option
+        .setName('option4')
+        .setDescription('Fourth option.')
+        .setRequired(false)
+        .setMaxLength(100),
+    )
+    .addStringOption((option) =>
+      option
+        .setName('option5')
+        .setDescription('Fifth option.')
+        .setRequired(false)
+        .setMaxLength(100),
+    ),
+  async execute(interaction) {
+    if (!(await requireGuild(interaction))) return;
+    const question = interaction.options.getString('question', true).trim();
+    const options = ['option1', 'option2', 'option3', 'option4', 'option5']
+      .map((name) => interaction.options.getString(name)?.trim())
+      .filter((value): value is string => Boolean(value));
+    const unique = [...new Set(options.map((option) => option.toLowerCase()))];
+    if (unique.length !== options.length) {
+      await interaction.reply({
+        content: 'Poll options must be different from each other.',
+        ephemeral: true,
+      });
+      return;
+    }
+    const embed = new EmbedBuilder()
+      .setColor('Blurple')
+      .setTitle(`📊 ${question}`)
+      .setDescription(options.map((option, index) => `${REACTIONS[index]} ${option}`).join('\n\n'))
+      .setFooter({ text: `Poll by ${interaction.user.tag} · Vote with the reactions below` })
+      .setTimestamp();
+    const message = await interaction.reply({ embeds: [embed], fetchReply: true });
+    for (let index = 0; index < options.length; index += 1) {
+      await message.react(REACTIONS[index] as string).catch(() => undefined);
+    }
+  },
+};
+
+export default pollCommand;
