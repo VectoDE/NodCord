@@ -22,7 +22,7 @@ function resolveExpiry(raw: unknown): Date | null {
 
 /**
  * Creates an API key and returns it exactly once. The database only keeps
- * a scrypt hash of a peppered HMAC-SHA256, so the plaintext cannot be shown again.
+ * a peppered scrypt hash, so the plaintext cannot be shown again.
  */
 export const issueApiKey = safeAsync(async (req: Request, res: Response) => {
   const user = req.user as { id?: string; tenantId?: string | null } | undefined;

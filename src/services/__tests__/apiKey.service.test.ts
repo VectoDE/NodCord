@@ -22,10 +22,9 @@ describe('apiKey.service', () => {
     delete process.env['API_KEY_PEPPER'];
   });
 
-  it('hashes keys with scrypt over a peppered HMAC-SHA256', () => {
-    const peppered = crypto.createHmac('sha256', PEPPER).update('key-1.secret').digest();
+  it('hashes keys with scrypt and a peppered salt', () => {
     const expected = crypto
-      .scryptSync(peppered, 'key-1', 32, { N: 16384, r: 8, p: 1 })
+      .scryptSync('key-1.secret', `key-1:${PEPPER}`, 32, { N: 16384, r: 8, p: 1 })
       .toString('hex');
     expect(hashApiKey('key-1.secret')).toBe(expected);
     expect(hashApiKey('key-1.other')).not.toBe(expected);
