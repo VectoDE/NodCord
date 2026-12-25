@@ -35,6 +35,9 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Statische GitHub-Pages-Demo unter `pages/` mit Landingpage, Explorer der
+  32 implementierten Slash-Commands und als Mock gekennzeichneten Beispielen;
+  Deployment über den Workflow `.github/workflows/pages.yml`.
 - Generische API-Listen: `filter[field]=value` (mehrfach = IN),
   `sort`/`order` und `search`/`q` fuer alle 27 CRUD-Ressourcen, nur
   ueber Allowlisten (`crudListFields`), unbekannte Felder/Werte
