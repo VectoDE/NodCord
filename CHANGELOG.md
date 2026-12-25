@@ -17,7 +17,6 @@ The release process is in [RELEASING.md](RELEASING.md).
   `docs/github-workflows/README.md` now lists every active workflow
   plus the prepared automation.
 
-
 ### Added
 
 - Repository configuration completed: CODEOWNERS, SUPPORT.md, issue
