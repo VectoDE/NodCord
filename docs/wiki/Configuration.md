@@ -8,7 +8,7 @@ NodCord keeps secrets, the database connection and startup values in environment
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Core runtime       | `NODE_ENV`, `TZ` (status/version labels are database bot settings)                                                                 |
 | Server and API     | `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`                                              |
-| Databases          | `DATABASE_URL`, `DATABASE_URL_TEST` (integration tests and CI), `DISABLE_PRISMA`                                                    |
+| Databases          | `DATABASE_URL`, `DATABASE_URL_TEST` (integration tests and CI), `DISABLE_PRISMA`                                                   |
 | Security           | `SESSION_SECRET`, `JWT_*`, `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`                                  |
 | Client             | `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`                                                         |
 | Reverse proxy      | `TRUST_PROXY_HOPS`                                                                                                                 |

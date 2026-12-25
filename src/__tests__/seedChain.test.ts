@@ -10,9 +10,24 @@ describe('runSeeds', () => {
   it('runs every step in the given order', async () => {
     const order: string[] = [];
     await runSeeds([
-      { name: 'roles', run: async () => { order.push('roles'); } },
-      { name: 'users', run: async () => { order.push('users'); } },
-      { name: 'bot settings', run: async () => { order.push('bot settings'); } },
+      {
+        name: 'roles',
+        run: async () => {
+          order.push('roles');
+        },
+      },
+      {
+        name: 'users',
+        run: async () => {
+          order.push('users');
+        },
+      },
+      {
+        name: 'bot settings',
+        run: async () => {
+          order.push('bot settings');
+        },
+      },
     ]);
     expect(order).toEqual(['roles', 'users', 'bot settings']);
   });
@@ -21,7 +36,12 @@ describe('runSeeds', () => {
     const order: string[] = [];
     await expect(
       runSeeds([
-        { name: 'roles', run: async () => { order.push('roles'); } },
+        {
+          name: 'roles',
+          run: async () => {
+            order.push('roles');
+          },
+        },
         {
           name: 'users',
           run: async () => {
@@ -29,7 +49,12 @@ describe('runSeeds', () => {
             throw new Error('seed failed');
           },
         },
-        { name: 'bot settings', run: async () => { order.push('bot settings'); } },
+        {
+          name: 'bot settings',
+          run: async () => {
+            order.push('bot settings');
+          },
+        },
       ]),
     ).rejects.toThrow('seed failed');
     expect(order).toEqual(['roles', 'users']);

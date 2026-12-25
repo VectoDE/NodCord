@@ -30,8 +30,7 @@ export async function seedBotSettings(): Promise<void> {
 }
 
 const isDirectRun =
-  process.argv[1] !== undefined &&
-  import.meta.url === new URL(`file://${process.argv[1]}`).href;
+  process.argv[1] !== undefined && import.meta.url === new URL(`file://${process.argv[1]}`).href;
 
 if (isDirectRun) {
   seedBotSettings()
