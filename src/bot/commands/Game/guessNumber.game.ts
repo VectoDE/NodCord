@@ -29,8 +29,7 @@ const guessNumberCommand: SlashCommandModule = {
     }
     const hint = guess < secret ? 'higher' : 'lower';
     const distance = Math.abs(secret - guess);
-    const warmth =
-      distance <= 5 ? 'Very close!' : distance <= 15 ? 'Getting warm.' : 'Cold.';
+    const warmth = distance <= 5 ? 'Very close!' : distance <= 15 ? 'Getting warm.' : 'Cold.';
     await interaction.reply(
       v2Payload(
         `${interaction.user} guessed **${guess}**. The number was **${secret}** — go ${hint} next time. ${warmth}`,

@@ -24,12 +24,9 @@ const rpsCommand: SlashCommandModule = {
     const player = interaction.options.getString('choice', true) as RpsChoice;
     const bot = pickRandom(['rock', 'paper', 'scissors'] as const);
     const outcome = rpsOutcome(player, bot);
-    const verdict =
-      outcome === 'win' ? 'You win!' : outcome === 'lose' ? 'The bot wins!' : 'Draw!';
+    const verdict = outcome === 'win' ? 'You win!' : outcome === 'lose' ? 'The bot wins!' : 'Draw!';
     await interaction.reply(
-      v2Payload(
-        `${interaction.user} chose **${player}**, the bot chose **${bot}**. ${verdict}`,
-      ),
+      v2Payload(`${interaction.user} chose **${player}**, the bot chose **${bot}**. ${verdict}`),
     );
   },
 };

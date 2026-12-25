@@ -122,9 +122,7 @@ async function handleClearUser(ctx: PrefixCommandContext): Promise<void> {
   const byUser = fetched.filter((msg) => msg.author.id === user!.id).first(amount);
 
   if (byUser.length === 0) {
-    await message.reply(
-      v2Payload('No messages from that user were found in the recent history.'),
-    );
+    await message.reply(v2Payload('No messages from that user were found in the recent history.'));
     return;
   }
 

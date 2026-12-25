@@ -56,9 +56,7 @@ const command: SlashCommandModule = {
       }
       const code = createShortLink(url.toString());
       await interaction.reply(
-        v2Payload(
-          `Short code: \`${code}\` — resolve it with \`/short-link open code:${code}\`.`,
-        ),
+        v2Payload(`Short code: \`${code}\` — resolve it with \`/short-link open code:${code}\`.`),
       );
       return;
     }

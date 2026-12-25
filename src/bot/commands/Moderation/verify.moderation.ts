@@ -57,10 +57,9 @@ const command: SlashCommandModule = {
       const role = interaction.options.getRole('role', true) as Role;
       settings.verifyRoleId = role.id;
       await interaction.reply(
-        v2Payload(
-          `Verified members now receive ${role}. Members verify with \`/verify start\`.`,
-          { ephemeral: true },
-        ),
+        v2Payload(`Verified members now receive ${role}. Members verify with \`/verify start\`.`, {
+          ephemeral: true,
+        }),
       );
       return;
     }

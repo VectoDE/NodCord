@@ -107,9 +107,7 @@ async function handleKickPrune(ctx: PrefixCommandContext): Promise<void> {
 
   const card = new V2CardBuilder()
     .setColor(0xe67e22)
-    .setDescription(
-      `Pruned **${removed}** inactive member(s) not seen in the past ${days} day(s).`,
-    )
+    .setDescription(`Pruned **${removed}** inactive member(s) not seen in the past ${days} day(s).`)
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp();
 

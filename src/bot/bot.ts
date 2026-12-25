@@ -374,9 +374,7 @@ client.on('messageCreate', async (message) => {
         error as Error,
       );
     } else {
-      await message.reply(
-        v2Payload('An unexpected error occurred while executing that command.'),
-      );
+      await message.reply(v2Payload('An unexpected error occurred while executing that command.'));
     }
   }
 });

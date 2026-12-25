@@ -22,7 +22,9 @@ const command: SlashCommandModule = {
       .setColor('Gold')
       .setTitle(`Achievements of ${user.tag} (${earned}/${achievements.length})`)
       .setDescription(
-        achievements.map((entry) => `${entry.earned ? 'Earned' : 'Locked'}: ${entry.label}`).join('\n'),
+        achievements
+          .map((entry) => `${entry.earned ? 'Earned' : 'Locked'}: ${entry.label}`)
+          .join('\n'),
       )
       .setTimestamp();
     await interaction.reply(v2Payload(card));

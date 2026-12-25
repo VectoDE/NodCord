@@ -89,9 +89,7 @@ async function handleBanAdd(ctx: PrefixCommandContext): Promise<void> {
   }
 
   if (!member.bannable) {
-    await responseChannel.send(
-      v2Payload('I am unable to ban that member due to role hierarchy.'),
-    );
+    await responseChannel.send(v2Payload('I am unable to ban that member due to role hierarchy.'));
     return;
   }
 
@@ -124,9 +122,7 @@ async function handleBanRemove(ctx: PrefixCommandContext): Promise<void> {
   if (!guild) return;
 
   if (args.length === 0) {
-    await message.reply(
-      v2Payload('Please provide the user ID of the member you want to unban.'),
-    );
+    await message.reply(v2Payload('Please provide the user ID of the member you want to unban.'));
     return;
   }
 
@@ -144,9 +140,7 @@ async function handleBanRemove(ctx: PrefixCommandContext): Promise<void> {
   try {
     await guild.bans.remove(existingBan.user, reason);
   } catch {
-    await message.reply(
-      v2Payload('I was unable to remove that ban. Please check my permissions.'),
-    );
+    await message.reply(v2Payload('I was unable to remove that ban. Please check my permissions.'));
     return;
   }
 
