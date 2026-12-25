@@ -129,25 +129,23 @@ export function evaluateExpression(input: string): number {
     }
   }
   function parseFactor(): number {
-    const base = parseUnary();
+    skipSpaces();
+    // Unary sign binds looser than exponentiation: -2^2 is -(2^2) = -4.
+    if (peek() === '-') {
+      pos += 1;
+      return -parseFactor();
+    }
+    if (peek() === '+') {
+      pos += 1;
+      return parseFactor();
+    }
+    const base = parsePrimary();
     skipSpaces();
     if (peek() !== '^') return base;
     pos += 1;
     const exponent = parseFactor();
     if (Math.abs(exponent) > 1000) throw new Error('Exponent is too large.');
     return base ** exponent;
-  }
-  function parseUnary(): number {
-    skipSpaces();
-    if (peek() === '-') {
-      pos += 1;
-      return -parseUnary();
-    }
-    if (peek() === '+') {
-      pos += 1;
-      return parseUnary();
-    }
-    return parsePrimary();
   }
   function parsePrimary(): number {
     skipSpaces();

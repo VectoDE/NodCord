@@ -20,6 +20,9 @@ describe('evaluateExpression', () => {
     expect(evaluateExpression('(2 + 3) * 4')).toBe(20);
     expect(evaluateExpression('2 ^ 10')).toBe(1024);
     expect(evaluateExpression('-5 + 3')).toBe(-2);
+    expect(evaluateExpression('-2^2')).toBe(-4);
+    expect(evaluateExpression('(-2)^2')).toBe(4);
+    expect(evaluateExpression('2^-2')).toBe(0.25);
     expect(evaluateExpression('10 % 3')).toBe(1);
     expect(evaluateExpression('1.5 * 2')).toBe(3);
   });
