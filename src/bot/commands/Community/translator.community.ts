@@ -32,9 +32,9 @@ import type { SlashCommandModule } from '@/bot/types';
 
 /**
  * Target languages in the ISO codes LibreTranslate returns from
- * GET /languages since PR #780 (April 2025), including `zh-Hans`,
+ * GET /languages since the upstream LibreTranslate language-code change (April 2025), including `zh-Hans`,
  * `zh-Hant`, `pt-BR`. Older versions only know `zh`, `zt` and `pb`:
- * translateText retries once with the legacy code on HTTP 400 (#132).
+ * translateText retries once with the legacy code on HTTP 400.
  * Which languages are actually available depends on the server's
  * installed models (see docs.libretranslate.com/guides/supported_languages/).
  * At most 25 Discord choices.

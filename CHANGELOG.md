@@ -8,6 +8,25 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Issue and pull request numbers removed from code comments, texts in
+  code files, documentation and the README (308 references in 98 files);
+  each text now describes the decision or behaviour itself. References
+  remain only as historical provenance in this changelog and the release
+  notes and manifest, and in applied Prisma migrations, which are
+  immutable. A guard test plus `scripts/check-issue-references.py`
+  (`npm run check:issue-refs`) fail CI when a new tracker reference
+  appears in the covered texts. The owner follow-up document was renamed
+  to `docs/reference/owner-follow-up-steps.md`.
+- README badges completed in one style: CI, tests, CodeQL, Scorecard,
+  Snyk monitoring, release, package version, licence, Node 24.22.1,
+  TypeScript, discord.js, Pages demo and PRs welcome, with dynamic
+  values wherever a live source exists. No coverage badge (coverage is
+  collected in CI but not published) and no downloads badge (the latest
+  release has no downloadable assets). The licence is BSD-3-Clause;
+  README and `package.json` no longer claim MIT.
+
 ### Fixed
 
 - Template e-mails can be sent again (#218): the canonical templates now

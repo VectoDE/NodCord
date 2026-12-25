@@ -5,7 +5,7 @@ import { clamp } from '@/utils/number.util';
 /**
  * Non-secret AI configuration lives in the database (`bot_setting`, keys
  * `aiProvider`, `aiModel`, `aiEndpoint`, `aiTimeoutMs`) and is read at call
- * time, so it can change at runtime without a redeploy (#204). Only the
+ * time, so it can change at runtime without a redeploy. Only the
  * API key stays in the environment. An empty `aiEndpoint` derives the
  * provider default endpoint from the configured model.
  */

@@ -13,8 +13,8 @@ import buttonBuilderCommand from '@/bot/commands/Other/buttonBuilder.other';
 import type { NodCordClient } from '@/bot/types';
 
 /**
- * Execute-level tests for the first batch of formerly planned commands
- * (issue #170), using fake interactions like help.command.test.ts.
+ * Execute-level tests for the first batch of formerly planned commands,
+ * using fake interactions like help.command.test.ts.
  */
 
 interface FakeOptions {
@@ -72,7 +72,7 @@ const fakeClient = {
   user: { id: 'bot-1', tag: 'bot#0001' },
 } as unknown as NodCordClient;
 
-describe('batch 1 commands (issue #170)', () => {
+describe('batch 1 commands', () => {
   it('/calculate replies with the result and rejects code input', async () => {
     const good = fakeInteraction({ strings: { expression: '(2 + 3) * 4' } });
     await calculateCommand.execute(good.interaction, fakeClient);

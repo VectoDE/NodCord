@@ -118,7 +118,7 @@ let securityStack: ClientSecurityStack | null = null;
 export function initClientSecurity(): ClientSecurityStack {
   if (securityStack) return securityStack;
 
-  // #116: validate all secrets before startup (fail-closed in production).
+  // validate all secrets before startup (fail-closed in production).
   validateStartupSecrets();
 
   const trustedOrigins = resolveTrustedOrigins();

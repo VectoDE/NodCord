@@ -14,12 +14,12 @@ type FindFirst = (args: unknown) => Promise<unknown>;
 const findFirst = (value: unknown): FindFirst =>
   (value as { findFirst: FindFirst }).findFirst.bind(value);
 
-/** Tenant-Bedingung: globaler Admin ohne Tenant sieht alles (#107/#108). */
+/** Tenant-Bedingung: globaler Admin ohne Tenant sieht alles (the access-control and tenant-scope work). */
 const tenantWhere = (tenantId: string | null, privileged: boolean) =>
   privileged && tenantId === null ? {} : { tenantId };
 
 /**
- * Discord-ID (feedback/ticket.userId) mit dem User verknuepfen (#107):
+ * Discord-ID (feedback/ticket.userId) mit dem User verknuepfen:
  * Besitzer-Anlage setzt userId aus User.discordId, Admin-Anlage loest
  * die angegebene Discord-ID auf ownerUserId auf. Ohne Verknuepfung
  * bleibt ownerUserId leer und nur Admins sehen den Datensatz.
@@ -73,7 +73,7 @@ const controllers: Record<CrudResource, CrudController> = {
     delegate: delegate(prisma.bug),
     policy: crudPolicies.bug,
     defaultOrderBy: { id: 'desc' },
-    // Projekt muss im Tenant-Ausschnitt liegen (#108).
+    // Projekt muss im Tenant-Ausschnitt liegen.
     validateCreate: async (data, principal, privileged) => {
       const projectId = data['projectId'];
       if (typeof projectId !== 'string' || !projectId) return 'projectId is required';
@@ -105,7 +105,7 @@ const controllers: Record<CrudResource, CrudController> = {
     policy: crudPolicies.comment,
     defaultOrderBy: { id: 'desc' },
     // blogId/parentId muessen veroeffentlicht und im selben Tenant
-    // liegen (#107/#108); unbekannte IDs ergeben 400 statt 500.
+    // liegen (the access-control and tenant-scope work); unbekannte IDs ergeben 400 statt 500.
     validateCreate: async (data, principal, privileged) => {
       const blogId = data['blogId'];
       if (typeof blogId !== 'string' || !blogId) return 'blogId is required';
@@ -132,7 +132,7 @@ const controllers: Record<CrudResource, CrudController> = {
             id: parentId,
             blogId,
             tenantId: blog.tenantId,
-            // Antworten nur auf freigegebene Kommentare (#107).
+            // Antworten nur auf freigegebene Kommentare.
             status: 'APPROVED',
           },
           select: { id: true },
@@ -155,7 +155,7 @@ const controllers: Record<CrudResource, CrudController> = {
     delegate: delegate(prisma.developerProgram),
     policy: crudPolicies.developerProgram,
     defaultOrderBy: { id: 'desc' },
-    // Bewerbungsweg fuer Nicht-Mitglieder (#107): genau eine Bewerbung
+    // Bewerbungsweg fuer Nicht-Mitglieder: genau eine Bewerbung
     // je Nutzer, Freischaltung (isActive) nur durch Admins.
     validateCreate: async (data, principal, privileged) => {
       const userId =

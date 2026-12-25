@@ -15,7 +15,7 @@ import {
 } from 'discord.js';
 
 /**
- * Components V2 sending helpers (issue #172).
+ * Components V2 sending helpers.
  *
  * Every bot message goes through `v2Payload` / `v2EditPayload` so the
  * `MessageFlags.IsComponentsV2` flag (1 << 15) is always set and no

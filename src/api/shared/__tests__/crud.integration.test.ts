@@ -1,5 +1,5 @@
 /**
- * Integrationstest gegen eine echte MySQL-Datenbank (#108).
+ * Integrationstest gegen eine echte MySQL-Datenbank.
  *
  * Prueft, dass update/delete mit `tenantId: null` im Prisma-where
  * (Scope fuer Nutzer ohne Tenant) gegen die echte Datenbank
@@ -17,7 +17,7 @@ import type { PrismaClient } from '../../../generated/prisma/client';
 const testUrl = process.env['DATABASE_URL_TEST'];
 const describeDb = testUrl ? describe : describe.skip;
 
-describeDb('CRUD Scope gegen echte Datenbank (#108)', () => {
+describeDb('CRUD Scope gegen echte Datenbank', () => {
   let prisma: PrismaClient;
   const suffix = `it-${Date.now()}`;
   let tagId = '';

@@ -48,7 +48,7 @@ function isExcluded(path: string, rules: readonly (string | RegExp)[]): boolean 
 /**
  * Express middleware: rejects state-changing requests from a foreign
  * source with 403. The user-facing error text comes from the message
- * catalogs (#171), resolved from the request language.
+ * catalogs, resolved from the request language.
  */
 export function sameOriginGuard(options: SameOriginGuardOptions = {}) {
   const trusted = new Set(

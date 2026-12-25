@@ -45,8 +45,8 @@ jest.mock('@/services/prisma.service', () => ({
 }));
 
 /**
- * Execute-level tests for the dangerous/administrative commands (issue
- * #170): permission gates fail closed, destructive actions need an explicit
+ * Execute-level tests for the dangerous/administrative commands:
+ * permission gates fail closed, destructive actions need an explicit
  * confirmation, secrets are redacted and actions are audit-logged.
  */
 
@@ -393,7 +393,7 @@ describe('admin commands', () => {
     expect(payload.files).toHaveLength(1);
   });
 
-  it('/logging persists the audit channel in the database settings (#172)', async () => {
+  it('/logging persists the audit channel in the database settings', async () => {
     const channelId = '123456789012345678';
     const set = fakeInteraction({
       subcommand: 'set',

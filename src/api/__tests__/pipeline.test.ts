@@ -15,7 +15,7 @@ jest.mock('@/services/logger.service', () => ({
 const ORIGIN = 'https://nodcord.hauknetz.de';
 const NAMESPACE = 'test-pipeline';
 
-describe('applyCorsAndRateLimits (#91)', () => {
+describe('applyCorsAndRateLimits', () => {
   let server: Server;
 
   beforeAll(async () => {
@@ -35,13 +35,13 @@ describe('applyCorsAndRateLimits (#91)', () => {
     );
   });
 
-  it('rejects a foreign origin with 403 and without ACAO (#110)', async () => {
+  it('rejects a foreign origin with 403 and without ACAO', async () => {
     const res = await request(server).get('/ping').set('Origin', 'https://evil.example');
     expect(res.status).toBe(403);
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
 
-  it('answers a preflight for an allowed origin with ACAO (#110)', async () => {
+  it('answers a preflight for an allowed origin with ACAO', async () => {
     const res = await request(server)
       .options('/ping')
       .set('Origin', ORIGIN)
@@ -65,7 +65,7 @@ describe('applyCorsAndRateLimits (#91)', () => {
   });
 });
 
-describe('routes registered later on a router mounted before 404 (#89)', () => {
+describe('routes registered later on a router mounted before 404', () => {
   it('stays reachable', async () => {
     // Gleiches Muster wie in src/api/app.ts: Router vor dem 404-Handler,
     // Routes are added later (startMonitor at server startup).

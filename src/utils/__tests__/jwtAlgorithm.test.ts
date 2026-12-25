@@ -8,7 +8,7 @@ import {
   verifyAccessToken,
 } from '@/utils/jwt.util';
 
-describe('database-backed JWT algorithm (#204)', () => {
+describe('database-backed JWT algorithm', () => {
   const originalEnv = { ...process.env };
 
   beforeAll(() => {

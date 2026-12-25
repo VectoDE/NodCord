@@ -1,4 +1,4 @@
-# Components V2 and server setup (#172)
+# Components V2 and server setup
 
 ## Version evidence
 
@@ -42,7 +42,7 @@
 
 The three send sites that used to relay user-authored plain text
 verbatim were converted to Components V2 by owner decision on
-2026-12-25 (issue #172), accepting the behaviour changes below. No
+2026-12-25, accepting the behaviour changes below. No
 bot message stays on the V1 structure:
 
 1. `/impersonate` webhook message. The text now renders inside a
@@ -67,8 +67,8 @@ characters by the send helpers instead of failing at Discord's former
 2000-character plain-content limit.
 
 Every other bot message (the original 250 transformed call sites, the
-92 commands from #170 batches 1 and 2, the dangerous/administrative
-commands and shared admin safety layer from #205, plus the new setup
+92 commands from planned-commands batches 1 and 2, the dangerous/administrative
+commands and shared admin safety layer from the dangerous-commands work, plus the new setup
 surfaces) goes through the V2 helpers. Dashboard/API code sends no Discord
 messages (checked `src/client` and `src/api`: no Discord send/webhook call
 sites), so there was nothing to migrate there; the dashboard Setup page
@@ -83,7 +83,7 @@ existing per-guild `Prefix` row, `metadata.setup`, prefix mirrored into the
 `prefix` column, anti-link/join-role mirrored into their feature tables).
 No schema migration is needed.
 
-Settings: `locale` (`en`/`de`, prepared for more languages per #171),
+Settings: `locale` (`en`/`de`, prepared for more languages per the language-standard migration),
 `prefix` (1-5 chars, consumed by the prefix handler with a cache whose
 TTL is the database `guildPrefixCacheTtlMs` bot setting),
 `welcomeEnabled` + `welcomeChannelId` (welcome card on member join),
@@ -104,7 +104,7 @@ the `Antilink` table), `joinRoleId` (synced to the `JoinRole` table).
 
 The original inventory counted V1 send/edit call sites per file before
 the migration (250 transformed call sites). Since then, the 49 commands
-from #170 batch 1, the 43 commands from #170 batch 2, and the
+from planned-commands batch 1, the 43 commands from planned-commands batch 2, and the
 dangerous/administrative commands plus the shared admin safety layer
 (`/eval`, `/deploy`, `/database`, `/api`, `/broadcast`, `/logs`,
 `/reload`, `/webhook`, `/membership`, `/nuke`, `/backup`, `/logging`,
@@ -123,7 +123,7 @@ plain-text relay exceptions were converted by owner decision on
 code are the V2 edit payload clearing those fields, or plain data
 fields/parameters that are not Discord sends.
 
-Known follow-ups tracked in #171/#172: full bilingual (en/de) coverage
+Known follow-ups tracked in the language-standard and Components V2 work: full bilingual (en/de) coverage
 of all command texts and moving the remaining ephemeral guild-feature
 state (activity, XP, games, queues, giveaways) into the database. The
 guild feature settings and the `/logging` audit channel are

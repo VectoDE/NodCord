@@ -16,7 +16,7 @@
  * Environment variables:
  * - NODE_ENV: defines the runtime environment ('development' | 'production')
  *
- * The service name is the database bot setting `serviceName` (#204),
+ * The service name is the database bot setting `serviceName`,
  * read at log time so runtime changes apply without a restart.
  *
  * Files:
@@ -41,7 +41,7 @@ import fs from 'fs/promises';
  * due to index signatures, so we use bracket access instead.
  */
 const NODE_ENV = process.env['NODE_ENV'] ?? 'development';
-/** Service name from the database bot setting, read at log time (#204). */
+/** Service name from the database bot setting, read at log time. */
 export function serviceName(): string {
   return settingString('serviceName');
 }

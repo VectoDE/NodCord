@@ -1,5 +1,5 @@
 /**
- * Drift-Guard fuer docs/openapi.yml (#39).
+ * Drift-Guard fuer docs/openapi.yml.
  *
  * Die OpenAPI-Datei muss jede gemountete API-Route beschreiben und darf
  * keine veralteten Pfade enthalten. Beide Quelldateien werden als Text
@@ -47,7 +47,7 @@ function documentedPaths(): string[] {
 const covers = (documented: string, route: string): boolean =>
   documented === route || documented.startsWith(`${route}/`);
 
-describe('docs/openapi.yml (#39)', () => {
+describe('docs/openapi.yml', () => {
   const mounted = mountedPaths();
   const documented = documentedPaths();
 

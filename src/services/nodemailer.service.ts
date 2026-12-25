@@ -41,7 +41,7 @@ import responseUtil from '@/utils/response.util';
 
 /**
  * Non-secret SMTP configuration lives in the database (`bot_setting`
- * keys `smtpHost`, `smtpPort`, `smtpSecure`, `smtpUser`, #204) and is
+ * keys `smtpHost`, `smtpPort`, `smtpSecure`, `smtpUser`) and is
  * read at call time; only the password stays in the environment.
  */
 export interface SmtpConfig {
@@ -66,10 +66,10 @@ export function isMailerConfigured(): boolean {
 }
 
 /**
- * Canonical e-mail template location (#218):
+ * Canonical e-mail template location:
  * `src/assets/templates/emails/<locale>/<name>.html`, one directory per
- * supported locale (`en`, `de`, extensible like the message catalogs,
- * #171). The build copies `src/` assets to `dist/src/`, so both roots
+ * supported locale (`en`, `de`, extensible like the message catalogs).
+ * The build copies `src/` assets to `dist/src/`, so both roots
  * are tried. The former singular `src/assets/template/emails/` files
  * were empty and unreferenced and have been removed.
  */

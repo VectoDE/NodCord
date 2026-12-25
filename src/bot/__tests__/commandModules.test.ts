@@ -99,7 +99,7 @@ describe('command modules', () => {
   });
 });
 
-describe('implemented commands are publishable and documented (#40)', () => {
+describe('implemented commands are publishable and documented', () => {
   it('every implemented command serializes to a valid Discord payload', async () => {
     const files = collectCommandFiles(COMMANDS_ROOT);
     const loaded = await Promise.all(files.map(loadCommand));

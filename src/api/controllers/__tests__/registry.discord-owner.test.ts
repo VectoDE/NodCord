@@ -1,5 +1,5 @@
 /**
- * Discord-ID-Verknuepfung fuer feedback/ticket (#107).
+ * Discord-ID-Verknuepfung fuer feedback/ticket.
  *
  * userId haelt die Discord-ID, ownerUserId den verknuepften User.
  * Besitzer-Anlage loest ueber User.discordId auf, Admin-Anlage ueber
@@ -15,7 +15,7 @@ import { resolveDiscordOwner } from '@/api/controllers/registry';
 
 const findFirstMock = prisma.user.findFirst as unknown as jest.Mock;
 
-describe('resolveDiscordOwner (#107)', () => {
+describe('resolveDiscordOwner', () => {
   it('verknuepft die Besitzer-Anlage ueber User.discordId', async () => {
     findFirstMock.mockResolvedValue({ discordId: 'discord-1' });
     const data: Record<string, unknown> = {};

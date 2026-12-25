@@ -19,7 +19,7 @@ function fakeResponse() {
 }
 
 describe('securityHeaderMiddleware', () => {
-  it('puts a nonce into the CSP and res.locals (#167)', async () => {
+  it('puts a nonce into the CSP and res.locals', async () => {
     const middleware = securityHeaderMiddleware({ logInit: false });
     const res = fakeResponse();
     const next = jest.fn() as unknown as NextFunction;
@@ -34,7 +34,7 @@ describe('securityHeaderMiddleware', () => {
     expect(csp).toContain(`'nonce-${nonce as string}'`);
     expect(csp).toMatch(/style-src 'self' 'nonce-[^;]+;/);
     expect(csp).not.toContain("style-src 'self' 'unsafe-inline'");
-    // Style attributes are forbidden outright (#174); no unsafe-inline at all.
+    // Style attributes are forbidden outright; no unsafe-inline at all.
     expect(csp).toContain("style-src-attr 'none'");
     expect(csp).not.toContain("'unsafe-inline'");
     expect(csp).toContain("script-src 'self'");

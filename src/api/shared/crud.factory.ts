@@ -74,7 +74,7 @@ export interface CrudControllerOptions<TRecord = Record<string, unknown>> {
   allowDelete?: boolean;
   /**
    * Validates references before creation (for example comment: blogId/parentId in
-   * the readable slice, #108). Returns an error message (400) or null.
+   * the readable slice). Returns an error message (400) or null.
    */
   validateCreate?: (
     data: Record<string, unknown>,
@@ -112,8 +112,8 @@ function isRecordNotFound(err: unknown): boolean {
 
 /**
  * Do not pass through extra arguments that could bypass omit/scope:
- * select/omit/where and include (nested relations without omit,
- * #108) are removed.
+ * select/omit/where and include (nested relations without omit) are
+ * removed.
  */
 function sanitizeExtraArgs(
   extra: Record<string, unknown> | undefined,
@@ -175,7 +175,7 @@ function coerceFilterValue(
 }
 
 /**
- * List parameters (#39): filter[field]=value (repeated = IN),
+ * List parameters: filter[field]=value (repeated = IN),
  * sort=<field>&order=asc|desc, search=<text> (alias q). Only fields
  * from the allowlist (crudListFields); everything else is 400 instead of
  * being silently ignored. The scope (tenant/owner) is then combined
@@ -419,7 +419,7 @@ export function createCrudController<TRecord = Record<string, unknown>>(
       }
 
       const body = ensureObject(req.body);
-      // Unknown fields: 400 instead of silently dropping (#107).
+      // Unknown fields: 400 instead of silently dropping.
       const unknownCreate = findUnknownFields(policy, ctx.privileged, body, 'create');
       if (unknownCreate.length > 0) {
         const message = `Unknown fields: ${unknownCreate.join(', ')}`;
@@ -441,7 +441,7 @@ export function createCrudController<TRecord = Record<string, unknown>>(
           `${resourceLabel} created`,
         );
       } catch (err) {
-        // An unknown foreign-key ID is a client error, not a 500 (#108).
+        // An unknown foreign-key ID is a client error, not a 500.
         const code =
           err && typeof err === 'object' ? (err as Record<string, unknown>)['code'] : undefined;
         if (code === 'P2003' || code === 'P2025') {

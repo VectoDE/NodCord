@@ -16,7 +16,7 @@ function appWith(handler: express.RequestHandler): express.Express {
 }
 
 describe('compressionMiddleware', () => {
-  it('delivers the compressed body instead of hanging (#38)', async () => {
+  it('delivers the compressed body instead of hanging', async () => {
     const app = appWith((_req, res) => {
       res.type('text/plain').send('x'.repeat(4096));
     });

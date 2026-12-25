@@ -2,7 +2,7 @@
   <div class="inline-flex space-x-2 mt-2">
     <% user.tags.forEach(tag => { %>
       <%
-        // #174: nonce <style> rule instead of a style attribute; hex only.
+        // nonce <style> rule instead of a style attribute; hex only.
         const hex = (value, fallback) =>
           /^#[0-9a-fA-F]{3,8}$/.test(String(value ?? '')) ? String(value) : fallback;
         const bg = hex(tag.color, '#374151');

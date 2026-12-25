@@ -6,10 +6,10 @@ import { settingBaseUrl, settingNumber, settingString } from './botConfig.servic
 
 /**
  * Guild feature settings and pure logic for the second batch of formerly
- * planned commands (issue #170).
+ * planned commands.
  *
  * The per-guild feature settings (automod toggles, welcome, counting,
- * verification, raid protection) are database-backed (#171/#172): they
+ * verification, raid protection) are database-backed (the language-standard and Components V2 work): they
  * are hydrated from the database at bot startup and every mutation is
  * written through to the configured store, so they survive restarts and
  * stay changeable at runtime. The audit log channel is not part of this
@@ -46,7 +46,7 @@ export interface GuildSettings {
 
 export const DEFAULT_WELCOME_MESSAGE = 'Welcome {user} to {server}!';
 
-/** Operator-configurable default welcome message (#203). */
+/** Operator-configurable default welcome message. */
 export function defaultWelcomeMessage(): string {
   return settingString('defaultWelcomeMessage', DEFAULT_WELCOME_MESSAGE);
 }
@@ -243,7 +243,7 @@ export function getMemberStats(guildId: string, userId: string): MemberStats {
 export const XP_COOLDOWN_MS = 60_000;
 export const XP_PER_MESSAGE = 15;
 
-/** Operator-configurable XP tuning, read at call time (#203). */
+/** Operator-configurable XP tuning, read at call time. */
 export function xpCooldownMs(): number {
   return settingNumber('xpCooldownMs', XP_COOLDOWN_MS);
 }
@@ -312,7 +312,7 @@ export function achievementsFor(stats: MemberStats): Achievement[] {
 
 export const REP_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
-/** Operator-configurable reputation cooldown, read at call time (#203). */
+/** Operator-configurable reputation cooldown, read at call time. */
 export function repCooldownMs(): number {
   return settingNumber('repCooldownMs', REP_COOLDOWN_MS);
 }

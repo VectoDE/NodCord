@@ -106,5 +106,5 @@ All retrieved on 2026-11-19.
 - LibreTranslate project and README: https://github.com/LibreTranslate/LibreTranslate (open source, AGPL-3.0, Argos Translate).
 - LibreTranslate mirror list: https://docs.libretranslate.com/community/mirrors/
 - Historic mirror lists in the README at tags v1.2.9, v1.3.11, v1.5.0 and v1.6.0: https://github.com/LibreTranslate/LibreTranslate/blob/v1.2.9/README.md (replace the tag for the others).
-- Language codes: `GET /languages` of your LibreTranslate server shows what it supports. Current servers use `zh-Hans`/`zh-Hant`/`pt-BR`; older ones only know `zh`/`zt`/`pb` — the bot retries once with the legacy code when the server answers HTTP 400 (#132). Still check `GET /languages` on your server after updating. API documentation https://docs.libretranslate.com/
+- Language codes: `GET /languages` of your LibreTranslate server shows what it supports. Current servers use `zh-Hans`/`zh-Hant`/`pt-BR`; older ones only know `zh`/`zt`/`pb` — the bot retries once with the legacy code when the server answers HTTP 400. Still check `GET /languages` on your server after updating. API documentation https://docs.libretranslate.com/
 - GDPR (Regulation (EU) 2016/679): https://eur-lex.europa.eu/eli/reg/2016/679/oj

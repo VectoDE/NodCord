@@ -49,7 +49,7 @@ import { buildBaseUrl } from '@/utils/baseUrl.util';
  * Non-secret SMS configuration lives in the database (`bot_setting`, keys
  * `smsProvider`, `smsBaseUrl`, `smsFrom`, `smsMaxRetries`,
  * `smsRetryDelayMs`, `smsRateLimitMs`) and is read at call time, so it can
- * change at runtime without a redeploy (#204). Only the API key and secret
+ * change at runtime without a redeploy. Only the API key and secret
  * stay in the environment.
  */
 export interface SmsConfig {

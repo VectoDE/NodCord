@@ -181,7 +181,7 @@ function resolveBotModule(): BotModule | null {
 
 /**
  * CloudNet node/service lists are structured database bot settings
- * (`cloudnetNodes` / `cloudnetServices`, #204). A JSON string value is
+ * (`cloudnetNodes` / `cloudnetServices`). A JSON string value is
  * also accepted so operators can paste JSON into the settings table.
  */
 function cloudNetSetting<T>(key: string, fallback: T): T {
@@ -390,7 +390,7 @@ function jwtGuard(enabled: boolean) {
       // verifyAccessToken werfen und endet im 401-Zweig.
       const token = extractBearer(req.headers['authorization'] as string | undefined) ?? '';
       const payload = verifyAccessToken(token);
-      // Metriken verraten Interna (Speicher, PID, Routen): nur Admins (#110).
+      // Metriken verraten Interna (Speicher, PID, Routen): nur Admins.
       if (payload.role !== 'admin') {
         standardResponse(res, 403, 'Forbidden');
         return;
@@ -654,7 +654,7 @@ export async function startMonitor(app: IRouter, options?: MonitorOptions): Prom
           throw new Error('[MONITOR] Unable to compute readiness snapshot');
         }
         // Anonymous clients only get ok/latency per dependency; the info
-        // details (including error texts) stay internal (#110).
+        // details (including error texts) stay internal.
         const dependencies: Record<string, { ok: boolean; latencyMs?: number }> = {};
         for (const [name, dep] of Object.entries(data.dependencies)) {
           dependencies[name] =

@@ -14,7 +14,7 @@ import type { SlashCommandModule } from '@/bot/types';
 /**
  * /logging — configure where administrative audit entries are posted for
  * this guild (guild admins only). The channel is the shared `logChannelId`
- * guild setting stored in the database (#172), the same setting /setup
+ * guild setting stored in the database, the same setting /setup
  * and the dashboard Setup page edit, so it survives restarts and the
  * audit consumer in `adminGuard.service` reads it from there. Audit
  * entries are always written to the structured log and the database log

@@ -48,7 +48,7 @@ den Standard-GitHub-Runnern.
 Jedes Release bekommt ein Banner (PNG, 1600 × 500) mit Version und
 Release-Titel im Stil von `public/branding/nodcord-banner.svg`. Die Banner
 der Kette 0.1.0 bis 0.9.9 plus 1.0.0-beta.1 gehören unter
-`docs/releases/banners/` (PNG-Einspielung offen in #196) (Manifest: `titles.json`), erzeugt mit
+`docs/releases/banners/` (banner PNG files still to be added) (Manifest: `titles.json`), erzeugt mit
 `scripts/generate-release-banner.py`. Ablauf je Release:
 
 1. Titel festlegen; weicht der tatsächliche Inhalt vom geplanten Scope ab,

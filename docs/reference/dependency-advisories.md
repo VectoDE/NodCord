@@ -1,7 +1,7 @@
 # Dependency advisories: fixed and accepted findings
 
 This page records how NodCord handles published advisories for its npm
-dependencies (#139). It complements the `overrides` in `package.json`: every
+dependencies. It complements the `overrides` in `package.json`: every
 entry below is either fixed by an override/update or consciously accepted with
 a reason.
 
@@ -23,7 +23,7 @@ osv-scanner -L package-lock.json
 | minimatch    | GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, GHSA-3924-r96c-gp9w       | `overrides` for `readdir-glob`, `nodemon`, `test-exclude`, `eslint-plugin-sonarjs` and `@typescript-eslint/typescript-estree` to 11.0.10 |
 | deepmerge-ts | GHSA-ggr8-5vv4-36mx (stack exhaustion)                              | `overrides.@prisma/config.deepmerge-ts: ^8.0.3`                                                                                          |
 | effect       | GHSA-7589-6fvf-x4pw (ReDoS)                                         | `overrides.@prisma/config.effect: ^3.22.6`                                                                                               |
-| pm2          | js-yaml advisories and GHSA-x5gf-qvw8-r2rm via older pm2            | `pm2 ^7.1.2` declared (lockfile resolves 7.1.4, nested `js-yaml` 4.3.2) (#115)                                                           |
+| pm2          | js-yaml advisories and GHSA-x5gf-qvw8-r2rm via older pm2            | `pm2 ^7.1.2` declared (lockfile resolves 7.1.4, nested `js-yaml` 4.3.2)                                                                  |
 | mysql2       | GHSA-f763-mv98-7rv9 (SQL injection under `NO_BACKSLASH_ESCAPES`)    | `mysql2 ^3.25.0`, lockfile 3.27.0; `overrides.prisma.mysql2: ^3.27.0` keeps any copy under Prisma on the same version                    |
 
 MongoDB, Mongoose and connect-mongo were unused in the code base and are no

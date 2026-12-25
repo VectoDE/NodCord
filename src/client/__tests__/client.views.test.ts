@@ -6,7 +6,7 @@ import { initPassport } from '@/configs/passport.config';
 describe('Client views', () => {
   beforeAll(async () => {
     // At real startup the API initialises the shared Passport strategies.
-    // For the client alone (issue #38), do it once here.
+    // For the client alone, do it once here.
     await initPassport(client, { getUserById: async () => null });
   });
 
