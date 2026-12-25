@@ -12,7 +12,7 @@ Usage:
     # one banner (future releases; version defaults to package.json)
     python3 scripts/generate-release-banner.py --title "Security fixes"
     python3 scripts/generate-release-banner.py --version 1.0.0-beta.1 \
-        --title "Erste Beta" --kind prerelease
+        --title "First beta" --kind prerelease
 
     # every banner listed in the manifest
     python3 scripts/generate-release-banner.py --all
@@ -68,7 +68,7 @@ FONT_CANDIDATES = {
 }
 
 KIND_LABELS = {
-    "milestone": "MEILENSTEIN",
+    "milestone": "MILESTONE",
     "release": "RELEASE",
     "prerelease": "PRE-RELEASE",
 }

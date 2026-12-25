@@ -8,6 +8,13 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Release banner titles and the generator milestone pill are now in English,
+  matching the prepared release notes for the 0.1.0-0.9.9 plus
+  1.0.0-beta.1 chain (#196, #195). The 91 banner PNG files themselves are
+  not part of this change and still have to be added separately.
+
 ### Security
 
 - Rollen kommen ausschliesslich aus der Datenbank, nicht mehr aus JWT-Claims;
