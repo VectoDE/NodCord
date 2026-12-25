@@ -40,7 +40,7 @@ NodCord is a **TypeScript** service platform for Discord automation. The REST AP
 
 | Area       | Stack                                                                                    |
 | ---------- | ---------------------------------------------------------------------------------------- |
-| Runtime    | Node.js 24.22.1 (npm >=11.6.2)                                                             |
+| Runtime    | Node.js 24.22.1 (npm >=11.6.2)                                                           |
 | Language   | TypeScript (strict mode)                                                                 |
 | Framework  | Express.js                                                                               |
 | Database   | MySQL 8.x or compatible (MariaDB ≥ 10.6 verified)                                        |
