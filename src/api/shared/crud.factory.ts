@@ -51,8 +51,8 @@ export interface CrudDelegate<TRecord = Record<string, unknown>> {
 export interface CrudControllerOptions<TRecord = Record<string, unknown>> {
   resource: string;
   plural?: string;
+  delegate: CrudDelegate<TRecord>;
   /** Access and field rules (required, fail-closed). */
-  /** Zugriffs- und Feldregeln (Pflicht, fail-closed). */
   policy: CrudPolicy;
   /** Express path parameter used for lookups (default: "id"). */
   idParam?: string;
