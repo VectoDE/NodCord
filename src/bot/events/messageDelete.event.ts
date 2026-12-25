@@ -27,7 +27,7 @@ const messageDeleteEvent: BotEventModule<'messageDelete'> = {
         await channel
           .send(
             v2Payload(
-              `🗑️ Message by ${message.author ?? 'unknown'} deleted in <#${message.channelId}>: ${(message.content ?? '').slice(0, 500)}`,
+              `Message by ${message.author ?? 'unknown'} deleted in <#${message.channelId}>: ${(message.content ?? '').slice(0, 500)}`,
             ),
           )
           .catch(() => undefined);

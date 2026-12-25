@@ -65,29 +65,29 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
   const target = await resolveMember(ctx, args[0]);
 
   if (!target) {
-    await channel.send(v2Payload('❌ Please specify a valid member to mute.'));
+    await channel.send(v2Payload('Please specify a valid member to mute.'));
     return;
   }
 
   if (target.id === message.author.id) {
-    await channel.send(v2Payload('❌ You cannot mute yourself.'));
+    await channel.send(v2Payload('You cannot mute yourself.'));
     return;
   }
 
   if (!target.moderatable) {
-    await channel.send(v2Payload('❌ I am unable to mute that member due to role hierarchy.'));
+    await channel.send(v2Payload('I am unable to mute that member due to role hierarchy.'));
     return;
   }
 
   if (!args[1]) {
-    await channel.send(v2Payload('⚠️ Please provide a duration (e.g. `15m`, `2h`, `3d`).'));
+    await channel.send(v2Payload('Please provide a duration (e.g. `15m`, `2h`, `3d`).'));
     return;
   }
 
   const parsedSeconds = parseDuration(args[1]);
   if (parsedSeconds === null) {
     await channel.send(
-      v2Payload('⚠️ Invalid duration. Use formats like `30m`, `2h`, or `1d` (max 28 days).'),
+      v2Payload('Invalid duration. Use formats like `30m`, `2h`, or `1d` (max 28 days).'),
     );
     return;
   }
@@ -96,7 +96,7 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
 
   if (parsedSeconds === 0) {
     await target.timeout(null, reason);
-    await channel.send(v2Payload(`✅ **${target.user.tag}** has been unmuted.`));
+    await channel.send(v2Payload(`**${target.user.tag}** has been unmuted.`));
     return;
   }
 
@@ -107,7 +107,7 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
     await target.timeout(durationMs, reason);
   } catch {
     await channel.send(
-      v2Payload('⚠️ I could not apply that mute. Do I have the correct permissions?'),
+      v2Payload('I could not apply that mute. Do I have the correct permissions?'),
     );
     return;
   }
@@ -115,7 +115,7 @@ async function handleMuteAdd(ctx: PrefixCommandContext): Promise<void> {
   const card = new V2CardBuilder()
     .setColor(0xf97316)
     .setDescription(
-      `🔇 Muted **${target.user.tag}** until <t:${Math.floor(expiresAt.getTime() / 1000)}:R>.`,
+      `Muted **${target.user.tag}** until <t:${Math.floor(expiresAt.getTime() / 1000)}:R>.`,
     )
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp();
@@ -142,7 +142,7 @@ async function handleMuteRemove(ctx: PrefixCommandContext): Promise<void> {
   const channel = message.channel as GuildTextBasedChannel;
   const target = await resolveMember(ctx, args[0]);
   if (!target) {
-    await channel.send(v2Payload('❌ Please specify a valid member to unmute.'));
+    await channel.send(v2Payload('Please specify a valid member to unmute.'));
     return;
   }
 
@@ -151,13 +151,13 @@ async function handleMuteRemove(ctx: PrefixCommandContext): Promise<void> {
   try {
     await target.timeout(null, reason);
   } catch {
-    await channel.send(v2Payload('⚠️ I was unable to remove that mute.'));
+    await channel.send(v2Payload('I was unable to remove that mute.'));
     return;
   }
 
   const card = new V2CardBuilder()
     .setColor(0x57f287)
-    .setDescription(`✅ **${target.user.tag}** has been unmuted.`)
+    .setDescription(`**${target.user.tag}** has been unmuted.`)
     .addFields({ name: 'Reason', value: reason })
     .setTimestamp();
 
@@ -171,7 +171,7 @@ async function handleMuteStatus(ctx: PrefixCommandContext): Promise<void> {
 
   const target = await resolveMember(ctx, args[0]);
   if (!target) {
-    await message.reply(v2Payload('❌ Please specify a valid member.'));
+    await message.reply(v2Payload('Please specify a valid member.'));
     return;
   }
 
@@ -181,8 +181,8 @@ async function handleMuteStatus(ctx: PrefixCommandContext): Promise<void> {
     .setAuthor({ name: target.user.tag, iconURL: target.displayAvatarURL() })
     .setDescription(
       until
-        ? `🔇 Muted until <t:${Math.floor(until / 1000)}:F> (<t:${Math.floor(until / 1000)}:R>).`
-        : '🔊 This member is not currently muted.',
+        ? `Muted until <t:${Math.floor(until / 1000)}:F> (<t:${Math.floor(until / 1000)}:R>).`
+        : 'This member is not currently muted.',
     )
     .setTimestamp();
 

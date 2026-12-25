@@ -62,7 +62,7 @@ const generatorCommand: SlashCommandModule = {
       return;
     }
     await interaction.reply(
-      v2Payload(`🎲 **${randomInt(min, max + 1)}** (between ${min} and ${max})`),
+      v2Payload(`**${randomInt(min, max + 1)}** (between ${min} and ${max})`),
     );
   },
 };

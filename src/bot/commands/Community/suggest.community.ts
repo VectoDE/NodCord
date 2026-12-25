@@ -21,7 +21,7 @@ const suggestCommand: SlashCommandModule = {
     const suggestion = interaction.options.getString('suggestion', true).trim();
     const card = new V2CardBuilder()
       .setColor('Green')
-      .setTitle('💡 Suggestion')
+      .setTitle('Suggestion')
       .setDescription(suggestion)
       .setFooter({ text: `Suggested by ${interaction.user.tag} · Vote with 👍 / 👎` })
       .setTimestamp();

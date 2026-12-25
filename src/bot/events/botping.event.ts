@@ -36,12 +36,10 @@ const botPingEvent: BotEventModule<'messageCreate'> = {
 
     const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()
-        .setEmoji('🤖')
         .setLabel('Invite Me')
         .setURL(inviteUrl)
         .setStyle(ButtonStyle.Link),
       new ButtonBuilder()
-        .setEmoji('🛡️')
         .setLabel('Support Server')
         .setURL(settingString('discordSupportServerUrl'))
         .setStyle(ButtonStyle.Link),

@@ -36,13 +36,13 @@ async function handleClearSimple(ctx: PrefixCommandContext): Promise<void> {
   const { message, args } = ctx;
   const textChannel = ensureTextChannel(message);
   if (!textChannel) {
-    await message.reply(v2Payload('❌ This command can only be used in a guild text channel.'));
+    await message.reply(v2Payload('This command can only be used in a guild text channel.'));
     return;
   }
 
   const amount = parseAmount(args[0]);
   if (amount === null) {
-    await message.reply(v2Payload('⚠️ Provide an amount between 1 and 100 messages to delete.'));
+    await message.reply(v2Payload('Provide an amount between 1 and 100 messages to delete.'));
     return;
   }
 
@@ -50,12 +50,12 @@ async function handleClearSimple(ctx: PrefixCommandContext): Promise<void> {
     const deleted = await textChannel.bulkDelete(amount, true);
     await sendResultCard(
       textChannel,
-      '🧹 Messages Cleared',
+      'Messages Cleared',
       `Removed **${deleted.size}** message(s) from this channel.`,
     );
   } catch {
     await message.reply(
-      v2Payload('⚠️ I could not delete those messages (they may be older than 14 days).'),
+      v2Payload('I could not delete those messages (they may be older than 14 days).'),
     );
   }
 }
@@ -64,7 +64,7 @@ async function handleClearBots(ctx: PrefixCommandContext): Promise<void> {
   const { message, args } = ctx;
   const textChannel = ensureTextChannel(message);
   if (!textChannel) {
-    await message.reply(v2Payload('❌ This command can only be used in a guild text channel.'));
+    await message.reply(v2Payload('This command can only be used in a guild text channel.'));
     return;
   }
 
@@ -74,14 +74,14 @@ async function handleClearBots(ctx: PrefixCommandContext): Promise<void> {
   const botsOnly = fetched.filter((msg) => msg.author.bot).first(amount);
 
   if (botsOnly.length === 0) {
-    await message.reply(v2Payload('🤖 No recent bot messages found to remove.'));
+    await message.reply(v2Payload('No recent bot messages found to remove.'));
     return;
   }
 
   await textChannel.bulkDelete(botsOnly, true).catch(() => undefined);
   await sendResultCard(
     textChannel,
-    '🤖 Bot Messages Cleared',
+    'Bot Messages Cleared',
     `Removed **${botsOnly.length}** bot message(s).`,
   );
 }
@@ -90,13 +90,13 @@ async function handleClearUser(ctx: PrefixCommandContext): Promise<void> {
   const { message, args } = ctx;
   const textChannel = ensureTextChannel(message);
   if (!textChannel) {
-    await message.reply(v2Payload('❌ This command can only be used in a guild text channel.'));
+    await message.reply(v2Payload('This command can only be used in a guild text channel.'));
     return;
   }
 
   const targetUser: User | undefined = message.mentions.users.first();
   if (!targetUser && !args[0]) {
-    await message.reply(v2Payload('⚠️ Mention the user whose messages you want to delete.'));
+    await message.reply(v2Payload('Mention the user whose messages you want to delete.'));
     return;
   }
 
@@ -108,13 +108,13 @@ async function handleClearUser(ctx: PrefixCommandContext): Promise<void> {
     try {
       user = await message.client.users.fetch(cleaned);
     } catch {
-      await message.reply(v2Payload('❌ I could not resolve that user.'));
+      await message.reply(v2Payload('I could not resolve that user.'));
       return;
     }
   }
 
   if (!user) {
-    await message.reply(v2Payload('❌ Please mention a valid user.'));
+    await message.reply(v2Payload('Please mention a valid user.'));
     return;
   }
 
@@ -123,7 +123,7 @@ async function handleClearUser(ctx: PrefixCommandContext): Promise<void> {
 
   if (byUser.length === 0) {
     await message.reply(
-      v2Payload('ℹ️ No messages from that user were found in the recent history.'),
+      v2Payload('ℹNo messages from that user were found in the recent history.'),
     );
     return;
   }
@@ -131,7 +131,7 @@ async function handleClearUser(ctx: PrefixCommandContext): Promise<void> {
   await textChannel.bulkDelete(byUser, true).catch(() => undefined);
   await sendResultCard(
     textChannel,
-    '👤 User Messages Cleared',
+    'User Messages Cleared',
     `Removed **${byUser.length}** message(s) from **${user.tag}**.`,
   );
 }
@@ -140,7 +140,7 @@ async function handleClearAttachments(ctx: PrefixCommandContext): Promise<void> 
   const { message, args } = ctx;
   const textChannel = ensureTextChannel(message);
   if (!textChannel) {
-    await message.reply(v2Payload('❌ This command can only be used in a guild text channel.'));
+    await message.reply(v2Payload('This command can only be used in a guild text channel.'));
     return;
   }
 
@@ -149,14 +149,14 @@ async function handleClearAttachments(ctx: PrefixCommandContext): Promise<void> 
   const attachments = fetched.filter((msg) => msg.attachments.size > 0).first(amount);
 
   if (attachments.length === 0) {
-    await message.reply(v2Payload('📎 No recent messages with attachments were found.'));
+    await message.reply(v2Payload('No recent messages with attachments were found.'));
     return;
   }
 
   await textChannel.bulkDelete(attachments, true).catch(() => undefined);
   await sendResultCard(
     textChannel,
-    '📎 Attachments Cleared',
+    'Attachments Cleared',
     `Removed **${attachments.length}** message(s) containing attachments.`,
   );
 }

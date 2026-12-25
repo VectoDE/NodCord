@@ -19,6 +19,15 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
+- Decorative emojis removed from the README, bot texts and titles,
+  prefix commands and dashboard code comments: real graphics and icons
+  stay in place (README banner SVG, branding assets, Bootstrap Icons in
+  the dashboard, avatar/server thumbnails in bot cards), status is plain
+  text and bars use block characters. Only functional Discord symbols
+  (reactions for poll/giveaway/suggestions/votes, the counting
+  confirmation reaction and the Connect Four board) remain; the
+  allowlist is documented in CONTRIBUTING.md and comments/commit
+  messages are guarded by `scripts/check-emoji-guard.py`. SemVer: Patch.
 - GitHub Pages demo rebuilt as a static mirror of the official web
   interface: design, layout, colours and structure now follow
   `src/client/views` (header, hero, feature cards, call to action,

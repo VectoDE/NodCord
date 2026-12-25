@@ -20,9 +20,9 @@ const command: SlashCommandModule = {
     const earned = achievements.filter((entry) => entry.earned).length;
     const card = new V2CardBuilder()
       .setColor('Gold')
-      .setTitle(`🏅 Achievements of ${user.tag} (${earned}/${achievements.length})`)
+      .setTitle(`Achievements of ${user.tag} (${earned}/${achievements.length})`)
       .setDescription(
-        achievements.map((entry) => `${entry.earned ? '✅' : '🔒'} ${entry.label}`).join('\n'),
+        achievements.map((entry) => `${entry.earned ? 'Earned' : 'Locked'}: ${entry.label}`).join('\n'),
       )
       .setTimestamp();
     await interaction.reply(v2Payload(card));

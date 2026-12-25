@@ -26,7 +26,7 @@ const challengeCommand: SlashCommandModule = {
     const index = dailyIndex('challenge', CHALLENGES.length);
     const card = new V2CardBuilder()
       .setColor('Gold')
-      .setTitle('🏆 Challenge of the day')
+      .setTitle('Challenge of the day')
       .setDescription(CHALLENGES[index] as string)
       .setFooter({ text: 'A new challenge appears every day (UTC).' })
       .setTimestamp();

@@ -29,7 +29,7 @@ const wordChainCommand: SlashCommandModule = {
     }
     await interaction.reply(
       v2Payload(
-        `🔗 ${interaction.user}: **${word}** → bot: **${result.reply}**\n` +
+        `${interaction.user}: **${word}** → bot: **${result.reply}**\n` +
           `Your next word must start with **${result.nextLetter.toUpperCase()}**.`,
       ),
     );

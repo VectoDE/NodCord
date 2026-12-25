@@ -5,14 +5,14 @@ import type { PrefixCommandContext, PrefixCommandModule } from '@/bot/types';
 async function handlePingSummary(ctx: PrefixCommandContext): Promise<void> {
   const { client, message } = ctx;
   const sent = Date.now();
-  const reply = await message.reply(v2Payload('🏓 Calculating latency...'));
+  const reply = await message.reply(v2Payload('Calculating latency...'));
 
   const roundTrip = Date.now() - sent;
   const ws = Math.round(client.ws.ping);
 
   const card = new V2CardBuilder()
     .setColor(0x57f287)
-    .setTitle('🏓 Pong!')
+    .setTitle('Pong!')
     .addFields(
       { name: 'Round Trip', value: `${roundTrip}ms`, inline: true },
       { name: 'Gateway', value: `${ws}ms`, inline: true },
@@ -24,7 +24,7 @@ async function handlePingSummary(ctx: PrefixCommandContext): Promise<void> {
 
 async function handlePingGateway(ctx: PrefixCommandContext): Promise<void> {
   const ws = Math.round(ctx.client.ws.ping);
-  await ctx.message.reply(v2Payload(`🌐 Current gateway latency: **${ws}ms**`));
+  await ctx.message.reply(v2Payload(`Current gateway latency: **${ws}ms**`));
 }
 
 async function handlePingShard(ctx: PrefixCommandContext): Promise<void> {
@@ -34,7 +34,7 @@ async function handlePingShard(ctx: PrefixCommandContext): Promise<void> {
 
   const card = new V2CardBuilder()
     .setColor(0x5865f2)
-    .setTitle('🔢 Shard Information')
+    .setTitle('Shard Information')
     .addFields(
       { name: 'Shard ID', value: shardId.toString(), inline: true },
       { name: 'Shard Ping', value: `${Math.round(shardPing)}ms`, inline: true },

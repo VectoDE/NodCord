@@ -53,7 +53,7 @@ const command: SlashCommandModule = {
         interaction.options.getString('text', true).trim(),
       );
       await interaction.reply(
-        v2Payload(`📨 Appeal #${appeal.id} submitted. The moderators will review it.`, {
+        v2Payload(`Appeal #${appeal.id} submitted. The moderators will review it.`, {
           ephemeral: true,
         }),
       );
@@ -74,7 +74,7 @@ const command: SlashCommandModule = {
       await interaction.reply(
         v2Payload(
           appeal
-            ? `📨 Appeal #${appeal.id} from <@${appeal.userId}> was **${decision}**.`
+            ? `Appeal #${appeal.id} from <@${appeal.userId}> was **${decision}**.`
             : 'No open appeal with that ID.',
           { ephemeral: true },
         ),
@@ -84,7 +84,7 @@ const command: SlashCommandModule = {
     const appeals = listAppeals(interaction.guild.id);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('📨 Appeals')
+      .setTitle('Appeals')
       .setDescription(
         appeals.length
           ? appeals

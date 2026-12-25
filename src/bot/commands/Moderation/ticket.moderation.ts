@@ -63,7 +63,7 @@ const ticketCommand: SlashCommandModule = {
       });
       await interaction.reply(
         v2Payload(
-          `🎫 Ticket created: **${title}** (ID: \`${ticket.id}\`). The team will get back to you.`,
+          `Ticket created: **${title}** (ID: \`${ticket.id}\`). The team will get back to you.`,
           { ephemeral: true },
         ),
       );
@@ -81,7 +81,7 @@ const ticketCommand: SlashCommandModule = {
       );
       const card = new V2CardBuilder()
         .setColor('Blurple')
-        .setTitle('🎫 Your open tickets')
+        .setTitle('Your open tickets')
         .setDescription(lines.length > 0 ? lines.join('\n') : 'You have no open tickets here.')
         .setTimestamp();
       await interaction.reply(v2Payload(card, { ephemeral: true }));
@@ -115,7 +115,7 @@ const ticketCommand: SlashCommandModule = {
       data: { status: 'CLOSED' },
     });
     await interaction.reply(
-      v2Payload(`🎫 Ticket **${ticket.title.slice(0, 100)}** was closed.`, { ephemeral: true }),
+      v2Payload(`Ticket **${ticket.title.slice(0, 100)}** was closed.`, { ephemeral: true }),
     );
   },
 };

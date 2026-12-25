@@ -89,7 +89,7 @@ const channelCommand: SlashCommandModule = {
           ...(topic ? { topic } : {}),
           reason: `Created by ${interaction.user.tag} via /channel`,
         });
-        await interaction.reply(v2Payload(`✅ Created channel ${created}.`));
+        await interaction.reply(v2Payload(`Created channel ${created}.`));
         return;
       }
       const channelOption = interaction.options.getChannel('channel', true);
@@ -106,13 +106,13 @@ const channelCommand: SlashCommandModule = {
       if (subcommand === 'rename') {
         const name = interaction.options.getString('name', true).trim();
         await channel.setName(name, `Renamed by ${interaction.user.tag} via /channel`);
-        await interaction.reply(v2Payload(`✅ Channel renamed to ${channel}.`));
+        await interaction.reply(v2Payload(`Channel renamed to ${channel}.`));
         return;
       }
       const topic = interaction.options.getString('topic')?.trim() ?? '';
       await channel.setTopic(topic, `Topic changed by ${interaction.user.tag} via /channel`);
       await interaction.reply(
-        v2Payload(topic ? `✅ Topic of ${channel} updated.` : `✅ Topic of ${channel} cleared.`),
+        v2Payload(topic ? `Topic of ${channel} updated.` : `Topic of ${channel} cleared.`),
       );
     } catch {
       await interaction.reply(

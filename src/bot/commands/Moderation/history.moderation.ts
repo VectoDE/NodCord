@@ -38,7 +38,7 @@ const historyCommand: SlashCommandModule = {
     });
     const card = new V2CardBuilder()
       .setColor('Orange')
-      .setTitle(`⚠️ Warning history of ${user.tag}`)
+      .setTitle(`Warning history of ${user.tag}`)
       .setDescription(
         lines.length > 0 ? lines.join('\n') : 'This member has no warnings in this server.',
       )

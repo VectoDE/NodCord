@@ -17,7 +17,7 @@ const command: SlashCommandModule = {
     if (interaction.options.getSubcommand() === 'show') {
       const stats = getMemberStats(interaction.guild.id, interaction.user.id);
       await interaction.reply(
-        v2Payload(`🔥 Your check-in streak: **${stats.streakDays} day(s)**.`, { ephemeral: true }),
+        v2Payload(`Your check-in streak: **${stats.streakDays} day(s)**.`, { ephemeral: true }),
       );
       return;
     }
@@ -25,8 +25,8 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         result.alreadyCheckedIn
-          ? `🔥 You already checked in today. Streak: **${result.streakDays} day(s)**.`
-          : `🔥 Checked in! Streak: **${result.streakDays} day(s)**. Come back tomorrow to keep it going.`,
+          ? `You already checked in today. Streak: **${result.streakDays} day(s)**.`
+          : `Checked in! Streak: **${result.streakDays} day(s)**. Come back tomorrow to keep it going.`,
       ),
     );
   },

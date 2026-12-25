@@ -59,7 +59,7 @@ const command: SlashCommandModule = {
       startTicTacToe(interaction.channelId, game);
       await interaction.reply(
         v2Payload(
-          `❌⭕ ${interaction.user} (X) vs ${opponent ?? 'the bot'} (O)\n\`\`\`\n${renderTicTacToe(game.board)}\n\`\`\`\nX moves with \`/tic-tac-toe move\`.`,
+          `${interaction.user} (X) vs ${opponent ?? 'the bot'} (O)\n\`\`\`\n${renderTicTacToe(game.board)}\n\`\`\`\nX moves with \`/tic-tac-toe move\`.`,
         ),
       );
       return;
@@ -95,8 +95,8 @@ const command: SlashCommandModule = {
       endTicTacToe(interaction.channelId);
       const text =
         winner === 'draw'
-          ? `🤝 Draw!\n${board}`
-          : `🏆 ${winner === 'X' ? `<@${game.players[0]}>` : game.players[1] === 'bot' ? 'The bot' : `<@${game.players[1]}>`} wins!\n${board}`;
+          ? `Draw!\n${board}`
+          : `${winner === 'X' ? `<@${game.players[0]}>` : game.players[1] === 'bot' ? 'The bot' : `<@${game.players[1]}>`} wins!\n${board}`;
       await interaction.reply(v2Payload(text));
       return;
     }

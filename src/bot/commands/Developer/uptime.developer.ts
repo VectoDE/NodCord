@@ -13,7 +13,7 @@ const uptimeCommand: SlashCommandModule = {
     const uptime = client.uptime ?? 0;
     const since = Math.floor((Date.now() - uptime) / 1000);
     await interaction.reply(
-      v2Payload(`⏱️ Online for **${formatDurationMs(uptime)}** (since <t:${since}:F>).`),
+      v2Payload(`Online for **${formatDurationMs(uptime)}** (since <t:${since}:F>).`),
     );
   },
 };

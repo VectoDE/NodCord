@@ -87,7 +87,7 @@ const modalSubmitEvent: BotEventModule<'interactionCreate'> = {
       const subject = interaction.fields.getTextInputValue('subject');
       await interaction.reply(
         v2Payload(
-          `📨 Thanks for your feedback about “${subject.slice(0, 100)}”! The team can also be reached with \`/feedback\`.`,
+          `Thanks for your feedback about “${subject.slice(0, 100)}”! The team can also be reached with \`/feedback\`.`,
           { ephemeral: true },
         ),
       );

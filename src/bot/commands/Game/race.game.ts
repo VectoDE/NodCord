@@ -6,7 +6,7 @@ import { SlashCommandBuilder } from 'discord.js';
 
 import type { SlashCommandModule } from '@/bot/types';
 
-const RACERS = ['🐢 Turtle', '🐇 Rabbit', '🦊 Fox', '🐎 Horse', '🦉 Owl'];
+const RACERS = ['Turtle', 'Rabbit', 'Fox', 'Horse', 'Owl'];
 
 const raceCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
@@ -30,13 +30,13 @@ const raceCommand: SlashCommandModule = {
     );
     const card = new V2CardBuilder()
       .setColor('Gold')
-      .setTitle('🏁 Race results')
+      .setTitle('Race results')
       .setDescription(lines.join('\n'))
       .addFields({
         name: 'Your bet',
         value:
           winner.racer === bet
-            ? `🎉 You bet on ${bet} and won!`
+            ? `You bet on ${bet} and won!`
             : `You bet on ${bet}. ${winner.racer} took the win this time.`,
       })
       .setTimestamp();

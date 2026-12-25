@@ -87,8 +87,8 @@ const command: SlashCommandModule = {
       await interaction.reply(
         v2Payload(
           winner === 'draw'
-            ? `🤝 Draw!\n${board}`
-            : `🏆 <@${game.players[winner === 'R' ? 0 : 1]}> wins Connect Four!\n${board}`,
+            ? `Draw!\n${board}`
+            : `<@${game.players[winner === 'R' ? 0 : 1]}> wins Connect Four!\n${board}`,
         ),
       );
       return;

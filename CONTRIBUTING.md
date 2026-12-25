@@ -48,6 +48,22 @@ new language.
 ## Style & Quality Guidelines
 
 - Use Prettier (`npm run format`) for consistent formatting.
+- Use real graphics, icons and clean typography instead of decorative
+  emojis: the README banner (`public/branding/nodcord-banner.svg`) and
+  the branding assets, Bootstrap Icons in the dashboard views, and
+  avatar/server thumbnails in bot cards. No emojis in code comments,
+  issue/PR comments, reviews or commit messages; status is plain text
+  (On/Off, Earned/Locked, OK/Failed, Hit/Miss) and bars use block
+  characters. The only remaining emojis are functional Discord symbols
+  where the emoji is the interface mechanism itself (allowlist):
+  poll reactions (`poll.community.ts`), the giveaway entry reaction
+  (`giveaway.community.ts`), suggestion votes (`suggest.community.ts`),
+  would-you-rather and meme-war vote reactions
+  (`wouldyourather.game.ts`, `memeWar.game.ts`), the counting
+  confirmation reaction (`messageCreate.event.ts`) and the Connect Four
+  board symbols (`connect4.game.ts`, `guildFeatures.service.ts`).
+  `scripts/check-emoji-guard.py` guards comments and commit messages
+  against new emojis.
 - Write descriptive commit messages in the imperative.
 - Document new services or data models in the relevant files under `docs/reference/` or `docs/overview/`.
 

@@ -49,7 +49,7 @@ const command: SlashCommandModule = {
       setAutoTranslate(guildId, interaction.user.id, language);
       await interaction.reply(
         v2Payload(
-          `🌐 Your messages will be translated into **${language}** in this server. Turn it off with \`/auto-translate off\`.`,
+          `Your messages will be translated into **${language}** in this server. Turn it off with \`/auto-translate off\`.`,
           { ephemeral: true },
         ),
       );
@@ -57,15 +57,15 @@ const command: SlashCommandModule = {
     }
     if (subcommand === 'off') {
       setAutoTranslate(guildId, interaction.user.id, null);
-      await interaction.reply(v2Payload('🌐 Auto-translate is off for you.', { ephemeral: true }));
+      await interaction.reply(v2Payload('Auto-translate is off for you.', { ephemeral: true }));
       return;
     }
     const current = getAutoTranslate(guildId, interaction.user.id);
     await interaction.reply(
       v2Payload(
         current
-          ? `🌐 Auto-translate is on for you (target: **${current}**).`
-          : '🌐 Auto-translate is off for you.',
+          ? `Auto-translate is on for you (target: **${current}**).`
+          : 'Auto-translate is off for you.',
         { ephemeral: true },
       ),
     );

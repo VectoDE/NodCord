@@ -57,7 +57,7 @@ const command: SlashCommandModule = {
       const code = createShortLink(url.toString());
       await interaction.reply(
         v2Payload(
-          `🔗 Short code: \`${code}\` — resolve it with \`/short-link open code:${code}\`.`,
+          `Short code: \`${code}\` — resolve it with \`/short-link open code:${code}\`.`,
         ),
       );
       return;
@@ -66,7 +66,7 @@ const command: SlashCommandModule = {
     const url = resolveShortLink(code);
     await interaction.reply(
       url
-        ? v2Payload(`🔗 \`${code.trim().toLowerCase()}\` → ${url}`)
+        ? v2Payload(`\`${code.trim().toLowerCase()}\` → ${url}`)
         : v2Payload('Unknown or expired short code.', { ephemeral: true }),
     );
   },
