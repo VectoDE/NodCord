@@ -32,8 +32,8 @@ import type { SlashCommandModule } from '@/bot/types';
 /**
  * Zielsprachen in den ISO-Codes, die LibreTranslate seit PR #780 (April 2025)
  * über GET /languages liefert (u. a. `zh-Hans`, `zh-Hant`, `pt-BR`). Ältere
- * Versionen kennen nur `zh`, `zt` und `pb`: Der Server lehnt solche Anfragen ab,
- * der Nutzer bekommt dann die eigene Fehlermeldung zu HTTP 400. Welche Sprachen
+ * Versionen kennen nur `zh`, `zt` und `pb`: translateText wiederholt die
+ * Anfrage bei HTTP 400 einmal mit dem Legacy-Code (#132). Welche Sprachen
  * tatsächlich verfügbar sind, bestimmen die installierten Modelle des Servers
  * (siehe docs.libretranslate.com/guides/supported_languages/).
  * Max. 25 Discord-Choices.

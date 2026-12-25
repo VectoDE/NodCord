@@ -57,7 +57,7 @@ The Discord user ID is not sent to the translation server. The text itself can c
 2. If the server runs at a hosting provider, conclude a data processing agreement under Art. 28 GDPR with that provider and check its sub-processors.
 3. Use `https` or a private network between bot and server. Restrict access to the server (firewall, API key).
 4. Do not log request bodies on the LibreTranslate server or a reverse proxy in front of it.
-5. Create the table: this repository has no migration history, the schema is applied with `npm run prisma:push` (`prisma db push`). Run it after updating.
+5. Create the table in every target environment before enabling `/translate`: apply `prisma/migrations/20261225_translation_consent/migration.sql` (idempotent) or run `npm run prisma:push` (`prisma db push`) there. Verify with `SHOW TABLES LIKE 'translation_consent';`.
 6. Add an entry to your record of processing activities (Art. 30 GDPR): purpose, categories of data, recipients (none besides your own server and hosting provider), retention, technical and organisational measures.
 7. Add the text below to your privacy notice and link it where your users can find it (bot profile, server rules, website).
 8. When you change the consent notice in the code, raise `TRANSLATION_CONSENT_VERSION`.
@@ -106,5 +106,5 @@ All retrieved on 2026-11-19.
 - LibreTranslate project and README: https://github.com/LibreTranslate/LibreTranslate (open source, AGPL-3.0, Argos Translate).
 - LibreTranslate mirror list: https://docs.libretranslate.com/community/mirrors/
 - Historic mirror lists in the README at tags v1.2.9, v1.3.11, v1.5.0 and v1.6.0: https://github.com/LibreTranslate/LibreTranslate/blob/v1.2.9/README.md (replace the tag for the others).
-- Language codes: `GET /languages` of a LibreTranslate server, API documentation https://docs.libretranslate.com/
+- Language codes: `GET /languages` of your LibreTranslate server shows what it supports. Current servers use `zh-Hans`/`zh-Hant`/`pt-BR`; older ones only know `zh`/`zt`/`pb` — the bot retries once with the legacy code when the server answers HTTP 400 (#132). Still check `GET /languages` on your server after updating. API documentation https://docs.libretranslate.com/
 - GDPR (Regulation (EU) 2016/679): https://eur-lex.europa.eu/eli/reg/2016/679/oj

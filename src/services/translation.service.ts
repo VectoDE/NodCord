@@ -221,6 +221,20 @@ export async function readLimitedBody(
   return Buffer.concat(chunks).toString('utf8');
 }
 
+/**
+ * Sprachcodes aelterer LibreTranslate-Versionen (vor PR #780, April 2025):
+ * Sie kennen nur zh/zt/pb statt zh-Hans/zh-Hant/pt-BR und antworten auf
+ * die neuen Codes mit HTTP 400. translateText wiederholt die Anfrage dann
+ * einmal mit dem Legacy-Code, statt den Nutzer mit einem Fehler zu
+ * konfrontieren (#132). Welche Codes der eigene Server liefert, zeigt
+ * GET /languages auf dem Server.
+ */
+export const LEGACY_LANGUAGE_CODES: Readonly<Record<string, string>> = Object.freeze({
+  'zh-Hans': 'zh',
+  'zh-Hant': 'zt',
+  'pt-BR': 'pb',
+});
+
 export async function translateText(
   text: string,
   target: string,
@@ -232,6 +246,22 @@ export async function translateText(
     throw new TranslationFailedError('Text too long');
   }
 
+  try {
+    return await requestTranslation(config, text, target);
+  } catch (error) {
+    const legacy = LEGACY_LANGUAGE_CODES[target];
+    if (legacy && error instanceof TranslationFailedError && error.status === 400) {
+      return requestTranslation(config, text, legacy);
+    }
+    throw error;
+  }
+}
+
+async function requestTranslation(
+  config: Extract<TranslationConfig, { status: 'ready' }>,
+  text: string,
+  target: string,
+): Promise<TranslationResult> {
   const body: Record<string, string> = {
     q: text,
     source: 'auto',

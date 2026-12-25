@@ -50,8 +50,7 @@ coverage/
 .env.test
 .env.production
 
-# Prisma artifacts
-prisma/migrations/
+# Prisma artifacts (migrations are source and stay tracked)
 .prisma/
 /src/generated/
 
