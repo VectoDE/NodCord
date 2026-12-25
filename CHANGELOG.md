@@ -28,6 +28,32 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Discussions and Wiki automation: wiki pages are validated and
+  published from `docs/wiki/` with a generated Changelog page, every
+  published release gets one announcement discussion, and stale
+  discussions are marked weekly. Stale wiki facts (licence, migrations,
+  production domain `nodcord.uplytech.de`) corrected.
+
+### Fixed
+
+- Seed chain connected: `npm run prisma:seed` now runs the roles, users
+  and bot-settings seeds in order through the seed entry in
+  `prisma.config.ts`, the bot-settings seed is importable without running
+  itself, and the seed files use an ESM direct-run guard instead of the
+  CommonJS `require.main` check that cannot work in this ESM project.
+  The unused legacy database variables (`PROD_DATABASE_URL`,
+  `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`) are
+  removed from `.env.example` and the documentation; code and CI read
+  `DATABASE_URL` and `DATABASE_URL_TEST`. The dashboard documentation
+  page and the wiki now name `DISCORD_BOT_TOKEN` and the
+  `discordClientId` / `discordDevGuildId` database bot settings instead
+  of the old environment names, and
+  `docs/reference/canonical-addresses.md` records which address is
+  canonical for the repository, demo, website, API and docs. SemVer:
+  Patch.
+
+### Added
+
 - Guard check scripts wired in `package.json` (`check:i18n`,
   `check:emoji`, `check:links`, `check:version`,
   `release:weekly-plan`), weekly automatic release core

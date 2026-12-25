@@ -13,7 +13,7 @@ npm start
 ## Database
 
 - MySQL 8.x or compatible.
-- Apply the schema with `npm run prisma:push` (`prisma db push`); no migrations are committed yet.
+- Apply the committed migrations in `prisma/migrations/` with `npx prisma migrate deploy` in production. `npm run prisma:push` (`prisma db push`) is for local development only.
 - Keep `DATABASE_URL` secret and back up the database regularly.
 
 ## Reverse proxy
@@ -28,7 +28,7 @@ Terminate TLS in front of the app and set `TRUST_PROXY_HOPS` to the real number 
 
 ## Releases
 
-The version lives in `package.json`, the history in `CHANGELOG.md`. A release is a tag `v<version>`; the release workflow checks the tag against `package.json`, runs typecheck, tests and build, packs the npm tarball and publishes a GitHub release. The full process is in [`RELEASING.md`](https://github.com/VectoDE/NodCord/blob/main/RELEASING.md).
+The version lives in `package.json`, the history in `CHANGELOG.md` and on the [Changelog](Changelog) wiki page, which is generated from it automatically. Every published release is also announced in [Discussions](https://github.com/VectoDE/NodCord/discussions). A release is a tag `v<version>`; the release workflow checks the tag against `package.json`, runs typecheck, tests and build, packs the npm tarball and publishes a GitHub release. The full process is in [`RELEASING.md`](https://github.com/VectoDE/NodCord/blob/main/RELEASING.md).
 
 ## Operations checklist
 
