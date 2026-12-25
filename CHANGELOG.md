@@ -10,13 +10,6 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
-- Repository-Konfiguration vervollständigt: CODEOWNERS, SUPPORT.md,
-  Issue-Templates mit Labels und Kontaktlinks (Security/Discussions),
-  Dependabot-Labels und Commit-Präfixe, Release-Notes-Kategorien nur mit
-  existierenden Labels, Lizenzangaben auf BSD-3-Clause vereinheitlicht
-  (wie in `LICENSE`), tote Test-Skripte `test:api`/`test:bot` durch
-  `test:core` ersetzt, Prisma-Migrationen werden nicht mehr per
-  `.gitignore` ausgeschlossen.
 - Release notes and manifest for the complete 0.1.0-0.9.9 plus
   1.0.0-beta.1 chain are now in the repository under `docs/releases/`
   (90 English notes drafts, 91-row manifest with exact target commits;
