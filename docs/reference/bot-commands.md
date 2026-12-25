@@ -151,7 +151,7 @@ None. All 100 planned commands from issue #170 are implemented.
 
 - `src/bot/functions/commandHandler.function.ts` publishes exactly the locally registered commands and removes commands that no longer exist in the codebase from Discord.
 - Owner-only developer commands require the database `ownerId` bot setting and fail closed when it is missing. Dynamic bot configuration (settings, limits, texts, feature flags) lives in the database `bot_setting` table and is changeable at runtime; environment variables are only for secrets and the database connection.
-- Bot messages use Components V2 through `src/bot/components/v2.ts`, including the dangerous/administrative commands and the shared admin safety layer. Three deliberate plain-text relay exceptions (`/impersonate` webhook relay, prefix `say <text>`, prefix `say dm`) remain documented in `docs/reference/components-v2-and-setup.md` and tracked in #172.
+- Bot messages use Components V2 through `src/bot/components/v2.ts`, including the dangerous/administrative commands, the shared admin safety layer and the three former plain-text relays (`/impersonate` webhook relay, prefix `say <text>`, prefix `say dm`), converted by owner decision on 2026-12-25; the behaviour changes are documented in `docs/reference/components-v2-and-setup.md` (#172).
 - `/setup` and the dashboard Setup page share one database-backed, bilingual (en/de) guild-settings source (locale, prefix, welcome, log channel, anti-link, join role).
 - `/reminder` keeps reminders in memory: they are delivered by DM while the bot runs and are lost on restart.
 - `/mute` and `/deafen` are voice server-mute/deafen; for text channels use `/timeout`.

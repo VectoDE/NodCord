@@ -68,7 +68,13 @@ async function handleSayText(ctx: PrefixCommandContext): Promise<void> {
     return;
   }
 
-  await channel.send({ content });
+  // Components V2 relay (owner decision 2026-12-25, #172): the text
+  // renders inside a container; links no longer unfurl. Mention
+  // notifications are preserved explicitly, as with the former plain
+  // content relay (this command requires Manage Messages).
+  await channel.send(
+    v2Payload(content, { allowedMentions: { parse: ['users', 'roles', 'everyone'] } }),
+  );
   if (channel.id !== message.channel.id) {
     await message.reply(v2Payload(`✅ Message forwarded to <#${channel.id}>.`));
   } else {
@@ -135,7 +141,9 @@ async function handleSayDM(ctx: PrefixCommandContext): Promise<void> {
   }
 
   try {
-    await user.send({ content });
+    // Components V2 relay (owner decision 2026-12-25, #172): container
+    // instead of plain content, links no longer unfurl, mentions off.
+    await user.send(v2Payload(content, { allowedMentions: { parse: [] } }));
     await message.reply(v2Payload(`📬 Message delivered to **${user.tag}**.`));
   } catch {
     await message.reply(v2Payload('⚠️ I could not DM that user (their DMs might be closed).'));
@@ -153,7 +161,7 @@ const sayCommand: PrefixCommandModule = {
     {
       name: 'text',
       aliases: ['message', 'post'],
-      description: 'Send a plain text message.',
+      description: 'Relay a message as a Components V2 container.',
       usage: 'say text [#channel] <message>',
       handler: handleSayText,
     },

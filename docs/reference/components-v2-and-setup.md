@@ -38,25 +38,33 @@
 - Modals themselves are not messages: the card-builder and setup modals keep
   using `ModalBuilder`/`TextInputBuilder`; their results are sent as V2.
 
-### Deliberate V1 exceptions (3 send sites)
+### Former V1 relays, converted (owner decision 2026-12-25)
 
-These relay user-authored plain text verbatim, where a container would
-change the meaning of the message. They are a deliberate, documented
-exception, not unfinished migration work; issue #172 keeps them as an
-open task until the owner decides otherwise:
+The three send sites that used to relay user-authored plain text
+verbatim were converted to Components V2 by owner decision on
+2026-12-25 (issue #172), accepting the behaviour changes below. No
+bot message stays on the V1 structure:
 
-1. `/impersonate` webhook message (`webhook.send({ content })`). The
-   point of the command is a message that looks like the impersonated
-   user wrote it. A Components V2 container renders as a bot card, and a
-   channel webhook that is not application-owned may only send
-   non-interactive components and needs the `with_components` opt-in
-   (Discord webhook reference), so the relay stays plain text.
-2. Prefix `say <text>` channel relay (`channel.send({ content })`).
-   Plain content preserves mention notifications, link unfurling and
-   copy/search behaviour of the relayed text; a Text Display container
-   changes all three. The styled variant exists as `say card` (V2).
-3. Prefix `say dm` direct-message relay (`user.send({ content })`),
-   for the same reasons as `say <text>`.
+1. `/impersonate` webhook message. The text now renders inside a
+   container under the impersonated name/avatar instead of looking
+   like a plain message by that user. A channel webhook is not
+   application-owned, so Discord only honours its components with the
+   `with_components` opt-in (`withComponents: true` in discord.js) and
+   only for non-interactive components; the container/text display
+   used here is non-interactive. Mentions stay disabled
+   (`allowedMentions: { parse: [] }`), as before.
+2. Prefix `say <text>` channel relay. The text renders inside a
+   container; links no longer unfurl and copy/search behaviour of the
+   relayed text changes. Mention notifications are preserved
+   explicitly (`allowedMentions` parses users, roles and everyone, as
+   the plain relay did; the command requires Manage Messages). The
+   styled variant remains `say card` (V2).
+3. Prefix `say dm` direct-message relay, converted the same way;
+   mentions are disabled in the DM relay.
+
+Relay text longer than the Components V2 budget is truncated to 4000
+characters by the send helpers instead of failing at Discord's former
+2000-character plain-content limit.
 
 Every other bot message (the original 250 transformed call sites, the
 92 commands from #170 batches 1 and 2, the dangerous/administrative
@@ -109,11 +117,11 @@ V2 payload. The registered command list (133 commands, including
 `/setup` and the renamed `/card-builder`) lives in
 `docs/reference/bot-commands.md`.
 
-Remaining non-V2 Discord sends are exactly the three deliberate
-plain-text relay exceptions above; they stay an open, justified task in
-#172 until the owner decides otherwise. `content:`/`embeds:` hits that
-remain in bot code are the V2 edit payload clearing those fields, or
-plain data fields/parameters that are not Discord sends.
+There are no remaining non-V2 Discord sends: the three former
+plain-text relay exceptions were converted by owner decision on
+2026-12-25 (see above). `content:`/`embeds:` hits that remain in bot
+code are the V2 edit payload clearing those fields, or plain data
+fields/parameters that are not Discord sends.
 
 Known follow-ups tracked in #171/#172: full bilingual (en/de) coverage
 of all command texts, moving the in-memory guild-feature state and the

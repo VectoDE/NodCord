@@ -55,7 +55,17 @@ const impersonateCommand: SlashCommandModule = {
         reason: `Impersonation via /impersonate by ${interaction.user.tag}`,
       });
 
-      await webhook.send({ content: messageContent, allowedMentions: { parse: [] } });
+      // Components V2 relay (owner decision 2026-12-25, #172): the text
+      // renders inside a container instead of as plain message content.
+      // A channel webhook is not application-owned, so Discord only
+      // honours the components with the `with_components` opt-in
+      // (`withComponents` in discord.js); interactive components would
+      // be rejected, the container/text display here is non-interactive.
+      // Mentions stay disabled, as before the conversion.
+      await webhook.send({
+        ...v2Payload(messageContent, { allowedMentions: { parse: [] } }),
+        withComponents: true,
+      });
       setTimeout(() => webhook.delete().catch(() => undefined), 5_000);
 
       await auditAdmin(
