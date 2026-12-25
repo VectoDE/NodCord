@@ -128,9 +128,7 @@ describe('API-Pipeline gegen die echte app.ts (#89, #110)', () => {
     expect(spec.headers['content-type']).toContain('yaml');
     expect(spec.text).toContain('openapi:');
 
-    const ui = await request(app)
-      .get('/api/v1/docs/')
-      .set('Authorization', `Bearer ${token}`);
+    const ui = await request(app).get('/api/v1/docs/').set('Authorization', `Bearer ${token}`);
     expect(ui.status).toBe(200);
     expect(ui.headers['content-type']).toContain('text/html');
   });
