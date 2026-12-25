@@ -35,6 +35,9 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Statische GitHub-Pages-Demo unter `pages/` mit Landingpage, Explorer der
+  32 implementierten Slash-Commands und als Mock gekennzeichneten Beispielen;
+  Deployment über den Workflow `.github/workflows/pages.yml`.
 - German description localizations for all 133 slash commands from the
   message catalogs (`bot.command.<name>.description`, en/de), applied
   centrally at command registration; visible English/German language
