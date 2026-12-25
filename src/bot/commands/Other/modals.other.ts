@@ -1,1 +1,47 @@
-// Planned command, not implemented yet. This placeholder intentionally exports nothing, so the command is not registered.
+import {
+  ActionRowBuilder,
+  ModalBuilder,
+  SlashCommandBuilder,
+  TextInputBuilder,
+  TextInputStyle,
+} from 'discord.js';
+
+import { requireGuild } from '@/bot/services/commandToolkit.service';
+import type { SlashCommandModule } from '@/bot/types';
+
+export const FEEDBACK_MODAL_ID = 'modals.feedback';
+
+/**
+ * Modal showcase: opens a feedback form modal. Submissions are handled by
+ * the modalSubmit event and acknowledged ephemerally.
+ */
+const command: SlashCommandModule = {
+  data: new SlashCommandBuilder().setName('modals').setDescription('Open a feedback form modal.'),
+  async execute(interaction) {
+    if (!(await requireGuild(interaction))) return;
+    const modal = new ModalBuilder()
+      .setCustomId(FEEDBACK_MODAL_ID)
+      .setTitle('Feedback')
+      .addComponents(
+        new ActionRowBuilder<TextInputBuilder>().addComponents(
+          new TextInputBuilder()
+            .setCustomId('subject')
+            .setLabel('Subject')
+            .setStyle(TextInputStyle.Short)
+            .setMaxLength(100)
+            .setRequired(true),
+        ),
+        new ActionRowBuilder<TextInputBuilder>().addComponents(
+          new TextInputBuilder()
+            .setCustomId('message')
+            .setLabel('Your feedback')
+            .setStyle(TextInputStyle.Paragraph)
+            .setMaxLength(1500)
+            .setRequired(true),
+        ),
+      );
+    await interaction.showModal(modal);
+  },
+};
+
+export default command;

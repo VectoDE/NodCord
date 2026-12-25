@@ -1,1 +1,74 @@
-// Planned command, not implemented yet. This placeholder intentionally exports nothing, so the command is not registered.
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+
+import { requireGuild } from '@/bot/services/commandToolkit.service';
+import {
+  parseBirthday,
+  setBirthday,
+  upcomingBirthdays,
+} from '@/bot/services/guildFeatures.service';
+import type { SlashCommandModule } from '@/bot/types';
+
+const command: SlashCommandModule = {
+  data: new SlashCommandBuilder()
+    .setName('birthday')
+    .setDescription('Set your birthday and see upcoming birthdays.')
+    .addSubcommand((sub) =>
+      sub
+        .setName('set')
+        .setDescription('Set your birthday (day.month, no year needed).')
+        .addStringOption((option) =>
+          option
+            .setName('date')
+            .setDescription('Day and month, e.g. 24.12')
+            .setRequired(true)
+            .setMaxLength(10),
+        ),
+    )
+    .addSubcommand((sub) =>
+      sub.setName('upcoming').setDescription('Next birthdays in this server.'),
+    ),
+  async execute(interaction) {
+    if (!(await requireGuild(interaction)) || !interaction.guild) return;
+    if (interaction.options.getSubcommand() === 'set') {
+      const parsed = parseBirthday(interaction.options.getString('date', true));
+      if (!parsed) {
+        await interaction.reply({
+          content: 'Please use day.month, for example `24.12`.',
+          ephemeral: true,
+        });
+        return;
+      }
+      setBirthday(interaction.guild.id, interaction.user.id, parsed);
+      const [month, day] = parsed.split('-');
+      await interaction.reply({
+        content: `🎂 Birthday saved: **${day}.${month}**.`,
+        ephemeral: true,
+      });
+      return;
+    }
+    const upcoming = upcomingBirthdays(interaction.guild.id);
+    const embed = new EmbedBuilder()
+      .setColor('Fuchsia')
+      .setTitle('🎂 Upcoming birthdays')
+      .setDescription(
+        upcoming.length
+          ? upcoming
+              .map((entry) => {
+                const [month, day] = entry.monthDay.split('-');
+                const when =
+                  entry.inDays === 0
+                    ? 'today 🎉'
+                    : entry.inDays === 1
+                      ? 'tomorrow'
+                      : `in ${entry.inDays} days`;
+                return `<@${entry.userId}> — ${day}.${month} (${when})`;
+              })
+              .join('\n')
+          : 'No birthdays saved yet. Use `/birthday set`.',
+      )
+      .setTimestamp();
+    await interaction.reply({ embeds: [embed] });
+  },
+};
+
+export default command;

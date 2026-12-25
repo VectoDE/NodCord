@@ -1,1 +1,75 @@
-// Planned command, not implemented yet. This placeholder intentionally exports nothing, so the command is not registered.
+import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+
+import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
+import { getGuildSettings } from '@/bot/services/guildFeatures.service';
+import type { SlashCommandModule } from '@/bot/types';
+
+/**
+ * Welcome message for new members. Placeholders: {user} and {server}.
+ * Sent by the guildMemberAdd event.
+ */
+const command: SlashCommandModule = {
+  data: new SlashCommandBuilder()
+    .setName('welcome')
+    .setDescription('Configure the welcome message for new members.')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand((sub) =>
+      sub
+        .setName('set')
+        .setDescription('Set welcome channel and message.')
+        .addChannelOption((option) =>
+          option
+            .setName('channel')
+            .setDescription('Welcome channel.')
+            .setRequired(true)
+            .addChannelTypes(ChannelType.GuildText),
+        )
+        .addStringOption((option) =>
+          option
+            .setName('message')
+            .setDescription('Message with {user} and {server} placeholders.')
+            .setRequired(false)
+            .setMaxLength(1000),
+        ),
+    )
+    .addSubcommand((sub) => sub.setName('off').setDescription('Stop welcome messages.'))
+    .addSubcommand((sub) => sub.setName('status').setDescription('Show the welcome setup.')),
+  async execute(interaction) {
+    if (!(await requireGuild(interaction)) || !interaction.guild) return;
+    if (
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.ManageGuild,
+        'configure welcome messages',
+      ))
+    ) {
+      return;
+    }
+    const settings = getGuildSettings(interaction.guild.id);
+    const subcommand = interaction.options.getSubcommand();
+    if (subcommand === 'set') {
+      const channel = interaction.options.getChannel('channel', true);
+      settings.welcomeChannelId = channel.id;
+      const message = interaction.options.getString('message')?.trim();
+      if (message) settings.welcomeMessage = message;
+      await interaction.reply({
+        content: `👋 Welcome messages go to <#${channel.id}>: “${settings.welcomeMessage}”`,
+        ephemeral: true,
+      });
+      return;
+    }
+    if (subcommand === 'off') {
+      settings.welcomeChannelId = null;
+      await interaction.reply({ content: '👋 Welcome messages are off.', ephemeral: true });
+      return;
+    }
+    await interaction.reply({
+      content: settings.welcomeChannelId
+        ? `👋 Welcome messages go to <#${settings.welcomeChannelId}>: “${settings.welcomeMessage}”`
+        : '👋 Welcome messages are off. Set them up with `/welcome set`.',
+      ephemeral: true,
+    });
+  },
+};
+
+export default command;

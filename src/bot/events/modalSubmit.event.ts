@@ -79,6 +79,14 @@ const modalSubmitEvent: BotEventModule<'interactionCreate'> = {
   name: Events.InteractionCreate,
   async execute(_client, interaction) {
     if (!interaction.isModalSubmit()) return;
+    if (interaction.customId === 'modals.feedback') {
+      const subject = interaction.fields.getTextInputValue('subject');
+      await interaction.reply({
+        content: `📨 Thanks for your feedback about “${subject.slice(0, 100)}”! The team can also be reached with \`/feedback\`.`,
+        ephemeral: true,
+      });
+      return;
+    }
     if (interaction.customId !== EMBED_BUILDER_MODAL_ID) return;
 
     const result = buildEmbedFromModal(readFields(interaction));
