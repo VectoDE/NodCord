@@ -35,6 +35,9 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Node.js 24.22.1 as the runtime (instead of 20.19.0) and Stylelint 18
+  with stylelint-config-standard 41; deployment must run the same Node
+  version (#191).
 - Components V2 for all bot messages (send helpers with Discord limit
   validation, including the commands from #170 batches 1 and 2 and the
   dangerous/administrative commands) plus the `/setup` command and
