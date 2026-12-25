@@ -123,7 +123,7 @@ async function handleClearUser(ctx: PrefixCommandContext): Promise<void> {
 
   if (byUser.length === 0) {
     await message.reply(
-      v2Payload('ℹNo messages from that user were found in the recent history.'),
+      v2Payload('No messages from that user were found in the recent history.'),
     );
     return;
   }
