@@ -21,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 🐞 Bugs overview
+// Bugs overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -59,7 +59,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🐛 Create bug
+// Create bug
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
@@ -96,7 +96,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Edit entry
+// Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -115,7 +115,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
           'client.dashboard.error.notFoundTitle',
           'client.dashboard.resource.bugs',
         ),
-        errormessage: 'Der angeforderte Bug existiert nicht.',
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.bugNotFound'),
         errorstatus: 404,
       });
     }
@@ -149,7 +149,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Delete entry / archive
+// Delete entry / archive
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {

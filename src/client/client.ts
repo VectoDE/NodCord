@@ -46,27 +46,27 @@ client.use(cookieParser());
 client.use(localeMiddleware);
 
 // --------------------------------------------------------
-// Sicherheits-Setup (Session, CORS, CSRF)
+// Security setup (session, CORS, CSRF)
 // --------------------------------------------------------
-// Wird erst beim ersten Request bzw. in startClient() aufgebaut, damit die
-// Umgebungsvariablen (dotenv) sicher geladen sind. Fehlkonfigurationen in
-// Produktion (jedes NODE_ENV außer development/test) führen so in
-// startClient() zum Startabbruch.
+// Built only on the first request or in startClient(), so the environment
+// variables (dotenv) are reliably loaded. Misconfiguration in production
+// (any NODE_ENV other than development/test) aborts startup in
+// startClient().
 
 const MIN_SESSION_SECRET_LENGTH = 32;
 const PLACEHOLDER_SECRETS = new Set(['session_secret', 'change_me', 'changeme', 'secret']);
 
 /**
- * Nur ausdrücklich gesetzte Entwicklungs-/Testumgebungen gelten als unsicher
- * erlaubt. Fehlt NODE_ENV oder hat einen anderen Wert, gelten die strengen
- * Regeln wie in Produktion (fail-closed).
+ * Only explicitly set development/test environments count as insecurely
+ * allowed. If NODE_ENV is missing or has another value, the strict
+ * production rules apply (fail-closed).
  */
 function isDevelopmentOrTest(): boolean {
   const env = process.env['NODE_ENV'];
   return env === 'development' || env === 'test';
 }
 
-/** Liefert das Session-Secret; in Produktion fail-closed ohne Fallback. */
+/** Returns the session secret; fail-closed in production, no fallback. */
 function resolveSessionSecret(): string {
   const secret = process.env['SESSION_SECRET']?.trim() ?? '';
   const weak =
@@ -76,27 +76,27 @@ function resolveSessionSecret(): string {
 
   if (!isDevelopmentOrTest()) {
     throw new Error(
-      `[CLIENT] SESSION_SECRET fehlt oder ist zu schwach (mindestens ${MIN_SESSION_SECRET_LENGTH} Zeichen, kein Platzhalter). Start abgebrochen.`,
+      `[CLIENT] SESSION_SECRET is missing or too weak (at least ${MIN_SESSION_SECRET_LENGTH} characters, no placeholder). Startup aborted.`,
     );
   }
 
   if (secret) {
     logger.warn(
-      '[CLIENT] SESSION_SECRET ist schwach. Außerhalb von development/test würde der Start abgebrochen.',
+      '[CLIENT] SESSION_SECRET is weak. Outside development/test, startup would be aborted.',
     );
     return secret;
   }
 
   logger.warn(
-    '[CLIENT] SESSION_SECRET fehlt. Es wird ein zufälliges, flüchtiges Secret verwendet (nur bei NODE_ENV=development oder test).',
+    '[CLIENT] SESSION_SECRET is missing. A random, ephemeral secret is used (only with NODE_ENV=development or test).',
   );
   return crypto.randomBytes(48).toString('hex');
 }
 
 /**
- * Vertrauenswürdige Origins des Frontends: CLIENT_BASE_URL (sofern vollständige URL)
- * plus CLIENT_TRUSTED_ORIGINS (kommagetrennt). Gilt für CORS mit Credentials
- * und für die Origin-Prüfung des CSRF-Schutzes.
+ * Trusted frontend origins: CLIENT_BASE_URL (if a full URL) plus
+ * CLIENT_TRUSTED_ORIGINS (comma-separated). Applies to CORS with
+ * credentials and to the CSRF origin check.
  */
 function resolveTrustedOrigins(): string[] {
   const origins = new Set(parseOriginList(process.env['CLIENT_TRUSTED_ORIGINS']));
@@ -118,7 +118,7 @@ let securityStack: ClientSecurityStack | null = null;
 export function initClientSecurity(): ClientSecurityStack {
   if (securityStack) return securityStack;
 
-  // #116: alle Secrets vor dem Start prüfen (fail-closed in Produktion).
+  // #116: validate all secrets before startup (fail-closed in production).
   validateStartupSecrets();
 
   const trustedOrigins = resolveTrustedOrigins();
@@ -152,12 +152,12 @@ client.use(passport.session());
 client.use(flash());
 
 // --------------------------------------------------------
-// Core-Middlewares (CORS, Security, Compression, Logging)
+// Core middleware (CORS, security, compression, logging)
 // --------------------------------------------------------
 client.use((req: Request, res: Response, next: NextFunction) =>
   initClientSecurity().cors(req, res, next),
 );
-// CSRF-Schutz: zustandsändernde Anfragen nur vom eigenen bzw. erlaubten Origin
+// CSRF protection: state-changing requests only from the own or an allowed origin
 client.use((req: Request, res: Response, next: NextFunction) =>
   initClientSecurity().csrf(req, res, next),
 );
@@ -169,7 +169,7 @@ client.use(loggingMiddleware());
 // HTTP Access Logging (Morgan → logger.service)
 // --------------------------------------------------------
 morgan.token('remote-addr', (req: IncomingMessage) => {
-  // req.ip berücksichtigt `trust proxy`; der linke XFF-Eintrag wäre fälschbar.
+  // req.ip honours `trust proxy`; the leftmost XFF entry would be forgeable.
   return (req as Request).ip ?? req.socket?.remoteAddress ?? '';
 });
 
@@ -211,15 +211,15 @@ client.use((req: Request, res: Response, next: NextFunction) => {
 client.use((_req, _res, next: NextFunction) => {
   const err = new Error('Not Found') as Error & { status?: number; expose?: boolean };
   err.status = 404;
-  // Feste, unkritische Meldung: darf an den Nutzer ausgegeben werden.
+  // Fixed, non-sensitive message: safe to show to the user.
   err.expose = true;
   next(err);
 });
 
-// Zentrales Error Logging (aus Middleware)
+// Central error logging (from middleware)
 client.use(errorLoggingMiddleware());
 
-// Fehler-Renderer (HTML + JSON)
+// Error renderer (HTML + JSON)
 client.use((err: any, req: Request, res: Response, _next: NextFunction) => {
   const statusCode = err.status || 500;
   const currentUser = req.user;
@@ -249,7 +249,7 @@ client.use((err: any, req: Request, res: Response, _next: NextFunction) => {
           ? 'client.error.notFound'
           : 'client.error.title',
     ),
-    // 4xx-Meldung nur, wenn der Fehler sie ausdrücklich freigibt (http-errors: expose).
+    // 4xx message only when the error explicitly exposes it (http-errors: expose).
     errormessage:
       statusCode < 500 && err.expose === true && typeof err.message === 'string'
         ? err.message
@@ -257,13 +257,13 @@ client.use((err: any, req: Request, res: Response, _next: NextFunction) => {
           ? t('client.error.internal')
           : t('client.error.requestFailed'),
     errorstatus: statusCode,
-    // Nur bei ausdrücklich gesetztem NODE_ENV=development, nie als Rückfall.
+    // Only with explicitly set NODE_ENV=development, never as a fallback.
     errorstack: process.env['NODE_ENV'] === 'development' ? err.stack : null,
     currentUser,
   };
 
   if (wantsJson) {
-    // Keine Nutzerdaten in JSON-Fehlerantworten.
+    // No user data in JSON error responses.
     const { currentUser: _currentUser, ...jsonPayload } = payload;
     return res.json({ error: jsonPayload });
   }
@@ -274,7 +274,7 @@ client.use((err: any, req: Request, res: Response, _next: NextFunction) => {
 // Start Server
 // --------------------------------------------------------
 export function startClient(): void {
-  // Sicherheitskonfiguration vor dem Listen prüfen (wirft in Produktion bei fehlendem Secret)
+  // Validate the security configuration before listening (throws in production on a missing secret)
   initClientSecurity();
 
   const port = Number(process.env['CLIENT_PORT'] ?? 4000);

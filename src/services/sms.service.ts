@@ -257,7 +257,7 @@ export const sendSMS = safeAsync(async (payload: SMSPayload): Promise<SMSRespons
 
 export const smsWebhookHandler = safeAsync(async (req: Request, res: Response): Promise<void> => {
   const event = (req.body ?? {}) as Partial<SMSWebhookEvent>;
-  // Nur bekannte Felder, bereinigt: der Body kommt ungeprüft vom Absender.
+  // Known fields only, sanitised: the body comes unchecked from the sender.
   logger.info('[SMS] Delivery report received', {
     messageId: logSafe(event.messageId, 100),
     status: logSafe(event.status, 50),
@@ -270,7 +270,7 @@ export const smsWebhookHandler = safeAsync(async (req: Request, res: Response): 
 // Optional Auth Middleware for Secure Routes
 // ============================================================
 
-/** Standard ist fail-closed: Nur `jwtGuard(false)` schaltet die Prüfung bewusst ab. */
+/** Fail-closed by default: only `jwtGuard(false)` deliberately disables the check. */
 export function jwtGuard(enabled = true) {
   return async (req: Request, res: Response, next: NextFunction) => {
     if (!enabled) return next();

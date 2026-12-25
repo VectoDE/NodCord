@@ -1,10 +1,10 @@
 # Changelog
 
-Alle nennenswerten Änderungen an NodCord werden hier dokumentiert.
+All notable changes to NodCord are documented here.
 
-Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
-die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
-Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versioning follows [Semantic Versioning](https://semver.org/).
+The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
@@ -22,6 +22,21 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   `src/assets/template/emails/` were removed and the 9 empty code
   samples under `src/assets/template/codes/` were filled in. A
   regression test loads every template name in every locale.
+
+### Changed
+
+- Language standard (#171): German comments, test names and log/error
+  texts in `src/` converted to English, remaining German user-facing
+  texts (dashboard overview/key pages, controls, maintenance pages,
+  legal/maintenance/dashboard router errors, CSRF origin error) moved
+  into the en/de message catalogs (353 keys per locale including the mail keys from #218), the release
+  banner README, release process document, CHANGELOG and GitHub
+  workflow names converted to English, and emoji removed from code
+  comments. German lines in `src/` outside the catalogs drop from 266
+  to 16 (German legal-page templates and a letter-range regex). The
+  German privacy-notice sample in `docs/guides/translation-privacy.md`
+  and historical commit subjects in the release notes stay as quoted
+  user-facing/historical text.
 
 ### Changed
 
@@ -63,28 +78,29 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   removed from all views (`style-src-attr 'none'`), dynamic badge colours
   use nonce `<style>` rules (#174).
 - `pm2` floor raised to `^7.1.2` (#115).
-- Rollen kommen ausschliesslich aus der Datenbank, nicht mehr aus JWT-Claims;
-  Rollenentzug wirkt sofort, Token-Refresh laedt die Rolle frisch und lehnt
-  geloeschte Nutzer ab (#108).
-- Mitglieder lesen Projekte/Organisationen/Gruppen/Chats ueber die
-  Member-Tabellen statt Json-Felder; Json-Mitglieder sind ueber die API nicht
-  mehr setzbar (#107).
-- Kommentare nur auf veroeffentlichte Blogs im eigenen Tenant, Antworten nur
-  auf freigegebene Kommentare (#107).
-- Unbekannte Body-Felder ergeben 400 statt still verworfen zu werden (#107).
-- Developer-Program-Bewerbung fuer Nicht-Mitglieder geoeffnet (eine Bewerbung
-  je Nutzer, Freischaltung nur Admins) (#107).
-- Feedback/Tickets bekommen Besitzerbezug ueber `ownerUserId`/`User.discordId`
-  (Schema-Aenderung vor Deploy auf die Datenbank anwenden) (#107).
-- Produkte und freigegebene Kommentare bleiben fail-closed nicht oeffentlich
+- Roles come exclusively from the database, no longer from JWT claims;
+  role revocation takes effect immediately, token refresh loads the role
+  fresh and rejects deleted users (#108).
+- Members read projects/organisations/groups/chats via the member tables
+  instead of JSON fields; JSON members can no longer be set via the API
   (#107).
-- API-Pipeline: Rate-Limiter laufen vor der CORS-Prüfung (abgelehnte Origins
-  und Preflights werden gezählt), 429-Antworten tragen für erlaubte Origins
-  weiterhin `Access-Control-Allow-Origin` (#110, #91).
-- `/system/ready` gibt an anonyme Clients nur noch `ok`/Latenz je
-  Abhängigkeit aus, keine internen Fehlertexte; `monitorLimiter` gilt auch
-  für `/system/health` und `/system/ready` (#110).
-- `/system/metrics` verlangt die Rolle `admin` (#110).
+- Comments only on published blogs in the own tenant, replies only to
+  approved comments (#107).
+- Unknown body fields return 400 instead of being silently discarded
+  (#107).
+- Developer programme application opened to non-members (one application
+  per user, approval by admins only) (#107).
+- Feedback/tickets get an owner reference via `ownerUserId`/
+  `User.discordId` (apply the schema change to the database before
+  deploying) (#107).
+- Products and approved comments stay fail-closed non-public (#107).
+- API pipeline: rate limiters run before the CORS check (rejected
+  origins and preflights are counted), 429 responses still carry
+  `Access-Control-Allow-Origin` for allowed origins (#110, #91).
+- `/system/ready` returns only `ok`/latency per dependency to anonymous
+  clients, no internal error texts; `monitorLimiter` also applies to
+  `/system/health` and `/system/ready` (#110).
+- `/system/metrics` requires the `admin` role (#110).
 
 ### Added
 
@@ -111,9 +127,9 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   CRUD policy/factory, the translation service and configuration files
   converted to English (#171).
 
-- Statische GitHub-Pages-Demo unter `pages/` mit Landingpage, Explorer der
-  32 implementierten Slash-Commands und als Mock gekennzeichneten Beispielen;
-  Deployment über den Workflow `.github/workflows/pages.yml`.
+- Static GitHub Pages demo under `pages/` with a landing page, an
+  explorer of the 32 implemented slash commands and examples marked as
+  mocks; deployed via the `.github/workflows/pages.yml` workflow.
 - German description localizations for all 133 slash commands from the
   message catalogs (`bot.command.<name>.description`, en/de), applied
   centrally at command registration; visible English/German language
@@ -171,17 +187,17 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   `/reload`, `/webhook`, `/backup`) remain for a separate,
   security-reviewed batch. Batch 2 state is in memory like `/reminder`
   (reset on bot restart); details in `docs/reference/bot-commands.md`.
-- Generische API-Listen: `filter[field]=value` (mehrfach = IN),
-  `sort`/`order` und `search`/`q` fuer alle 27 CRUD-Ressourcen, nur
-  ueber Allowlisten (`crudListFields`), unbekannte Felder/Werte
-  ergeben 400, der Scope kann nie erweitert werden (#39).
-- Migration `20261225_translation_consent` fuer die
-  Einwilligungstabelle von `/translate`; Legacy-Sprachcode-Fallback
-  (`zh-Hans` -> `zh` usw.) fuer aeltere LibreTranslate-Server (#132).
-- Release-Automatisierung: Release-Workflow bei Tags `vX.Y.Z`
-  (Version-Prüfung gegen `package.json`, Typecheck/Tests/Build, npm-Paket als
-  Release-Artefakt), generierte Release Notes, PR-Template, Releases-Doku,
-  dieses Changelog (#124).
+- Generic API lists: `filter[field]=value` (repeated = IN),
+  `sort`/`order` and `search`/`q` for all 27 CRUD resources, only via
+  allowlists (`crudListFields`); unknown fields/values return 400, and
+  the scope can never be widened (#39).
+- Migration `20261225_translation_consent` for the `/translate` consent
+  table; legacy language-code fallback (`zh-Hans` -> `zh` and so on) for
+  older LibreTranslate servers (#132).
+- Release automation: release workflow on `vX.Y.Z` tags (version check
+  against `package.json`, typecheck/tests/build, npm package as a
+  release artefact), generated release notes, PR template, release
+  documentation, this changelog (#124).
 
 - API key issuance for admins (`POST /api/v1/api-keys/issue`): keys in
   `<id>.<secret>` format, plaintext shown only once in the response, only
@@ -191,23 +207,24 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Changed
 
-- Version auf 1.0.0-beta.1 gesetzt (package.json, package-lock,
-  OpenAPI, Roadmap); Tag/Release `v1.0.0-beta.1` folgt nach Absprache
-  des Inhabers (#138).
-- Kontaktformular validiert Eingaben (Pflichtfelder, E-Mail-Format,
-  keine Zeilenumbrueche im Betreff) und setzt `Reply-To` (#117).
-- Prisma ORM 6 auf 7 migriert: `@prisma/client`/`prisma` 7.10.1,
-  MariaDB-Driver-Adapter für MySQL, `prisma.config.ts` statt
-  Datasource-URL im Schema, Generator `prisma-client` mit Ausgabe nach
-  `src/generated/prisma` (#57). Node-Mindestversion steigt auf 20.19.0.
+- Version set to 1.0.0-beta.1 (package.json, package-lock, OpenAPI,
+  roadmap); tag/release `v1.0.0-beta.1` follows by arrangement with the
+  owner (#138).
+- Contact form validates input (required fields, e-mail format, no line
+  breaks in the subject) and sets `Reply-To` (#117).
+- Prisma ORM migrated from 6 to 7: `@prisma/client`/`prisma` 7.10.1,
+  MariaDB driver adapter for MySQL, `prisma.config.ts` instead of the
+  datasource URL in the schema, `prisma-client` generator with output
+  to `src/generated/prisma` (#57). Minimum Node version rises to
+  20.19.0.
 
 ### Removed
 
-- Ungenutzte Abhaengigkeit `@azure/msal-node` samt uuid-Override
-  entfernt; MSAL wird im Code nirgends verwendet (#117).
+- Removed the unused `@azure/msal-node` dependency including the uuid
+  override; MSAL is not used anywhere in the code (#117).
 
-## [0.4.7] - Basislinie
+## [0.4.7] - Baseline
 
-- Stand vor Einführung dieses Changelogs (package.json-Version 0.4.7).
-  Frühere Änderungen sind über die Git-Historie und die Issues/PRs
-  nachvollziehbar.
+- State before this changelog was introduced (package.json version
+  0.4.7). Earlier changes can be traced via the Git history and the
+  issues/PRs.

@@ -21,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 💬 Comments overview
+// Comments overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -66,7 +66,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Create new entry (form)
+// Create new entry (form)
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
@@ -105,7 +105,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Edit entry
+// Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -127,7 +127,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
           'client.dashboard.error.notFoundTitle',
           'client.dashboard.resource.comments',
         ),
-        errormessage: 'Der angeforderte Kommentar existiert nicht.',
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.commentNotFound'),
         errorstatus: 404,
       });
     }
@@ -161,7 +161,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Delete entry
+// Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {

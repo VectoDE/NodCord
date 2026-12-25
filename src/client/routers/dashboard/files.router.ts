@@ -25,13 +25,13 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 📁 Multer Setup (Uploads)
+// Multer Setup (Uploads)
 // ------------------------------------------------------------
 const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'files');
 const upload = multerService.init(uploadDir, ['application/pdf', 'image/png', 'image/jpeg']);
 
 // ------------------------------------------------------------
-// 🧾 Files overview
+// Files overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -68,7 +68,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Upload file (POST)
+// Upload file (POST)
 // ------------------------------------------------------------
 router.get('/create', (_req: Request, res: Response) => {
   try {
@@ -100,13 +100,13 @@ router.get('/create', (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 📤 Upload file (POST)
+// Upload file (POST)
 // ------------------------------------------------------------
 router.post('/create', upload.single('file'), async (req: Request, res: Response) => {
   try {
     const file = req.file;
     if (!file) {
-      throw new Error('Keine Datei hochgeladen.');
+      throw new Error(dashboardErrorText(res, 'client.dashboard.error.noFileUploaded'));
     }
 
     await prisma.file.create({
@@ -118,7 +118,7 @@ router.post('/create', upload.single('file'), async (req: Request, res: Response
       },
     });
 
-    logger.info(`File ${logSafe(file.originalname)} wurde hochgeladen.`);
+    logger.info(`File ${logSafe(file.originalname)} was uploaded.`);
     res.redirect('/dashboard/files');
   } catch (error: any) {
     logger.error('Error uploading file', { error });
@@ -137,7 +137,7 @@ router.post('/create', upload.single('file'), async (req: Request, res: Response
 });
 
 // ------------------------------------------------------------
-// ✏️ Edit entry
+// Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -188,7 +188,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Delete entry
+// Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {

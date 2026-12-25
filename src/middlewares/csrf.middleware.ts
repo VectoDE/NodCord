@@ -15,7 +15,7 @@
  * - async.util           : safeAsync
  * - response.util        : standardResponse
  * - sync.util            : Once, Mutex (secret init & rotation safety)
- * - origin.util          : Origin-Normalisierung und Herkunftsprüfung
+ * - origin.util          : origin normalisation and source check
  *
  * The handlers below are intentionally plain Express middleware functions
  * (not wrapped in a generic async helper) and read the token cookie/header
@@ -93,10 +93,10 @@ function timingSafeEq(a: Buffer, b: Buffer): boolean {
 }
 
 /**
- * Origins, die zustandsändernde Anfragen schicken dürfen: der eigene Origin
- * (aus Host-Header und Protokoll, `trust proxy` beachtet), BASE_URL,
- * API_BASE_URL, CLIENT_BASE_URL (jeweils nur als vollständige URL),
- * CLIENT_TRUSTED_ORIGINS und die übergebenen `trustedOrigins`.
+ * Origins that may send state-changing requests: the own origin (from
+ * the host header and protocol, honouring `trust proxy`), BASE_URL,
+ * API_BASE_URL, CLIENT_BASE_URL (each only as a full URL),
+ * CLIENT_TRUSTED_ORIGINS and the supplied `trustedOrigins`.
  */
 function allowedOrigins(req: Request, trusted: ReadonlySet<string>): Set<string> {
   const allowed = new Set(trusted);
@@ -111,7 +111,7 @@ function allowedOrigins(req: Request, trusted: ReadonlySet<string>): Set<string>
   return allowed;
 }
 
-/** Herkunftsprüfung für zustandsändernde Anfragen (fail-closed). */
+/** Source check for state-changing requests (fail-closed). */
 function isSameOrigin(req: Request, trusted: ReadonlySet<string>): boolean {
   return isAllowedMutationSource({
     origin: req.get('origin') ?? undefined,
@@ -218,7 +218,7 @@ export interface CsrfVerifyOptions {
   maxAgeMs?: number | undefined;
   /** Enforce Origin/Referer same-origin for cookie credentialed requests (default true) */
   enforceSameOrigin?: boolean | undefined;
-  /** Zusätzlich erlaubte Origins (z. B. die CORS-Allowlist des Frontends) */
+  /** Additionally allowed origins (for example the frontend CORS allowlist) */
   trustedOrigins?: readonly string[] | undefined;
   /** Header override (default x-csrf-token) */
   headerName?: string | undefined;

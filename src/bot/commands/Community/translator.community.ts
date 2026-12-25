@@ -31,13 +31,13 @@ import {
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
- * Zielsprachen in den ISO-Codes, die LibreTranslate seit PR #780 (April 2025)
- * über GET /languages liefert (u. a. `zh-Hans`, `zh-Hant`, `pt-BR`). Ältere
- * Versionen kennen nur `zh`, `zt` und `pb`: translateText wiederholt die
- * Anfrage bei HTTP 400 einmal mit dem Legacy-Code (#132). Welche Sprachen
- * tatsächlich verfügbar sind, bestimmen die installierten Modelle des Servers
- * (siehe docs.libretranslate.com/guides/supported_languages/).
- * Max. 25 Discord-Choices.
+ * Target languages in the ISO codes LibreTranslate returns from
+ * GET /languages since PR #780 (April 2025), including `zh-Hans`,
+ * `zh-Hant`, `pt-BR`. Older versions only know `zh`, `zt` and `pb`:
+ * translateText retries once with the legacy code on HTTP 400 (#132).
+ * Which languages are actually available depends on the server's
+ * installed models (see docs.libretranslate.com/guides/supported_languages/).
+ * At most 25 Discord choices.
  */
 export const LANGUAGE_CHOICES = [
   { name: 'English', value: 'en' },
@@ -164,8 +164,8 @@ function failureMessage(error: unknown): string {
 }
 
 /**
- * Holt die Zustimmung ein. Liefert true, wenn übersetzt werden darf.
- * Die Rückfrage ist immer ephemer; danach folgt die eigentliche Antwort als followUp.
+ * Obtains consent. Returns true when translation is allowed. The prompt
+ * is always ephemeral; the actual answer then follows as a followUp.
  */
 async function ensureConsent(
   interaction: ChatInputCommandInteraction,
@@ -255,7 +255,7 @@ export function createTranslateCommand(deps: TranslateDeps): SlashCommandModule 
       }
       if (consent === 'denied') return;
 
-      // Nach der Rückfrage gibt es schon eine (ephemere) Antwort, daher followUp.
+      // After the prompt there is already an (ephemeral) reply, hence followUp.
       const viaFollowUp = consent === 'granted';
       if (!viaFollowUp) {
         await interaction.deferReply(hidden ? { flags: MessageFlags.Ephemeral } : {});

@@ -127,7 +127,7 @@ router.get('/keys/update/:id', async (req: Request, res: Response) => {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
         errortitle: 'Beta Key Not Found',
-        errormessage: 'Der angeforderte Beta-Key existiert nicht.',
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.betaKeyNotFound'),
         errorstatus: 404,
       });
     }

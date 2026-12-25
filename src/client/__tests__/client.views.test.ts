@@ -5,12 +5,12 @@ import { initPassport } from '@/configs/passport.config';
 
 describe('Client views', () => {
   beforeAll(async () => {
-    // Beim echten Start initialisiert die API die geteilten Passport-Strategien.
-    // Für den Client allein (Issue #38) hier einmalig nachziehen.
+    // At real startup the API initialises the shared Passport strategies.
+    // For the client alone (issue #38), do it once here.
     await initPassport(client, { getUserById: async () => null });
   });
 
-  it('rendert die Startseite mit Header und Footer', async () => {
+  it('renders the home page with header and footer', async () => {
     const response = await request(client).get('/');
 
     expect(response.status).toBe(200);
@@ -18,14 +18,14 @@ describe('Client views', () => {
     expect(response.text).toContain('Welcome to NodCord');
   });
 
-  it('rendert eine Rechtsseite', async () => {
+  it('renders a legal page', async () => {
     const response = await request(client).get('/legal/imprint');
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toContain('text/html');
   });
 
-  it('rendert die 404-Fehlerseite für unbekannte Pfade', async () => {
+  it('renders the 404 error page for unknown paths', async () => {
     const response = await request(client).get('/diese-seite-existiert-nicht');
 
     expect(response.status).toBe(404);

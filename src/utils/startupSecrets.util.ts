@@ -1,10 +1,10 @@
 /**
- * Start-Prüfung aller Secrets (#116).
+ * Startup validation of all secrets (#116).
  *
- * Außerhalb von development/test (fail-closed, auch wenn NODE_ENV fehlt)
- * müssen SESSION_SECRET, JWT_SECRET, CSRF_SECRET und ACCESS_TOKEN_SECRET
- * gesetzt, mindestens 32 Zeichen lang und keine Platzhalter sein.
- * Werte werden nie geloggt oder in Fehlermeldungen aufgenommen.
+ * Outside development/test (fail-closed, also when NODE_ENV is missing),
+ * SESSION_SECRET, JWT_SECRET, CSRF_SECRET and ACCESS_TOKEN_SECRET must
+ * be set, at least 32 characters long and not placeholders. Values are
+ * never logged or included in error messages.
  */
 
 export const REQUIRED_SECRETS = [
@@ -33,7 +33,7 @@ export function isDevelopmentOrTest(env: NodeJS.ProcessEnv = process.env): boole
   return env['NODE_ENV'] === 'development' || env['NODE_ENV'] === 'test';
 }
 
-/** Namen der fehlenden/zu schwachen Secrets (ohne Werte). */
+/** Names of the missing/too-weak secrets (without values). */
 export function findWeakSecrets(env: NodeJS.ProcessEnv = process.env): RequiredSecret[] {
   return REQUIRED_SECRETS.filter((name) => {
     const value = env[name]?.trim() ?? '';
@@ -42,15 +42,15 @@ export function findWeakSecrets(env: NodeJS.ProcessEnv = process.env): RequiredS
 }
 
 /**
- * Wirft außerhalb von development/test, wenn ein erforderliches Secret
- * fehlt oder zu schwach ist. In development/test nur Warnliste zurückgeben.
+ * Throws outside development/test when a required secret is missing or
+ * too weak. In development/test, only returns the warning list.
  */
 export function validateStartupSecrets(env: NodeJS.ProcessEnv = process.env): RequiredSecret[] {
   const weak = findWeakSecrets(env);
   if (weak.length > 0 && !isDevelopmentOrTest(env)) {
     throw new Error(
-      `[SECURITY] Fehlende oder zu schwache Secrets (mindestens ${MIN_SECRET_LENGTH} Zeichen, ` +
-        `keine Platzhalter): ${weak.join(', ')}. Start abgebrochen.`,
+      `[SECURITY] Missing or too weak secrets (at least ${MIN_SECRET_LENGTH} characters, ` +
+        `no placeholders): ${weak.join(', ')}. Startup aborted.`,
     );
   }
   return weak;

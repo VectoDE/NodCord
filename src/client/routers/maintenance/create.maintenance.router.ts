@@ -3,16 +3,17 @@ import type { Request, Response, NextFunction } from 'express';
 
 import authMiddleware from '@/middlewares/authentication.middleware';
 import logger from '@/services/logger.service';
+import { translatorFromLocals } from '@/i18n';
 
 const router = express.Router();
 
-router.use(authMiddleware(true)); // Nur Admins sollen Wartungen anlegen dürfen
+router.use(authMiddleware(true)); // Only admins may create maintenance pages
 router.use((req: Request, res: Response, next: NextFunction) => {
   res.locals['user'] = req.user ?? null;
   next();
 });
 
-// 🛠️ Interne Seite zur Erstellung neuer Wartungsseiten
+// Internal page for creating new maintenance pages
 router.get('/', (_req: Request, res: Response) => {
   try {
     res.render('pages/maintenance/maintenanceCreate', {
@@ -23,8 +24,8 @@ router.get('/', (_req: Request, res: Response) => {
     logger.error('Error rendering /maintenance-create', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler',
-      errormessage: 'Fehler beim Laden der Wartungserstellungsseite.',
+      errortitle: translatorFromLocals(res.locals)('client.error.title'),
+      errormessage: translatorFromLocals(res.locals)('client.error.pageLoadFailed'),
       errorstatus: 500,
       errorstack: null,
     });

@@ -1,9 +1,10 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Discord Bot Übersicht</title>
+  <title><%= tr('client.dashboard.ui.botOverview', 'Discord bot overview') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -21,7 +22,7 @@
   <%- include('../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
     <div class="container mx-auto">
-      <h1 class="text-3xl font-semibold mb-4">Discord Bot Übersicht</h1>
+      <h1 class="text-3xl font-semibold mb-4"><%= tr('client.dashboard.ui.botOverview', 'Discord bot overview') %></h1>
 
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5 mb-4">
         <h2 class="text-xl font-semibold">Bot Status:</h2>
@@ -30,24 +31,24 @@
             <% if (botStatus) { %>
               <%= botStatus.isActive ? 'Aktiv' : 'Inaktiv' %>
             <% } else { %>
-              Nicht verfügbar
+              <%= tr('client.dashboard.ui.notAvailable', 'Not available') %>
             <% } %>
           </strong>
         </div>
         <form id="botStatusForm" method="POST" action="/api/bot/toggle" class="mt-4">
           <div class="mb-4">
-            <label for="botStatus" class="block text-lg font-medium">Bot Status ändern</label>
+            <label for="botStatus" class="block text-lg font-medium"><%= tr('client.dashboard.ui.changeBotStatus', 'Change bot status') %></label>
             <select id="botStatus" name="isActive" class="form-select mt-1 block w-full select-black border-gray-300 dark:border-gray-600 rounded-lg">
-              <option value="true" <%= botStatus.isActive ? 'selected' : '' %>>Aktiv</option>
-              <option value="false" <%= !botStatus.isActive ? 'selected' : '' %>>Inaktiv</option>
+              <option value="true" <%= botStatus.isActive ? 'selected' : '' %>><%= tr('client.dashboard.ui.active', 'Active') %></option>
+              <option value="false" <%= !botStatus.isActive ? 'selected' : '' %>><%= tr('client.dashboard.ui.inactive', 'Inactive') %></option>
             </select>
           </div>
-          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Status ändern</button>
+          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"><%= tr('client.dashboard.ui.changeStatus', 'Change status') %></button>
         </form>
       </div>
 
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-5">
-        <h2 class="text-xl font-semibold">Bot Übersicht:</h2>
+        <h2 class="text-xl font-semibold"><%= tr('client.dashboard.ui.botOverview', 'Discord bot overview') %>:</h2>
         <div class="mt-4">
           <p>Gesamtanzahl der Mitglieder: <strong><%= totalMembers %></strong></p>
           <p>Gesamtanzahl der Gilden: <strong><%= totalGuilds %></strong></p>
@@ -73,11 +74,11 @@
       .then(response => response.json())
       .then(data => {
         console.log(data);
-        if (data.message === 'Botstatus geändert') {
+        if (data) {
           location.reload();
         }
       })
-      .catch(error => console.error('Fehler:', error));
+      .catch(error => console.error('Error:', error));
     });
   </script>
 </body>

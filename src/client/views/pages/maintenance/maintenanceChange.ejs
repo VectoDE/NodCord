@@ -1,10 +1,11 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="de">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Änderungen und Verbesserungen</title>
+  <title><%= tr('client.maintenance.changeTitle', 'Changes and improvements') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -15,24 +16,24 @@
   <div class="bg-white p-8 rounded-lg shadow-lg max-w-3xl w-full">
     <h1 class="text-4xl font-bold text-blue-500 mb-6 text-center flex items-center justify-center">
       <i class="bi bi-gear text-blue-500 mr-3"></i>
-      Änderungen und Verbesserungen
+      <%= tr('client.maintenance.changeTitle', 'Changes and improvements') %>
     </h1>
     <p class="text-lg mb-4">
-      Wir nehmen derzeit einige Änderungen und Verbesserungen an unserer Website vor.
+      <%= tr('client.maintenance.changeText', 'We are currently making some changes and improvements to our website.') %>
     </p>
     <p class="text-lg mb-6">
-      Hier sind die wichtigsten Neuerungen:
+      <%= tr('client.maintenance.changeHighlights', 'Here are the most important new features:') %>
     </p>
     <ul class="list-disc pl-6 mb-6 space-y-2">
-      <li class="text-lg">Neue Funktionen</li>
-      <li class="text-lg">Verbesserte Benutzeroberfläche</li>
-      <li class="text-lg">Fehlerbehebungen</li>
+      <li class="text-lg"><%= tr('client.maintenance.changeFeatures', 'New features') %></li>
+      <li class="text-lg"><%= tr('client.maintenance.changeUi', 'Improved user interface') %></li>
+      <li class="text-lg"><%= tr('client.maintenance.changeFixes', 'Bug fixes') %></li>
     </ul>
     <p class="text-lg mb-6">
-      Wir danken Ihnen für Ihre Geduld.
+      <%= tr('client.maintenance.thanksPatience', 'Thank you for your patience.') %>
     </p>
     <div class="text-center">
-      <p class="text-lg font-semibold mb-4">Folge uns auf:</p>
+      <p class="text-lg font-semibold mb-4"><%= tr('client.maintenance.followUs', 'Follow us on:') %></p>
       <div class="flex justify-center gap-4">
         <% if (discord) { %>
           <a href="<%= discord %>" target="_blank" class="text-blue-500 text-xl hover:text-blue-300">

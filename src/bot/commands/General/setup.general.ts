@@ -26,6 +26,7 @@ import {
   type SupportedLocale,
 } from '@/bot/settings/guildSettings';
 import type { SlashCommandModule } from '@/bot/types';
+import { translate } from '@/i18n';
 
 export const SETUP_SELECT_ID = 'setup.action';
 export const SETUP_TOGGLE_WELCOME_ID = 'setup.toggle-welcome';
@@ -271,12 +272,8 @@ export async function handleSetupModal(
 const setupCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
     .setName('setup')
-    .setDescription(
-      'Configure this server (language, prefix, welcome, anti-link, channels, join role).',
-    )
-    .setDescriptionLocalizations({
-      de: 'Diesen Server einrichten (Sprache, Präfix, Willkommen, Anti-Link, Kanäle, Beitrittsrolle).',
-    })
+    .setDescription(translate('en', 'bot.command.setup.description'))
+    .setDescriptionLocalizations({ de: translate('de', 'bot.command.setup.description') })
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   async execute(interaction) {
     const locale = resolveLocale(interaction.locale);
