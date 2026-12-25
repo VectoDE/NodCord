@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly automatic release planning for NodCord (#225).
+"""Weekly automatic release planning for NodCord.
 
 Owner rule (2026-12-25): a workflow checks weekly whether main has new
 changes since the last release. If yes, it creates a new release with

@@ -9,3 +9,6 @@ contact_links:
   - name: Support
     url: https://github.com/VectoDE/NodCord/blob/main/SUPPORT.md
     about: See where to get help with NodCord.
+  - name: Production site
+    url: https://nodcord.uplytech.de
+    about: The production deployment of NodCord.

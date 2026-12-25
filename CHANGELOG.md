@@ -57,7 +57,7 @@ The release process is in [RELEASING.md](RELEASING.md).
 - Guard check scripts wired in `package.json` (`check:i18n`,
   `check:emoji`, `check:links`, `check:version`,
   `release:weekly-plan`), weekly automatic release core
-  (`scripts/weekly-release.py`, #225) and
+  (`.github/scripts/weekly-release.py`) and
   `docs/github-workflows/README.md` now lists every active workflow
   plus the prepared automation.
 
@@ -98,7 +98,7 @@ The release process is in [RELEASING.md](RELEASING.md).
   (reactions for poll/giveaway/suggestions/votes, the counting
   confirmation reaction and the Connect Four board) remain; the
   allowlist is documented in CONTRIBUTING.md and comments/commit
-  messages are guarded by `scripts/check-emoji-guard.py`. SemVer: Patch.
+  messages are guarded by `.github/scripts/check-emoji-guard.py`. SemVer: Patch.
 - GitHub Pages demo rebuilt as a static mirror of the official web
   interface: design, layout, colours and structure now follow
   `src/client/views` (header, hero, feature cards, call to action,
@@ -192,6 +192,15 @@ The release process is in [RELEASING.md](RELEASING.md).
   matching the prepared release notes for the 0.1.0-0.9.9 plus
   1.0.0-beta.1 chain (#196, #195). The 91 banner PNG files themselves are
   not part of this change and still have to be added separately.
+
+### Changed
+
+- Everything GitHub-specific is consolidated in the `.github` folder:
+  discussion forms, issue forms instead of Markdown templates,
+  repository AI instructions, a composite Node setup action, and the
+  guard and release scripts moved to `.github/scripts/` with every
+  reference in `package.json`, workflows and documentation updated.
+  SemVer: Patch.
 
 ### Security
 

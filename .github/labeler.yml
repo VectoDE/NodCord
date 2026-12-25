@@ -9,7 +9,7 @@ dependencies:
       - any-glob-to-any-file: ['package.json', 'package-lock.json']
 ci:
   - changed-files:
-      - any-glob-to-any-file: ['.github/**', 'scripts/check-*.py']
+      - any-glob-to-any-file: ['.github/**']
 security:
   - changed-files:
       - any-glob-to-any-file:

@@ -9,7 +9,7 @@
   so every release can be cut from the changelog without archaeology.
 
 Usage:
-    python3 scripts/check-version-consistency.py [--range BASE..HEAD]
+    python3 .github/scripts/check-version-consistency.py [--range BASE..HEAD]
 """
 
 from __future__ import annotations

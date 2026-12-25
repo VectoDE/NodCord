@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail on new decorative emojis in comments and commit messages.
 
-Rule (owner directive, #224/#225): no emojis in comments, reviews or
+Rule (owner directive): no emojis in comments, reviews or
 commit messages; real graphics and icons instead of decorative emojis.
 Functional Discord symbols (poll/giveaway reactions, game boards) live in
 user-facing strings, not in comments, so this guard only inspects:
@@ -10,12 +10,12 @@ user-facing strings, not in comments, so this guard only inspects:
 - added comment lines in that range's diff (`//`, `/*`, `*`, `#`, `<!--`),
   excluding vendor and generated paths.
 
-Existing emojis elsewhere in the tree are tracked by #224; this guard is a
+Existing emojis elsewhere in the tree are tracked separately; this guard is a
 ratchet that stops new ones from landing while that cleanup runs.
 
 Usage:
-    python3 scripts/check-emoji-guard.py --range origin/main..HEAD
-    python3 scripts/check-emoji-guard.py --message-file commit.txt
+    python3 .github/scripts/check-emoji-guard.py --range origin/main..HEAD
+    python3 .github/scripts/check-emoji-guard.py --message-file commit.txt
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def main() -> int:
         for problem in problems:
             print(f"ERROR: {problem}", file=sys.stderr)
         print(
-            "No emojis in comments or commit messages (#224/#225). "
+            "No emojis in comments or commit messages. "
             "Use plain English text or a real icon/graphic.",
             file=sys.stderr,
         )

@@ -1,0 +1,31 @@
+# Discussion form for the Q&A category. The category slug must match a
+# discussion category that exists in the repository settings.
+title: "[Q&A] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking. Security vulnerabilities do not belong here:
+        report them privately through the Security tab instead.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What do you want to know about NodCord?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried or read already?
+      description: Link the documentation page or describe the steps you took.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: NodCord version or commit
+      placeholder: "for example 0.4.7"
+    validations:
+      required: false

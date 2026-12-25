@@ -8,7 +8,7 @@ existing file or directory. Anchor-only links (`#section`) are skipped,
 anchors on file links are stripped before resolving.
 
 Usage:
-    python3 scripts/check-doc-links.py [--root .]
+    python3 .github/scripts/check-doc-links.py [--root .]
 
 Exit code 0 means no broken internal links.
 """

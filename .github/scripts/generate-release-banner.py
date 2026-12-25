@@ -10,15 +10,15 @@ fit, so every banner carries exact, readable text.
 
 Usage:
     # one banner (future releases; version defaults to package.json)
-    python3 scripts/generate-release-banner.py --title "Security fixes"
-    python3 scripts/generate-release-banner.py --version 1.0.0-beta.1 \
+    python3 .github/scripts/generate-release-banner.py --title "Security fixes"
+    python3 .github/scripts/generate-release-banner.py --version 1.0.0-beta.1 \
         --title "First beta" --kind prerelease
 
     # every banner listed in the manifest
-    python3 scripts/generate-release-banner.py --all
+    python3 .github/scripts/generate-release-banner.py --all
 
     # QA only: manifest completeness, dimensions, sizes, text fit
-    python3 scripts/generate-release-banner.py --check
+    python3 .github/scripts/generate-release-banner.py --check
 
 Requirements: Python 3.10+ and Pillow (``python3 -m pip install pillow``).
 A bold sans font is searched in common locations (Noto Sans, DejaVu Sans,
@@ -48,7 +48,9 @@ WHITE = (255, 255, 255)
 LIGHT = (216, 221, 229)      # #D8DDE5
 MUTED = (126, 135, 148)      # #7E8794
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+# This script lives in .github/scripts/, so the repository root is
+# three levels up from the file.
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_MANIFEST = REPO_ROOT / "docs" / "releases" / "banners" / "titles.json"
 DEFAULT_OUT_DIR = REPO_ROOT / "docs" / "releases" / "banners"
 

@@ -1,0 +1,27 @@
+name: Documentation
+description: Report missing, wrong or outdated documentation
+title: ""
+labels: ["documentation"]
+assignees: []
+body:
+  - type: input
+    id: document
+    attributes:
+      label: Which document is affected?
+      description: Link or path of the document (for example README.md or docs/guides/installation.md).
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing?
+      description: Describe the incorrect or missing information.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should it say instead?
+      description: The correct information, or a link to the source that proves it.
+    validations:
+      required: true

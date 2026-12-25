@@ -1,0 +1,23 @@
+name: Setup Node and install dependencies
+description: >-
+  Install Node from the package.json engines field and install
+  dependencies with npm ci without install scripts. No dependency cache:
+  a cache miss emits a warning annotation, and warnings must fail the
+  run instead of passing green. The caller must check out the
+  repository before using this action.
+inputs:
+  install:
+    description: Run npm ci after setting up Node.
+    required: false
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: 'Setup: install Node from package.json engines'
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: package.json
+    - name: 'Install: npm ci without install scripts'
+      if: ${{ inputs.install == 'true' }}
+      shell: bash
+      run: npm ci --ignore-scripts --no-audit --no-fund
