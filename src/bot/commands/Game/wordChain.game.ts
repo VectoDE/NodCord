@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { wordChainReply } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const wordChainCommand: SlashCommandModule = {
@@ -17,20 +18,21 @@ const wordChainCommand: SlashCommandModule = {
         .setMaxLength(30),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const word = interaction.options.getString('word', true).trim().toLowerCase();
     const result = wordChainReply(word);
     if (!result) {
-      await interaction.reply(
-        v2Payload('Please use a single word with letters only (2-30 characters).', {
-          ephemeral: true,
-        }),
-      );
+      await interaction.reply(v2Payload(t('bot.wordChain.invalid'), { ephemeral: true }));
       return;
     }
     await interaction.reply(
       v2Payload(
-        `${interaction.user}: **${word}** → bot: **${result.reply}**\n` +
-          `Your next word must start with **${result.nextLetter.toUpperCase()}**.`,
+        t('bot.wordChain.result', {
+          user: String(interaction.user),
+          word,
+          reply: result.reply,
+          letter: result.nextLetter.toUpperCase(),
+        }),
       ),
     );
   },

@@ -10,6 +10,16 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- All Game commands (`/connect-4`, `/fight`, `/guess-number`, `/hangman`,
+  `/meme-war`, `/race`, `/rps`, `/ship`, `/tic-tac-toe`, `/trivia`,
+  `/truth-or-dare`, `/word-chain`, `/would-you-rather`) now answer from
+  the English/German message catalogs, including game content such as
+  trivia questions, truth-or-dare prompts and race results. English
+  stays the default and fallback; catalog texts remain editable at
+  runtime through the database overrides.
+
+### Added
+
 - Guard check scripts wired in `package.json` (`check:i18n`,
   `check:emoji`, `check:links`, `check:version`,
   `release:weekly-plan`), weekly automatic release core
