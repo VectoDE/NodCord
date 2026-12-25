@@ -1,1 +1,66 @@
-// Planned command, not implemented yet. This placeholder intentionally exports nothing, so the command is not registered.
+import { EmbedBuilder, SlashCommandBuilder } from 'discord.js';
+
+import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { getMemberStats, giveReputation, leaderboard } from '@/bot/services/guildFeatures.service';
+import type { SlashCommandModule } from '@/bot/types';
+
+const command: SlashCommandModule = {
+  data: new SlashCommandBuilder()
+    .setName('reputation')
+    .setDescription('Give reputation points and see the leaderboard.')
+    .addSubcommand((sub) =>
+      sub
+        .setName('give')
+        .setDescription('Give one reputation point (every 12 hours).')
+        .addUserOption((option) =>
+          option.setName('user').setDescription('Member to thank.').setRequired(true),
+        ),
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('show')
+        .setDescription('Show reputation for a member.')
+        .addUserOption((option) =>
+          option.setName('user').setDescription('Member (default: you).').setRequired(false),
+        ),
+    )
+    .addSubcommand((sub) => sub.setName('leaderboard').setDescription('Most reputable members.')),
+  async execute(interaction) {
+    if (!(await requireGuild(interaction)) || !interaction.guild) return;
+    const subcommand = interaction.options.getSubcommand();
+    if (subcommand === 'give') {
+      const user = interaction.options.getUser('user', true);
+      if (user.bot) {
+        await interaction.reply({ content: 'Bots cannot receive reputation.', ephemeral: true });
+        return;
+      }
+      const error = giveReputation(interaction.guild.id, interaction.user.id, user.id);
+      await interaction.reply(
+        error
+          ? { content: error, ephemeral: true }
+          : `⭐ ${interaction.user} gave reputation to ${user}. They now have **${getMemberStats(interaction.guild.id, user.id).reputation}**.`,
+      );
+      return;
+    }
+    if (subcommand === 'leaderboard') {
+      const top = leaderboard(interaction.guild.id, 'reputation');
+      const embed = new EmbedBuilder()
+        .setColor('Gold')
+        .setTitle('⭐ Reputation leaderboard')
+        .setDescription(
+          top.length
+            ? top.map((entry, i) => `${i + 1}. <@${entry.userId}> — ${entry.value}`).join('\n')
+            : 'No reputation given yet.',
+        )
+        .setTimestamp();
+      await interaction.reply({ embeds: [embed] });
+      return;
+    }
+    const user = interaction.options.getUser('user') ?? interaction.user;
+    await interaction.reply(
+      `⭐ **${user.tag}** has **${getMemberStats(interaction.guild.id, user.id).reputation}** reputation.`,
+    );
+  },
+};
+
+export default command;

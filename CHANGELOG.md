@@ -35,10 +35,18 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
-- 49 bisher geplante Bot-Befehle implementiert (erste Charge zu #170, u. a.
-  `/calculate`, `/poll`, `/ticket`, `/rps`, `/system` nur für den Bot-Owner);
-  insgesamt 81 registrierte Befehle, 51 bleiben geplant. Übersicht und
-  Hinweise in `docs/reference/bot-commands.md`.
+- Implemented 49 previously planned bot commands (first batch for #170,
+  including `/calculate`, `/poll`, `/ticket`, `/rps`, and owner-only
+  `/system`); 81 registered commands in total. Overview and notes in
+  `docs/reference/bot-commands.md`.
+- Implemented another 43 planned bot commands (second batch for #170, all
+  non-dangerous ones: including `/levels`, `/giveaway`, `/counting`,
+  `/connect-4`, `/weather`, `/automod` with filters, `/welcome`, `/verify`,
+  `/reaction-role`); 124 registered commands in total. The 8 dangerous
+  commands (`/eval`, `/deploy`, `/database`, `/nuke`, `/broadcast`,
+  `/reload`, `/webhook`, `/backup`) remain for a separate,
+  security-reviewed batch. Batch 2 state is in memory like `/reminder`
+  (reset on bot restart); details in `docs/reference/bot-commands.md`.
 - Generische API-Listen: `filter[field]=value` (mehrfach = IN),
   `sort`/`order` und `search`/`q` fuer alle 27 CRUD-Ressourcen, nur
   ueber Allowlisten (`crudListFields`), unbekannte Felder/Werte
