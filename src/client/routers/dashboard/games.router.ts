@@ -5,6 +5,7 @@ import prisma from '@/client/lib/prisma';
 import authMiddleware from '@/middlewares/authentication.middleware';
 import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -20,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 🎮 Spiele Übersicht
+// 🎮 Games overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -44,8 +45,12 @@ router.get('/', async (_req: Request, res: Response) => {
     logger.error('Error fetching games', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Spieleliste',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.games',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -53,7 +58,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Neues Spiel erstellen (Formular)
+// ➕ Create new entry (form)
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   try {
@@ -77,8 +82,12 @@ router.get('/create', async (_req: Request, res: Response) => {
     logger.error('Error rendering create game form', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Öffnen des Spiel-Erstellungsformulars',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.form',
+        'client.dashboard.resource.games',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -86,7 +95,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Spiel bearbeiten
+// ✏️ Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -98,7 +107,11 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     if (!game) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Spiel nicht gefunden',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.games',
+        ),
         errormessage: 'Das angeforderte Spiel existiert nicht.',
         errorstatus: 404,
       });
@@ -120,8 +133,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     logger.error('Error loading game edit view', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden des Spiels',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.games',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -129,7 +146,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Spiel löschen
+// 🗑️ Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -139,21 +156,29 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     if (!game) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Spiel nicht gefunden',
-        errormessage: 'Dieses Spiel existiert nicht oder wurde bereits gelöscht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.games',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundOrDeletedMessage'),
         errorstatus: 404,
       });
     }
 
     await prisma.game.delete({ where: { id: gameId ?? '' } });
-    logger.info(`Game "${game.title}" wurde gelöscht.`);
+    logger.info(`Game "${game.title}" was deleted.`);
     res.redirect('/dashboard/games');
   } catch (error: any) {
     logger.error('Error deleting game', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Löschen des Spiels',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.delete',
+        'client.dashboard.resource.games',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });

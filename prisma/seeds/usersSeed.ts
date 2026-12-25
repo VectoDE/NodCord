@@ -48,24 +48,18 @@ type UserSeedDefinition = {
 };
 
 const DEFAULT_TERMS_ACCEPTED_AT = '2024-01-01T00:00:00.000Z';
+// Seed identities and the bcrypt cost are fixed seed defaults in code
+// (#204): they run before any database configuration can exist, so they
+// are not environment configuration. Only seed passwords (secrets) come
+// from the environment.
 const DEFAULT_PASSWORD_FALLBACK = process.env['SEED_DEFAULT_USER_PASSWORD'] ?? 'ChangeMe123!';
-const RAW_BCRYPT_COST = Number(process.env['SEED_BCRYPT_COST'] ?? '12');
-const BCRYPT_COST =
-  Number.isInteger(RAW_BCRYPT_COST) && RAW_BCRYPT_COST >= 4 && RAW_BCRYPT_COST <= 14
-    ? RAW_BCRYPT_COST
-    : 12;
-
-if (RAW_BCRYPT_COST !== BCRYPT_COST) {
-  logger.warn(
-    `[SEED] Invalid SEED_BCRYPT_COST value (${process.env['SEED_BCRYPT_COST']}); falling back to ${BCRYPT_COST}`,
-  );
-}
+const BCRYPT_COST = 12;
 
 const USER_SEEDS: ReadonlyArray<UserSeedDefinition> = [
   {
     fullname: 'Platform Administrator',
-    username: process.env['SEED_ADMIN_USERNAME'] ?? 'admin',
-    email: process.env['SEED_ADMIN_EMAIL'] ?? 'admin@example.com',
+    username: 'admin',
+    email: 'admin@example.com',
     role: UserRole.ADMIN,
     bio: 'Primary platform administrator account.',
     isVerified: true,
@@ -86,8 +80,8 @@ const USER_SEEDS: ReadonlyArray<UserSeedDefinition> = [
   },
   {
     fullname: 'Community Moderator',
-    username: process.env['SEED_MODERATOR_USERNAME'] ?? 'moderator',
-    email: process.env['SEED_MODERATOR_EMAIL'] ?? 'moderator@example.com',
+    username: 'moderator',
+    email: 'moderator@example.com',
     role: UserRole.MODERATOR,
     bio: 'Handles community moderation and escalation tasks.',
     isVerified: true,
@@ -108,8 +102,8 @@ const USER_SEEDS: ReadonlyArray<UserSeedDefinition> = [
   },
   {
     fullname: 'Reference User',
-    username: process.env['SEED_USER_USERNAME'] ?? 'user',
-    email: process.env['SEED_USER_EMAIL'] ?? 'user@example.com',
+    username: 'user',
+    email: 'user@example.com',
     role: UserRole.USER,
     bio: 'Baseline user account for smoke tests and onboarding flows.',
     isVerified: true,

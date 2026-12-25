@@ -1,43 +1,48 @@
 /**
- * Übersetzung ausschließlich über einen selbst betriebenen LibreTranslate-Server.
+ * Translation exclusively through a self-hosted LibreTranslate server.
  *
- * Konfiguration:
- * - LIBRETRANSLATE_URL: Basis-URL des eigenen Servers. Leer = /translate aus.
- * - LIBRETRANSLATE_API_KEY: optional, falls der Server einen Schlüssel verlangt.
+ * Configuration:
+ * - `libretranslateUrl` database bot setting (#204): base URL of the
+ *   operator's own server. Empty = /translate disabled.
+ * - LIBRETRANSLATE_API_KEY: optional, if the server requires a key;
+ *   secrets stay in the environment.
  *
- * Regeln (fail-closed, jede Abweichung = "nicht konfiguriert"):
- * - https ist Pflicht. http nur für Loopback (localhost, 127.0.0.0/8, ::1),
- *   private Netze (10/8, 172.16/12, 192.168/16, fc00::/7) und einteilige
- *   Hostnamen (z. B. Docker-Dienstname `libretranslate`).
- * - Keine Zugangsdaten in der URL (user:pass@host).
- * - Bekannte öffentliche Instanzen (PUBLIC_LIBRETRANSLATE_HOSTS) und die
- *   Anonymisierungsnetze .onion/.i2p werden abgelehnt, auch als Subdomain.
+ * Rules (fail-closed, every deviation = "not configured"):
+ * - https is required. http only for loopback (localhost, 127.0.0.0/8, ::1),
+ *   private networks (10/8, 172.16/12, 192.168/16, fc00::/7) and
+ *   single-label hostnames (for example the Docker service name
+ *   `libretranslate`).
+ * - No credentials in the URL (user:pass@host).
+ * - Known public instances (PUBLIC_LIBRETRANSLATE_HOSTS) and the
+ *   anonymization networks .onion/.i2p are rejected, including subdomains.
  */
+
+import { settingString } from '@/bot/services/botConfig.service';
 
 export const TRANSLATION_SERVICE_NAME = 'LibreTranslate';
 
-/** Obergrenze für die Antwort des Servers. */
+/** Upper bound for the server response. */
 export const MAX_RESPONSE_BYTES = 64 * 1024;
 
-/** Obergrenze für den zu übersetzenden Text (entspricht setMaxLength der Option). */
+/** Upper bound for the text to translate (matches the option's setMaxLength). */
 export const MAX_TEXT_LENGTH = 1000;
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
 /**
- * Öffentliche LibreTranslate-Instanzen, die nicht verwendet werden dürfen.
- * Quellen (abgerufen 2026-11-19):
- * - aktuelle Mirror-Liste: https://docs.libretranslate.com/community/mirrors/
+ * Public LibreTranslate instances that must not be used.
+ * Sources (retrieved 2026-11-19):
+ * - current mirror list: https://docs.libretranslate.com/community/mirrors/
  *   (libretranslate.com, translate.cutie.dating, translate.fedilab.app, Tor/I2P)
- * - frühere Mirror-Listen im README von LibreTranslate, Tags v1.2.9, v1.3.11,
+ * - earlier mirror lists in the LibreTranslate README, tags v1.2.9, v1.3.11,
  *   v1.5.0, v1.6.0 (libretranslate.de, translate.argosopentech.com,
  *   libretranslate.pussthecat.org, translate.api.skitzen.com,
  *   translate.fortytwo-it.com, translate.terraprint.co,
  *   translate.foxhaven.cyou, libretranslate.eownerdead.dedyn.io,
  *   trans.zillyhuhn.com)
- * Subdomains sind mit erfasst (z. B. portal.libretranslate.com).
- * Die Liste schützt vor Fehlkonfiguration; sie erkennt nicht jeden
- * öffentlichen Server.
+ * Subdomains are covered as well (for example portal.libretranslate.com).
+ * The list guards against misconfiguration; it does not detect every
+ * public server.
  */
 export const PUBLIC_LIBRETRANSLATE_HOSTS: readonly string[] = [
   'libretranslate.com',
@@ -54,7 +59,7 @@ export const PUBLIC_LIBRETRANSLATE_HOSTS: readonly string[] = [
   'trans.zillyhuhn.com',
 ];
 
-/** Top-Level-Domains öffentlicher Anonymisierungsnetze (Tor/I2P-Mirrors). */
+/** Top-level domains of public anonymization networks (Tor/I2P mirrors). */
 const BLOCKED_TLDS: readonly string[] = ['onion', 'i2p'];
 
 export class TranslationNotConfiguredError extends Error {
@@ -115,17 +120,17 @@ function isLocalOrPrivateIpv4(octets: number[]): boolean {
 }
 
 function isLocalOrPrivateIpv6(host: string): boolean {
-  // URL liefert IPv6 in eckigen Klammern und bereits normalisiert.
+  // URL provides IPv6 in square brackets, already normalized.
   const address = host.replace(/^\[|\]$/g, '');
   if (address === '::1') return true;
   const firstGroup = address.split(':')[0] ?? '';
   if (!/^[0-9a-f]{1,4}$/.test(firstGroup)) return false;
-  // fc00::/7 = erstes Byte 0xfc oder 0xfd
+  // fc00::/7 = first byte 0xfc or 0xfd
   const firstByte = parseInt(firstGroup.padStart(4, '0').slice(0, 2), 16);
   return firstByte === 0xfc || firstByte === 0xfd;
 }
 
-/** true, wenn für diesen Host unverschlüsseltes http zulässig ist. */
+/** True when unencrypted http is allowed for this host. */
 export function isHttpAllowedHost(rawHost: string): boolean {
   const host = normalizeHostname(rawHost);
   if (!host) return false;
@@ -133,42 +138,45 @@ export function isHttpAllowedHost(rawHost: string): boolean {
   const ipv4 = parseIpv4(host);
   if (ipv4) return isLocalOrPrivateIpv4(ipv4);
   if (host === 'localhost') return true;
-  // Einteiliger Hostname (Docker-Dienstname o. Ä.): Buchstaben, Ziffern, Bindestrich.
+  // Single-label hostname (Docker service name or similar): letters, digits, hyphen.
   return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(host) && !/^\d+$/.test(host);
 }
 
 /**
- * Prüft LIBRETRANSLATE_URL und liefert den Endpunkt oder den Grund der Ablehnung.
- * Der Grund enthält nie den API-Schlüssel und nie Zugangsdaten aus der URL.
+ * Validates the configured LibreTranslate URL and returns the endpoint or
+ * the rejection reason. The reason never contains the API key or URL
+ * credentials. Without an explicit `env` (tests), the URL comes from the
+ * `libretranslateUrl` database bot setting and the API key from the
+ * environment (#204).
  */
-export function getTranslationConfig(env: Env = process.env): TranslationConfig {
-  const raw = env['LIBRETRANSLATE_URL']?.trim();
+export function getTranslationConfig(env?: Env): TranslationConfig {
+  const raw = (env ? env['LIBRETRANSLATE_URL'] : settingString('libretranslateUrl'))?.trim();
   if (!raw) return { status: 'disabled' };
 
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
-    return { status: 'invalid', reason: 'LIBRETRANSLATE_URL is not a valid URL' };
+    return { status: 'invalid', reason: 'libretranslateUrl is not a valid URL' };
   }
 
   if (url.username || url.password) {
-    return { status: 'invalid', reason: 'LIBRETRANSLATE_URL must not contain credentials' };
+    return { status: 'invalid', reason: 'libretranslateUrl must not contain credentials' };
   }
 
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    return { status: 'invalid', reason: 'LIBRETRANSLATE_URL must use https' };
+    return { status: 'invalid', reason: 'libretranslateUrl must use https' };
   }
 
   const host = normalizeHostname(url.hostname);
   if (!host) {
-    return { status: 'invalid', reason: 'LIBRETRANSLATE_URL has no host' };
+    return { status: 'invalid', reason: 'libretranslateUrl has no host' };
   }
 
   if (isBlockedPublicHost(host)) {
     return {
       status: 'invalid',
-      reason: `LIBRETRANSLATE_URL points to a public LibreTranslate instance (${host}); only a self-hosted server is allowed`,
+      reason: `libretranslateUrl points to a public LibreTranslate instance (${host}); only a self-hosted server is allowed`,
     };
   }
 
@@ -176,7 +184,7 @@ export function getTranslationConfig(env: Env = process.env): TranslationConfig 
     return {
       status: 'invalid',
       reason:
-        'LIBRETRANSLATE_URL must use https unless it points to localhost, a private network or a single-label host',
+        'libretranslateUrl must use https unless it points to localhost, a private network or a single-label host',
     };
   }
 
@@ -185,15 +193,15 @@ export function getTranslationConfig(env: Env = process.env): TranslationConfig 
   endpoint.search = '';
   endpoint.hash = '';
 
-  const apiKey = env['LIBRETRANSLATE_API_KEY']?.trim() || undefined;
+  const apiKey = (env ?? process.env)['LIBRETRANSLATE_API_KEY']?.trim() || undefined;
   return { status: 'ready', endpoint, apiKey };
 }
 
-export function isTranslationConfigured(env: Env = process.env): boolean {
+export function isTranslationConfigured(env?: Env): boolean {
   return getTranslationConfig(env).status === 'ready';
 }
 
-/** Liest den Antwort-Body höchstens bis `limit` Bytes und bricht sonst ab. */
+/** Reads the response body up to `limit` bytes and aborts beyond that. */
 export async function readLimitedBody(
   response: Response,
   limit = MAX_RESPONSE_BYTES,
@@ -222,12 +230,12 @@ export async function readLimitedBody(
 }
 
 /**
- * Sprachcodes aelterer LibreTranslate-Versionen (vor PR #780, April 2025):
- * Sie kennen nur zh/zt/pb statt zh-Hans/zh-Hant/pt-BR und antworten auf
- * die neuen Codes mit HTTP 400. translateText wiederholt die Anfrage dann
- * einmal mit dem Legacy-Code, statt den Nutzer mit einem Fehler zu
- * konfrontieren (#132). Welche Codes der eigene Server liefert, zeigt
- * GET /languages auf dem Server.
+ * Language codes of older LibreTranslate versions (before PR #780, April
+ * 2025): they only know zh/zt/pb instead of zh-Hans/zh-Hant/pt-BR and
+ * answer the new codes with HTTP 400. translateText then repeats the
+ * request once with the legacy code instead of confronting the user
+ * with an error (#132). GET /languages on the server shows which codes
+ * the operator's own server provides.
  */
 export const LEGACY_LANGUAGE_CODES: Readonly<Record<string, string>> = Object.freeze({
   'zh-Hans': 'zh',
@@ -238,7 +246,7 @@ export const LEGACY_LANGUAGE_CODES: Readonly<Record<string, string>> = Object.fr
 export async function translateText(
   text: string,
   target: string,
-  env: Env = process.env,
+  env?: Env,
 ): Promise<TranslationResult> {
   const config = getTranslationConfig(env);
   if (config.status !== 'ready') throw new TranslationNotConfiguredError();

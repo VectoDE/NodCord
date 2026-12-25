@@ -5,10 +5,10 @@ import request from 'supertest';
 import { createContactRouter, parseContactSubmission } from '../contact.router';
 
 /**
- * Kontaktformular mit echtem nodemailer (Stream-Transport statt SMTP):
- * belegt die nodemailer-10-API (createTransport/sendMail) ohne
- * Staging-Konto (#117). Der Versand ueber ein echtes SMTP-Testkonto
- * auf Staging bleibt eine Inhaber-Pruefung.
+ * Contact form with real nodemailer (stream transport instead of SMTP):
+ * proves the nodemailer 10 API (createTransport/sendMail) without a
+ * staging account (#117). Sending through a real SMTP test account on
+ * staging remains an owner check.
  */
 describe('contact router (#117)', () => {
   function appWith(transporter: Parameters<typeof createContactRouter>[0]['transporter']) {
@@ -43,7 +43,7 @@ describe('contact router (#117)', () => {
     expect(response.status).toBe(302);
     expect(response.headers['location']).toBe('/contact?success=true');
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toContain('Subject: Kontaktanfrage von Ada');
+    expect(sent[0]).toContain('Subject: Contact request from Ada');
     expect(sent[0]).toContain('Reply-To: ada@example.test');
     expect(sent[0]).toContain('Hallo Team');
   });

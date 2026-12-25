@@ -15,7 +15,9 @@
  *
  * Environment variables:
  * - NODE_ENV: defines the runtime environment ('development' | 'production')
- * - SERVICE_NAME: optional identifier for microservices or bots
+ *
+ * The service name is the database bot setting `serviceName` (#204),
+ * read at log time so runtime changes apply without a restart.
  *
  * Files:
  * - logs/error-YYYY-MM-DD.log → for errors
@@ -23,6 +25,8 @@
  */
 
 import winston from 'winston';
+
+import { settingString } from '@/bot/services/botConfig.service';
 import 'winston-daily-rotate-file';
 import path from 'path';
 import fs from 'fs/promises';
@@ -37,7 +41,15 @@ import fs from 'fs/promises';
  * due to index signatures, so we use bracket access instead.
  */
 const NODE_ENV = process.env['NODE_ENV'] ?? 'development';
-const SERVICE_NAME = process.env['SERVICE_NAME'] ?? 'application';
+/** Service name from the database bot setting, read at log time (#204). */
+export function serviceName(): string {
+  return settingString('serviceName');
+}
+
+const serviceNameFormat = winston.format((info) => {
+  info['service'] = serviceName();
+  return info;
+});
 
 /**
  * Determines if the application runs in production mode.
@@ -128,8 +140,8 @@ const combinedFileTransport = new winston.transports.DailyRotateFile({
  */
 const logger = winston.createLogger({
   level: isProduction ? 'info' : 'debug',
-  defaultMeta: { service: SERVICE_NAME },
   format: winston.format.combine(
+    serviceNameFormat(),
     winston.format.timestamp(),
     winston.format.errors({ stack: true }),
   ),

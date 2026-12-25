@@ -51,6 +51,52 @@ export const BOT_SETTING_DEFAULTS: Readonly<Record<string, unknown>> = {
   smsMaxRetries: 3,
   smsRetryDelayMs: 300,
   smsRateLimitMs: 500,
+  // Status/version labels reported by the API and monitor (#204).
+  serviceName: 'application',
+  apiStatus: 'unknown',
+  apiVersion: '',
+  databaseStatus: 'unknown',
+  cloudnetStatus: 'unknown',
+  cloudnetVersion: '',
+  cloudnetNodes: [],
+  cloudnetServices: [],
+  // SMTP configuration; only the passwords stay in the environment (#204).
+  smtpHost: '',
+  smtpPort: 587,
+  smtpSecure: false,
+  smtpUser: '',
+  contactEmail: '',
+  contactSmtpHost: '',
+  contactSmtpPort: 587,
+  contactSmtpSecure: false,
+  contactSmtpUser: '',
+  // Stripe checkout redirect URLs; keys/secrets stay in env (#204).
+  stripeSuccessUrl: '/success',
+  stripeCancelUrl: '/cancel',
+  // Public Discord IDs/URLs (not secrets) (#204).
+  discordReportChannelId: '',
+  discordSupportServerUrl: 'https://discord.gg/',
+  // JWT claims and lifetimes; signing keys/secrets stay in env (#204).
+  // Changing issuer/audience invalidates previously issued tokens.
+  jwtIssuer: 'nodcord',
+  jwtAudience: 'nodcord-app',
+  jwtAccessExpires: '15m',
+  jwtRefreshExpires: '30d',
+  jwtClockToleranceSec: 5,
+  // JWT signing algorithm (#204 key-rotation review): only HS256/RS256
+  // are accepted and anything else fails closed in jwt.util. Switching
+  // it invalidates issued tokens and requires the matching key/secret
+  // to be provisioned in the environment first.
+  jwtAlgorithm: 'HS256',
+  // Runtime-editable message catalog overrides (#171): a JSON object
+  // { locale: { messageKey: text } }. Invalid entries fall back to the
+  // shipped catalogs; see src/i18n/index.ts.
+  i18nOverrides: {},
+  // Discord application/guild IDs (not secrets) and the self-hosted
+  // LibreTranslate base URL; the API key stays in the environment (#204).
+  discordClientId: '',
+  discordDevGuildId: '',
+  libretranslateUrl: '',
 };
 
 const cache = new Map<string, unknown>();
@@ -114,6 +160,11 @@ export async function setBotSetting(key: string, value: unknown): Promise<void> 
 export function setBotSettingsCacheForTests(values: Record<string, unknown>): void {
   cache.clear();
   for (const [key, value] of Object.entries(values)) cache.set(key, value);
+}
+
+/** Raw cached value (or documented default) for structured settings. */
+export function settingValue(key: string): unknown {
+  return cache.has(key) ? cache.get(key) : BOT_SETTING_DEFAULTS[key];
 }
 
 export function settingString(key: string, fallback?: string): string {

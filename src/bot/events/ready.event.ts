@@ -21,11 +21,11 @@ function logTranslationStatus(): void {
       host: translation.endpoint.host,
     });
   } else if (translation.status === 'invalid') {
-    logger.error('[BOT] /translate disabled: invalid LIBRETRANSLATE_URL', {
+    logger.error('[BOT] /translate disabled: invalid libretranslateUrl setting', {
       reason: translation.reason,
     });
   } else {
-    logger.info('[BOT] /translate disabled: LIBRETRANSLATE_URL is not set');
+    logger.info('[BOT] /translate disabled: libretranslateUrl setting is empty');
   }
 }
 
@@ -37,7 +37,7 @@ const readyEvent: BotEventModule<'clientReady'> = {
     const username = activeClient.user?.username ?? 'Unknown Bot';
     logger.info(`[BOT] Logged in as ${username}`);
     logTranslationStatus();
-    // Auch bei abgeschaltetem /translate: alte widerrufene Einträge müssen weg.
+    // Even with /translate disabled: old revoked entries must be removed.
     startConsentRetentionJob();
 
     if (!activeClient.user) return;

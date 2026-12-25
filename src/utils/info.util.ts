@@ -19,6 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'module';
 import si from 'systeminformation';
 
+import { settingString } from '@/bot/services/botConfig.service';
 import logger from '@/services/logger.service';
 import { getBaseUrl } from '@/utils/baseUrl.util';
 import { roundTo } from '@/utils/number.util';
@@ -214,11 +215,12 @@ export async function getSystemInfo(): Promise<SystemInfo> {
 
 export async function getApiInfo(): Promise<ApiInfo> {
   const environment = process.env['NODE_ENV'] ?? 'development';
-  const dbStatus = process.env['DATABASE_STATUS'] ?? 'unknown';
-  const apiStatus = process.env['API_STATUS'] ?? 'unknown';
+  // Status/version labels are database bot settings (#204), read at call time.
+  const dbStatus = settingString('databaseStatus');
+  const apiStatus = settingString('apiStatus');
 
   return {
-    version: process.env['API_VERSION'] ?? null,
+    version: settingString('apiVersion') || null,
     baseUrl: getBaseUrl(),
     apiStatus: apiStatus === 'online' || apiStatus === 'offline' ? apiStatus : 'unknown',
     environment,

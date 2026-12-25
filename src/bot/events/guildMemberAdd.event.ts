@@ -2,7 +2,9 @@ import { Events, PermissionFlagsBits } from 'discord.js';
 
 import logger from '@/services/logger.service';
 import prisma from '@/services/prisma.service';
-import prismaGuildSettingsRepository from '@/services/guildSettings.service';
+import prismaGuildSettingsRepository, {
+  loadGuildLogChannelId,
+} from '@/services/guildSettings.service';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
@@ -73,9 +75,9 @@ export async function sendWelcomeMessage(member: GuildMember): Promise<boolean> 
 }
 
 async function alertModerators(member: GuildMember, text: string): Promise<void> {
-  const settings = getGuildSettings(member.guild.id);
-  if (settings.loggingChannelId) {
-    const channel = await member.guild.channels.fetch(settings.loggingChannelId).catch(() => null);
+  const logChannelId = await loadGuildLogChannelId(member.guild.id).catch(() => null);
+  if (logChannelId) {
+    const channel = await member.guild.channels.fetch(logChannelId).catch(() => null);
     if (channel?.isTextBased() && 'send' in channel) {
       await channel.send(v2Payload(text.slice(0, 1900))).catch(() => undefined);
       return;
@@ -87,10 +89,9 @@ async function alertModerators(member: GuildMember, text: string): Promise<void>
 
 /**
  * Batch-2 member-join features (issue #170): welcome text from the
- * in-memory guild features, anti-alt flag and raid alert. The welcome
- * text is skipped when the database-backed /setup welcome already sent
- * one, so members never get two welcomes. Migrating the in-memory
- * guild features to the database is tracked in #171/#172.
+ * database-backed guild feature settings, anti-alt flag and raid alert.
+ * The welcome text is skipped when the database-backed /setup welcome
+ * already sent one, so members never get two welcomes.
  */
 export async function handleMemberJoin(
   member: GuildMember,

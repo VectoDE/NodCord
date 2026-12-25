@@ -18,7 +18,7 @@
 
 ### The bot does not respond to commands. What can I do?
 
-- Verify that `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID`, and (for development) `DISCORD_DEV_GUILD_ID` are set correctly.
+- Verify that `DISCORD_BOT_TOKEN` is set in the environment and that the `discordClientId` (and, for development, `discordDevGuildId`) database bot settings are set correctly.
 - Make sure the bot has the required permissions on the server.
 - Check the server/bot logs. Prisma errors often indicate a missing migration or an incorrect database URL.
 

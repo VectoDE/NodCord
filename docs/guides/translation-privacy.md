@@ -10,7 +10,7 @@ NodCord is a template. It does not run a bot or a translation server for you. Wh
 
 ## How `/translate` works
 
-- The command only talks to a LibreTranslate server that you run yourself. Configure it with `LIBRETRANSLATE_URL` (and `LIBRETRANSLATE_API_KEY` if your server requires a key). Without `LIBRETRANSLATE_URL` the command is off and nothing is sent.
+- The command only talks to a LibreTranslate server that you run yourself. Configure it with the `libretranslateUrl` database bot setting (and `LIBRETRANSLATE_API_KEY` in the environment if your server requires a key). Without `libretranslateUrl` the command is off and nothing is sent.
 - The URL is checked when it is read (`src/services/translation.service.ts`). The command refuses to work, logs the reason at startup and tells users it is not configured if:
   - the URL is not `https`. Plain `http` is accepted only for `localhost`, `127.0.0.0/8`, `::1`, private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`) and single-label host names such as the Docker service name `libretranslate`;
   - the URL contains a user name or password;

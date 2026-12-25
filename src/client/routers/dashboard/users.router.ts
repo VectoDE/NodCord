@@ -7,6 +7,7 @@ import authMiddleware from '@/middlewares/authentication.middleware';
 import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
 import { logSafe } from '@/utils/logSafe.util';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -22,7 +23,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// 👥 Benutzerübersicht
+// 👥 Users overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -56,8 +57,12 @@ router.get('/', async (_req: Request, res: Response) => {
     logger.error('Error fetching users', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Benutzerliste',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.users',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -65,7 +70,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Benutzer erstellen (Formular)
+// ➕ Create new entry (form)
 // ------------------------------------------------------------
 router.get('/create', async (_req: Request, res: Response) => {
   res.render('pages/dashboard/users/createUser', {
@@ -82,7 +87,7 @@ router.get('/create', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ✏️ Benutzer bearbeiten
+// ✏️ Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -104,8 +109,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     if (!user) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Benutzer nicht gefunden',
-        errormessage: 'Dieser Benutzer existiert nicht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.users',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundMessage'),
         errorstatus: 404,
       });
     }
@@ -126,8 +135,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     logger.error('Error loading user edit form', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden des Benutzers',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.users',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -135,7 +148,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🔒 Benutzer-Passwort aktualisieren
+// 🔒 Update user password
 // ------------------------------------------------------------
 router.post('/update/:id/password', async (req: Request, res: Response) => {
   try {
@@ -154,8 +167,8 @@ router.post('/update/:id/password', async (req: Request, res: Response) => {
     logger.error('Error updating password', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Passwort-Update',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(res, 'client.dashboard.error.passwordUpdate'),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -163,7 +176,7 @@ router.post('/update/:id/password', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Benutzer löschen
+// 🗑️ Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -173,21 +186,29 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     if (!user) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Benutzer nicht gefunden',
-        errormessage: 'Dieser Benutzer existiert nicht oder wurde bereits gelöscht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.users',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundOrDeletedMessage'),
         errorstatus: 404,
       });
     }
 
     await prisma.user.delete({ where: { id: userId ?? '' } });
-    logger.info(`User "${user.username}" wurde gelöscht.`);
+    logger.info(`User "${user.username}" was deleted.`);
     res.redirect('/dashboard/users');
   } catch (error: any) {
     logger.error('Error deleting user', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Löschen des Benutzers',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.delete',
+        'client.dashboard.resource.users',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -195,7 +216,7 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🧾 Benutzer-Details anzeigen
+// 🧾 Show Users
 // ------------------------------------------------------------
 router.get('/view/:id', async (req: Request, res: Response) => {
   try {
@@ -207,8 +228,12 @@ router.get('/view/:id', async (req: Request, res: Response) => {
     if (!user) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Benutzer nicht gefunden',
-        errormessage: 'Dieser Benutzer existiert nicht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.users',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundMessage'),
         errorstatus: 404,
       });
     }
@@ -229,8 +254,12 @@ router.get('/view/:id', async (req: Request, res: Response) => {
     logger.error('Error displaying user details', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Anzeigen des Benutzers',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.users',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });

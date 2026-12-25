@@ -18,6 +18,8 @@
  */
 
 import nodemailer from 'nodemailer';
+
+import { settingBoolean, settingNumber, settingString } from '@/bot/services/botConfig.service';
 import path from 'path';
 import fs from 'fs/promises';
 import logger from '@/services/logger.service';
@@ -36,16 +38,30 @@ import responseUtil from '@/utils/response.util';
 // Configuration
 // ============================================================
 
-const RAW_SMTP_HOST = process.env['SMTP_HOST'] ?? '';
-const SMTP_PORT = Number(process.env['SMTP_PORT'] ?? 587);
-const SMTP_SECURE = process.env['SMTP_SECURE'] === 'true';
-const SMTP_USER = process.env['SMTP_USER'] ?? '';
-const SMTP_PASS = process.env['SMTP_PASS'] ?? '';
+/**
+ * Non-secret SMTP configuration lives in the database (`bot_setting`
+ * keys `smtpHost`, `smtpPort`, `smtpSecure`, `smtpUser`, #204) and is
+ * read at call time; only the password stays in the environment.
+ */
+export interface SmtpConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+}
 
-export const isMailerConfigured = Boolean(RAW_SMTP_HOST && SMTP_USER && SMTP_PASS);
+export function resolveSmtpConfig(): SmtpConfig {
+  return {
+    host: settingString('smtpHost'),
+    port: settingNumber('smtpPort', 587, 1),
+    secure: settingBoolean('smtpSecure'),
+    user: settingString('smtpUser'),
+  };
+}
 
-if (!isMailerConfigured) {
-  logger.warn('[MAILER] SMTP credentials not configured – mailer disabled.');
+export function isMailerConfigured(): boolean {
+  const config = resolveSmtpConfig();
+  return Boolean(config.host && config.user && process.env['SMTP_PASS']);
 }
 
 const TEMPLATE_DIR = path.join(process.cwd(), 'src', 'assets', 'templates', 'emails');
@@ -55,14 +71,26 @@ const TEMPLATE_NAME_PATTERN = /^[a-zA-Z0-9_-]+$/;
 // Transporter
 // ============================================================
 
-const transporter: Transporter | null = isMailerConfigured
-  ? nodemailer.createTransport({
-      host: RAW_SMTP_HOST,
-      port: SMTP_PORT,
-      secure: SMTP_SECURE,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-    })
-  : null;
+let cachedTransporter: { signature: string; transporter: Transporter } | null = null;
+
+/** Lazily (re)creates the transporter when the database config changes. */
+function getTransporter(): Transporter | null {
+  if (!isMailerConfigured()) return null;
+  const config = resolveSmtpConfig();
+  const signature = JSON.stringify(config);
+  if (cachedTransporter?.signature !== signature) {
+    cachedTransporter = {
+      signature,
+      transporter: nodemailer.createTransport({
+        host: config.host,
+        port: config.port,
+        secure: config.secure,
+        auth: { user: config.user, pass: process.env['SMTP_PASS'] ?? '' },
+      }),
+    };
+  }
+  return cachedTransporter.transporter;
+}
 
 // ============================================================
 // Template Cache + Mutex
@@ -132,13 +160,14 @@ export async function sendMail(
   text: string,
   html: string,
 ): Promise<void> {
-  if (!isMailerConfigured || !transporter) {
+  const transporter = getTransporter();
+  if (!transporter) {
     logger.warn('[MAILER] sendMail skipped because mailer is disabled', { to, subject });
     return;
   }
 
   const mailOptions = {
-    from: `"${fromName}" <${SMTP_USER}>`,
+    from: `"${fromName}" <${resolveSmtpConfig().user}>`,
     to,
     subject,
     text,
@@ -166,7 +195,7 @@ async function sendTemplateMail(
   variables: Record<string, string>,
   text: string,
 ): Promise<void> {
-  if (!isMailerConfigured) {
+  if (!isMailerConfigured()) {
     logger.warn('[MAILER] sendTemplateMail skipped because mailer is disabled', {
       to,
       templateName,

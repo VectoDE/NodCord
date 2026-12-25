@@ -6,6 +6,7 @@ import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
 import monitorService from '@/services/monitor.service';
 import pm2Service from '@/services/pm2.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -21,7 +22,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// ☁️ CloudNet Übersicht
+// ☁️ CloudNet services overview
 // ------------------------------------------------------------
 router.get('/', async (req: Request, res: Response) => {
   try {
@@ -48,8 +49,12 @@ router.get('/', async (req: Request, res: Response) => {
     logger.error('Error loading CloudNet overview', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'CloudNet Übersicht Fehler',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.cloudnet',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -57,7 +62,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ⚙️ CloudNet Nodes anzeigen
+// ⚙️ Show CloudNet services
 // ------------------------------------------------------------
 router.get('/nodes', async (req: Request, res: Response) => {
   try {
@@ -81,8 +86,12 @@ router.get('/nodes', async (req: Request, res: Response) => {
     logger.error('Error loading CloudNet nodes', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der CloudNet-Nodes',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.cloudnet',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -90,7 +99,7 @@ router.get('/nodes', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🧩 CloudNet Services anzeigen
+// 🧩 Show CloudNet services
 // ------------------------------------------------------------
 router.get('/services', async (req: Request, res: Response) => {
   try {
@@ -114,8 +123,12 @@ router.get('/services', async (req: Request, res: Response) => {
     logger.error('Error loading CloudNet services', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der CloudNet-Services',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.cloudnet',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -131,8 +144,8 @@ router.get('/services/:name', async (req: Request, res: Response) => {
     if (!serviceName) {
       return res.status(400).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Ungültige Anfrage',
-        errormessage: 'Es wurde kein Service-Name angegeben.',
+        errortitle: dashboardErrorText(res, 'client.error.invalidRequest'),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.cloudnetServiceNameMissing'),
         errorstatus: 400,
       });
     }
@@ -142,8 +155,17 @@ router.get('/services/:name', async (req: Request, res: Response) => {
     if (!serviceDetails) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'CloudNet Service nicht gefunden',
-        errormessage: `Kein CloudNet Service mit dem Namen "${serviceName}" gefunden.`,
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.cloudnet',
+        ),
+        errormessage: dashboardErrorText(
+          res,
+          'client.dashboard.error.cloudnetServiceNotFound',
+          undefined,
+          { name: serviceName },
+        ),
         errorstatus: 404,
       });
     }
@@ -164,8 +186,12 @@ router.get('/services/:name', async (req: Request, res: Response) => {
     logger.error('Error loading CloudNet service details', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Service-Details',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.cloudnet',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });

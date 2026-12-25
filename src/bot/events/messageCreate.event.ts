@@ -3,6 +3,7 @@ import { Events, PermissionFlagsBits } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import logger from '@/services/logger.service';
+import { loadGuildLogChannelId } from '@/services/guildSettings.service';
 import { translateText } from '@/services/translation.service';
 
 import {
@@ -21,9 +22,10 @@ import type { BotEventModule } from '@/bot/types';
 
 async function logToChannel(message: Message, text: string): Promise<void> {
   if (!message.guild) return;
-  const settings = getGuildSettings(message.guild.id);
-  if (!settings.loggingChannelId) return;
-  const channel = await message.guild.channels.fetch(settings.loggingChannelId).catch(() => null);
+  // The log channel is the database-backed `logChannelId` setup setting (#172).
+  const logChannelId = await loadGuildLogChannelId(message.guild.id).catch(() => null);
+  if (!logChannelId) return;
+  const channel = await message.guild.channels.fetch(logChannelId).catch(() => null);
   if (channel?.isTextBased() && 'send' in channel) {
     await channel.send(v2Payload(text.slice(0, 1900))).catch(() => undefined);
   }

@@ -17,6 +17,34 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   (wie in `LICENSE`), tote Test-Skripte `test:api`/`test:bot` durch
   `test:core` ersetzt, Prisma-Migrationen werden nicht mehr per
   `.gitignore` ausgeschlossen.
+- Release notes and manifest for the complete 0.1.0-0.9.9 plus
+  1.0.0-beta.1 chain are now in the repository under `docs/releases/`
+  (90 English notes drafts, 91-row manifest with exact target commits;
+  #195, PR #219). The 91 banner PNG files themselves are binary and
+  still have to be added separately (#196); no release was created or
+  changed by this documentation change.
+- Documentation corrected to the current state: the README now states
+  that the GitHub Pages demo is published, and the release-banner README
+  describes the English titles and the retroactive commit-segment
+  assignment of the 0.1.0-0.9.9 chain instead of the former German
+  titles and planned scopes (#194, #196, #195).
+- JWT signing algorithm moved from the `JWT_ALG` environment variable to
+  the `jwtAlgorithm` database bot setting (#204): only `HS256`/`RS256`
+  are accepted (anything else fails closed), verification allows exactly
+  the configured algorithm, and signing options can no longer override
+  the algorithm or issuer/audience. Operators who used `JWT_ALG=RS256`
+  set the row to `"RS256"`; switching invalidates issued tokens. This
+  completes the dynamic-configuration inventory; `.env.example` is down
+  to 43 keys (secrets, database connection, startup values).
+- Message catalog texts are editable at runtime via the `i18nOverrides`
+  bot setting with shipped-catalog fallbacks, and all dashboard router
+  error texts moved into the en/de catalogs (257 keys per locale);
+  German lines in `src/` outside the catalogs drop from 521 to 266
+  (#171, #172).
+- Release banner titles and the generator milestone pill are now in English,
+  matching the prepared release notes for the 0.1.0-0.9.9 plus
+  1.0.0-beta.1 chain (#196, #195). The 91 banner PNG files themselves are
+  not part of this change and still have to be added separately.
 
 ### Security
 
@@ -45,6 +73,32 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- `/logging` audit channel persisted per guild in the database as the
+  shared `logChannelId` setup setting (same setting as `/setup` and the
+  dashboard), with consumers for audit entries and moderation events and
+  the `adminAuditChannelId` bot setting as global fallback; guild
+  feature settings (automod toggles, welcome, counting, verification,
+  raid protection) are database-backed as well, hydrated at startup and
+  written through on change (#172, #171).
+- Non-secret configuration moved from environment variables into the
+  database (`bot_setting`): status/version labels, CloudNet
+  node/service lists, SMTP/contact-mail configuration, Stripe redirect
+  URLs, public Discord IDs, JWT claims/lifetimes and the LibreTranslate
+  base URL, read at call time and changeable at runtime; only secrets
+  and the database connection stay in the environment. Includes
+  migration `20261227_dynamic_config_bot_settings`, seed defaults,
+  tests, and the updated configuration inventory; `.env.example` drops
+  from 80 to 44 keys. Operators copy previous environment values into
+  the new rows once (empty ID/URL rows keep the previous behaviour;
+  changing `jwtIssuer`/`jwtAudience` invalidates issued tokens) (#204).
+- `/logging`, admin safety-layer and contact-form texts moved into the
+  en/de message catalogs (215 keys per catalog); German comments in the
+  CRUD policy/factory, the translation service and configuration files
+  converted to English (#171).
+
+- Statische GitHub-Pages-Demo unter `pages/` mit Landingpage, Explorer der
+  32 implementierten Slash-Commands und als Mock gekennzeichneten Beispielen;
+  Deployment über den Workflow `.github/workflows/pages.yml`.
 - German description localizations for all 133 slash commands from the
   message catalogs (`bot.command.<name>.description`, en/de), applied
   centrally at command registration; visible English/German language
@@ -65,7 +119,8 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   validation, including the commands from #170 batches 1 and 2 and the
   dangerous/administrative commands) plus the `/setup` command and
   dashboard Setup page on one shared, bilingual (en/de) settings source
-  (#172). `/embed-builder` is now `/card-builder`.
+  (#172). `/embed-builder` is now `/card-builder`. Three deliberate
+  plain-text relay exceptions remain documented in #172.
 - Bilingual i18n foundation (English default, German user-facing text,
   prepared for more languages): typed message catalogs, locale
   resolution (`?lang=`, cookie, `Accept-Language`, database
@@ -120,16 +175,6 @@ Der Release-Ablauf steht in [RELEASING.md](RELEASING.md).
   the AI/AFK/logs routes (#39).
 
 ### Changed
-
-- The three former plain-text (V1) relays now send Components V2
-  containers (owner decision 2026-12-25, #172): the `/impersonate`
-  webhook relay (with the `with_components` opt-in a non-application
-  webhook needs; mentions stay disabled), prefix `say <text>`
-  (mention notifications preserved) and prefix `say dm` (mentions
-  disabled). Behaviour change: relayed text renders inside a
-  container, links no longer unfurl, and `/impersonate` no longer
-  looks like a plain message by the impersonated user. No bot message
-  remains on the V1 structure.
 
 - Version auf 1.0.0-beta.1 gesetzt (package.json, package-lock,
   OpenAPI, Roadmap); Tag/Release `v1.0.0-beta.1` folgt nach Absprache

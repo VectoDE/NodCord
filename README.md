@@ -7,12 +7,14 @@
 [![Scorecard](https://github.com/VectoDE/NodCord/actions/workflows/scorecard.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/scorecard.yml)
 [![Release](https://img.shields.io/github/v/release/VectoDE/NodCord)](https://github.com/VectoDE/NodCord/releases)
 ![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-35C5E3.svg)
-![Node.js](https://img.shields.io/badge/node-20.19.0-F5A623)
+![Node.js](https://img.shields.io/badge/node-24.22.1-F5A623)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3.svg)
 
 NodCord is a **TypeScript** service platform for Discord automation. The REST API is powered by Express.js, the integrated bot uses discord.js, and all persistence is handled through **Prisma** with a MySQL database. The goal is to provide a unified codebase so that the API, bot, and supporting tools all operate on the same data sources.
 
 > 💡 The application is currently migrating from older JavaScript/Mongoose components. New contributions should follow the TypeScript/Prisma stack described here.
+
+**Demo:** A static showcase page (no live backend, mock data is labelled as such) lives in [`pages/`](./pages); it is published with GitHub Pages at <https://vectode.github.io/NodCord/>.
 
 ## Table of Contents
 
@@ -140,20 +142,21 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
 
 ## Configuration
 
-1. Copy `.env.example` to `.env` in the project root (or populate the version provided by your secrets management system).
+1. Copy `.env.example` to `.env` in the project root (or populate the version provided by your secrets management system). Environment variables are only for secrets, the database connection and startup/security-boundary values.
 2. Provide the variables required from the following categories:
-   - **Core runtime:** `NODE_ENV`, `TZ`, `SERVICE_NAME`, `API_VERSION`, `API_STATUS`
+   - **Core runtime:** `NODE_ENV`, `TZ`
    - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`, `API_KEY_PEPPER`
-   - **Databases:** `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DATABASE_STATUS`, `DISABLE_PRISMA`
-   - **Security:** `SESSION_SECRET`, `JWT_*`, `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
+   - **Databases:** `DATABASE_URL`, `PROD_DATABASE_URL`, `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`, `DISABLE_PRISMA`
+   - **Security:** `SESSION_SECRET`, JWT signing keys/secrets (the algorithm is the `jwtAlgorithm` database setting), `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`
    - **Reverse proxy:** `TRUST_PROXY_HOPS` (production: `2` for Cloudflare plus your own reverse proxy)
-   - **Discord & bot:** `BOT_TOKEN`, `DISCORD_*`, `DEV_GUILD_ID`, `CLIENT_ID`
-   - **Payments:** `STRIPE_*`
-   - **Mail, SMS & contact:** `SMTP_*`, `CONTACT_EMAIL`, `CONTACT_SMTP_*`, `SMS_*`
-   - **Seeds:** `SEED_*`
-   - **Further:** `CLOUDNET_*`, `PUBLIC_AI_*`
-   - **Translation (`/translate`):** `LIBRETRANSLATE_URL`, `LIBRETRANSLATE_API_KEY`. Only a self-hosted LibreTranslate server is accepted (https, or http on localhost/private networks/a Docker service name); public instances are refused and an empty URL keeps the command off. Users must agree once before their first translation and can withdraw with `/translate-consent revoke`. Operator duties and a sample privacy notice: [`docs/guides/translation-privacy.md`](./docs/guides/translation-privacy.md).
+   - **Discord & bot:** `BOT_TOKEN`/`DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_SECRET` (the client/dev-guild/report-channel IDs are database bot settings)
+   - **Payments:** `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (redirect URLs are database bot settings)
+   - **Mail, SMS & contact:** `SMTP_PASS`, `CONTACT_SMTP_PASS`, `SMS_API_KEY`, `SMS_API_SECRET` (hosts/users/limits are database bot settings)
+   - **Seeds:** seed passwords only (seed identities are fixed code defaults)
+   - **Further:** `PUBLIC_AI_API_KEY` (provider/model/endpoint/timeout are database bot settings)
+   - **Translation (`/translate`):** the base URL is the database bot setting `libretranslateUrl`; only `LIBRETRANSLATE_API_KEY` stays in the environment. Only a self-hosted LibreTranslate server is accepted (https, or http on localhost/private networks/a Docker service name); public instances are refused and an empty URL keeps the command off. Users must agree once before their first translation and can withdraw with `/translate-consent revoke`. Operator duties and a sample privacy notice: [`docs/guides/translation-privacy.md`](./docs/guides/translation-privacy.md).
+3. Dynamic, non-secret configuration (settings, limits, texts, feature flags) lives in the database table `bot_setting`, is seeded with documented defaults and is changeable at runtime; see [`docs/reference/configuration-inventory.md`](./docs/reference/configuration-inventory.md).
 
 ### Required in production
 

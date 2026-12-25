@@ -4,6 +4,7 @@ import type { Request, Response, NextFunction } from 'express';
 import authMiddleware from '@/middlewares/authentication.middleware';
 import roleMiddleware from '@/middlewares/role.middleware';
 import logger, { type LogEntry } from '@/services/logger.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -55,7 +56,11 @@ router.get('/', async (_req: Request, res: Response) => {
     const message = 'Failed to load logs.';
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Logs',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.logs',
+      ),
       errormessage: message,
       errorstatus: 500,
       errorstack: null,
@@ -75,7 +80,11 @@ router.get('/:logId', async (req: Request, res: Response) => {
     if (!selectedLog) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Log nicht gefunden',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.logs',
+        ),
         errormessage: 'Der angeforderte Log-Eintrag existiert nicht.',
         errorstatus: 404,
       });
@@ -98,7 +107,11 @@ router.get('/:logId', async (req: Request, res: Response) => {
     const message = 'Failed to fetch log detail.';
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Abrufen des Log-Eintrags',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.logs',
+      ),
       errormessage: message,
       errorstatus: 500,
       errorstack: null,
@@ -112,7 +125,7 @@ router.get('/:logId', async (req: Request, res: Response) => {
 router.get('/clear/all', async (_req: Request, res: Response) => {
   try {
     await logger.clearLogs();
-    logger.info('Alle Logs wurden manuell gelöscht.');
+    logger.info('All logs were deleted manually.');
 
     res.redirect('/dashboard/logs');
   } catch (error: unknown) {
@@ -120,7 +133,11 @@ router.get('/clear/all', async (_req: Request, res: Response) => {
     const message = 'Failed to clear logs.';
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Löschen der Logs',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.delete',
+        'client.dashboard.resource.logs',
+      ),
       errormessage: message,
       errorstatus: 500,
       errorstack: null,

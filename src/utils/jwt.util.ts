@@ -16,6 +16,7 @@ import path from 'path';
 import jwt from 'jsonwebtoken';
 import type { JwtPayload, SignOptions, VerifyOptions, Secret, PrivateKey } from 'jsonwebtoken';
 import type { StringValue } from 'ms';
+import { settingNumber, settingString } from '@/bot/services/botConfig.service';
 import logger from '@/services/logger.service';
 
 // ============================================================
@@ -55,16 +56,51 @@ export interface CookieOptions {
 const NODE_ENV = process.env['NODE_ENV'] ?? 'development';
 const IS_PROD = NODE_ENV === 'production';
 
-const JWT_ALG = (process.env['JWT_ALG'] ?? 'HS256').toUpperCase() as 'HS256' | 'RS256';
-const JWT_ISSUER = process.env['JWT_ISSUER'] ?? 'nodcord';
-const JWT_AUDIENCE = process.env['JWT_AUDIENCE'] ?? 'nodcord-app';
+export type JwtAlgorithm = 'HS256' | 'RS256';
 
-const JWT_ACCESS_EXPIRES: StringValue | number = (process.env['JWT_ACCESS_EXPIRES'] ??
-  '15m') as StringValue;
-const JWT_REFRESH_EXPIRES: StringValue | number = (process.env['JWT_REFRESH_EXPIRES'] ??
-  '30d') as StringValue;
+/**
+ * Signing algorithm from the database `jwtAlgorithm` bot setting, read at
+ * call time (#204 key-rotation review). Only `HS256` and `RS256` are
+ * accepted; any other value fails closed instead of silently falling
+ * back, so a mistyped or tampered row can never downgrade verification
+ * to an unexpected algorithm. Verification always allows exactly the
+ * configured algorithm with its matching key (HS256: `JWT_SECRET`,
+ * RS256: the RSA public key), which rules out algorithm confusion
+ * between the HMAC secret and the RSA public key. Switching the
+ * algorithm invalidates previously issued tokens; provision the
+ * matching key/secret in the environment before switching. Signing
+ * keys and secrets themselves stay in the environment.
+ */
+export function resolveJwtAlgorithm(): JwtAlgorithm {
+  const configured = settingString('jwtAlgorithm', 'HS256').toUpperCase();
+  if (configured === 'HS256' || configured === 'RS256') return configured;
+  const msg = `[JWT] Unsupported jwtAlgorithm bot setting: ${configured}`;
+  logger.error(msg);
+  throw new Error(msg);
+}
 
-const JWT_CLOCK_TOLERANCE_SEC = Number(process.env['JWT_CLOCK_TOLERANCE'] ?? '5');
+/**
+ * JWT claims and lifetimes are database bot settings (#204), read at call
+ * time. Changing issuer/audience invalidates previously issued tokens;
+ * signing keys/secrets stay in the environment.
+ */
+export interface JwtConfig {
+  issuer: string;
+  audience: string;
+  accessExpires: StringValue | number;
+  refreshExpires: StringValue | number;
+  clockToleranceSec: number;
+}
+
+export function resolveJwtConfig(): JwtConfig {
+  return {
+    issuer: settingString('jwtIssuer'),
+    audience: settingString('jwtAudience'),
+    accessExpires: settingString('jwtAccessExpires') as StringValue,
+    refreshExpires: settingString('jwtRefreshExpires') as StringValue,
+    clockToleranceSec: settingNumber('jwtClockToleranceSec', 5),
+  };
+}
 
 const COOKIE_DOMAIN = process.env['COOKIE_DOMAIN'];
 const COOKIE_SECURE = (process.env['COOKIE_SECURE'] ?? (IS_PROD ? 'true' : 'false')) === 'true';
@@ -148,14 +184,14 @@ export class InvalidTokenAuthError extends Error {
 // Key Resolvers
 // ============================================================
 
-function resolveSignKey(): { key: Secret | PrivateKey; algorithm: 'HS256' | 'RS256' } {
-  return JWT_ALG === 'RS256'
+function resolveSignKey(): { key: Secret | PrivateKey; algorithm: JwtAlgorithm } {
+  return resolveJwtAlgorithm() === 'RS256'
     ? { key: getRS256PrivateKey(), algorithm: 'RS256' }
     : { key: getHS256Secret(), algorithm: 'HS256' };
 }
 
-function resolveVerifyKey(): { key: Secret; algorithms: ('HS256' | 'RS256')[] } {
-  return JWT_ALG === 'RS256'
+function resolveVerifyKey(): { key: Secret; algorithms: JwtAlgorithm[] } {
+  return resolveJwtAlgorithm() === 'RS256'
     ? { key: getRS256PublicKey(), algorithms: ['RS256'] }
     : { key: getHS256Secret(), algorithms: ['HS256'] };
 }
@@ -169,13 +205,16 @@ export function signAccessToken(
   opts?: Partial<SignOptions>,
 ): string {
   const { key, algorithm } = resolveSignKey();
+  const config = resolveJwtConfig();
 
   const options: SignOptions = {
-    algorithm,
-    issuer: JWT_ISSUER,
-    audience: JWT_AUDIENCE,
-    expiresIn: JWT_ACCESS_EXPIRES,
     ...(opts ?? {}),
+    // Algorithm and claims come from the database settings and must not
+    // be overridden by callers.
+    algorithm,
+    issuer: config.issuer,
+    audience: config.audience,
+    expiresIn: config.accessExpires,
   };
 
   try {
@@ -190,11 +229,12 @@ export function signAccessToken(
 export function verifyAccessToken(token: string): AccessTokenPayload {
   const { key, algorithms } = resolveVerifyKey();
   try {
+    const config = resolveJwtConfig();
     const verified = jwt.verify(token, key, {
       algorithms,
-      issuer: JWT_ISSUER,
-      audience: JWT_AUDIENCE,
-      clockTolerance: JWT_CLOCK_TOLERANCE_SEC,
+      issuer: config.issuer,
+      audience: config.audience,
+      clockTolerance: config.clockToleranceSec,
     } satisfies VerifyOptions);
 
     if (typeof verified === 'string') throw new InvalidTokenAuthError('Unexpected payload type');
@@ -217,12 +257,13 @@ export function signRefreshToken(
   const { key, algorithm } = resolveSignKey();
 
   const payload = { sub: subject, tokenType: 'refresh', ...extra };
+  const config = resolveJwtConfig();
   const options: SignOptions = {
-    algorithm,
-    issuer: JWT_ISSUER,
-    audience: JWT_AUDIENCE,
-    expiresIn: JWT_REFRESH_EXPIRES,
     ...(opts ?? {}),
+    algorithm,
+    issuer: config.issuer,
+    audience: config.audience,
+    expiresIn: config.refreshExpires,
   };
 
   try {
@@ -237,11 +278,12 @@ export function signRefreshToken(
 export function verifyRefreshToken(token: string): RefreshTokenPayload {
   const { key, algorithms } = resolveVerifyKey();
   try {
+    const config = resolveJwtConfig();
     const verified = jwt.verify(token, key, {
       algorithms,
-      issuer: JWT_ISSUER,
-      audience: JWT_AUDIENCE,
-      clockTolerance: JWT_CLOCK_TOLERANCE_SEC,
+      issuer: config.issuer,
+      audience: config.audience,
+      clockTolerance: config.clockToleranceSec,
     } satisfies VerifyOptions);
 
     if (typeof verified === 'string') throw new InvalidTokenAuthError('Unexpected payload type');

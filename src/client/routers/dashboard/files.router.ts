@@ -9,6 +9,7 @@ import roleMiddleware from '@/middlewares/role.middleware';
 import logger from '@/services/logger.service';
 import { logSafe } from '@/utils/logSafe.util';
 import multerService from '@/services/multer.service';
+import { dashboardErrorText } from './dashboardErrorText';
 
 const router = express.Router();
 
@@ -30,7 +31,7 @@ const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'files');
 const upload = multerService.init(uploadDir, ['application/pdf', 'image/png', 'image/jpeg']);
 
 // ------------------------------------------------------------
-// 🧾 Dateien Übersicht
+// 🧾 Files overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -54,8 +55,12 @@ router.get('/', async (_req: Request, res: Response) => {
     logger.error('Error fetching file list', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Dateien',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.files',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -63,7 +68,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ➕ Datei hochladen (Formular)
+// ➕ Upload file (POST)
 // ------------------------------------------------------------
 router.get('/create', (_req: Request, res: Response) => {
   try {
@@ -82,8 +87,12 @@ router.get('/create', (_req: Request, res: Response) => {
     logger.error('Error rendering file upload form', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Öffnen des Upload-Formulars',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.form',
+        'client.dashboard.resource.files',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -91,7 +100,7 @@ router.get('/create', (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 📤 Datei hochladen (POST)
+// 📤 Upload file (POST)
 // ------------------------------------------------------------
 router.post('/create', upload.single('file'), async (req: Request, res: Response) => {
   try {
@@ -109,14 +118,18 @@ router.post('/create', upload.single('file'), async (req: Request, res: Response
       },
     });
 
-    logger.info(`Datei ${logSafe(file.originalname)} wurde hochgeladen.`);
+    logger.info(`File ${logSafe(file.originalname)} wurde hochgeladen.`);
     res.redirect('/dashboard/files');
   } catch (error: any) {
     logger.error('Error uploading file', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Hochladen der Datei',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.upload',
+        'client.dashboard.resource.files',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -124,7 +137,7 @@ router.post('/create', upload.single('file'), async (req: Request, res: Response
 });
 
 // ------------------------------------------------------------
-// ✏️ Datei bearbeiten
+// ✏️ Edit entry
 // ------------------------------------------------------------
 router.get('/update/:id', async (req: Request, res: Response) => {
   try {
@@ -136,8 +149,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     if (!file) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Datei nicht gefunden',
-        errormessage: 'Diese Datei existiert nicht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.files',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundMessage'),
         errorstatus: 404,
       });
     }
@@ -158,8 +175,12 @@ router.get('/update/:id', async (req: Request, res: Response) => {
     logger.error('Error loading file edit view', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Laden der Datei',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.load',
+        'client.dashboard.resource.files',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
@@ -167,7 +188,7 @@ router.get('/update/:id', async (req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// 🗑️ Datei löschen
+// 🗑️ Delete entry
 // ------------------------------------------------------------
 router.get('/delete/:id', async (req: Request, res: Response) => {
   try {
@@ -177,22 +198,30 @@ router.get('/delete/:id', async (req: Request, res: Response) => {
     if (!file) {
       return res.status(404).render('pages/index/error', {
         logoImage: '/assets/img/logo.png',
-        errortitle: 'Datei nicht gefunden',
-        errormessage: 'Diese Datei existiert nicht oder wurde bereits gelöscht.',
+        errortitle: dashboardErrorText(
+          res,
+          'client.dashboard.error.notFoundTitle',
+          'client.dashboard.resource.files',
+        ),
+        errormessage: dashboardErrorText(res, 'client.dashboard.error.notFoundOrDeletedMessage'),
         errorstatus: 404,
       });
     }
 
     await prisma.file.delete({ where: { id: fileId ?? '' } });
 
-    logger.info(`Datei ${file.filename} wurde gelöscht.`);
+    logger.info(`File ${file.filename} was deleted.`);
     res.redirect('/dashboard/files');
   } catch (error: any) {
     logger.error('Error deleting file', { error });
     res.status(500).render('pages/index/error', {
       logoImage: '/assets/img/logo.png',
-      errortitle: 'Fehler beim Löschen der Datei',
-      errormessage: 'Ein interner Fehler ist aufgetreten. Bitte versuche es später erneut.',
+      errortitle: dashboardErrorText(
+        res,
+        'client.dashboard.error.delete',
+        'client.dashboard.resource.files',
+      ),
+      errormessage: dashboardErrorText(res, 'client.error.internalRetry'),
       errorstatus: 500,
       errorstack: null,
     });
