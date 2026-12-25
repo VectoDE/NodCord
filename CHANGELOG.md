@@ -8,6 +8,20 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- All Game, Developer and Other commands (`/connect-4`, `/fight`,
+  `/guess-number`, `/hangman`, `/meme-war`, `/race`, `/rps`, `/ship`,
+  `/tic-tac-toe`, `/trivia`, `/truth-or-dare`, `/word-chain`,
+  `/would-you-rather`, `/api`, `/bot-banner`, `/broadcast`, `/database`,
+  `/deploy`, `/eval`, `/logs`, `/membership`, `/permissions`, `/reload`,
+  `/shard`, `/status`, `/system`, `/test`, `/uptime`, `/webhook`,
+  `/button-builder`, `/buttons`, `/card-builder`, `/embeds`,
+  `/modal-builder`, `/modals`) now answer from the English/German message
+  catalogs, including game content, confirmation prompts, modal labels
+  and card fields. English stays the default and fallback; catalog texts
+  remain editable at runtime through the database overrides.
+
 ### Fixed
 
 - Seed chain connected: `npm run prisma:seed` now runs the roles, users

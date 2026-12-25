@@ -13,6 +13,7 @@ import {
   renderConnect4,
   startConnect4,
 } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const command: SlashCommandModule = {
@@ -42,12 +43,11 @@ const command: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!(await requireGuild(interaction))) return;
+    const t = translatorForInteraction(interaction);
     if (interaction.options.getSubcommand() === 'start') {
       const opponent = interaction.options.getUser('opponent', true);
       if (opponent.bot || opponent.id === interaction.user.id) {
-        await interaction.reply(
-          v2Payload('Pick another member as your opponent.', { ephemeral: true }),
-        );
+        await interaction.reply(v2Payload(t('bot.connect4.pickOpponent'), { ephemeral: true }));
         return;
       }
       const game = {
@@ -58,26 +58,28 @@ const command: SlashCommandModule = {
       startConnect4(interaction.channelId, game);
       await interaction.reply(
         v2Payload(
-          `🔴 ${interaction.user} vs 🟡 ${opponent}\n${renderConnect4(game.board)}\n${interaction.user} drops first with \`/connect-4 drop\`.`,
+          t('bot.connect4.start', {
+            user: String(interaction.user),
+            opponent: String(opponent),
+            board: renderConnect4(game.board),
+          }),
         ),
       );
       return;
     }
     const game = getConnect4(interaction.channelId);
     if (!game) {
-      await interaction.reply(
-        v2Payload('No game here. Start one with `/connect-4 start`.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.connect4.none'), { ephemeral: true }));
       return;
     }
     if (game.players[game.turn] !== interaction.user.id) {
-      await interaction.reply(v2Payload('It is not your turn.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.connect4.notYourTurn'), { ephemeral: true }));
       return;
     }
     const column = interaction.options.getInteger('column', true) - 1;
     const mark = game.turn === 0 ? 'R' : 'Y';
     if (connect4Drop(game.board, column, mark) < 0) {
-      await interaction.reply(v2Payload('That column is full.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.connect4.columnFull'), { ephemeral: true }));
       return;
     }
     const winner = connect4Winner(game.board);
@@ -87,15 +89,20 @@ const command: SlashCommandModule = {
       await interaction.reply(
         v2Payload(
           winner === 'draw'
-            ? `Draw!\n${board}`
-            : `<@${game.players[winner === 'R' ? 0 : 1]}> wins Connect Four!\n${board}`,
+            ? t('bot.connect4.draw', { board })
+            : t('bot.connect4.wins', {
+                winner: `<@${game.players[winner === 'R' ? 0 : 1]}>`,
+                board,
+              }),
         ),
       );
       return;
     }
     game.turn = game.turn === 0 ? 1 : 0;
     markGlobalStateDirty();
-    await interaction.reply(v2Payload(`${board}\n<@${game.players[game.turn]}> to move.`));
+    await interaction.reply(
+      v2Payload(t('bot.connect4.toMove', { board, player: `<@${game.players[game.turn]}>` })),
+    );
   },
 };
 

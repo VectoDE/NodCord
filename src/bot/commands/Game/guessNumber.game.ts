@@ -4,6 +4,7 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { SlashCommandBuilder } from 'discord.js';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const guessNumberCommand: SlashCommandModule = {
@@ -19,20 +20,32 @@ const guessNumberCommand: SlashCommandModule = {
         .setRequired(true),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const guess = interaction.options.getInteger('guess', true);
     const secret = randomInt(1, 101);
     if (guess === secret) {
       await interaction.reply(
-        v2Payload(`${interaction.user} guessed **${guess}** — exactly right!`),
+        v2Payload(t('bot.guessNumber.exact', { user: String(interaction.user), guess })),
       );
       return;
     }
-    const hint = guess < secret ? 'higher' : 'lower';
+    const hint = guess < secret ? t('bot.guessNumber.higher') : t('bot.guessNumber.lower');
     const distance = Math.abs(secret - guess);
-    const warmth = distance <= 5 ? 'Very close!' : distance <= 15 ? 'Getting warm.' : 'Cold.';
+    const warmth =
+      distance <= 5
+        ? t('bot.guessNumber.veryClose')
+        : distance <= 15
+          ? t('bot.guessNumber.warm')
+          : t('bot.guessNumber.cold');
     await interaction.reply(
       v2Payload(
-        `${interaction.user} guessed **${guess}**. The number was **${secret}** — go ${hint} next time. ${warmth}`,
+        t('bot.guessNumber.result', {
+          user: String(interaction.user),
+          guess,
+          secret,
+          hint,
+          warmth,
+        }),
       ),
     );
   },
