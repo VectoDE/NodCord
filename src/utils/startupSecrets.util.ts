@@ -1,5 +1,5 @@
 /**
- * Startup validation of all secrets (#116).
+ * Startup validation of all secrets.
  *
  * Outside development/test (fail-closed, also when NODE_ENV is missing),
  * SESSION_SECRET, JWT_SECRET, CSRF_SECRET and ACCESS_TOKEN_SECRET must

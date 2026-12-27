@@ -1,4 +1,4 @@
-# Generiert / nicht von Prettier formatiert (siehe #127, keine Massenformatierung)
+# Generated / not formatted by Prettier (no mass formatting)
 package-lock.json
 dist/
 coverage/

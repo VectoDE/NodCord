@@ -1,10 +1,10 @@
 /**
  * Shared guild settings source for the `/setup` command and the dashboard
- * Setup page (issue #172). Both pathways validate through this module, so
+ * Setup page. Both pathways validate through this module, so
  * defaults, limits and permission requirements cannot drift apart.
  *
  * Localisation: setup texts live in the central i18n catalogs
- * (`bot.setup.*` keys in `src/i18n/catalogs/`, issue #171); locale types
+ * (`bot.setup.*` keys in `src/i18n/catalogs/`); locale types
  * and resolution come from `@/i18n` so there is a single source.
  */
 import { settingString } from '@/bot/services/botConfig.service';

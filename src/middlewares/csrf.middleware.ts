@@ -21,7 +21,7 @@
  * (not wrapped in a generic async helper) and read the token cookie/header
  * by their literal names, so static analysis (CodeQL
  * js/missing-token-validation) can recognise the double-submit check as
- * CSRF protection instead of reporting a false positive (#169). Express 5
+ * CSRF protection instead of reporting a false positive. Express 5
  * forwards rejected promises from async handlers to the error handler.
  *
  * Usage (Express 5):
@@ -55,7 +55,7 @@ import { Once, Mutex } from '@/utils/sync.util';
 const CSRF_COOKIE = 'csrf_token';
 const CSRF_COOKIE_PROD = '__Host-csrf_token';
 
-/** __Host- prefix (Secure, Path=/, no Domain) in production (#116). */
+/** __Host- prefix (Secure, Path=/, no Domain) in production. */
 function defaultCsrfCookieName(): string {
   return process.env['NODE_ENV'] === 'production' ? CSRF_COOKIE_PROD : CSRF_COOKIE;
 }
@@ -303,7 +303,7 @@ export function csrfVerify(opts?: CsrfVerifyOptions) {
     await initSecret();
 
     // Extract cookie + header. The default names are read literally so the
-    // double-submit comparison below is statically recognisable (#169);
+    // double-submit comparison below is statically recognisable;
     // custom names from the options are honoured as a fallback.
     const cookieTok = (req.cookies?.['csrf_token'] ??
       req.cookies?.['__Host-csrf_token'] ??

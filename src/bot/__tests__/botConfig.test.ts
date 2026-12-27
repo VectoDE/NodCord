@@ -10,7 +10,7 @@ import {
 } from '../services/botConfig.service';
 import { fetchDefinition, fetchWeather, recordMessage } from '../services/guildFeatures.service';
 
-describe('database-backed bot settings (#203)', () => {
+describe('database-backed bot settings', () => {
   afterEach(() => {
     setBotSettingsCacheForTests({});
   });

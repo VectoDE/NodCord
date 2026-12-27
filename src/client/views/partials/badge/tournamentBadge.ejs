@@ -2,7 +2,7 @@
   <div class="inline-flex space-x-2 mt-2">
     <% user.tournaments.forEach(tournament => { %>
       <%
-        // #174: nonce <style> rule instead of a style attribute. Only http(s)
+        // nonce <style> rule instead of a style attribute. Only http(s)
         // or root-relative thumbnail URLs without CSS-breaking characters are
         // accepted; anything else renders without a background image.
         const rawUrl = String(tournament.thumbnailUrl ?? '');

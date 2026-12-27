@@ -35,7 +35,7 @@ async function run(
   return { status, nextCalled };
 }
 
-describe('requireAnyRole (#108)', () => {
+describe('requireAnyRole', () => {
   it('ignoriert Rollen aus dem JWT-Payload, massgeblich ist die DB-Rolle', async () => {
     // Token sagt admin, DB-Nutzer ist normaler User: verweigert.
     const denied = await run({ id: 'u1', role: 'USER' }, { role: 'admin', roles: ['admin'] });

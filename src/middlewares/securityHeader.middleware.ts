@@ -99,7 +99,7 @@ const DEFAULTS: NormalizedSecurityOptions = {
   cspDirectives: {
     'default-src': "'self'",
     'script-src': "'self'",
-    // No 'unsafe-inline' anywhere (#174): <style> elements are nonce-only
+    // No 'unsafe-inline' anywhere: <style> elements are nonce-only
     // (added per response below) and views must not use style attributes;
     // dynamic badge colours use nonce <style> rules instead.
     'style-src': "'self'",
@@ -189,7 +189,7 @@ export function securityHeaderMiddleware(options?: SecurityHeaderOptions) {
     const t0 = performance.now();
 
     // Per-response CSP nonce: inline <style> blocks in the views receive the
-    // same nonce, so style-src works without 'unsafe-inline' (#167).
+    // same nonce, so style-src works without 'unsafe-inline'.
     const nonce = crypto.randomBytes(16).toString('base64');
     res.locals['cspNonce'] = nonce;
 

@@ -13,7 +13,7 @@ export interface CorsAndRateLimitOptions {
 }
 
 /**
- * Order (#110, #91):
+ * Order:
  * 1. For an allowed origin, `Access-Control-Allow-Origin` is set before
  *    the limiters (the value comes from the allowlist, never from the
  *    request), so even a 429 response carries the header and the browser

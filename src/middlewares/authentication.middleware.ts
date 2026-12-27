@@ -92,7 +92,7 @@ type RequestWithCookies = Request & { cookies?: Record<string, unknown> };
 const initOnce = new Once<void>();
 const refreshLock = new Mutex();
 
-/** DB-Loader aus initAuthentication, fuer den Token-Refresh (#108). */
+/** DB-Loader aus initAuthentication, fuer den Token-Refresh. */
 let authUserLoader: AuthInitOptions['getUserById'] | null = null;
 
 // ============================================================
@@ -247,7 +247,7 @@ export function handleDiscordCallback() {
 
 /** Require at least one matching role */
 export function requireRole(roles: readonly string[]) {
-  // Role comparison is case-insensitive (#107).
+  // Role comparison is case-insensitive.
   const set = new Set(roles.map((r) => r.toLowerCase()));
   return (req: Request, res: Response, next: NextFunction) => {
     const u = req.user as AuthUser | undefined;
@@ -300,7 +300,7 @@ export async function handleTokenRefresh(req: Request): Promise<
       const { newRefreshToken, sub } = rotateRefreshToken(refreshToken);
       void payload;
 
-      // Rolle frisch aus der DB statt aus dem Refresh-Token (#108):
+      // Rolle frisch aus der DB statt aus dem Refresh-Token:
       // geloeschte Nutzer und Rollenwechsel wirken beim Refresh sofort.
       if (!authUserLoader) return { ok: false, status: 401, error: 'Invalid refresh token' };
       const dbUser = await authUserLoader(sub);

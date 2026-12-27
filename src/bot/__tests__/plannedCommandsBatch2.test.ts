@@ -49,8 +49,8 @@ import { getGuildSettings, resetGuildFeatures } from '@/bot/services/guildFeatur
 import type { NodCordClient } from '@/bot/types';
 
 /**
- * Execute-level tests for the second batch of formerly planned commands
- * (issue #170): the 43 non-dangerous commands. Dangerous commands
+ * Execute-level tests for the second batch of formerly planned commands:
+ * the 43 non-dangerous commands. Dangerous commands
  * (eval/deploy/database/nuke/broadcast/reload/webhook/backup) are covered
  * by their own strand and are not part of this batch.
  */
@@ -162,7 +162,7 @@ function isEphemeral(payload: unknown): boolean {
   );
 }
 
-describe('batch 2 commands (issue #170)', () => {
+describe('batch 2 commands', () => {
   it('registers 43 commands with valid unique Discord names', () => {
     expect(ALL_BATCH2).toHaveLength(43);
     const names = ALL_BATCH2.map((command) => command.data.name);

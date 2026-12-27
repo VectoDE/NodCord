@@ -25,7 +25,7 @@ jobs:
       - name: Generate banners
         run: |
           python -m pip install --quiet Pillow
-          python scripts/generate-release-banner.py --all
+          python .github/scripts/generate-release-banner.py --all
           ls docs/releases/banners/*.png | wc -l
       - name: Commit banners and open a pull request
         env:
@@ -79,8 +79,7 @@ jobs:
           failures = []
           for row in rows:
               tag = row["tag"].strip()
-              try:
-                  banner_title = (row.get("banner_title") or "").strip()
+              try:                  banner_title = (row.get("banner_title") or "").strip()
                   title = f"{tag} - {banner_title}" if banner_title else tag
                   prerelease = str(row.get("prerelease", "")).strip().lower() == "true"
                   latest = str(row.get("latest", "")).strip().lower() == "true"

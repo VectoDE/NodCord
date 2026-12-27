@@ -13,7 +13,7 @@ import { getTranslationConfig } from '@/services/translation.service';
 import { getApiInfo } from '@/utils/info.util';
 import { resolveJwtConfig } from '@/utils/jwt.util';
 
-describe('database-backed AI/SMS configuration (#204)', () => {
+describe('database-backed AI/SMS configuration', () => {
   afterEach(() => {
     setBotSettingsCacheForTests({});
     delete process.env['SMS_API_KEY'];
@@ -75,7 +75,7 @@ describe('database-backed AI/SMS configuration (#204)', () => {
   });
 });
 
-describe('database-backed dynamic configuration (#204)', () => {
+describe('database-backed dynamic configuration', () => {
   afterEach(() => {
     setBotSettingsCacheForTests({});
     delete process.env['SMTP_PASS'];

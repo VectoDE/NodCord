@@ -5,7 +5,7 @@
  *
  * Features:
  * - Ultra-fast, allocation-light role/scope guards (any/all/min)
- * - Works with `req.user` only (DB-loaded by the auth layer, #108)
+ * - Works with `req.user` only (DB-loaded by the auth layer)
  * - Optional role hierarchy (e.g., admin > moderator > user)
  * - Configurable deny behavior & status codes
  * - Safe, strict TypeScript (TS 5+, exactOptionalPropertyTypes-safe)
@@ -82,7 +82,7 @@ function collectRoleBag(req: Request, allowScopes: boolean): Set<string> {
   const bag = new Set<string>();
 
   const u = req.user as Principal | undefined;
-  // Role comparison is case-insensitive (#107): Prisma returns ADMIN,
+  // Role comparison is case-insensitive: Prisma returns ADMIN,
   // for example, while guards ask for 'admin'. Scopes stay exact.
   if (u?.role) bag.add(String(u.role).toLowerCase());
   if (u?.roles) for (const r of u.roles) if (r) bag.add(String(r).toLowerCase());
@@ -90,7 +90,7 @@ function collectRoleBag(req: Request, allowScopes: boolean): Set<string> {
     if (u?.scopes) for (const s of u.scopes) if (s) bag.add(String(s));
   }
 
-  // JWT claims deliberately do not count as roles (#108): only req.user,
+  // JWT claims deliberately do not count as roles: only req.user,
   // loaded fresh from the database by the auth layer, is authoritative,
   // so a role revocation takes effect immediately, even with a token
   // that is still valid.

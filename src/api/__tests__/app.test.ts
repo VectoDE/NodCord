@@ -24,7 +24,7 @@ jest.mock('@/services/prisma.service', () => {
 // Lazy gelesener Schluessel fuer die JWT-Tests (jwt.util liest erst beim Signieren).
 process.env['JWT_SECRET'] = 'jest-app-test-secret';
 
-describe('API-Pipeline gegen die echte app.ts (#89, #110)', () => {
+describe('API-Pipeline gegen die echte app.ts', () => {
   beforeAll(async () => {
     await startMonitor(monitorRouter, {
       routePrefix: '/system',
@@ -38,7 +38,7 @@ describe('API-Pipeline gegen die echte app.ts (#89, #110)', () => {
     await stopMonitor();
   });
 
-  it('registriert /system-Routen vor dem 404-Catch-All (#89)', async () => {
+  it('registriert /system-Routen vor dem 404-Catch-All', async () => {
     const health = await request(app).get('/system/health');
     expect(health.status).toBe(200);
 
@@ -46,24 +46,24 @@ describe('API-Pipeline gegen die echte app.ts (#89, #110)', () => {
     expect(unknown.status).toBe(404);
   });
 
-  it('/system/metrics ohne Token antwortet 401 (#110)', async () => {
+  it('/system/metrics ohne Token antwortet 401', async () => {
     const res = await request(app).get('/system/metrics');
     expect(res.status).toBe(401);
   });
 
-  it('/system/metrics mit Nicht-Admin-Token antwortet 403 (#110)', async () => {
+  it('/system/metrics mit Nicht-Admin-Token antwortet 403', async () => {
     const token = signAccessToken({ sub: 'user-1', role: 'user' });
     const res = await request(app).get('/system/metrics').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(403);
   });
 
-  it('/system/metrics mit Admin-Token antwortet 200 (#110)', async () => {
+  it('/system/metrics mit Admin-Token antwortet 200', async () => {
     const token = signAccessToken({ sub: 'admin-1', role: 'admin' });
     const res = await request(app).get('/system/metrics').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
   });
 
-  it('/system/ready gibt Fehlertexte von Abhaengigkeiten nicht an anonyme Clients (#110)', async () => {
+  it('/system/ready gibt Fehlertexte von Abhaengigkeiten nicht an anonyme Clients', async () => {
     registerDependency({
       name: 'failing-db',
       check: async () => {
@@ -78,7 +78,7 @@ describe('API-Pipeline gegen die echte app.ts (#89, #110)', () => {
     expect(JSON.stringify(res.body)).not.toContain('super-secret');
   });
 
-  it('mountet auth, beta, controlling und profile (#88)', async () => {
+  it('mountet auth, beta, controlling und profile', async () => {
     // controlling/liveness ist oeffentlich erreichbar.
     const liveness = await request(app).get('/api/v1/controlling/liveness');
     expect(liveness.status).toBe(200);
@@ -103,7 +103,7 @@ describe('API-Pipeline gegen die echte app.ts (#89, #110)', () => {
     expect(session.body.data.authenticated).toBe(false);
   });
 
-  it('serves the OpenAPI spec and Swagger UI only to authenticated users (#39)', async () => {
+  it('serves the OpenAPI spec and Swagger UI only to authenticated users', async () => {
     const anonymousSpec = await request(app).get('/api/v1/openapi.yaml');
     expect(anonymousSpec.status).toBe(401);
     const anonymousUi = await request(app).get('/api/v1/docs/');

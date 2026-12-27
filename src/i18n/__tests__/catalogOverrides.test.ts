@@ -1,7 +1,7 @@
 import { setBotSettingsCacheForTests } from '@/bot/services/botConfig.service';
 import { catalogOverride, createTranslator, translate } from '@/i18n';
 
-describe('database catalog overrides (#171)', () => {
+describe('database catalog overrides', () => {
   afterEach(() => {
     setBotSettingsCacheForTests({});
   });

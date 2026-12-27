@@ -148,7 +148,7 @@ function registerJwtStrategy(
             return done(null, false);
           }
 
-          // Rollen kommen ausschliesslich aus der DB (#108): Claims im
+          // Rollen kommen ausschliesslich aus der DB: Claims im
           // JWT (role/roles/scopes) werden nicht uebernommen, damit ein
           // Rollenwechsel oder Entzug ohne Token-Widerruf sofort wirkt.
           return done(null, { ...user });
@@ -169,7 +169,7 @@ function registerJwtStrategy(
 // -------------------------------------------------------------
 
 function registerDiscordStrategy(opts: PassportInitOptions): void {
-  // Discord application ID is a database bot setting (#204); only the
+  // Discord application ID is a database bot setting; only the
   // client secret stays in the environment.
   const clientID = settingString('discordClientId');
   const clientSecret = process.env['DISCORD_CLIENT_SECRET'] ?? '';

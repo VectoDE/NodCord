@@ -157,7 +157,7 @@ every included commit with its real title. Changes merged after the
 
 - Guard check scripts wired in `package.json` (`check:i18n`,
   `check:emoji`, `check:links`, `check:version`, `release:weekly-plan`),
-  weekly automatic release core (`scripts/weekly-release.py`) and
+  weekly automatic release core (`.github/scripts/weekly-release.py`) and
   `docs/github-workflows/README.md` now lists every active workflow plus
   the prepared automation.
 
@@ -187,6 +187,13 @@ every included commit with its real title. Changes merged after the
   creates and verifies the chain from the manifest.
 
 ### Changed
+
+- Tracker numbers are removed from code comments, texts in code files,
+  documentation and the README, guarded by
+  `.github/scripts/check-issue-references.py` (`npm run check:issue-refs`) and
+  its test; references stay allowed in issues, pull request
+  descriptions, commit messages, the changelog and release notes. The
+  README badge row is complete and uniform. SemVer: Patch.
 
 - Token cookie flags and the /translate consent retention period are
   database bot settings now (`cookieDomain`, `cookieSecure`,
@@ -218,7 +225,7 @@ every included commit with its real title. Changes merged after the
   (reactions for poll/giveaway/suggestions/votes, the counting
   confirmation reaction and the Connect Four board) remain; the
   allowlist is documented in CONTRIBUTING.md and comments/commit
-  messages are guarded by `scripts/check-emoji-guard.py`. SemVer: Patch.
+  messages are guarded by `.github/scripts/check-emoji-guard.py`. SemVer: Patch.
 
 - GitHub Pages demo rebuilt as a static mirror of the official web
   interface: design, layout, colours and structure now follow

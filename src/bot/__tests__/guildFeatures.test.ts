@@ -36,7 +36,7 @@ import {
 
 beforeEach(() => resetGuildFeatures());
 
-describe('guildFeatures logic (issue #170 batch 2)', () => {
+describe('guildFeatures logic (planned-commands batch 2)', () => {
   it('grants XP at most once per cooldown and levels up', () => {
     recordMessage('g', 'u', 0);
     recordMessage('g', 'u', 1_000);
@@ -188,7 +188,7 @@ describe('guildFeatures logic (issue #170 batch 2)', () => {
   });
 });
 
-describe('guild feature settings persistence (#171/#172)', () => {
+describe('guild feature settings persistence (the language-standard and Components V2 work)', () => {
   it('hydrates from the store and writes mutations through', async () => {
     const {
       configureGuildFeatureSettingsStore,
@@ -235,7 +235,7 @@ describe('guild feature settings persistence (#171/#172)', () => {
   });
 });
 
-describe('guild feature state persistence (#171/#172)', () => {
+describe('guild feature state persistence', () => {
   it('round-trips durable state through the store and hydrates it back', async () => {
     const service = await import('@/bot/services/guildFeatures.service');
     const savedState = new Map<string, Record<string, unknown>>();

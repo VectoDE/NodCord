@@ -215,7 +215,7 @@ export async function getSystemInfo(): Promise<SystemInfo> {
 
 export async function getApiInfo(): Promise<ApiInfo> {
   const environment = process.env['NODE_ENV'] ?? 'development';
-  // Status/version labels are database bot settings (#204), read at call time.
+  // Status/version labels are database bot settings, read at call time.
   const dbStatus = settingString('databaseStatus');
   const apiStatus = settingString('apiStatus');
 

@@ -23,6 +23,18 @@ in bot commands, views, or routers. See
 for locale resolution, the language choice, and how to add messages or a
 new language.
 
+## Writing About Decisions
+
+Code comments, texts in code files, documentation and the README describe
+the decision or behaviour themselves. They must not contain issue or pull
+request numbers as cross-references; those belong in GitHub issues, pull
+request descriptions and commit messages. Historical provenance stays in
+the CHANGELOG and the release notes, and applied Prisma migrations are
+immutable. A guard test and `npm run check:issue-refs`
+(`.github/scripts/check-issue-references.py`) enforce the rule in CI. Decorative
+emojis do not belong in comments or commit messages; use real graphics
+and icons instead.
+
 ## Development Workflow
 
 1. **Choose or open an issue:** Describe the problem or feature briefly and note whether Prisma schema changes are required.
@@ -62,7 +74,7 @@ new language.
   (`wouldyourather.game.ts`, `memeWar.game.ts`), the counting
   confirmation reaction (`messageCreate.event.ts`) and the Connect Four
   board symbols (`connect4.game.ts`, `guildFeatures.service.ts`).
-  `scripts/check-emoji-guard.py` guards comments and commit messages
+  `.github/scripts/check-emoji-guard.py` guards comments and commit messages
   against new emojis.
 - Write descriptive commit messages in the imperative.
 - Document new services or data models in the relevant files under `docs/reference/` or `docs/overview/`.

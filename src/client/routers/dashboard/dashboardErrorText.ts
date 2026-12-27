@@ -3,7 +3,7 @@ import type { Response } from 'express';
 import { translatorFromLocals, type MessageKey, type TranslationParams } from '@/i18n';
 
 /**
- * Localized dashboard error text from the message catalogs (#171).
+ * Localized dashboard error text from the message catalogs.
  * Uses the translator the locale middleware stored in `res.locals`
  * (English fallback). When a resource key is given, its localized
  * label is interpolated as `{resource}`; extra params are merged in.

@@ -1583,7 +1583,7 @@ function helpdeskView() {
       '<li>Mock: Account &amp; Security</li></ul>' +
       '<p><a href="#/helpdesk/ticket-1">' +
       esc(t('ticket')) +
-      ' #1 (Mock)</a></p></div>',
+      ' 1 (Mock)</a></p></div>',
   );
 }
 

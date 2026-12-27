@@ -22,7 +22,7 @@ import type { BotEventModule } from '@/bot/types';
 
 async function logToChannel(message: Message, text: string): Promise<void> {
   if (!message.guild) return;
-  // The log channel is the database-backed `logChannelId` setup setting (#172).
+  // The log channel is the database-backed `logChannelId` setup setting.
   const logChannelId = await loadGuildLogChannelId(message.guild.id).catch(() => null);
   if (!logChannelId) return;
   const channel = await message.guild.channels.fetch(logChannelId).catch(() => null);
@@ -32,7 +32,7 @@ async function logToChannel(message: Message, text: string): Promise<void> {
 }
 
 /**
- * Message pipeline for the community/moderation commands of issue #170:
+ * Message pipeline for the community/moderation commands:
  * activity/XP counting, counting game, message filters and auto-translate.
  * Moderators (Manage Messages) are exempt from the filters.
  */

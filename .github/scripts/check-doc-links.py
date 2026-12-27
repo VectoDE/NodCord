@@ -8,7 +8,7 @@ existing file or directory. Anchor-only links (`#section`) are skipped,
 anchors on file links are stripped before resolving.
 
 Usage:
-    python3 scripts/check-doc-links.py [--root .]
+    python3 .github/scripts/check-doc-links.py [--root .]
 
 Exit code 0 means no broken internal links.
 """
@@ -24,6 +24,11 @@ from pathlib import Path
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 SKIP_PREFIXES = ("http://", "https://", "mailto:", "#", "data:")
 SKIP_DIRS = {"node_modules", "dist", ".git"}
+# Wiki pages generated during the wiki sync instead of stored in
+# docs/wiki/: the Changelog page is built from CHANGELOG.md by
+# .github/scripts/sync-wiki.py, so links to it resolve in the wiki
+# even though no Changelog.md exists in the repository.
+GENERATED_WIKI_PAGES = {"Changelog", "Changelog.md"}
 
 
 def markdown_files(root: Path) -> list[Path]:
@@ -59,7 +64,16 @@ def main() -> int:
             resolved = (path.parent / file_part).resolve()
             # GitHub wiki style: [Home](Home) resolves to Home.md.
             wiki_resolved = (path.parent / f"{file_part}.md").resolve()
-            if not resolved.exists() and not wiki_resolved.exists():
+            generated_wiki_page = (
+                path.parent.name == "wiki"
+                and path.parent.parent.name == "docs"
+                and file_part in GENERATED_WIKI_PAGES
+            )
+            if (
+                not resolved.exists()
+                and not wiki_resolved.exists()
+                and not generated_wiki_page
+            ):
                 problems.append(
                     f"{path.relative_to(root)}: broken link {target!r}"
                 )

@@ -529,7 +529,7 @@ export async function getServers(): Promise<{ serverData: ServerInfo[] }> {
 }
 
 export async function startBot(): Promise<void> {
-  // Dynamic configuration lives in the database (#203); load it before
+  // Dynamic configuration lives in the database; load it before
   // commands run and keep it fresh so changes apply at runtime.
   try {
     const loaded = await loadBotSettings();
@@ -539,7 +539,7 @@ export async function startBot(): Promise<void> {
   }
   startBotSettingsRefresh();
 
-  // Guild feature settings are database-backed (#171/#172): hydrate the
+  // Guild feature settings are database-backed (the language-standard and Components V2 work): hydrate the
   // cache before commands/events run and write mutations through.
   configureGuildFeatureSettingsStore(prismaGuildFeatureSettingsStore);
   try {
@@ -552,7 +552,7 @@ export async function startBot(): Promise<void> {
   }
 
   // Read after the database settings are loaded: the Discord client ID
-  // is a bot setting, only the token comes from the environment (#204).
+  // is a bot setting, only the token comes from the environment.
   const botConfig = getBotConfig();
 
   await loadPrefixCommands();
