@@ -8,22 +8,6 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
-### Security
-
-- Member-targeting moderation commands are guarded end to end: `/ban`,
-  `/kick`, `/timeout`, `/warn` and `/purge` ask for an explicit
-  Components V2 confirmation naming the target and the consequence
-  (English/German, 7 new catalog keys per catalog, 1075 to 1082),
-  cancel and timeout change nothing, and `/ban`, `/kick`, `/timeout`,
-  `/warn`, `/mute`, `/deafen` and `/nickname` refuse self-targeting,
-  the bot, the guild owner and members at or above the actor's or the
-  bot's highest role. Executed and failed actions are audit-logged
-  with actor, target and reason, direct messages are sent only after
-  a successful action, `/purge` reports the actual deleted count, and
-  the per-minute limits are the database bot settings
-  `moderationActionsPerMinute` (default 10) and
-  `purgeActionsPerMinute` (default 3). SemVer: Minor.
-
 ### Changed
 
 - Token cookie flags and the /translate consent retention period are
