@@ -199,25 +199,14 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
           roles: { highest: { position: 10 } },
           permissions: { has: () => true },
         },
-        fetch: jest.fn().mockImplementation(async (id: string) =>
-          id === 'user-1'
-            ? {
-                ...fakeMember(),
-                id: 'user-1',
-                roles: {
-                  cache: { size: 2, has: () => false },
-                  highest: { position: 8 },
-                  add: jest.fn().mockResolvedValue(undefined),
-                },
-              }
-            : (options.member ?? fakeMember()),
-        ),
+        fetch: jest.fn().mockResolvedValue(options.member ?? fakeMember()),
       },
       fetchAuditLogs: jest.fn().mockResolvedValue({
         entries: new Map((options.auditEntries ?? []).map((entry, index) => [index, entry])),
       }),
     },
     channel: options.channel ?? null,
+    member: { id: 'user-1', roles: { highest: { position: 8 } } },
     memberPermissions: { has: () => options.hasPermission ?? true },
     inGuild: () => true,
     options: {
