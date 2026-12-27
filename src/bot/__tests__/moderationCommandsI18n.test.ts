@@ -633,7 +633,9 @@ describe('moderation commands i18n', () => {
     const kick = fakeInteraction(undefined, { member, strings: { reason: 'spam' } });
     await kickCommand.execute(kick.interaction, fakeClient);
     expect(member.kick).toHaveBeenCalledWith('spam');
-    expect(v2Text(kick.followUp.mock.calls[0]?.[0])).toContain('Successfully kicked **target#0002**.');
+    expect(v2Text(kick.followUp.mock.calls[0]?.[0])).toContain(
+      'Successfully kicked **target#0002**.',
+    );
   });
 
   it('/channel, /addemoji and /joinrole answer from the catalogs', async () => {

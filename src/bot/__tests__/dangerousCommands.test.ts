@@ -532,9 +532,11 @@ describe('member-targeting moderation safeguards (confirmation, hierarchy, audit
       ownerId: 'guild-owner',
       members: {
         me: { id: 'bot-1', roles: { highest: { position: 10 } } },
-        fetch: jest.fn().mockImplementation(async (id: string) =>
-          id === 'owner-1' ? { id, roles: { highest: { position: 5 } } } : member,
-        ),
+        fetch: jest
+          .fn()
+          .mockImplementation(async (id: string) =>
+            id === 'owner-1' ? { id, roles: { highest: { position: 5 } } } : member,
+          ),
       },
       bans: { create: bansCreate },
     };
