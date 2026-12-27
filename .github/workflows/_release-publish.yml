@@ -1,0 +1,103 @@
+name: Release publish
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to publish, for example v1.2.3
+        required: true
+        type: string
+      title:
+        description: Release title without the tag prefix
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      TITLE: ${{ inputs.title }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nodcord
+          POSTGRES_PASSWORD: nodcord
+          POSTGRES_DB: nodcord_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nodcord -d nodcord_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: npm ci
+      - name: Prepare test database
+        env:
+          DATABASE_URL: postgresql://nodcord:nodcord@localhost:5432/nodcord_test
+        run: npx prisma migrate deploy
+      - name: Run quality gate
+        env:
+          DATABASE_URL: postgresql://nodcord:nodcord@localhost:5432/nodcord_test
+        run: npm run quality:gate
+      - name: Build release tarball
+        run: |
+          version="${TAG#v}"
+          mkdir -p dist
+          npm run build
+          tar -czf "dist/nodcord-${version}.tar.gz" .next public package.json package-lock.json prisma prisma.config.ts next.config.ts
+          ls -lh dist
+      - name: Generate release banner
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 .github/scripts/generate-release-banner.py --version "${TAG#v}"
+          test -f "docs/releases/banners/${TAG}.png"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${TAG#v}"
+          notes="docs/releases/notes/${TAG}.md"
+          args=(--verify-tag --title "$TAG")
+          if [ -n "$TITLE" ]; then
+            args=(--verify-tag --title "$TAG - $TITLE")
+          fi
+          if [ -f "$notes" ]; then
+            args+=(--notes-file "$notes")
+          else
+            args+=(--generate-notes)
+          fi
+          case "$TAG" in
+            *-*) args+=(--prerelease) ;;
+          esac
+          gh release create "$TAG" "dist/nodcord-${version}.tar.gz" "docs/releases/banners/${TAG}.png" "${args[@]}"
