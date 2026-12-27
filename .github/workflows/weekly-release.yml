@@ -2,14 +2,14 @@ name: Weekly release
 
 on:
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: '23 7 * * 1'
   workflow_dispatch:
     inputs:
       dry_run:
         description: Print the release plan without committing, tagging, or publishing
         required: true
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -59,6 +59,15 @@ jobs:
       - name: Prepare release files
         if: steps.plan.outputs.release == 'true' && inputs.dry_run != true
         run: python3 .github/scripts/weekly-release.py prepare
+      - name: Generate release banner
+        if: steps.plan.outputs.release == 'true' && inputs.dry_run != true
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+          TITLE: ${{ steps.plan.outputs.title }}
+        run: |
+          python3 -m pip install Pillow
+          python3 .github/scripts/generate-release-banner.py --version "${TAG#v}" --title "$TITLE" --out "docs/releases/banners/${TAG}.png"
+          test -f "docs/releases/banners/${TAG}.png"
       - name: Commit, tag, and push release
         if: steps.plan.outputs.release == 'true' && inputs.dry_run != true
         env:

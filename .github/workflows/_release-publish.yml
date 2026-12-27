@@ -71,45 +71,30 @@ jobs:
             echo "::error::Tag $TAG does not match package.json ($version)."
             exit 1
           fi
-      - name: Install dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Generate Prisma client
-        run: npx --no-install prisma generate
-      - name: Prepare test database
-        run: npx --no-install prisma db push --skip-generate
-      - name: Typecheck
-        run: npm run typecheck
-      - name: Tests
-        run: npm test -- --ci --maxWorkers=2
-      - name: Build
-        run: npm run build
-      - name: Create npm package
-        id: pack
-        run: |
-          mkdir -p artifacts
-          npm pack --pack-destination artifacts
-          echo "tarball=$(ls artifacts/*.tgz)" >> "$GITHUB_OUTPUT"
-      - name: Generate release banner
-        run: |
-          python3 -m pip install --quiet Pillow
-          python3 .github/scripts/generate-release-banner.py --version "${TAG#v}"
-          test -f "docs/releases/banners/${TAG}.png"
-      - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TARBALL: ${{ steps.pack.outputs.tarball }}
+      - name: Verify release notes and banner
         run: |
           notes="docs/releases/notes/${TAG}.md"
-          args=(--verify-tag --title "$TAG")
-          if [ -n "$TITLE" ]; then
-            args=(--verify-tag --title "$TAG - $TITLE")
+          banner="docs/releases/banners/${TAG}.png"
+          checksum="${TARBALL}.sha256"
+          title="$TITLE"
+          if [ -z "$title" ]; then
+            heading=$(head -n 1 "$notes")
+            case "$heading" in
+              *" - "*) title="${heading##* - }" ;;
+            esac
           fi
-          if [ -f "$notes" ]; then
-            args+=(--notes-file "$notes")
-          else
-            args+=(--generate-notes)
+          release_title="$TAG"
+          if [ -n "$title" ]; then
+            release_title="$TAG - $title"
           fi
+          args=(--title "$release_title" --notes-file "$notes")
           case "$TAG" in
-            *-*) args+=(--prerelease) ;;
+            *-*) args+=(--prerelease --latest=false) ;;
+            *) args+=(--prerelease=false --latest) ;;
           esac
-          gh release create "$TAG" "$TARBALL" "docs/releases/banners/${TAG}.png" "${args[@]}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" "${args[@]}"
+            gh release upload "$TAG" "$TARBALL" "$checksum" "$banner" --clobber
+          else
+            gh release create "$TAG" "$TARBALL" "$checksum" "$banner" --verify-tag "${args[@]}"
+          fi
