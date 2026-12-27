@@ -3,6 +3,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const nicknameCommand: SlashCommandModule = {
@@ -21,12 +22,13 @@ const nicknameCommand: SlashCommandModule = {
         .setMaxLength(32),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ManageNicknames,
-        'manage nicknames',
+        t('bot.nickname.action'),
       ))
     ) {
       return;
@@ -35,30 +37,27 @@ const nicknameCommand: SlashCommandModule = {
     const nickname = interaction.options.getString('nickname')?.trim() || null;
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply(
-        v2Payload('I could not find that member in this server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
       return;
     }
     if (!member.manageable) {
-      await interaction.reply(
-        v2Payload('I cannot change that nickname due to role hierarchy.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.nickname.notManageable'), { ephemeral: true }));
       return;
     }
     try {
-      await member.setNickname(nickname, `Changed by ${interaction.user.tag}`);
-    } catch {
-      await interaction.reply(
-        v2Payload('I was unable to change that nickname.', { ephemeral: true }),
+      await member.setNickname(
+        nickname,
+        t('bot.nickname.auditReason', { user: interaction.user.tag }),
       );
+    } catch {
+      await interaction.reply(v2Payload(t('bot.nickname.failed'), { ephemeral: true }));
       return;
     }
     await interaction.reply(
       v2Payload(
         nickname
-          ? `Nickname of **${user.tag}** is now **${nickname}**.`
-          : `Nickname of **${user.tag}** was reset.`,
+          ? t('bot.nickname.changed', { user: user.tag, nickname })
+          : t('bot.nickname.reset', { user: user.tag }),
       ),
     );
   },
