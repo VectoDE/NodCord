@@ -61,8 +61,16 @@ function fakeInteraction(options: FakeOptions = {}) {
     guild: {
       id: 'guild-1',
       name: 'Test Guild',
-      members: { me: { roles: { highest: { position: 10 } } } },
+      ownerId: 'guild-owner',
+      members: {
+        me: { id: 'bot-1', roles: { highest: { position: 10 } } },
+        fetch: jest.fn().mockImplementation(async (id: string) => ({
+          id,
+          roles: { highest: { position: id === 'mod-1' ? 5 : 1 } },
+        })),
+      },
     },
+    client: { user: { id: 'bot-1' }, channels: { fetch: jest.fn().mockResolvedValue(null) } },
     guildId: 'guild-1',
     user: { id: 'mod-1', tag: 'mod#0001' },
     memberPermissions: { has: () => true },
@@ -72,7 +80,14 @@ function fakeInteraction(options: FakeOptions = {}) {
       getRole: () => role,
       getSubcommand: () => options.subcommand ?? 'add',
     },
-    reply: jest.fn().mockResolvedValue(undefined),
+    reply: jest.fn().mockResolvedValue({
+      awaitMessageComponent: async () => ({
+        customId: 'admin-confirm',
+        user: { id: 'mod-1' },
+        update: jest.fn().mockResolvedValue(undefined),
+      }),
+    }),
+    followUp: jest.fn().mockResolvedValue(undefined),
     deferReply: jest.fn().mockResolvedValue(undefined),
     editReply: jest.fn().mockResolvedValue(undefined),
   };

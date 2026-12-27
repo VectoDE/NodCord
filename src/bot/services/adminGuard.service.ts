@@ -141,6 +141,98 @@ export async function requireGuildAdmin(
   return false;
 }
 
+export type HierarchyDenial = 'self' | 'bot' | 'guild-owner' | 'actor' | 'bot-hierarchy';
+
+export interface MemberHierarchyInput {
+  actorId: string;
+  actorHighestPosition: number | null;
+  actorIsGuildOwner: boolean;
+  botId: string | null;
+  botHighestPosition: number | null;
+  guildOwnerId: string;
+  targetId: string;
+  /** Null when the target is not a guild member (for example a pre-emptive ban). */
+  targetHighestPosition: number | null;
+  allowSelf?: boolean | undefined;
+}
+
+/**
+ * Pure role-hierarchy decision for member-targeting moderation commands.
+ * Fails closed: unknown actor or bot positions deny the action whenever the
+ * target is a guild member. The guild owner bypasses only the actor check,
+ * never the bot check, and the guild owner can never be the target.
+ */
+export function memberHierarchyDenial(input: MemberHierarchyInput): HierarchyDenial | null {
+  if (!input.allowSelf && input.targetId === input.actorId) return 'self';
+  if (input.botId && input.targetId === input.botId) return 'bot';
+  if (input.targetId === input.guildOwnerId && input.targetId !== input.actorId) {
+    return 'guild-owner';
+  }
+  if (input.targetHighestPosition === null) return null;
+  if (
+    !input.actorIsGuildOwner &&
+    (input.actorHighestPosition === null ||
+      input.actorHighestPosition <= input.targetHighestPosition)
+  ) {
+    return 'actor';
+  }
+  if (
+    input.botHighestPosition === null ||
+    input.botHighestPosition <= input.targetHighestPosition
+  ) {
+    return 'bot-hierarchy';
+  }
+  return null;
+}
+
+/**
+ * Enforces memberHierarchyDenial for an interaction and replies ephemerally
+ * in the interaction locale when the target is protected. The target may be
+ * null for users outside the guild; self, bot and guild-owner protection
+ * still applies through the target id.
+ */
+export async function requireMemberHierarchy(
+  interaction: ChatInputCommandInteraction,
+  target: { id: string; roles?: { highest: { position: number } } } | null,
+  targetId: string,
+  targetLabel: string,
+  options: { allowSelf?: boolean } = {},
+): Promise<boolean> {
+  const t = createTranslator(resolveLocale(interaction.locale, interaction.guildLocale));
+  if (!interaction.inGuild() || !interaction.guild) {
+    await interaction.reply(v2Payload(t('bot.admin.guildOnly'), { ephemeral: true }));
+    return false;
+  }
+  const actorIsGuildOwner = interaction.guild.ownerId === interaction.user.id;
+  const member = interaction.member as { roles?: { highest?: { position: number } } } | null;
+  let actorHighestPosition = member?.roles?.highest?.position ?? null;
+  if (actorHighestPosition === null && !actorIsGuildOwner) {
+    const fetched = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+    actorHighestPosition = fetched?.roles.highest.position ?? null;
+  }
+  const denial = memberHierarchyDenial({
+    actorId: interaction.user.id,
+    actorHighestPosition,
+    actorIsGuildOwner,
+    botId: interaction.client.user?.id ?? null,
+    botHighestPosition: interaction.guild.members.me?.roles.highest.position ?? null,
+    guildOwnerId: interaction.guild.ownerId,
+    targetId,
+    targetHighestPosition: target?.roles?.highest.position ?? null,
+    allowSelf: options.allowSelf,
+  });
+  if (!denial) return true;
+  await interaction.reply(
+    v2Payload(
+      t('bot.admin.hierarchyDenied', {
+        target: truncate(redactSecrets(targetLabel), 100),
+      }),
+      { ephemeral: true },
+    ),
+  );
+  return false;
+}
+
 /**
  * Explicit confirmation for destructive actions. Sends an ephemeral prompt
  * with Confirm/Cancel buttons that only the invoking user can press.

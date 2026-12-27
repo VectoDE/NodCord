@@ -143,6 +143,18 @@ export const de: Record<MessageKey, string> = {
   'bot.admin.cancelled': 'Abgebrochen. Es wurde nichts geändert.',
   'bot.admin.confirmedWorking': 'Bestätigt. Wird ausgeführt…',
   'bot.admin.confirmTimedOut': 'Bestätigung abgelaufen. Es wurde nichts geändert.',
+  'bot.admin.hierarchyDenied':
+    '**{target}** kann mit diesem Befehl nicht anvisiert werden: Selbstanvisierung, der Serverinhaber, der Bot und Mitglieder auf oder über deiner oder meiner höchsten Rolle sind geschützt.',
+  'bot.admin.confirmBan':
+    '**{target}** von diesem Server bannen? Der Zugriff geht sofort verloren. Grund: {reason}',
+  'bot.admin.confirmKick':
+    '**{target}** von diesem Server kicken? Eine Rückkehr ist nur mit einer neuen Einladung möglich. Grund: {reason}',
+  'bot.admin.confirmTimeout':
+    '**{target}** für {duration} stummschalten (Timeout)? In dieser Zeit sind keine Nachrichten und kein Sprachkanal möglich. Grund: {reason}',
+  'bot.admin.confirmWarn':
+    '**{target}** verwarnen? Die Verwarnung wird in der Moderationshistorie gespeichert. Grund: {reason}',
+  'bot.admin.confirmPurge':
+    'Bis zu **{amount}** letzte Nachrichten in <#{channel}> löschen? Gelöschte Nachrichten können nicht wiederhergestellt werden.',
   'client.contact.success': 'Vielen Dank für Ihre Nachricht. Wir werden uns bald bei Ihnen melden.',
   'client.contact.error':
     'Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es später erneut.',
@@ -1228,6 +1240,7 @@ export const de: Record<MessageKey, string> = {
   'bot.warn.action': 'Mitglieder zu verwarnen',
   'bot.warn.dm': 'Du hast eine Verwarnung in **{guild}** erhalten.\nGrund: {reason}',
   'bot.warn.warned': '**{user}** wurde verwarnt.',
+  'bot.warn.failed': 'Ich konnte diese Verwarnung nicht speichern.',
   'bot.welcome.action': 'Willkommensnachrichten zu konfigurieren',
   'bot.welcome.configured': 'Willkommensnachrichten gehen an <#{channelId}>: „{message}“',
   'bot.welcome.off': 'Willkommensnachrichten sind aus.',

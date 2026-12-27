@@ -195,6 +195,7 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
       },
       members: {
         me: {
+          id: 'bot-1',
           roles: { highest: { position: 10 } },
           permissions: { has: () => true },
         },
@@ -205,6 +206,7 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
       }),
     },
     channel: options.channel ?? null,
+    member: { id: 'user-1', roles: { highest: { position: 8 } } },
     memberPermissions: { has: () => options.hasPermission ?? true },
     inGuild: () => true,
     options: {
@@ -237,9 +239,15 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
     },
     reply,
     editReply,
+    followUp: jest.fn().mockResolvedValue(undefined),
     deferReply: jest.fn().mockResolvedValue(undefined),
   };
-  return { interaction: interaction as never, reply, editReply };
+  return {
+    interaction: interaction as never,
+    reply,
+    editReply,
+    followUp: interaction.followUp as jest.Mock,
+  };
 }
 
 function v2Text(payload: unknown): string {
@@ -496,19 +504,21 @@ describe('moderation commands i18n', () => {
     );
 
     const channel = {
+      id: 'channel-1',
       type: ChannelType.GuildText,
       bulkDelete: jest.fn().mockResolvedValue(undefined),
     };
     const purge = fakeInteraction('de', { channel, integers: { amount: 5 } });
     await purgeCommand.execute(purge.interaction, fakeClient);
     expect(channel.bulkDelete).toHaveBeenCalledWith(5, true);
-    expect(v2Text(purge.reply.mock.calls[0]?.[0])).toContain(
+    expect(v2Text(purge.reply.mock.calls[0]?.[0])).toContain('Nachrichten in');
+    expect(v2Text(purge.editReply.mock.calls[0]?.[0])).toContain(
       '**5** Nachrichten wurden erfolgreich gelöscht.',
     );
 
     const purgeOne = fakeInteraction(undefined, { channel, integers: { amount: 1 } });
     await purgeCommand.execute(purgeOne.interaction, fakeClient);
-    expect(v2Text(purgeOne.reply.mock.calls[0]?.[0])).toContain(
+    expect(v2Text(purgeOne.editReply.mock.calls[0]?.[0])).toContain(
       'Successfully deleted **1** message.',
     );
 
@@ -613,7 +623,8 @@ describe('moderation commands i18n', () => {
   it('/ban and /kick answer from the catalogs', async () => {
     const ban = fakeInteraction('de');
     await banCommand.execute(ban.interaction, fakeClient);
-    const banText = v2Text(ban.reply.mock.calls[0]?.[0]);
+    expect(v2Text(ban.reply.mock.calls[0]?.[0])).toContain('bannen');
+    const banText = v2Text(ban.followUp.mock.calls[0]?.[0]);
     expect(banText).toContain('**target#0002** wurde erfolgreich gebannt.');
     expect(banText).toContain('Grund');
     expect(banText).toContain('Kein Grund angegeben.');
@@ -622,7 +633,9 @@ describe('moderation commands i18n', () => {
     const kick = fakeInteraction(undefined, { member, strings: { reason: 'spam' } });
     await kickCommand.execute(kick.interaction, fakeClient);
     expect(member.kick).toHaveBeenCalledWith('spam');
-    expect(v2Text(kick.reply.mock.calls[0]?.[0])).toContain('Successfully kicked **target#0002**.');
+    expect(v2Text(kick.followUp.mock.calls[0]?.[0])).toContain(
+      'Successfully kicked **target#0002**.',
+    );
   });
 
   it('/channel, /addemoji and /joinrole answer from the catalogs', async () => {
@@ -793,7 +806,7 @@ describe('moderation commands i18n', () => {
     });
     await timeoutCommand.execute(timeout.interaction, fakeClient);
     expect(member.timeout).toHaveBeenCalledWith(30 * 60 * 1000, 'spam');
-    expect(v2Text(timeout.reply.mock.calls[0]?.[0])).toContain(
+    expect(v2Text(timeout.followUp.mock.calls[0]?.[0])).toContain(
       '**target#0002** wurde für 30m in Timeout versetzt.',
     );
 
@@ -824,7 +837,7 @@ describe('moderation commands i18n', () => {
     db.warn.create.mockResolvedValue({});
     const warn = fakeInteraction('de', { strings: { reason: 'spam' } });
     await warnCommand.execute(warn.interaction, fakeClient);
-    expect(v2Text(warn.reply.mock.calls[0]?.[0])).toContain('**target#0002** wurde verwarnt.');
+    expect(v2Text(warn.followUp.mock.calls[0]?.[0])).toContain('**target#0002** wurde verwarnt.');
 
     const welcomeGuild = `welcome-guild-${Date.now()}`;
     const status = fakeInteraction('de', { guildId: welcomeGuild, subcommand: 'status' });

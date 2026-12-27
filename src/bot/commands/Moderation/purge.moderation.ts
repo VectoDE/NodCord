@@ -1,6 +1,12 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+import {
+  auditAdmin,
+  confirmDestructive,
+  enforceRateLimit,
+} from '@/bot/services/adminGuard.service';
+import { settingNumber } from '@/bot/services/botConfig.service';
 import { translatorForInteraction } from '@/i18n';
 
 import type { TextChannel } from 'discord.js';
@@ -43,21 +49,54 @@ const purgeCommand: SlashCommandModule = {
 
     const amount = interaction.options.getInteger('amount', true);
 
-    try {
-      await (channel as TextChannel).bulkDelete(amount, true);
-    } catch {
-      await interaction.reply(v2Payload(t('bot.purge.failed'), { ephemeral: true }));
+    if (
+      !(await enforceRateLimit(
+        interaction,
+        'purge',
+        settingNumber('purgeActionsPerMinute', 3, 1),
+        60_000,
+        'guild',
+      ))
+    ) {
       return;
     }
+
+    const confirmed = await confirmDestructive(
+      interaction,
+      t('bot.admin.confirmPurge', { amount, channel: channel.id }),
+    );
+    if (!confirmed) return;
+
+    let deletedCount: number;
+    try {
+      const deleted = await (channel as TextChannel).bulkDelete(amount, true);
+      deletedCount = deleted?.size ?? amount;
+    } catch {
+      await auditAdmin(
+        interaction,
+        'purge.failed',
+        `guild=${interaction.guild.id} channel=${channel.id} amount=${amount}`,
+      );
+      await interaction.editReply(v2EditPayload(t('bot.purge.failed')));
+      return;
+    }
+
+    await auditAdmin(
+      interaction,
+      'purge',
+      `guild=${interaction.guild.id} channel=${channel.id} amount=${amount} deleted=${deletedCount}`,
+    );
 
     const card = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(
-        t(amount === 1 ? 'bot.purge.deletedOne' : 'bot.purge.deletedOther', { amount }),
+        t(deletedCount === 1 ? 'bot.purge.deletedOne' : 'bot.purge.deletedOther', {
+          amount: deletedCount,
+        }),
       )
       .setTimestamp();
 
-    await interaction.reply(v2Payload(card, { ephemeral: true }));
+    await interaction.editReply(v2EditPayload(card));
   },
 };
 

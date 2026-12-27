@@ -1,6 +1,13 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+import {
+  auditAdmin,
+  confirmDestructive,
+  enforceRateLimit,
+  requireMemberHierarchy,
+} from '@/bot/services/adminGuard.service';
+import { settingNumber } from '@/bot/services/botConfig.service';
 import { translatorForInteraction } from '@/i18n';
 
 import type { GuildMember, User } from 'discord.js';
@@ -96,13 +103,56 @@ const timeoutCommand: SlashCommandModule = {
       return;
     }
 
+    if (!(await requireMemberHierarchy(interaction, targetMember, targetUser.id, targetUser.tag))) {
+      return;
+    }
+
     if (!targetMember.moderatable) {
       await interaction.reply(v2Payload(t('bot.timeout.notModeratable'), { ephemeral: true }));
       return;
     }
 
+    if (
+      !(await enforceRateLimit(
+        interaction,
+        'timeout',
+        settingNumber('moderationActionsPerMinute', 10, 1),
+        60_000,
+      ))
+    ) {
+      return;
+    }
+
+    const confirmed = await confirmDestructive(
+      interaction,
+      t('bot.admin.confirmTimeout', {
+        target: targetUser.tag,
+        duration: durationInput,
+        reason,
+      }),
+    );
+    if (!confirmed) return;
+
     const durationMs = timeoutSeconds * 1000;
     const expiryTimestamp = new Date(Date.now() + durationMs);
+
+    try {
+      await targetMember.timeout(durationMs, reason);
+    } catch {
+      await auditAdmin(
+        interaction,
+        'timeout.failed',
+        `guild=${interaction.guild.id} target=${targetUser.id} duration=${durationInput} reason=${reason}`,
+      );
+      await interaction.editReply(v2EditPayload(t('bot.timeout.failed')));
+      return;
+    }
+
+    await auditAdmin(
+      interaction,
+      'timeout',
+      `guild=${interaction.guild.id} target=${targetUser.id} duration=${durationInput} reason=${reason}`,
+    );
 
     const dmCard = new V2CardBuilder().setColor('Red').setDescription(
       t('bot.timeout.dm', {
@@ -111,15 +161,7 @@ const timeoutCommand: SlashCommandModule = {
         reason,
       }),
     );
-
     await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
-
-    try {
-      await targetMember.timeout(durationMs, reason);
-    } catch {
-      await interaction.reply(v2Payload(t('bot.timeout.failed'), { ephemeral: true }));
-      return;
-    }
 
     const card = new V2CardBuilder()
       .setColor('Blurple')
@@ -127,7 +169,10 @@ const timeoutCommand: SlashCommandModule = {
       .addFields({ name: t('bot.case.reason'), value: reason })
       .setTimestamp();
 
-    await interaction.reply(v2Payload(card));
+    await interaction.editReply(
+      v2EditPayload(t('bot.timeout.timedOut', { user: targetUser.tag, duration: durationInput })),
+    );
+    await interaction.followUp(v2Payload(card));
   },
 };
 

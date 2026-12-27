@@ -2,6 +2,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 import { v2Payload } from '@/bot/components/v2';
 
+import { auditAdmin, requireMemberHierarchy } from '@/bot/services/adminGuard.service';
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
@@ -47,6 +48,7 @@ const muteCommand: SlashCommandModule = {
       await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
       return;
     }
+    if (!(await requireMemberHierarchy(interaction, member, user.id, user.tag))) return;
     if (!member.voice.channel) {
       await interaction.reply(v2Payload(t('bot.mute.notInVoice'), { ephemeral: true }));
       return;
@@ -54,9 +56,19 @@ const muteCommand: SlashCommandModule = {
     try {
       await member.voice.setMute(muted, reason);
     } catch {
+      await auditAdmin(
+        interaction,
+        'mute.failed',
+        `guild=${interaction.guild.id} target=${user.id} muted=${muted} reason=${reason}`,
+      );
       await interaction.reply(v2Payload(t('bot.mute.failed'), { ephemeral: true }));
       return;
     }
+    await auditAdmin(
+      interaction,
+      muted ? 'mute' : 'unmute',
+      `guild=${interaction.guild.id} target=${user.id} reason=${reason}`,
+    );
     await interaction.reply(
       v2Payload(t(muted ? 'bot.mute.muted' : 'bot.mute.unmuted', { user: user.tag, reason })),
     );
