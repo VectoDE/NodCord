@@ -16,6 +16,17 @@ every included commit with its real title. Changes merged after the
 
 ## [Unreleased]
 
+### Fixed
+
+- Profile picture uploads are authenticated and ownership-checked before
+  any file is written, limited to image types up to 5 MB, and stored under
+  a sanitised, unguessable filename. Shared upload filenames now use
+  cryptographic randomness instead of the upload time plus `Math.random()`,
+  and custom filename generators can no longer escape the upload directory.
+  The read-only database query validator also rejects `LOAD_FILE`, `INTO`,
+  locking reads and lock functions. The fabricated PM2 latency metric was
+  removed; published metrics are measured values only. SemVer: Patch.
+
 ### Added
 
 - The shared client view partials are bilingual now: the dashboard

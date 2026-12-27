@@ -20,6 +20,8 @@
  * - Express 5.x+
  */
 
+import { randomUUID } from 'crypto';
+
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs/promises';
@@ -98,7 +100,23 @@ function validateFile(file: Express.Multer.File): boolean {
   );
 }
 
-function generateFilename(
+/**
+ * Reduces an arbitrary name to a safe file base name: no path separators,
+ * no leading dots, only letters, digits, dot, underscore and hyphen.
+ * Falls back to `upload` when nothing usable remains.
+ */
+export function sanitizeUploadBaseName(name: string): string {
+  const cleaned = path
+    .basename(name.replace(/\\/g, '/'))
+    .replace(/[^A-Za-z0-9._-]+/g, '_')
+    .replace(/\.{2,}/g, '.')
+    .replace(/^[._-]+/, '')
+    .slice(0, 60)
+    .replace(/[._-]+$/, '');
+  return cleaned.length > 0 ? cleaned : 'upload';
+}
+
+export function generateFilename(
   file: Express.Multer.File,
   generator?: (file: Express.Multer.File) => string,
 ): string {
@@ -106,7 +124,12 @@ function generateFilename(
     try {
       const custom = generator(file);
       if (typeof custom === 'string' && custom.trim().length > 0) {
-        return custom.trim();
+        // A custom generator must never escape the upload directory:
+        // keep only the base name, sanitised like a generated name.
+        const rawExt = path.extname(custom.trim());
+        const ext = rawExt.toLowerCase();
+        const base = sanitizeUploadBaseName(path.basename(custom.trim(), rawExt));
+        return `${base}${ext.replace(/[^.a-z0-9]/g, '')}`;
       }
     } catch (error) {
       const err = error instanceof Error ? error : new Error(String(error));
@@ -114,10 +137,12 @@ function generateFilename(
     }
   }
 
-  const ext = path.extname(file.originalname);
-  const baseName = path.basename(file.originalname, ext).replace(/\s+/g, '_');
-  const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
-  return `${baseName}-${unique}`;
+  const rawExt = path.extname(file.originalname);
+  const ext = rawExt.toLowerCase();
+  const baseName = sanitizeUploadBaseName(path.basename(file.originalname, rawExt));
+  // Cryptographic randomness: uploaded file URLs must not be guessable
+  // from the upload time.
+  return `${baseName}-${randomUUID()}${ext}`;
 }
 
 // ============================================================

@@ -276,6 +276,18 @@ describe('/database', () => {
     expect(validateReadOnlyQuery('UPDATE user SET name = "x"')).not.toBeNull();
   });
 
+  it('validator rejects file access, variable assignment and locking reads', () => {
+    expect(validateReadOnlyQuery("SELECT LOAD_FILE('/etc/passwd')")).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT id INTO @taken FROM user')).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT id FROM user FOR UPDATE')).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT id FROM user LOCK IN SHARE MODE')).not.toBeNull();
+    expect(validateReadOnlyQuery("SELECT GET_LOCK('x', 10)")).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT id, name FROM user WHERE id = 1')).toBeNull();
+    expect(
+      validateReadOnlyQuery('WITH recent AS (SELECT id FROM user) SELECT id FROM recent'),
+    ).toBeNull();
+  });
+
   it('query subcommand fails closed without the env gate', async () => {
     const { interaction, reply } = fakeInteraction({
       subcommand: 'query',
