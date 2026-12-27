@@ -23,6 +23,15 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- The remaining twelve Moderation commands (`/mod-ai`, `/mute`, `/note`,
+  `/nuke`, `/reaction-role`, `/role-give`, `/steal-sticker`, `/ticket`,
+  `/timeout`, `/verify`, `/warn`, `/welcome`) now answer from the
+  English/German message catalogs, including the mod risk-check reason
+  labels and the nuke confirmation (86 new keys per catalog, 989 to
+  1075). Every Moderation command is bilingual now; English stays the
+  default and fallback, and catalog texts remain editable at runtime
+  through the database overrides. SemVer: Patch.
+
 - Ten more Moderation commands (`/appeal`, `/autoresponder`, `/backup`,
   `/ban`, `/ban-word`, `/channel`, `/addemoji`, `/joinrole`, `/kick`,
   `/logging`) now answer from the English/German message catalogs,

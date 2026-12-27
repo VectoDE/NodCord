@@ -19,6 +19,18 @@ import emojiCommand from '@/bot/commands/Moderation/emoji.moderation';
 import joinRoleCommand from '@/bot/commands/Moderation/joinRole.moderation';
 import kickCommand from '@/bot/commands/Moderation/kick.moderation';
 import loggingCommand from '@/bot/commands/Moderation/logging.moderation';
+import modAiCommand from '@/bot/commands/Moderation/modAi.moderation';
+import muteCommand from '@/bot/commands/Moderation/mute.moderation';
+import noteCommand from '@/bot/commands/Moderation/note.moderation';
+import nukeCommand from '@/bot/commands/Moderation/nuke.moderation';
+import reactionRoleCommand from '@/bot/commands/Moderation/reactionRole.moderation';
+import roleCommand from '@/bot/commands/Moderation/role.moderation';
+import stickerCommand from '@/bot/commands/Moderation/sticker.moderation';
+import ticketCommand from '@/bot/commands/Moderation/ticket.moderation';
+import timeoutCommand from '@/bot/commands/Moderation/timeout.moderation';
+import verifyCommand from '@/bot/commands/Moderation/verify.moderation';
+import warnCommand from '@/bot/commands/Moderation/warn.moderation';
+import welcomeCommand from '@/bot/commands/Moderation/welcome.moderation';
 import autoModCommand from '@/bot/commands/Moderation/autoMod.moderation';
 import caseCommand from '@/bot/commands/Moderation/case.moderation';
 import deafenCommand from '@/bot/commands/Moderation/deafen.moderation';
@@ -49,6 +61,13 @@ jest.mock('@/services/prisma.service', () => {
     warn: {
       findMany: jest.fn().mockResolvedValue([]),
       findFirst: jest.fn().mockResolvedValue(null),
+      create: jest.fn().mockResolvedValue({}),
+    },
+    ticket: {
+      create: jest.fn().mockResolvedValue({ id: 'ticket-1' }),
+      findMany: jest.fn().mockResolvedValue([]),
+      findFirst: jest.fn().mockResolvedValue(null),
+      update: jest.fn().mockResolvedValue({}),
     },
     autoresponder: {
       upsert: jest.fn().mockResolvedValue({ id: 'ar-1' }),
@@ -101,6 +120,8 @@ const db = prisma as unknown as {
   joinRole: { findFirst: jest.Mock; upsert: jest.Mock; updateMany: jest.Mock };
   prefix: { findUnique: jest.Mock };
   log: { create: jest.Mock };
+  warn: { create: jest.Mock };
+  ticket: { create: jest.Mock; findMany: jest.Mock; findFirst: jest.Mock; update: jest.Mock };
 };
 
 interface FakeOptions {
@@ -115,13 +136,20 @@ interface FakeOptions {
   guildId?: string;
   role?: unknown;
   attachment?: unknown;
+  confirm?: boolean;
 }
 
 let guildCounter = 0;
 
 function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) {
   guildCounter += 1;
-  const reply = jest.fn().mockResolvedValue(undefined);
+  const reply = jest.fn().mockImplementation(async () => ({
+    awaitMessageComponent: async () => ({
+      customId: options.confirm === false ? 'admin-cancel' : 'admin-confirm',
+      user: { id: 'user-1' },
+      update: jest.fn().mockResolvedValue(undefined),
+    }),
+  }));
   const editReply = jest.fn().mockResolvedValue(undefined);
   const guildId = options.guildId ?? `guild-${guildCounter}`;
   const interaction = {
@@ -134,10 +162,21 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
       id: guildId,
       name: 'Test Guild',
       ownerId: 'guild-owner',
+      systemChannelId: null,
+      rulesChannelId: null,
+      publicUpdatesChannelId: null,
       roles: {
         everyone: { id: 'everyone-1' },
         cache: new Map([[guildId, { id: guildId, name: '@everyone', managed: false }]]),
         create: jest.fn().mockResolvedValue({}),
+        fetch: jest.fn().mockResolvedValue({
+          id: 'role-1',
+          name: 'Member',
+          toString: () => '<@&role-1>',
+        }),
+      },
+      stickers: {
+        create: jest.fn().mockResolvedValue({ name: 'wave' }),
       },
       channels: {
         cache: new Map(),
@@ -155,7 +194,10 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
         })),
       },
       members: {
-        me: { roles: { highest: { position: 10 } } },
+        me: {
+          roles: { highest: { position: 10 } },
+          permissions: { has: () => true },
+        },
         fetch: jest.fn().mockResolvedValue(options.member ?? fakeMember()),
       },
       fetchAuditLogs: jest.fn().mockResolvedValue({
@@ -211,8 +253,15 @@ function v2Text(payload: unknown): string {
 
 function fakeMember() {
   return {
+    toString: () => '<@target-1>',
     permissions: { toArray: () => ['ManageMessages'], has: () => false },
-    roles: { cache: { size: 1 } },
+    roles: {
+      cache: { size: 1, has: () => false },
+      highest: { position: 5 },
+      add: jest.fn().mockResolvedValue(undefined),
+    },
+    moderatable: true,
+    timeout: jest.fn().mockResolvedValue(undefined),
     joinedTimestamp: Date.now(),
     manageable: true,
     bannable: true,
@@ -220,7 +269,11 @@ function fakeMember() {
     kick: jest.fn().mockResolvedValue(undefined),
     send: jest.fn().mockResolvedValue(undefined),
     setNickname: jest.fn().mockResolvedValue(undefined),
-    voice: { channel: { id: 'voice-1' }, setDeaf: jest.fn().mockResolvedValue(undefined) },
+    voice: {
+      channel: { id: 'voice-1' },
+      setDeaf: jest.fn().mockResolvedValue(undefined),
+      setMute: jest.fn().mockResolvedValue(undefined),
+    },
   };
 }
 
@@ -605,5 +658,185 @@ describe('moderation commands i18n', () => {
     expect(v2Text(status.reply.mock.calls[0]?.[0])).toContain(
       'Kein Audit-Kanal für diesen Server gesetzt.',
     );
+  });
+  it('/mod-ai, /mute and /note answer from the catalogs', async () => {
+    const check = fakeInteraction('de', {
+      subcommand: 'check',
+      strings: { text: 'HELLO EVERYONE THIS IS SHOUTING' },
+    });
+    await modAiCommand.execute(check.interaction, fakeClient);
+    expect(v2Text(check.reply.mock.calls[0]?.[0])).toContain('Risiko-Score:');
+    expect(v2Text(check.reply.mock.calls[0]?.[0])).toContain('Schreien (Großbuchstaben)');
+
+    const toggle = fakeInteraction(undefined, {
+      subcommand: 'toggle',
+      booleans: { enabled: true },
+    });
+    await modAiCommand.execute(toggle.interaction, fakeClient);
+    expect(v2Text(toggle.reply.mock.calls[0]?.[0])).toContain('/mod-ai filter is now **on**.');
+
+    const member = fakeMember();
+    const mute = fakeInteraction('de', { member, booleans: { muted: true } });
+    await muteCommand.execute(mute.interaction, fakeClient);
+    expect(member.voice.setMute).toHaveBeenCalledWith(true, 'Kein Grund angegeben.');
+    expect(v2Text(mute.reply.mock.calls[0]?.[0])).toContain(
+      '**target#0002** ist jetzt im Sprachkanal serverweit stummgeschaltet.',
+    );
+
+    const guildId = `note-guild-${Date.now()}`;
+    const add = fakeInteraction('de', {
+      guildId,
+      subcommand: 'add',
+      strings: { text: 'Watch this member.' },
+    });
+    await noteCommand.execute(add.interaction, fakeClient);
+    expect(v2Text(add.reply.mock.calls[0]?.[0])).toContain('gespeichert.');
+    const list = fakeInteraction(undefined, { guildId, subcommand: 'list' });
+    await noteCommand.execute(list.interaction, fakeClient);
+    const listText = v2Text(list.reply.mock.calls[0]?.[0]);
+    expect(listText).toContain('Notes about target#0002');
+    expect(listText).toContain('(by <@user-1>)');
+  });
+
+  it('/nuke and /reaction-role answer from the catalogs', async () => {
+    db.log.create.mockResolvedValue({});
+    const clone = { id: 'channel-2', send: jest.fn().mockResolvedValue(undefined) };
+    const channel = {
+      id: 'channel-1',
+      name: 'general',
+      type: ChannelType.GuildText,
+      clone: jest.fn().mockResolvedValue(clone),
+      delete: jest.fn().mockResolvedValue(undefined),
+    };
+    const nuke = fakeInteraction('de', { channel });
+    await nukeCommand.execute(nuke.interaction, fakeClient);
+    expect(channel.clone).toHaveBeenCalledWith({
+      reason: 'Durch /nuke gelöscht von tester#0001',
+    });
+    expect(v2Text(nuke.reply.mock.calls[0]?.[0])).toContain('#general nuken?');
+    expect(v2Text(nuke.editReply.mock.calls.at(-1)?.[0])).toContain(
+      '#general genuked. Neuer Kanal: <#channel-2>',
+    );
+
+    const guildId = `rr-guild-${Date.now()}`;
+    const empty = fakeInteraction('de', { guildId, subcommand: 'list' });
+    await reactionRoleCommand.execute(empty.interaction, fakeClient);
+    expect(v2Text(empty.reply.mock.calls[0]?.[0])).toContain(
+      'Noch keine Reaktionsrollen konfiguriert.',
+    );
+    const add = fakeInteraction(undefined, {
+      guildId,
+      subcommand: 'add',
+      strings: { 'message-id': 'msg-1', emoji: 'wave' },
+    });
+    await reactionRoleCommand.execute(add.interaction, fakeClient);
+    expect(v2Text(add.reply.mock.calls[0]?.[0])).toContain(
+      'Reacting with wave now grants <@&role-1>.',
+    );
+  });
+
+  it('/role-give, /steal-sticker and /ticket answer from the catalogs', async () => {
+    const member = fakeMember();
+    const role = fakeInteraction('de', { member });
+    await roleCommand.execute(role.interaction, fakeClient);
+    expect(member.roles.add).toHaveBeenCalled();
+    expect(v2Text(role.reply.mock.calls[0]?.[0])).toContain(
+      '<@&role-1> wurde <@target-1> zugewiesen.',
+    );
+
+    const handlers: Record<string, (arg: unknown, reason?: string) => Promise<void>> = {};
+    const channel = {
+      type: ChannelType.GuildText,
+      createMessageCollector: () => ({
+        once: (event: string, handler: (arg: unknown, reason?: string) => Promise<void>) => {
+          handlers[event] = handler;
+        },
+      }),
+    };
+    const sticker = fakeInteraction('de', { channel });
+    await stickerCommand.execute(sticker.interaction, fakeClient);
+    expect(v2Text(sticker.reply.mock.calls[0]?.[0])).toContain('innerhalb von 15 Sekunden');
+    await handlers['collect']?.({
+      stickers: {
+        first: () => ({
+          name: 'wave',
+          url: 'https://example.invalid/wave.png',
+          description: '',
+          tags: 'wave',
+        }),
+      },
+    });
+    expect(v2Text(sticker.editReply.mock.calls[0]?.[0])).toContain(
+      'Sticker **wave** wurde hinzugefügt.',
+    );
+
+    db.ticket.create.mockResolvedValue({ id: 'ticket-1' });
+    const create = fakeInteraction('de', {
+      subcommand: 'create',
+      strings: { title: 'Help', description: 'Something broke.' },
+    });
+    await ticketCommand.execute(create.interaction, fakeClient);
+    expect(v2Text(create.reply.mock.calls[0]?.[0])).toContain(
+      'Ticket erstellt: **Help** (ID: `ticket-1`).',
+    );
+    db.ticket.findMany.mockResolvedValue([]);
+    const list = fakeInteraction(undefined, { subcommand: 'list' });
+    await ticketCommand.execute(list.interaction, fakeClient);
+    expect(v2Text(list.reply.mock.calls[0]?.[0])).toContain('You have no open tickets here.');
+  });
+
+  it('/timeout, /verify, /warn and /welcome answer from the catalogs', async () => {
+    const member = fakeMember();
+    const timeout = fakeInteraction('de', {
+      member,
+      strings: { duration: '30m', reason: 'spam' },
+    });
+    await timeoutCommand.execute(timeout.interaction, fakeClient);
+    expect(member.timeout).toHaveBeenCalledWith(30 * 60 * 1000, 'spam');
+    expect(v2Text(timeout.reply.mock.calls[0]?.[0])).toContain(
+      '**target#0002** wurde für 30m in Timeout versetzt.',
+    );
+
+    const guildId = `verify-guild-${Date.now()}`;
+    const setup = fakeInteraction('de', { guildId, subcommand: 'setup' });
+    await verifyCommand.execute(setup.interaction, fakeClient);
+    expect(v2Text(setup.reply.mock.calls[0]?.[0])).toContain(
+      'Verifizierte Mitglieder erhalten jetzt <@&role-1>.',
+    );
+    const start = fakeInteraction(undefined, { guildId, subcommand: 'start' });
+    await verifyCommand.execute(start.interaction, fakeClient);
+    const code = /code is \*\*(\d{6})\*\*/.exec(v2Text(start.reply.mock.calls[0]?.[0]))?.[1];
+    expect(code).toBeTruthy();
+    const verifyMember = fakeMember();
+    const enter = fakeInteraction('de', {
+      guildId,
+      subcommand: 'code',
+      member: verifyMember,
+      strings: { code: code ?? '' },
+    });
+    await verifyCommand.execute(enter.interaction, fakeClient);
+    expect(verifyMember.roles.add).toHaveBeenCalledWith(
+      expect.anything(),
+      'Mitglieder-Verifizierung',
+    );
+    expect(v2Text(enter.reply.mock.calls[0]?.[0])).toContain('Verifiziert!');
+
+    db.warn.create.mockResolvedValue({});
+    const warn = fakeInteraction('de', { strings: { reason: 'spam' } });
+    await warnCommand.execute(warn.interaction, fakeClient);
+    expect(v2Text(warn.reply.mock.calls[0]?.[0])).toContain('**target#0002** wurde verwarnt.');
+
+    const welcomeGuild = `welcome-guild-${Date.now()}`;
+    const status = fakeInteraction('de', { guildId: welcomeGuild, subcommand: 'status' });
+    await welcomeCommand.execute(status.interaction, fakeClient);
+    expect(v2Text(status.reply.mock.calls[0]?.[0])).toContain('Willkommensnachrichten sind aus.');
+    const set = fakeInteraction(undefined, {
+      guildId: welcomeGuild,
+      subcommand: 'set',
+      channel: { id: 'welcome-1', type: ChannelType.GuildText },
+      strings: { message: 'Welcome {user}!' },
+    });
+    await welcomeCommand.execute(set.interaction, fakeClient);
+    expect(v2Text(set.reply.mock.calls[0]?.[0])).toContain('Welcome messages go to <#welcome-1>:');
   });
 });

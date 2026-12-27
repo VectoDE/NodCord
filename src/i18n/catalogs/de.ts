@@ -1126,4 +1126,110 @@ export const de: Record<MessageKey, string> = {
   'bot.kick.failed': 'Ich konnte dieses Mitglied nicht kicken.',
   'bot.kick.kicked': '**{user}** wurde erfolgreich gekickt.',
   'bot.logging.action': 'Audit-Logging zu konfigurieren',
+  'bot.modAi.action': 'die Mod-Risikoprüfung zu verwenden',
+  'bot.modAi.score': 'Risiko-Score: **{score}/100** — {reasons}.',
+  'bot.modAi.noRuleMatched': 'keine Regel hat übereingestimmt',
+  'bot.modAi.status': '/mod-ai-Filter ist jetzt **{state}**.',
+  'bot.modAi.reason.selfHarm': 'Ermutigung zur Selbstverletzung',
+  'bot.modAi.reason.insult': 'Beleidigung',
+  'bot.modAi.reason.characterSpam': 'Zeichen-Spam',
+  'bot.modAi.reason.linkFlood': 'Link-Flut',
+  'bot.modAi.reason.shouting': 'Schreien (Großbuchstaben)',
+  'bot.modAi.reason.serverInvite': 'Server-Einladung',
+  'bot.modAi.reason.leakedToken': 'möglicherweise geleaktes Token',
+  'bot.mute.action': 'Mitglieder stummzuschalten',
+  'bot.mute.notInVoice': 'Dieses Mitglied ist mit keinem Sprachkanal verbunden.',
+  'bot.mute.failed': 'Ich konnte diese Stummschaltung im Sprachkanal nicht ändern.',
+  'bot.mute.muted':
+    '**{user}** ist jetzt im Sprachkanal serverweit stummgeschaltet. Grund: {reason}',
+  'bot.mute.unmuted':
+    '**{user}** ist jetzt im Sprachkanal nicht mehr stummgeschaltet. Grund: {reason}',
+  'bot.note.action': 'Moderator-Notizen zu verwenden',
+  'bot.note.saved': 'Notiz #{id} für {user} gespeichert.',
+  'bot.note.deleted': 'Notiz gelöscht.',
+  'bot.note.notFound': 'Keine Notiz mit dieser ID.',
+  'bot.note.titleAbout': 'Notizen über {user}',
+  'bot.note.title': 'Moderator-Notizen',
+  'bot.note.line': '**#{id}** <@{userId}> — {text} (von <@{moderatorId}>)',
+  'bot.note.empty': 'Noch keine Notizen.',
+  'bot.nuke.action': 'Kanäle zu nuken',
+  'bot.nuke.textOnly': 'Nur Textkanäle können genuked werden.',
+  'bot.nuke.protectedChannel':
+    'Dies ist ein geschützter Server-Kanal (System/Regeln/Updates) und kann nicht genuked werden.',
+  'bot.nuke.needPermission':
+    'Ich brauche die Berechtigung „Kanäle verwalten“, um einen Kanal zu nuken.',
+  'bot.nuke.prompt':
+    '#{channel} nuken? Der Kanal wird gelöscht und leer neu erstellt — jede Nachricht darin geht dauerhaft verloren.',
+  'bot.nuke.button': '#{channel} nuken',
+  'bot.nuke.auditReason': 'Durch /nuke gelöscht von {user}',
+  'bot.nuke.announcement':
+    'Kanal wurde von {user} genuked. Alle vorherigen Nachrichten wurden gelöscht.',
+  'bot.nuke.done': '#{channel} genuked. Neuer Kanal: <#{newChannelId}>',
+  'bot.reactionRole.action': 'Reaktionsrollen zu verwalten',
+  'bot.reactionRole.line': '{emoji} auf `{messageId}` → <@&{roleId}>',
+  'bot.reactionRole.empty': 'Noch keine Reaktionsrollen konfiguriert.',
+  'bot.reactionRole.removed': 'Reaktionsrolle entfernt.',
+  'bot.reactionRole.notFound': 'Keine solche Bindung gefunden.',
+  'bot.reactionRole.messageNotFound': 'Ich kann diese Nachricht in diesem Kanal nicht finden.',
+  'bot.reactionRole.granted': 'Reagieren mit {emoji} vergibt jetzt {role}.',
+  'bot.role.notFound': 'Ich konnte diese Rolle nicht finden.',
+  'bot.role.managedRole': 'Verwaltete Rollen können nicht manuell zugewiesen werden.',
+  'bot.role.tooHighForBot':
+    'Diese Rolle ist höher als meine höchste Rolle. Ich kann sie nicht zuweisen.',
+  'bot.role.tooHighForExecutor':
+    'Du kannst keine Rolle zuweisen, die höher als deine höchste Rolle ist oder gleich hoch.',
+  'bot.role.alreadyHas': '{member} hat die Rolle {role} bereits.',
+  'bot.role.failed': 'Ich konnte diese Rolle nicht zuweisen.',
+  'bot.role.assigned': '{role} wurde {member} zugewiesen.',
+  'bot.sticker.permissionNeeded':
+    'Du brauchst die Berechtigung „Emojis & Sticker verwalten“, um diesen Befehl zu verwenden.',
+  'bot.sticker.textOnly': 'Bitte führe diesen Befehl in einem Textkanal aus.',
+  'bot.sticker.noGuildContext': 'Ich konnte den Server-Kontext für diesen Befehl nicht bestimmen.',
+  'bot.sticker.prompt':
+    'Sende den Sticker, den du importieren möchtest, innerhalb von 15 Sekunden.',
+  'bot.sticker.noSticker': 'Diese Nachricht enthielt keinen Sticker. Abgebrochen.',
+  'bot.sticker.cannotImport': 'Dieser Sticker kann nicht importiert werden.',
+  'bot.sticker.botMissingPermission': 'Mir fehlt die Berechtigung „Emojis & Sticker verwalten“.',
+  'bot.sticker.added': 'Sticker **{name}** wurde hinzugefügt.',
+  'bot.sticker.failed':
+    'Ich konnte diesen Sticker nicht hinzufügen. Der Server ist möglicherweise voll oder die Sticker-Datei ist zu groß.',
+  'bot.sticker.timedOut': 'Zeitüberschreitung beim Warten auf einen Sticker.',
+  'bot.ticket.created':
+    'Ticket erstellt: **{title}** (ID: `{id}`). Das Team wird sich bei dir melden.',
+  'bot.ticket.line': '• **{title}** (`{id}`)',
+  'bot.ticket.title': 'Deine offenen Tickets',
+  'bot.ticket.empty': 'Du hast hier keine offenen Tickets.',
+  'bot.ticket.notFound': 'Ein Ticket mit dieser ID existiert auf diesem Server nicht.',
+  'bot.ticket.action': 'Tickets anderer Mitglieder zu schließen',
+  'bot.ticket.alreadyClosed': 'Dieses Ticket ist bereits geschlossen.',
+  'bot.ticket.closed': 'Ticket **{title}** wurde geschlossen.',
+  'bot.timeout.action': 'Mitglieder mit einem Timeout zu belegen',
+  'bot.timeout.invalidDuration':
+    'Ungültige Dauer. Verwende Formate wie `30m`, `2h` oder `1d` (maximal 28 Tage).',
+  'bot.timeout.notModeratable':
+    'Ich kann dieses Mitglied wegen der Rollenhierarchie nicht in Timeout versetzen.',
+  'bot.timeout.dm':
+    'Du wurdest in **{guild}** bis <t:{expiry}:R> in Timeout versetzt.\nGrund: {reason}',
+  'bot.timeout.failed': 'Ich konnte diesen Timeout nicht anwenden.',
+  'bot.timeout.timedOut': '**{user}** wurde für {duration} in Timeout versetzt.',
+  'bot.verify.action': 'Verifizierung zu konfigurieren',
+  'bot.verify.setupDone':
+    'Verifizierte Mitglieder erhalten jetzt {role}. Mitglieder verifizieren sich mit `/verify start`.',
+  'bot.verify.notSetUp':
+    'Verifizierung ist hier nicht eingerichtet. Ein Moderator kann `/verify setup` verwenden.',
+  'bot.verify.codePrompt':
+    'Dein Verifizierungscode ist **{code}**. Gib ihn innerhalb von 10 Minuten mit `/verify code` ein.',
+  'bot.verify.wrongCode':
+    'Dieser Code ist falsch oder abgelaufen. Starte erneut mit `/verify start`.',
+  'bot.verify.roleGone':
+    'Die verifizierte Rolle existiert nicht mehr. Bitte frage einen Moderator.',
+  'bot.verify.auditReason': 'Mitglieder-Verifizierung',
+  'bot.verify.verified': 'Verifiziert! Du hast {role} erhalten. Willkommen!',
+  'bot.warn.action': 'Mitglieder zu verwarnen',
+  'bot.warn.dm': 'Du hast eine Verwarnung in **{guild}** erhalten.\nGrund: {reason}',
+  'bot.warn.warned': '**{user}** wurde verwarnt.',
+  'bot.welcome.action': 'Willkommensnachrichten zu konfigurieren',
+  'bot.welcome.configured': 'Willkommensnachrichten gehen an <#{channelId}>: „{message}“',
+  'bot.welcome.off': 'Willkommensnachrichten sind aus.',
+  'bot.welcome.offHint': 'Willkommensnachrichten sind aus. Richte sie mit `/welcome set` ein.',
 };
