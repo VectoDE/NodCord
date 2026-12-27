@@ -23,6 +23,15 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Eleven more Community commands (`/feedback`, `/badges`, `/levels`,
+  `/avatar`, `/profile`, `/quiz`, `/quote-wall`, `/translate-consent`,
+  `/reputation`, `/music`, `/birthday`) now answer from the
+  English/German message catalogs, including badge labels, leaderboard
+  and profile fields and the reputation cooldown/self errors (64 new
+  keys per catalog, 1075 to 1139). English stays the default and
+  fallback; catalog texts remain editable at runtime through the
+  database overrides. SemVer: Patch.
+
 - The remaining twelve Moderation commands (`/mod-ai`, `/mute`, `/note`,
   `/nuke`, `/reaction-role`, `/role-give`, `/steal-sticker`, `/ticket`,
   `/timeout`, `/verify`, `/warn`, `/welcome`) now answer from the

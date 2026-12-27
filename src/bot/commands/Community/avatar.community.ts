@@ -2,6 +2,7 @@ import { SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const COLOR_PRIMARY = 0x5865f2;
@@ -25,6 +26,7 @@ const avatarCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const targetUser = interaction.options.getUser('user') ?? interaction.user;
     const isPublic = interaction.options.getBoolean('public') ?? false;
 
@@ -44,10 +46,10 @@ const avatarCommand: SlashCommandModule = {
         name: `${targetUser.username}`,
         iconURL: avatarUrl,
       })
-      .setTitle('Avatar Preview')
-      .setDescription(`Download sizes: ${sizeLinks}`)
+      .setTitle(t('bot.avatar.title'))
+      .setDescription(t('bot.avatar.downloadSizes', { links: sizeLinks }))
       .setImage(avatarUrl)
-      .setFooter({ text: `Requested by ${interaction.user.tag}` })
+      .setFooter({ text: t('bot.avatar.requestedBy', { user: interaction.user.tag }) })
       .setTimestamp();
 
     await interaction.reply(v2Payload(card, { ephemeral: !isPublic }));

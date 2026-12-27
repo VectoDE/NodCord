@@ -4,6 +4,7 @@ import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { queueAdd, queueClear, queueList, queueSkip } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -31,40 +32,43 @@ const command: SlashCommandModule = {
     .addSubcommand((sub) => sub.setName('skip').setDescription('Remove the first track.'))
     .addSubcommand((sub) => sub.setName('stop').setDescription('Clear the whole queue.')),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const guildId = interaction.guild.id;
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'add') {
       const track = interaction.options.getString('track', true).trim();
       const position = queueAdd(guildId, { title: track, requestedById: interaction.user.id });
-      await interaction.reply(v2Payload(`Added **${track}** at position **${position}**.`));
+      await interaction.reply(v2Payload(t('bot.music.added', { track, position })));
       return;
     }
     if (subcommand === 'skip') {
       const skipped = queueSkip(guildId);
       await interaction.reply(
-        v2Payload(skipped ? `Skipped **${skipped.title}**.` : 'The queue is empty.'),
+        v2Payload(
+          skipped ? t('bot.music.skipped', { title: skipped.title }) : t('bot.music.queueEmpty'),
+        ),
       );
       return;
     }
     if (subcommand === 'stop') {
       const cleared = queueClear(guildId);
-      await interaction.reply(v2Payload(`Queue cleared (${cleared} track(s) removed).`));
+      await interaction.reply(v2Payload(t('bot.music.cleared', { count: cleared })));
       return;
     }
     const queue = queueList(guildId);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('Listening queue')
+      .setTitle(t('bot.music.title'))
       .setDescription(
         queue.length
           ? queue
               .slice(0, 15)
               .map((entry, i) => `${i + 1}. **${entry.title}** — <@${entry.requestedById}>`)
               .join('\n')
-          : 'The queue is empty. Add a track with `/music add`.',
+          : t('bot.music.emptyHint'),
       )
-      .setFooter({ text: 'Queue only: this bot does not stream audio.' })
+      .setFooter({ text: t('bot.music.footer') })
       .setTimestamp();
     await interaction.reply(v2Payload(card));
   },

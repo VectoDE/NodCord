@@ -8,6 +8,7 @@ import {
   setBirthday,
   upcomingBirthdays,
 } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const command: SlashCommandModule = {
@@ -30,26 +31,25 @@ const command: SlashCommandModule = {
       sub.setName('upcoming').setDescription('Next birthdays in this server.'),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (interaction.options.getSubcommand() === 'set') {
       const parsed = parseBirthday(interaction.options.getString('date', true));
       if (!parsed) {
-        await interaction.reply(
-          v2Payload('Please use day.month, for example `24.12`.', { ephemeral: true }),
-        );
+        await interaction.reply(v2Payload(t('bot.birthday.invalid'), { ephemeral: true }));
         return;
       }
       setBirthday(interaction.guild.id, interaction.user.id, parsed);
       const [month, day] = parsed.split('-');
       await interaction.reply(
-        v2Payload(`Birthday saved: **${day}.${month}**.`, { ephemeral: true }),
+        v2Payload(t('bot.birthday.saved', { date: `${day}.${month}` }), { ephemeral: true }),
       );
       return;
     }
     const upcoming = upcomingBirthdays(interaction.guild.id);
     const card = new V2CardBuilder()
       .setColor('Fuchsia')
-      .setTitle('Upcoming birthdays')
+      .setTitle(t('bot.birthday.title'))
       .setDescription(
         upcoming.length
           ? upcoming
@@ -57,14 +57,14 @@ const command: SlashCommandModule = {
                 const [month, day] = entry.monthDay.split('-');
                 const when =
                   entry.inDays === 0
-                    ? 'today'
+                    ? t('bot.birthday.today')
                     : entry.inDays === 1
-                      ? 'tomorrow'
-                      : `in ${entry.inDays} days`;
+                      ? t('bot.birthday.tomorrow')
+                      : t('bot.birthday.inDays', { days: entry.inDays });
                 return `<@${entry.userId}> — ${day}.${month} (${when})`;
               })
               .join('\n')
-          : 'No birthdays saved yet. Use `/birthday set`.',
+          : t('bot.birthday.empty'),
       )
       .setTimestamp();
     await interaction.reply(v2Payload(card));

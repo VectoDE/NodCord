@@ -10,6 +10,18 @@ import storyCommand from '@/bot/commands/Community/story.community';
 import streakCommand from '@/bot/commands/Community/streak.community';
 import suggestCommand from '@/bot/commands/Community/suggest.community';
 import topicCommand from '@/bot/commands/Community/topic.community';
+import avatarCommand from '@/bot/commands/Community/avatar.community';
+import badgesCommand from '@/bot/commands/Community/badges.community';
+import birthdayCommand from '@/bot/commands/Community/birthday.community';
+import feedbackCommand from '@/bot/commands/Community/feedback.community';
+import levelsCommand from '@/bot/commands/Community/levels.community';
+import musicCommand from '@/bot/commands/Community/music.community';
+import profileCommand from '@/bot/commands/Community/profile.community';
+import quizCommand from '@/bot/commands/Community/quiz.community';
+import quoteWallCommand from '@/bot/commands/Community/quoteWall.community';
+import reputationCommand from '@/bot/commands/Community/reputation.community';
+import { createTranslateConsentCommand } from '@/bot/commands/Community/translateConsent.community';
+import prisma from '@/services/prisma.service';
 import type { NodCordClient } from '@/bot/types';
 
 /**
@@ -17,6 +29,13 @@ import type { NodCordClient } from '@/bot/types';
  * and German for a German interaction locale, still as Components V2
  * payloads.
  */
+
+jest.mock('@/services/prisma.service', () => ({
+  __esModule: true,
+  default: {
+    feedback: { create: jest.fn().mockResolvedValue({ id: 7 }) },
+  },
+}));
 
 interface FakeOptions {
   strings?: Record<string, string | null>;
@@ -35,6 +54,8 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
     options: {
       getString: (name: string) => options.strings?.[name] ?? null,
       getUser: (name: string) => options.users?.[name] ?? null,
+      getBoolean: () => null,
+      getInteger: () => null,
       getSubcommand: () => options.subcommand ?? 'show',
     },
     reply,
@@ -141,5 +162,115 @@ describe('community commands i18n', () => {
     expect(text).toContain('Story-Idee');
     expect(text).toContain('Schreibe eine kurze Geschichte über');
     expect(text).toContain('Die Wendung:');
+  });
+
+  it('batch: eleven more Community commands answer in German for a German locale', async () => {
+    (prisma.feedback.create as jest.Mock).mockResolvedValue({ id: 7 });
+    const feedback = fakeInteraction('de', { strings: { text: 'Toll', category: null } });
+    await feedbackCommand.execute(feedback.interaction, fakeClient);
+    expect(v2Text(feedback.reply.mock.calls[0]?.[0])).toContain(
+      'Danke für dein Feedback! Es wurde mit der ID `7` gespeichert.',
+    );
+
+    const badgeUser = {
+      id: 'user-2',
+      tag: 'other#0002',
+      flags: null,
+      displayAvatarURL: () => 'https://example.com/avatar.png',
+      fetch: jest.fn().mockResolvedValue({
+        id: 'user-2',
+        tag: 'other#0002',
+        flags: null,
+        displayAvatarURL: () => 'https://example.com/avatar.png',
+      }),
+    };
+    const badges = fakeInteraction('de', { users: { user: badgeUser } });
+    await badgesCommand.execute(badges.interaction, fakeClient);
+    expect(v2Text(badges.reply.mock.calls[0]?.[0])).toContain(
+      'Dieser Nutzer hat keine Profil-Abzeichen.',
+    );
+
+    const levels = fakeInteraction('de', { subcommand: 'leaderboard' });
+    (levels.interaction as { guild: { id: string } }).guild.id = 'guild-levels-de';
+    await levelsCommand.execute(levels.interaction, fakeClient);
+    const levelsText = v2Text(levels.reply.mock.calls[0]?.[0]);
+    expect(levelsText).toContain('XP-Rangliste');
+    expect(levelsText).toContain('Noch hat niemand XP verdient.');
+
+    const avatarUser = {
+      id: 'user-2',
+      username: 'other',
+      displayAvatarURL: () => 'https://example.com/avatar.png',
+    };
+    const avatar = fakeInteraction('de', { users: { user: avatarUser } });
+    await avatarCommand.execute(avatar.interaction, fakeClient);
+    const avatarText = v2Text(avatar.reply.mock.calls[0]?.[0]);
+    expect(avatarText).toContain('Avatar-Vorschau');
+    expect(avatarText).toContain('Angefragt von tester#0001');
+
+    const profile = fakeInteraction('de');
+    (profile.interaction as { guild: Record<string, unknown> }).guild['members'] = {
+      fetch: jest.fn().mockResolvedValue(null),
+    };
+    await profileCommand.execute(profile.interaction, fakeClient);
+    expect(v2Text(profile.reply.mock.calls[0]?.[0])).toContain(
+      'Ich konnte dieses Mitglied auf diesem Server nicht finden.',
+    );
+
+    const quiz = fakeInteraction('de', { subcommand: 'answer' });
+    await quizCommand.execute(quiz.interaction, fakeClient);
+    expect(v2Text(quiz.reply.mock.calls[0]?.[0])).toContain('Hier läuft kein Quiz.');
+
+    const quoteWall = fakeInteraction('de', { subcommand: 'list' });
+    (quoteWall.interaction as { guild: { id: string } }).guild.id = 'guild-quotes-de';
+    await quoteWallCommand.execute(quoteWall.interaction, fakeClient);
+    expect(v2Text(quoteWall.reply.mock.calls[0]?.[0])).toContain('Die Zitatwand ist leer.');
+
+    const consentCommand = createTranslateConsentCommand({
+      hasConsent: jest.fn().mockResolvedValue(false),
+      revoke: jest.fn().mockResolvedValue(false),
+    } as never);
+    const consent = fakeInteraction('de', { subcommand: 'status' });
+    await consentCommand.execute(consent.interaction, fakeClient);
+    expect(v2Text(consent.reply.mock.calls[0]?.[0])).toContain(
+      'Du hast /translate nicht zugestimmt.',
+    );
+
+    const reputation = fakeInteraction('de', { subcommand: 'leaderboard' });
+    (reputation.interaction as { guild: { id: string } }).guild.id = 'guild-rep-de';
+    await reputationCommand.execute(reputation.interaction, fakeClient);
+    const reputationText = v2Text(reputation.reply.mock.calls[0]?.[0]);
+    expect(reputationText).toContain('Reputations-Rangliste');
+    expect(reputationText).toContain('Noch keine Reputation vergeben.');
+
+    const music = fakeInteraction('de', { subcommand: 'queue' });
+    (music.interaction as { guild: { id: string } }).guild.id = 'guild-music-de';
+    await musicCommand.execute(music.interaction, fakeClient);
+    const musicText = v2Text(music.reply.mock.calls[0]?.[0]);
+    expect(musicText).toContain('Hör-Warteschlange');
+    expect(musicText).toContain('Die Warteschlange ist leer.');
+
+    const birthday = fakeInteraction('de', {
+      subcommand: 'set',
+      strings: { date: 'kein-datum' },
+    });
+    await birthdayCommand.execute(birthday.interaction, fakeClient);
+    expect(v2Text(birthday.reply.mock.calls[0]?.[0])).toContain(
+      'Bitte nutze Tag.Monat, zum Beispiel `24.12`.',
+    );
+  });
+
+  it('batch: English stays the default for the migrated Community commands', async () => {
+    const music = fakeInteraction(undefined, { subcommand: 'queue' });
+    (music.interaction as { guild: { id: string } }).guild.id = 'guild-music-en';
+    await musicCommand.execute(music.interaction, fakeClient);
+    expect(v2Text(music.reply.mock.calls[0]?.[0])).toContain('Listening queue');
+
+    const birthday = fakeInteraction(undefined, {
+      subcommand: 'upcoming',
+    });
+    (birthday.interaction as { guild: { id: string } }).guild.id = 'guild-birthday-en';
+    await birthdayCommand.execute(birthday.interaction, fakeClient);
+    expect(v2Text(birthday.reply.mock.calls[0]?.[0])).toContain('Upcoming birthdays');
   });
 });
