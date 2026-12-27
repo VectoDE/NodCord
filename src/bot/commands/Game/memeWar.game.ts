@@ -3,16 +3,17 @@ import { SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
-const THEMES = [
-  'Monday morning',
-  'the Wi-Fi drops during a game',
-  'one more episode at 2 a.m.',
-  'the group project',
-  'patch day',
-  'low battery, no charger',
-] as const;
+const THEMES: MessageKey[] = [
+  'bot.memeWar.theme1',
+  'bot.memeWar.theme2',
+  'bot.memeWar.theme3',
+  'bot.memeWar.theme4',
+  'bot.memeWar.theme5',
+  'bot.memeWar.theme6',
+];
 
 /**
  * Caption battle: two members get a theme, post their captions, and the
@@ -27,17 +28,20 @@ const command: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!(await requireGuild(interaction))) return;
+    const t = translatorForInteraction(interaction);
     const opponent = interaction.options.getUser('opponent', true);
     if (opponent.bot || opponent.id === interaction.user.id) {
-      await interaction.reply(
-        v2Payload('Pick another member as your opponent.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.memeWar.pickOpponent'), { ephemeral: true }));
       return;
     }
-    const theme = THEMES[Math.floor(Math.random() * THEMES.length)];
+    const theme = THEMES[Math.floor(Math.random() * THEMES.length)] as MessageKey;
     const message = await interaction.reply({
       ...v2Payload(
-        `**Meme War!** ${interaction.user} vs ${opponent}\nTheme: **${theme}**\nBoth post your best caption or meme below, then everyone votes: 1️⃣ for ${interaction.user}, 2️⃣ for ${opponent}.`,
+        t('bot.memeWar.battle', {
+          user: String(interaction.user),
+          opponent: String(opponent),
+          theme: t(theme),
+        }),
       ),
       fetchReply: true,
     });

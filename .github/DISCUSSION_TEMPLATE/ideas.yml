@@ -1,7 +1,7 @@
 # Discussion form for the Ideas category. The category slug must match a
 # discussion category that exists in the repository settings.
-title: "[Idea] "
-labels: ["enhancement"]
+title: '[Idea] '
+labels: ['enhancement']
 body:
   - type: textarea
     id: idea

@@ -50,6 +50,7 @@ The project overview, installation and configuration live in the
 - [Bot commands](reference/bot-commands.md)
 - [Components V2 and setup](reference/components-v2-and-setup.md)
 - [Configuration inventory](reference/configuration-inventory.md)
+- [Canonical addresses](reference/canonical-addresses.md)
 - [Dependency advisories](reference/dependency-advisories.md)
 - [Documentation](reference/documentation.md)
 - [Rate limiting](reference/rate-limiting.md)

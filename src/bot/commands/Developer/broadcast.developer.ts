@@ -10,6 +10,7 @@ import {
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -31,6 +32,7 @@ const broadcastCommand: SlashCommandModule = {
         .setMaxLength(1800),
     ),
   async execute(interaction, client) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireBotOwner(interaction))) return;
     if (!(await enforceRateLimit(interaction, 'broadcast', 1, 600_000))) return;
 
@@ -38,8 +40,12 @@ const broadcastCommand: SlashCommandModule = {
     const targets = [...client.guilds.cache.values()].filter((guild) => guild.systemChannel);
     const confirmed = await confirmDestructive(
       interaction,
-      `Send this announcement to the system channel of ${targets.length} of ${client.guilds.cache.size} guilds?\n\n${truncate(message, 800)}`,
-      'Send broadcast',
+      t('bot.broadcast.confirm', {
+        targets: targets.length,
+        total: client.guilds.cache.size,
+        message: truncate(message, 800),
+      }),
+      t('bot.broadcast.button'),
     );
     if (!confirmed) return;
 
@@ -60,7 +66,11 @@ const broadcastCommand: SlashCommandModule = {
     );
     await interaction.editReply(
       v2EditPayload(
-        `Broadcast finished: ${sent} sent, ${failed} failed, ${client.guilds.cache.size - targets.length} guilds without a system channel skipped.`,
+        t('bot.broadcast.done', {
+          sent,
+          failed,
+          skipped: client.guilds.cache.size - targets.length,
+        }),
       ),
     );
   },

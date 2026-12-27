@@ -12,6 +12,7 @@ import {
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 import prisma from '@/services/prisma.service';
 
@@ -31,16 +32,16 @@ const FORBIDDEN_SQL =
   /\b(insert|update|delete|drop|alter|create|truncate|replace|grant|revoke|call|load|outfile|dumpfile|sleep|benchmark)\b/i;
 
 /** Validates that a query is a single read-only SELECT. Returns an error or null. */
-export function validateReadOnlyQuery(query: string): string | null {
+export function validateReadOnlyQuery(query: string): MessageKey | null {
   const trimmed = query.trim().replace(/;+\s*$/, '');
-  if (!trimmed) return 'Query is empty.';
-  if (trimmed.length > 2000) return 'Query is too long (max 2000 characters).';
-  if (trimmed.includes(';')) return 'Only a single statement is allowed.';
+  if (!trimmed) return 'bot.database.queryEmpty';
+  if (trimmed.length > 2000) return 'bot.database.queryTooLong';
+  if (trimmed.includes(';')) return 'bot.database.querySingle';
   if (trimmed.includes('--') || trimmed.includes('/*') || trimmed.includes('#')) {
-    return 'SQL comments are not allowed.';
+    return 'bot.database.queryComments';
   }
-  if (!/^(select|with)\b/i.test(trimmed)) return 'Only SELECT queries are allowed.';
-  if (FORBIDDEN_SQL.test(trimmed)) return 'Query contains a forbidden keyword.';
+  if (!/^(select|with)\b/i.test(trimmed)) return 'bot.database.querySelectOnly';
+  if (FORBIDDEN_SQL.test(trimmed)) return 'bot.database.queryForbidden';
   return null;
 }
 
@@ -70,6 +71,7 @@ const databaseCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireBotOwner(interaction))) return;
     if (!(await enforceRateLimit(interaction, 'database', 10, 60_000))) return;
     const subcommand = interaction.options.getSubcommand();
@@ -79,14 +81,17 @@ const databaseCommand: SlashCommandModule = {
       try {
         await (prisma as unknown as RawPrisma).$queryRawUnsafe('SELECT 1 AS ok');
         await interaction.reply(
-          v2Payload(`Database reachable (${Date.now() - started}ms).`, { ephemeral: true }),
+          v2Payload(t('bot.database.reachable', { ms: Date.now() - started }), { ephemeral: true }),
         );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         await interaction.reply(
-          v2Payload(`Database check failed: ${truncate(redactSecrets(message), 300)}`, {
-            ephemeral: true,
-          }),
+          v2Payload(
+            t('bot.database.checkFailed', { error: truncate(redactSecrets(message), 300) }),
+            {
+              ephemeral: true,
+            },
+          ),
         );
       }
       return;
@@ -102,7 +107,7 @@ const databaseCommand: SlashCommandModule = {
           const count = delegate?.count ? await delegate.count() : null;
           lines.push(`• ${model}: ${count === null ? 'n/a' : count}`);
         } catch {
-          lines.push(`• ${model}: error`);
+          lines.push(t('bot.database.countError', { model }));
         }
       }
       await auditAdmin(interaction, 'database.counts', lines.join(', '));
@@ -111,24 +116,21 @@ const databaseCommand: SlashCommandModule = {
     }
 
     if (!isFeatureEnabled('databaseQueryEnabled')) {
-      await interaction.reply(
-        v2Payload(
-          'Raw queries are disabled. Set databaseQueryEnabled=true in the bot settings (database) to enable them.',
-          { ephemeral: true },
-        ),
-      );
+      await interaction.reply(v2Payload(t('bot.database.queryDisabled'), { ephemeral: true }));
       return;
     }
     const sql = interaction.options.getString('sql', true);
     const problem = validateReadOnlyQuery(sql);
     if (problem) {
-      await interaction.reply(v2Payload(`Query rejected: ${problem}`, { ephemeral: true }));
+      await interaction.reply(
+        v2Payload(t('bot.database.queryRejected', { problem: t(problem) }), { ephemeral: true }),
+      );
       return;
     }
     const confirmed = await confirmDestructive(
       interaction,
-      `Run this read-only query against the production database?\n\`\`\`sql\n${truncate(sql, 800)}\n\`\`\``,
-      'Run query',
+      t('bot.database.queryConfirm', { sql: truncate(sql, 800) }),
+      t('bot.database.queryButton'),
     );
     if (!confirmed) return;
     await auditAdmin(
@@ -146,13 +148,15 @@ const databaseCommand: SlashCommandModule = {
       );
       await interaction.editReply(
         v2EditPayload(
-          `\`\`\`json\n${truncate(redactSecrets(json ?? 'null'), 1800)}\n\`\`\`${Array.isArray(rows) && rows.length > MAX_QUERY_ROWS ? `\nShowing ${MAX_QUERY_ROWS} of ${rows.length} rows.` : ''}`,
+          `\`\`\`json\n${truncate(redactSecrets(json ?? 'null'), 1800)}\n\`\`\`${Array.isArray(rows) && rows.length > MAX_QUERY_ROWS ? t('bot.database.queryShowing', { shown: MAX_QUERY_ROWS, total: rows.length }) : ''}`,
         ),
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       await interaction.editReply(
-        v2EditPayload(`Query failed: ${truncate(redactSecrets(message), 500)}`),
+        v2EditPayload(
+          t('bot.database.queryFailed', { error: truncate(redactSecrets(message), 500) }),
+        ),
       );
     }
   },

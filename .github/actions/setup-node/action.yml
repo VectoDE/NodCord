@@ -9,7 +9,7 @@ inputs:
   install:
     description: Run npm ci after setting up Node.
     required: false
-    default: "true"
+    default: 'true'
 runs:
   using: composite
   steps:

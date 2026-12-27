@@ -3,8 +3,8 @@
 Owner rule: dynamic configuration lives in the database and is changeable
 at runtime; environment variables are only for secrets and the database
 connection. This inventory classifies every configuration key measured on
-2026-12-25 after PR #211 and updated after the follow-up slice: 43 keys
-remain in `.env.example`, and the table covers 93 keys in total
+2026-12-25 after PR #211 and updated after the follow-up slice: 40 keys
+remain in `.env.example`, and the table covers 89 keys in total
 (including keys already moved out of the environment and the two
 CloudNet JSON keys the first inventory missed).
 
@@ -12,7 +12,7 @@ Categories:
 
 - **Secret** — stays in the environment (21 keys).
 - **Database connection** — stays in the environment
-  (6 keys).
+  (2 keys: `DATABASE_URL` and `DATABASE_URL_TEST`).
 - **Startup** — needed before the database is reachable, binds the
   process, or is a security boundary (origin allowlists, proxy hops);
   stays in the environment unless a later change proves a safe
@@ -62,7 +62,6 @@ Categories:
 | `DATABASE_STATUS`            | Database (done)     | Moved to `bot_setting` key `databaseStatus` (#204)                                                         |
 | `DATABASE_URL`               | Database connection | Primary database URL                                                                                       |
 | `DATABASE_URL_TEST`          | Database connection | Test database URL (test code)                                                                              |
-| `DEV_DATABASE_URL`           | Database connection | Development database URL                                                                                   |
 | `DEV_GUILD_ID`               | Database (done)     | Moved to `bot_setting` key `discordDevGuildId` (#204)                                                      |
 | `DISABLE_PRISMA`             | Startup             | Disables Prisma at boot                                                                                    |
 | `DISCORD_BOT_TOKEN`          | Secret              | Discord bot token                                                                                          |
@@ -86,7 +85,6 @@ Categories:
 | `LIBRETRANSLATE_URL`         | Database (done)     | Moved to `bot_setting` key `libretranslateUrl` (#204)                                                      |
 | `NODE_ENV`                   | Startup             | Process environment; selects behaviour before DB access                                                    |
 | `PORT`                       | Startup             | Listen port (process binding)                                                                              |
-| `PROD_DATABASE_URL`          | Database connection | Production database URL                                                                                    |
 | `PUBLIC_AI_API_KEY`          | Secret              | AI provider API key                                                                                        |
 | `PUBLIC_AI_ENDPOINT`         | Database (done)     | Moved to `bot_setting` key `aiEndpoint` (#204)                                                             |
 | `PUBLIC_AI_MODEL`            | Database (done)     | Moved to `bot_setting` key `aiModel` (#204)                                                                |
@@ -115,12 +113,10 @@ Categories:
 | `SMTP_PORT`                  | Database (done)     | Moved to `bot_setting` key `smtpPort` (#204)                                                               |
 | `SMTP_SECURE`                | Database (done)     | Moved to `bot_setting` key `smtpSecure` (#204)                                                             |
 | `SMTP_USER`                  | Database (done)     | Moved to `bot_setting` key `smtpUser` (#204)                                                               |
-| `STAGING_DATABASE_URL`       | Database connection | Staging database URL                                                                                       |
 | `STRIPE_CANCEL_URL`          | Database (done)     | Moved to `bot_setting` key `stripeCancelUrl` (#204)                                                        |
 | `STRIPE_SECRET_KEY`          | Secret              | Stripe secret key                                                                                          |
 | `STRIPE_SUCCESS_URL`         | Database (done)     | Moved to `bot_setting` key `stripeSuccessUrl` (#204)                                                       |
 | `STRIPE_WEBHOOK_SECRET`      | Secret              | Stripe webhook signing secret                                                                              |
-| `TEST_DATABASE_URL`          | Database connection | Test database URL                                                                                          |
 | `TRUST_PROXY_HOPS`           | Startup             | Reverse-proxy hop count; security boundary, keep in env                                                    |
 | `TZ`                         | Startup             | Process time zone                                                                                          |
 

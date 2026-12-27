@@ -15,14 +15,13 @@ The project is pre-1.0. Security fixes land on `main`; use the latest release.
   (double-submit cookie with HMAC). The middleware handlers are plain
   Express functions that read the `csrf_token`/`__Host-csrf_token` cookie
   and the `x-csrf-token` header by their literal names, so CodeQL's
-  `js/missing-token-validation` query can recognise the check (#169).
+  `js/missing-token-validation` query can recognise the check.
   A models-as-data model pack is not an alternative here: GitHub code
   scanning model packs do not support JavaScript/TypeScript analysis,
   and switching to a recognised CSRF library would drop the HMAC,
   origin/referer and fail-closed behaviour for no security gain.
 - Content Security Policy without `'unsafe-inline'`: `<style>` elements
-  are nonce-only and `style-src-attr 'none'` forbids style attributes
-  (#174).
+  are nonce-only and `style-src-attr 'none'` forbids style attributes.
 - Client IP from the trusted proxy chain (`TRUST_PROXY_HOPS`), not from arbitrary headers.
 - Role checks from the database, not from JWT claims.
 - Error responses without stack traces or internal messages.

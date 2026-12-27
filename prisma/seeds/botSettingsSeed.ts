@@ -1,6 +1,6 @@
 /**
  * @fileoverview
- * Prisma seeder for dynamic bot settings (#203).
+ * Prisma seeder for dynamic bot settings.
  * Idempotent: creates missing defaults, never overwrites operator changes.
  * The same defaults are seeded by the 20261225_bot_setting migration.
  */
@@ -15,7 +15,7 @@ const prisma = new PrismaClient({
   adapter: new PrismaMariaDb(parseDatabaseUrl(process.env['DATABASE_URL'] ?? '')),
 });
 
-async function main(): Promise<void> {
+export async function seedBotSettings(): Promise<void> {
   for (const [key, value] of Object.entries(BOT_SETTING_DEFAULTS)) {
     await prisma.botSetting.upsert({
       where: { key },
@@ -26,13 +26,19 @@ async function main(): Promise<void> {
   logger.info('[SEED] Bot settings defaults ensured', {
     count: Object.keys(BOT_SETTING_DEFAULTS).length,
   });
+  await prisma.$disconnect();
 }
 
-main()
-  .catch((error: unknown) => {
-    logger.error('[SEED] Bot settings seed failed', { error });
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+const isDirectRun =
+  process.argv[1] !== undefined && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+
+if (isDirectRun) {
+  seedBotSettings()
+    .catch((error: unknown) => {
+      logger.error('[SEED] Bot settings seed failed', { error });
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

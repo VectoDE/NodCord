@@ -380,7 +380,7 @@ const STRINGS = {
 let locale = 'en';
 try {
   locale = localStorage.getItem('nodcord-demo-lang') === 'de' ? 'de' : 'en';
-} catch (error) {
+} catch {
   locale = 'en';
 }
 
@@ -1075,7 +1075,7 @@ function renderChrome(route) {
       locale = button.dataset.lang;
       try {
         localStorage.setItem('nodcord-demo-lang', locale);
-      } catch (error) {
+      } catch {
         // Language choice simply does not persist without storage access.
       }
       render();

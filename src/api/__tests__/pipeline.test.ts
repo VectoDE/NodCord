@@ -12,7 +12,7 @@ jest.mock('@/services/logger.service', () => ({
   default: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() },
 }));
 
-const ORIGIN = 'https://nodcord.hauknetz.de';
+const ORIGIN = 'https://nodcord.uplytech.de';
 const NAMESPACE = 'test-pipeline';
 
 describe('applyCorsAndRateLimits (#91)', () => {

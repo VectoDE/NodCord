@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { toFullWidth } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const asciiCommand: SlashCommandModule = {
@@ -17,9 +18,10 @@ const asciiCommand: SlashCommandModule = {
         .setMaxLength(40),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const text = interaction.options.getString('text', true).trim();
     if (!text) {
-      await interaction.reply(v2Payload('Please provide a text.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.ascii.empty'), { ephemeral: true }));
       return;
     }
     const banner = toFullWidth(text.toUpperCase());

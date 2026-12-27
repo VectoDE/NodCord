@@ -1,7 +1,7 @@
 # Discussion form for the Announcements category. Maintainers only by
 # convention; the category slug must match a discussion category that
 # exists in the repository settings.
-title: "[Announcement] "
+title: '[Announcement] '
 labels: []
 body:
   - type: textarea
@@ -15,6 +15,6 @@ body:
     id: version
     attributes:
       label: Affected version
-      placeholder: "for example 1.0.0-beta.1"
+      placeholder: 'for example 1.0.0-beta.1'
     validations:
       required: false

@@ -1,7 +1,7 @@
 name: Documentation
 description: Report missing, wrong or outdated documentation
-title: ""
-labels: ["documentation"]
+title: ''
+labels: ['documentation']
 assignees: []
 body:
   - type: input

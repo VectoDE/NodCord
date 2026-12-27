@@ -9,6 +9,7 @@ import {
 } from '@/bot/services/adminGuard.service';
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -50,7 +51,8 @@ const webhookCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
-    if (!(await requireGuildAdmin(interaction, 'manage webhooks'))) return;
+    const t = translatorForInteraction(interaction);
+    if (!(await requireGuildAdmin(interaction, t('bot.webhook.action')))) return;
     if (!interaction.guild) return;
     if (!(await enforceRateLimit(interaction, 'webhook', 10, 60_000, 'guild'))) return;
     const subcommand = interaction.options.getSubcommand();
@@ -58,17 +60,15 @@ const webhookCommand: SlashCommandModule = {
     if (subcommand === 'list') {
       const hooks = await interaction.guild.fetchWebhooks().catch(() => null);
       if (!hooks) {
-        await interaction.reply(
-          v2Payload('I could not fetch webhooks. Check my permissions.', { ephemeral: true }),
-        );
+        await interaction.reply(v2Payload(t('bot.webhook.fetchFailed'), { ephemeral: true }));
         return;
       }
-      const lines = [...hooks.values()].map(
-        (hook) => `• ${hook.name} (\`${hook.id}\`) in <#${hook.channelId}>`,
+      const lines = [...hooks.values()].map((hook) =>
+        t('bot.webhook.line', { name: hook.name, id: hook.id, channelId: hook.channelId }),
       );
       await auditAdmin(interaction, 'webhook.list', `count=${lines.length}`);
       await interaction.reply(
-        v2Payload(truncate(lines.length ? lines.join('\n') : 'No webhooks in this server.', 1900), {
+        v2Payload(truncate(lines.length ? lines.join('\n') : t('bot.webhook.none'), 1900), {
           ephemeral: true,
         }),
       );
@@ -79,9 +79,7 @@ const webhookCommand: SlashCommandModule = {
       const channel = interaction.options.getChannel('channel', true);
       const name = interaction.options.getString('name', true).trim();
       if (!('createWebhook' in channel) || typeof channel.createWebhook !== 'function') {
-        await interaction.reply(
-          v2Payload('Webhooks can only be created in text channels.', { ephemeral: true }),
-        );
+        await interaction.reply(v2Payload(t('bot.webhook.textOnly'), { ephemeral: true }));
         return;
       }
       const hook = await channel.createWebhook({
@@ -94,10 +92,7 @@ const webhookCommand: SlashCommandModule = {
         `id=${hook.id} channel=${channel.id} name=${name}`,
       );
       await interaction.reply(
-        v2Payload(
-          `Webhook created. Its URL is shown only to you, once — treat it like a password:\n\`${hook.url}\``,
-          { ephemeral: true },
-        ),
+        v2Payload(t('bot.webhook.created', { url: hook.url }), { ephemeral: true }),
       );
       return;
     }
@@ -106,20 +101,18 @@ const webhookCommand: SlashCommandModule = {
     const hooks = await interaction.guild.fetchWebhooks().catch(() => null);
     const hook = hooks?.get(id);
     if (!hook) {
-      await interaction.reply(
-        v2Payload('No webhook with that id in this server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.webhook.notFound'), { ephemeral: true }));
       return;
     }
     const confirmed = await confirmDestructive(
       interaction,
-      `Delete webhook "${hook.name}" (\`${hook.id}\`) in <#${hook.channelId}>? Integrations using it stop working.`,
-      'Delete webhook',
+      t('bot.webhook.deleteConfirm', { name: hook.name, id: hook.id, channelId: hook.channelId }),
+      t('bot.webhook.deleteButton'),
     );
     if (!confirmed) return;
     await hook.delete(`Deleted via /webhook by ${interaction.user.tag}`);
     await auditAdmin(interaction, 'webhook.delete', `id=${id} name=${hook.name}`);
-    await interaction.editReply(v2EditPayload(`Webhook "${hook.name}" deleted.`));
+    await interaction.editReply(v2EditPayload(t('bot.webhook.deleted', { name: hook.name })));
   },
 };
 

@@ -1,6 +1,6 @@
 # Discussion form for the Q&A category. The category slug must match a
 # discussion category that exists in the repository settings.
-title: "[Q&A] "
+title: '[Q&A] '
 labels: []
 body:
   - type: markdown
@@ -26,6 +26,6 @@ body:
     id: version
     attributes:
       label: NodCord version or commit
-      placeholder: "for example 0.4.7"
+      placeholder: 'for example 0.4.7'
     validations:
       required: false
