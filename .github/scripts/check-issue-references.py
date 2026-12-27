@@ -16,7 +16,7 @@ Legitimate uses of the hash sign are not flagged: hex colours, HTML
 entities, Discord channel mentions, URL fragments and anchors.
 
 Usage:
-    python3 scripts/check-issue-references.py [root]
+    python3 .github/scripts/check-issue-references.py [root]
 """
 
 from __future__ import annotations

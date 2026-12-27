@@ -14,8 +14,8 @@ Existing emojis elsewhere in the tree are tracked as follow-up work; this guard 
 ratchet that stops new ones from landing while that cleanup runs.
 
 Usage:
-    python3 scripts/check-emoji-guard.py --range origin/main..HEAD
-    python3 scripts/check-emoji-guard.py --message-file commit.txt
+    python3 .github/scripts/check-emoji-guard.py --range origin/main..HEAD
+    python3 .github/scripts/check-emoji-guard.py --message-file commit.txt
 """
 
 from __future__ import annotations

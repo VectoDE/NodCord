@@ -25,7 +25,7 @@ jobs:
       - name: Generate banners
         run: |
           python -m pip install --quiet Pillow
-          python scripts/generate-release-banner.py --all
+          python .github/scripts/generate-release-banner.py --all
           ls docs/releases/banners/*.png | wc -l
       - name: Commit banners and open a pull request
         env:

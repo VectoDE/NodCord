@@ -21,7 +21,7 @@ jobs:
     permissions:
       contents: read
     services:
-      # Echte Datenbank fuer den Integrationstest (#108).
+      # Real database for the integration test.
       mysql:
         image: mysql:8.4
         env:
@@ -58,7 +58,7 @@ jobs:
       - name: Prisma-Client erzeugen
         run: npx --no-install prisma generate
 
-      - name: Testdatenbank vorbereiten (#108)
+      - name: Prepare test database
         run: npx --no-install prisma db push
 
       - name: Typecheck

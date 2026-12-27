@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: write
     services:
-      # Echte Datenbank fuer den Integrationstest (#108), wie in der CI.
+      # Real database for the integration test, as in CI.
       mysql:
         image: mysql:8.4
         env:

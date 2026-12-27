@@ -15,7 +15,7 @@ import path from 'node:path';
  * fragments and anchors are legitimate uses of the hash sign.
  *
  * The same check is available outside Jest as
- * scripts/check-issue-references.py (npm run check:issue-refs).
+ * .github/scripts/check-issue-references.py (npm run check:issue-refs).
  */
 
 const EXCLUDED_DIRS = new Set([
