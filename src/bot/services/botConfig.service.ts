@@ -37,6 +37,8 @@ export const BOT_SETTING_DEFAULTS: Readonly<Record<string, unknown>> = {
   defaultWelcomeMessage: 'Welcome {user} to {server}!',
   adminConfirmTimeoutMs: 30_000,
   adminAuditBufferLimit: 200,
+  moderationActionsPerMinute: 10,
+  purgeActionsPerMinute: 3,
   settingsRefreshMs: 60_000,
   defaultLocale: 'en',
   defaultPrefix: '!',

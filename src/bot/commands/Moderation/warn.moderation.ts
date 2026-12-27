@@ -1,9 +1,16 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+import {
+  auditAdmin,
+  confirmDestructive,
+  enforceRateLimit,
+  requireMemberHierarchy,
+} from '@/bot/services/adminGuard.service';
+import { settingNumber } from '@/bot/services/botConfig.service';
 import { translatorForInteraction } from '@/i18n';
 
-import type { User } from 'discord.js';
+import type { GuildMember, User } from 'discord.js';
 import prisma from '@/services/prisma.service';
 
 import type { SlashCommandModule } from '@/bot/types';
@@ -42,15 +49,59 @@ const warnCommand: SlashCommandModule = {
     const targetUser: User = interaction.options.getUser('user', true);
     const reason = interaction.options.getString('reason')?.trim() || t('bot.moderation.noReason');
 
-    await prisma.warn.create({
-      data: {
-        guildId: interaction.guild.id,
-        userId: targetUser.id,
-        moderatorId: interaction.user.id,
-        reason,
-        metadata: {},
-      },
-    });
+    let targetMember: GuildMember | null;
+    try {
+      targetMember = await interaction.guild.members.fetch(targetUser.id);
+    } catch {
+      targetMember = null;
+    }
+
+    if (!(await requireMemberHierarchy(interaction, targetMember, targetUser.id, targetUser.tag))) {
+      return;
+    }
+
+    if (
+      !(await enforceRateLimit(
+        interaction,
+        'warn',
+        settingNumber('moderationActionsPerMinute', 10, 1),
+        60_000,
+      ))
+    ) {
+      return;
+    }
+
+    const confirmed = await confirmDestructive(
+      interaction,
+      t('bot.admin.confirmWarn', { target: targetUser.tag, reason }),
+    );
+    if (!confirmed) return;
+
+    try {
+      await prisma.warn.create({
+        data: {
+          guildId: interaction.guild.id,
+          userId: targetUser.id,
+          moderatorId: interaction.user.id,
+          reason,
+          metadata: {},
+        },
+      });
+    } catch {
+      await auditAdmin(
+        interaction,
+        'warn.failed',
+        `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
+      );
+      await interaction.editReply(v2EditPayload(t('bot.warn.failed')));
+      return;
+    }
+
+    await auditAdmin(
+      interaction,
+      'warn',
+      `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
+    );
 
     const dmCard = new V2CardBuilder()
       .setColor('Red')
@@ -65,7 +116,8 @@ const warnCommand: SlashCommandModule = {
       .addFields({ name: t('bot.case.reason'), value: reason })
       .setTimestamp();
 
-    await interaction.reply(v2Payload(resultCard));
+    await interaction.editReply(v2EditPayload(t('bot.warn.warned', { user: targetUser.tag })));
+    await interaction.followUp(v2Payload(resultCard));
   },
 };
 
