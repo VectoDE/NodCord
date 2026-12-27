@@ -5,6 +5,7 @@ import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 import prisma from '@/services/prisma.service';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -20,12 +21,13 @@ const caseCommand: SlashCommandModule = {
       option.setName('id').setDescription('The case ID from /history.').setRequired(true),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ModerateMembers,
-        'view moderation cases',
+        t('bot.case.action'),
       ))
     ) {
       return;
@@ -36,28 +38,28 @@ const caseCommand: SlashCommandModule = {
     });
     if (!warning) {
       await interaction.reply(
-        v2Payload('No case with that ID exists in this server.', { ephemeral: true }),
+        v2Payload(t('bot.case.notFound'), { ephemeral: true }),
       );
       return;
     }
     const card = new V2CardBuilder()
       .setColor('Orange')
-      .setTitle('Moderation case')
+      .setTitle(t('bot.case.title'))
       .addFields(
-        { name: 'Case ID', value: `\`${warning.id}\`` },
-        { name: 'Member', value: `<@${warning.userId}>`, inline: true },
+        { name: t('bot.case.caseId'), value: `\`${warning.id}\`` },
+        { name: t('bot.case.member'), value: `<@${warning.userId}>`, inline: true },
         {
-          name: 'Moderator',
-          value: warning.moderatorId ? `<@${warning.moderatorId}>` : 'Unknown',
+          name: t('bot.case.moderator'),
+          value: warning.moderatorId ? `<@${warning.moderatorId}>` : t('bot.common.unknown'),
           inline: true,
         },
-        { name: 'Reason', value: warning.reason.slice(0, 1024) },
+        { name: t('bot.case.reason'), value: warning.reason.slice(0, 1024) },
         {
-          name: 'Created',
+          name: t('bot.common.created'),
           value: `<t:${Math.floor(warning.createdAt.getTime() / 1000)}:F>`,
           inline: true,
         },
-        { name: 'Appeal status', value: warning.appealStatus, inline: true },
+        { name: t('bot.case.appealStatus'), value: warning.appealStatus, inline: true },
       )
       .setTimestamp();
     await interaction.reply(v2Payload(card, { ephemeral: true }));

@@ -23,6 +23,14 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Ten more Moderation commands (`/raid-protect`, `/history`,
+  `/permission`, `/suspicious`, `/audit`, `/automod`, `/case`,
+  `/nickname`, `/purge`, `/deafen`) now answer from the English/German
+  message catalogs, including risk-flag texts and filter labels
+  (62 new keys per catalog, 848 to 910). English stays the default and
+  fallback; catalog texts remain editable at runtime through the
+  database overrides. SemVer: Patch.
+
 - Ten Moderation commands (`/anti-alt`, `/anti-attachment`, `/anti-caps`,
   `/anti-invite`, `/anti-link`, `/anti-mass-mention`, `/anti-spam`,
   `/anti-token`, `/lock`, `/slowmode-enable`) now answer from the

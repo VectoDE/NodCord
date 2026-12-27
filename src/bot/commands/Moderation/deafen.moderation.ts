@@ -3,6 +3,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const deafenCommand: SlashCommandModule = {
@@ -27,25 +28,33 @@ const deafenCommand: SlashCommandModule = {
         .setMaxLength(400),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
-      !(await requirePermission(interaction, PermissionFlagsBits.DeafenMembers, 'deafen members'))
+      !(
+        await requirePermission(
+          interaction,
+          PermissionFlagsBits.DeafenMembers,
+          t('bot.deafen.action'),
+        )
+      )
     ) {
       return;
     }
     const user = interaction.options.getUser('user', true);
     const deafened = interaction.options.getBoolean('deafened') ?? true;
-    const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
+    const reason =
+      interaction.options.getString('reason')?.trim() || t('bot.moderation.noReason');
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
       await interaction.reply(
-        v2Payload('I could not find that member in this server.', { ephemeral: true }),
+        v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }),
       );
       return;
     }
     if (!member.voice.channel) {
       await interaction.reply(
-        v2Payload('That member is not connected to a voice channel.', { ephemeral: true }),
+        v2Payload(t('bot.deafen.notInVoice'), { ephemeral: true }),
       );
       return;
     }
@@ -53,13 +62,16 @@ const deafenCommand: SlashCommandModule = {
       await member.voice.setDeaf(deafened, reason);
     } catch {
       await interaction.reply(
-        v2Payload('I was unable to change that voice deafen.', { ephemeral: true }),
+        v2Payload(t('bot.deafen.failed'), { ephemeral: true }),
       );
       return;
     }
     await interaction.reply(
       v2Payload(
-        `**${user.tag}** is now ${deafened ? 'server-deafened' : 'undeafened'} in voice. Reason: ${reason}`,
+        t(deafened ? 'bot.deafen.deafened' : 'bot.deafen.undeafened', {
+          user: user.tag,
+          reason,
+        }),
       ),
     );
   },
