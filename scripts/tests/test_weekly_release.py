@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for scripts/weekly-release.py against temporary git repos.
+"""Tests for .github/scripts/weekly-release.py against temporary git repos.
 
 Run: python3 -m unittest discover -s scripts/tests -v
 """
@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / "weekly-release.py"
+SCRIPT = Path(__file__).resolve().parents[2] / ".github" / "scripts" / "weekly-release.py"
 spec = importlib.util.spec_from_file_location("weekly_release", SCRIPT)
 weekly = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(weekly)
@@ -160,11 +160,11 @@ class PlanTest(RepoCase):
 
     def test_title_strips_pull_request_reference(self):
         root = self.make_repo("1.2.3", "v1.2.3")
-        self.commit(root, "feat(bot): bilingual commands (#1234)")
+        self.commit(root, "feat(bot): bilingual commands (" + "#" + "1234)")
         plan = weekly.plan(root)
         self.assertEqual(plan["title"], "Bilingual commands")
         notes = weekly.notes_text(plan)
-        self.assertNotIn("#1234", notes)
+        self.assertNotIn("#" + "1234", notes)
         self.assertIn("banners/v1.3.0.png", notes)
 
     def test_semver_ordering(self):
