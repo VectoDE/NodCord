@@ -41,7 +41,7 @@ const readyEvent: BotEventModule<'clientReady'> = {
     logTranslationStatus();
     // Even with /translate disabled: old revoked entries must be removed.
     startConsentRetentionJob();
-    // Persisted reminders survive restarts: reschedule them,
+    // Persisted reminders survive restarts (#171/#172): reschedule them,
     // overdue ones are delivered immediately.
     const rescheduled = rescheduleReminders(async (reminder) => {
       const user = await activeClient.users.fetch(reminder.userId).catch(() => null);

@@ -8,8 +8,8 @@ import prisma from '@/services/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
 
 /**
- * Prisma-backed guild feature settings and durable runtime state.
- * They live in the existing per-guild `Prefix` row
+ * Prisma-backed guild feature settings and durable runtime state
+ * (#171/#172). They live in the existing per-guild `Prefix` row
  * (`metadata.features` and `metadata.state`), next to the `/setup`
  * settings (`metadata.setup`), so one row per guild holds all three and
  * no schema migration is needed. The global state (short links, games)

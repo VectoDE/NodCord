@@ -7,7 +7,7 @@ import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
- * Reminders are persisted in the database and rescheduled
+ * Reminders are persisted in the database (#171/#172) and rescheduled
  * at bot startup, so they survive restarts; overdue reminders are
  * delivered immediately after startup.
  */

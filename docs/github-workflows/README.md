@@ -53,11 +53,11 @@ the static demo under `pages/` to GitHub Pages.
 Runs on tag push. Builds the npm artefact and creates the GitHub
 release for the tag. The automated chain mode for the complete
 0.1.0-0.9.9 plus 1.0.0-beta.1 release chain is prepared and tracked
-as follow-up work; it is not active on `main` yet.
+in #225/#195; it is not active on `main` yet.
 
 ## Prepared automation (not active yet)
 
-The following workflow files are prepared and validated and
+The following workflow files are prepared and validated for #225 and
 are applied through the browser route, because workflow files cannot
 be pushed through the GitHub App connector: revised `ci.yml`,
 `release.yml` (tag, notes, banner, lint, SHA256 checksum, prerelease

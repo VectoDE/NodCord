@@ -6,10 +6,10 @@ import { settingBaseUrl, settingNumber, settingString } from './botConfig.servic
 
 /**
  * Guild feature settings and pure logic for the second batch of formerly
- * planned commands.
+ * planned commands (issue #170).
  *
  * The per-guild feature settings (automod toggles, welcome, counting,
- * verification, raid protection) are database-backed (the language-standard and Components V2 work): they
+ * verification, raid protection) are database-backed (#171/#172): they
  * are hydrated from the database at bot startup and every mutation is
  * written through to the configured store, so they survive restarts and
  * stay changeable at runtime. The audit log channel is not part of this
@@ -18,7 +18,7 @@ import { settingBaseUrl, settingNumber, settingString } from './botConfig.servic
  * The durable runtime state further below (member stats/XP, birthdays,
  * marriages, quotes, notes, appeals, giveaways, queues, reaction roles,
  * auto-translate preferences, short links and per-channel games) is
- * database-backed the same way. Only proposals, verify
+ * database-backed the same way (#171/#172). Only proposals, verify
  * challenges, sniped messages and spam/raid windows stay ephemeral.
  * Keeping the logic here makes every command file a thin
  * Discord adapter and lets the rules be unit-tested without a Discord
@@ -48,7 +48,7 @@ export interface GuildSettings {
 
 export const DEFAULT_WELCOME_MESSAGE = 'Welcome {user} to {server}!';
 
-/** Operator-configurable default welcome message. */
+/** Operator-configurable default welcome message (#203). */
 export function defaultWelcomeMessage(): string {
   return settingString('defaultWelcomeMessage', DEFAULT_WELCOME_MESSAGE);
 }
@@ -248,7 +248,7 @@ export function getMemberStats(guildId: string, userId: string): MemberStats {
 export const XP_COOLDOWN_MS = 60_000;
 export const XP_PER_MESSAGE = 15;
 
-/** Operator-configurable XP tuning, read at call time. */
+/** Operator-configurable XP tuning, read at call time (#203). */
 export function xpCooldownMs(): number {
   return settingNumber('xpCooldownMs', XP_COOLDOWN_MS);
 }
@@ -318,7 +318,7 @@ export function achievementsFor(stats: MemberStats): Achievement[] {
 
 export const REP_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
-/** Operator-configurable reputation cooldown, read at call time. */
+/** Operator-configurable reputation cooldown, read at call time (#203). */
 export function repCooldownMs(): number {
   return settingNumber('repCooldownMs', REP_COOLDOWN_MS);
 }
@@ -1223,7 +1223,7 @@ export function rescheduleReminders(send: (reminder: Reminder) => Promise<void>)
 }
 
 // ---------------------------------------------------------------------------
-// Durable runtime state
+// Durable runtime state (#171/#172)
 // ---------------------------------------------------------------------------
 
 /**
