@@ -85,9 +85,11 @@ descriptions additionally register Discord localizations
    `bot.command.<name>.option.<path>.description` keys (the path joins
    subcommand and option names with dots)
    (`commandDescriptionLocalizations` and
-   `localizeCommandOptionDescriptions` in `src/i18n/index.ts`), so a new
-   catalog is picked up automatically; the locale code must be one
-   Discord supports.
+   `localizeCommandOptionDescriptions` in `src/i18n/index.ts`), and
+   choice names from the
+   `bot.command.<name>.option.<path>.choice.<value>.name` keys
+   (`localizeCommandChoices`), so a new catalog is picked up
+   automatically; the locale code must be one Discord supports.
 4. Document the new language in the README feature list.
 5. Run `npm run typecheck` and `npm test`.
 
@@ -100,15 +102,19 @@ tests) is in place. The client error page, `/help`, `/ping`, the
 permission, confirmation) and the contact form messages use the
 catalogs. All 133 slash commands register German description
 localizations from the catalogs, including all 289 subcommand and
-option descriptions, every command answers from the catalogs, and the
-web header has a visible English/German language switcher (desktop and
-mobile) with navigation labels from the catalogs (1518 keys per
-catalog). Remaining hard-coded user-facing strings (for example slash
-command choice names, client views, and routers) and older German
-repository text (comments, docs, changelog, templates, workflows) are
-migrated step by step: whenever a file is touched, its user-facing
-strings move into the catalogs and its repository text switches to
-English. New code must follow the standard above immediately.
+option descriptions and all 107 choice names, every command answers
+from the catalogs, and the web header has a visible English/German
+language switcher (desktop and mobile) with navigation labels from the
+catalogs (1653 keys per catalog). Discord button, select and modal
+texts come from the catalogs as well, including the mention card, the
+AFK event cards and the prefix help paginator (message-based surfaces
+resolve the locale from the guild's preferred locale). Remaining
+hard-coded user-facing strings (for example most client views and
+routers) and older German repository text (comments, docs, changelog,
+templates, workflows) are migrated step by step: whenever a file is
+touched, its user-facing strings move into the catalogs and its
+repository text switches to English. New code must follow the standard
+above immediately.
 
 ## Dynamic configuration standard
 

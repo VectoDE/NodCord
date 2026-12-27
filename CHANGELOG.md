@@ -18,6 +18,21 @@ every included commit with its real title. Changes merged after the
 
 ### Added
 
+- Slash command choice names are bilingual now: all 107 choices across
+  10 commands (language lists, units, permissions, game picks and more)
+  have English/German catalog entries
+  (`bot.command.<name>.option.<path>.choice.<value>.name`) and are
+  registered with Discord as `name_localizations`, applied centrally at
+  command registration like the descriptions. The last hard-coded
+  Discord view texts moved into the catalogs too: the mention card and
+  its buttons, the AFK event cards and the prefix help card with its
+  paginator buttons (28 new keys; message-based surfaces use the
+  guild's preferred locale), so no button, select or modal label in the
+  bot sources is hard-coded any more (135 new keys per catalog, 1518 to
+  1653). English stays the default and fallback, and catalog texts
+  remain editable at runtime through the database overrides. SemVer:
+  Patch.
+
 - Slash command option and subcommand descriptions are bilingual now:
   all 289 descriptions (105 subcommands and 184 options across the 133
   commands) have English/German catalog entries
