@@ -2,6 +2,7 @@ import { SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const COLOR_PRIMARY = 0x5865f2;
@@ -45,26 +46,22 @@ const emojiCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const rawInput = interaction.options.getString('input', true);
     const isPublic = interaction.options.getBoolean('public') ?? false;
 
     const resolved = resolveEmojiUrl(rawInput);
     if (!resolved) {
-      await interaction.reply(
-        v2Payload(
-          'I can only enlarge custom server emojis (like `<:emoji:123>`) or direct image URLs.',
-          { ephemeral: true },
-        ),
-      );
+      await interaction.reply(v2Payload(t('bot.emoji.invalid'), { ephemeral: true }));
       return;
     }
 
     const card = new V2CardBuilder()
       .setColor(COLOR_PRIMARY)
-      .setTitle(resolved.animated ? 'Animated emoji' : 'Emoji preview')
-      .setDescription(`[Open original image](${resolved.url})`)
+      .setTitle(resolved.animated ? t('bot.emoji.animatedTitle') : t('bot.emoji.title'))
+      .setDescription(t('bot.emoji.openOriginal', { url: resolved.url }))
       .setImage(resolved.url)
-      .setFooter({ text: `Requested by ${interaction.user.tag}` })
+      .setFooter({ text: t('bot.avatar.requestedBy', { user: interaction.user.tag }) })
       .setTimestamp();
 
     await interaction.reply(v2Payload(card, { ephemeral: !isPublic }));

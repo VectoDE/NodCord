@@ -6,6 +6,7 @@ import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { getAutoTranslate, setAutoTranslate } from '@/bot/services/guildFeatures.service';
 import { LANGUAGE_CHOICES } from '@/bot/commands/Community/translator.community';
 import { isTranslationConfigured } from '@/services/translation.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -33,39 +34,35 @@ const command: SlashCommandModule = {
     .addSubcommand((sub) => sub.setName('off').setDescription('Stop auto-translating.'))
     .addSubcommand((sub) => sub.setName('status').setDescription('Show your setting.')),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const guildId = interaction.guild.id;
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'set') {
       if (!isTranslationConfigured()) {
         await interaction.reply(
-          v2Payload('Translation is not configured on this bot, so auto-translate cannot run.', {
-            ephemeral: true,
-          }),
+          v2Payload(t('bot.autoTranslate.notConfigured'), { ephemeral: true }),
         );
         return;
       }
       const language = interaction.options.getString('language', true);
       setAutoTranslate(guildId, interaction.user.id, language);
       await interaction.reply(
-        v2Payload(
-          `Your messages will be translated into **${language}** in this server. Turn it off with \`/auto-translate off\`.`,
-          { ephemeral: true },
-        ),
+        v2Payload(t('bot.autoTranslate.set', { language }), { ephemeral: true }),
       );
       return;
     }
     if (subcommand === 'off') {
       setAutoTranslate(guildId, interaction.user.id, null);
-      await interaction.reply(v2Payload('Auto-translate is off for you.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.autoTranslate.off'), { ephemeral: true }));
       return;
     }
     const current = getAutoTranslate(guildId, interaction.user.id);
     await interaction.reply(
       v2Payload(
         current
-          ? `Auto-translate is on for you (target: **${current}**).`
-          : 'Auto-translate is off for you.',
+          ? t('bot.autoTranslate.statusOn', { language: current })
+          : t('bot.autoTranslate.off'),
         { ephemeral: true },
       ),
     );

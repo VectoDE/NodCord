@@ -9,7 +9,15 @@ import {
   marriagePartner,
   proposeMarriage,
 } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
+
+/** Service error texts mapped to catalog keys; unknown errors pass through. */
+const ERROR_KEYS: Record<string, MessageKey> = {
+  'You cannot marry yourself.': 'bot.marry.self',
+  'You are already married here.': 'bot.marry.alreadyMarried',
+  'That member is already married here.': 'bot.marry.targetMarried',
+};
 
 const command: SlashCommandModule = {
   data: new SlashCommandBuilder()
@@ -34,22 +42,22 @@ const command: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const guildId = interaction.guild.id;
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'propose') {
       const user = interaction.options.getUser('user', true);
       if (user.bot) {
-        await interaction.reply(v2Payload('You cannot propose to a bot.', { ephemeral: true }));
+        await interaction.reply(v2Payload(t('bot.marry.botTarget'), { ephemeral: true }));
         return;
       }
       const error = proposeMarriage(guildId, interaction.user.id, user.id);
+      const errorKey = error ? ERROR_KEYS[error] : undefined;
       await interaction.reply(
         error
-          ? v2Payload(error, { ephemeral: true })
-          : v2Payload(
-              `${interaction.user} proposed to ${user}! They can accept with \`/marry accept\`.`,
-            ),
+          ? v2Payload(errorKey ? t(errorKey) : error, { ephemeral: true })
+          : v2Payload(t('bot.marry.proposed', { user: `${interaction.user}`, target: `${user}` })),
       );
       return;
     }
@@ -57,8 +65,10 @@ const command: SlashCommandModule = {
       const partner = acceptMarriage(guildId, interaction.user.id);
       await interaction.reply(
         partner
-          ? v2Payload(`${interaction.user} and <@${partner}> are now married in this server!`)
-          : v2Payload('You have no pending proposal.', { ephemeral: true }),
+          ? v2Payload(
+              t('bot.marry.married', { user: `${interaction.user}`, partner: `<@${partner}>` }),
+            )
+          : v2Payload(t('bot.marry.noProposal'), { ephemeral: true }),
       );
       return;
     }
@@ -66,8 +76,10 @@ const command: SlashCommandModule = {
       const partner = divorce(guildId, interaction.user.id);
       await interaction.reply(
         partner
-          ? v2Payload(`${interaction.user} divorced <@${partner}>.`)
-          : v2Payload('You are not married here.', { ephemeral: true }),
+          ? v2Payload(
+              t('bot.marry.divorced', { user: `${interaction.user}`, partner: `<@${partner}>` }),
+            )
+          : v2Payload(t('bot.marry.notMarried'), { ephemeral: true }),
       );
       return;
     }
@@ -76,8 +88,8 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         partner
-          ? `**${user.tag}** is married to <@${partner}> in this server.`
-          : `**${user.tag}** is not married in this server.`,
+          ? t('bot.marry.statusMarried', { user: user.tag, partner: `<@${partner}>` })
+          : t('bot.marry.statusSingle', { user: user.tag }),
       ),
     );
   },

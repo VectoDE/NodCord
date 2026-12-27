@@ -4,6 +4,7 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -28,12 +29,13 @@ const command: SlashCommandModule = {
         .setMaxValue(365),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ManageGuild,
-        'change moderation filters',
+        t('bot.moderation.action'),
       ))
     ) {
       return;
@@ -44,7 +46,10 @@ const command: SlashCommandModule = {
     if (minAge) settings.antiAltMinAgeDays = minAge;
     await interaction.reply(
       v2Payload(
-        `/anti-alt is now **${settings.antiAlt ? 'on' : 'off'}** (accounts younger than ${settings.antiAltMinAgeDays} days are flagged, never auto-kicked).`,
+        t('bot.antiAlt.status', {
+          state: t(settings.antiAlt ? 'bot.moderation.stateOn' : 'bot.moderation.stateOff'),
+          days: settings.antiAltMinAgeDays,
+        }),
         { ephemeral: true },
       ),
     );

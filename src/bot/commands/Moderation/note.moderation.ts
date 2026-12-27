@@ -4,6 +4,7 @@ import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { addNote, deleteNote, listNotes } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /** Private moderator notes about members (moderators only). */
@@ -40,12 +41,13 @@ const command: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ModerateMembers,
-        'use moderator notes',
+        t('bot.note.action'),
       ))
     ) {
       return;
@@ -60,14 +62,14 @@ const command: SlashCommandModule = {
         interaction.options.getString('text', true).trim(),
       );
       await interaction.reply(
-        v2Payload(`Note #${note.id} saved for ${user}.`, { ephemeral: true }),
+        v2Payload(t('bot.note.saved', { id: note.id, user: String(user) }), { ephemeral: true }),
       );
       return;
     }
     if (subcommand === 'delete') {
       const removed = deleteNote(interaction.guild.id, interaction.options.getInteger('id', true));
       await interaction.reply(
-        v2Payload(removed ? 'Note deleted.' : 'No note with that ID.', { ephemeral: true }),
+        v2Payload(t(removed ? 'bot.note.deleted' : 'bot.note.notFound'), { ephemeral: true }),
       );
       return;
     }
@@ -75,17 +77,21 @@ const command: SlashCommandModule = {
     const notes = listNotes(interaction.guild.id, user?.id);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle(user ? `Notes about ${user.tag}` : 'Moderator notes')
+      .setTitle(user ? t('bot.note.titleAbout', { user: user.tag }) : t('bot.note.title'))
       .setDescription(
         notes.length
           ? notes
               .slice(-10)
-              .map(
-                (note) =>
-                  `**#${note.id}** <@${note.userId}> — ${note.text.slice(0, 200)} (by <@${note.moderatorId}>)`,
+              .map((note) =>
+                t('bot.note.line', {
+                  id: note.id,
+                  userId: note.userId,
+                  text: note.text.slice(0, 200),
+                  moderatorId: note.moderatorId,
+                }),
               )
               .join('\n')
-          : 'No notes yet.',
+          : t('bot.note.empty'),
       )
       .setTimestamp();
     await interaction.reply(v2Payload(card, { ephemeral: true }));

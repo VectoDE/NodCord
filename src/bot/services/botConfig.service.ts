@@ -37,6 +37,8 @@ export const BOT_SETTING_DEFAULTS: Readonly<Record<string, unknown>> = {
   defaultWelcomeMessage: 'Welcome {user} to {server}!',
   adminConfirmTimeoutMs: 30_000,
   adminAuditBufferLimit: 200,
+  moderationActionsPerMinute: 10,
+  purgeActionsPerMinute: 3,
   settingsRefreshMs: 60_000,
   defaultLocale: 'en',
   defaultPrefix: '!',
@@ -97,6 +99,15 @@ export const BOT_SETTING_DEFAULTS: Readonly<Record<string, unknown>> = {
   discordClientId: '',
   discordDevGuildId: '',
   libretranslateUrl: '',
+  // Token cookie flags (#171): empty domain means no Domain attribute;
+  // `cookieSecure: null` means automatic (Secure in production, off
+  // otherwise), preserving the previous environment default. Set the
+  // row to true/false only to override that automatic behaviour.
+  cookieDomain: '',
+  cookieSecure: null,
+  // Retention of revoked /translate consents in days (default 1095;
+  // have the period confirmed by a lawyer).
+  translationConsentRetentionDays: 1095,
 };
 
 const cache = new Map<string, unknown>();

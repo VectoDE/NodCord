@@ -29,7 +29,17 @@ const COUNT_MODELS = ['user', 'tenant', 'apiKey', 'log', 'warn', 'ticket', 'bug'
 const MAX_QUERY_ROWS = 20;
 
 const FORBIDDEN_SQL =
-  /\b(insert|update|delete|drop|alter|create|truncate|replace|grant|revoke|call|load|outfile|dumpfile|sleep|benchmark)\b/i;
+  /\b(insert|update|delete|drop|alter|create|truncate|replace|grant|revoke|call|load|outfile|dumpfile|sleep|benchmark|into)\b/i;
+
+// File access, named locks and other side-effect functions. The word
+// boundary check above does not catch names with underscores such as
+// LOAD_FILE, so these are matched as function calls.
+const FORBIDDEN_SQL_FUNCTIONS =
+  /\b(load_file|get_lock|release_lock|release_all_locks|is_free_lock|is_used_lock|master_pos_wait|wait_for_executed_gtid_set|wait_until_sql_thread_after_gtids)\s*\(/i;
+
+// Locking reads take row locks and can block writers.
+const LOCKING_READ =
+  /\bfor\s+(update|share|no\s+key\s+update|key\s+share)\b|\block\s+in\s+share\s+mode\b/i;
 
 /** Validates that a query is a single read-only SELECT. Returns an error or null. */
 export function validateReadOnlyQuery(query: string): MessageKey | null {
@@ -42,6 +52,8 @@ export function validateReadOnlyQuery(query: string): MessageKey | null {
   }
   if (!/^(select|with)\b/i.test(trimmed)) return 'bot.database.querySelectOnly';
   if (FORBIDDEN_SQL.test(trimmed)) return 'bot.database.queryForbidden';
+  if (FORBIDDEN_SQL_FUNCTIONS.test(trimmed)) return 'bot.database.queryForbidden';
+  if (LOCKING_READ.test(trimmed)) return 'bot.database.queryForbidden';
   return null;
 }
 

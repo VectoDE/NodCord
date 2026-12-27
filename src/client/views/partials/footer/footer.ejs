@@ -1,32 +1,33 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <footer class="bg-gray-900 text-white py-8">
   <div class="container mx-auto px-4">
     <div class="flex flex-wrap justify-between">
-      <!-- Kontakt und Standort -->
+      <!-- Contact and location -->
       <div class="w-full md:w-1/3 mb-6 md:mb-0">
-        <h4 class="text-lg font-semibold mb-4">Contact & Position</h4>
+        <h4 class="text-lg font-semibold mb-4"><%= tr('client.footer.contactAndPosition', 'Contact & Position') %></h4>
         <p class="text-sm mb-2">
-          <span class="font-semibold">Email:</span>
+          <span class="font-semibold"><%= tr('client.footer.email', 'Email:') %></span>
           <a href="mailto:info@nodcord.com" class="text-gray-400 hover:text-gray-300 relative group">nodcord@hauknetz.de
             <span
               class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
           </a>
         </p>
         <p class="text-sm mb-2">
-          <span class="font-semibold">Telephone:</span>
+          <span class="font-semibold"><%= tr('client.footer.telephone', 'Telephone:') %></span>
           <a href="tel:+1234567890" class="text-gray-400 hover:text-gray-300 relative group">+49 157 51578216
             <span
               class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
           </a>
         </p>
         <p class="text-sm">
-          <span class="font-semibold">Position:</span>
+          <span class="font-semibold"><%= tr('client.footer.position', 'Position:') %></span>
           <span class="text-gray-400">123 Nodcord Street, Tech City, TC 12345</span>
         </p>
       </div>
 
       <!-- Social Media -->
       <div class="w-full md:w-1/3 mb-6 md:mb-0 flex flex-col items-center">
-        <h4 class="text-lg font-semibold mb-4">Follow us</h4>
+        <h4 class="text-lg font-semibold mb-4"><%= tr('client.footer.followUs', 'Follow us') %></h4>
         <div class="flex space-x-4">
           <a href="https://discord.com/" target="_blank"
             class="text-gray-400 hover:text-gray-300 text-xl relative group">
@@ -78,56 +79,56 @@
         </div>
       </div>
 
-      <!-- Wichtige Links -->
+      <!-- Important links -->
       <div class="w-full md:w-1/3 mb-6 md:mb-0">
-        <h4 class="text-lg font-semibold mb-4">Important Links</h4>
+        <h4 class="text-lg font-semibold mb-4"><%= tr('client.footer.importantLinks', 'Important Links') %></h4>
         <ul class="text-sm space-y-2">
           <li>
-            <a href="/docs" class="text-gray-400 hover:text-gray-300 relative group">Documentation
+            <a href="/docs" class="text-gray-400 hover:text-gray-300 relative group"><%= tr('client.footer.documentation', 'Documentation') %>
               <span
                 class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
             </a>
           </li>
           <li>
-            <a href="/info" class="text-gray-400 hover:text-gray-300 relative group">Application Information
-              <span
-                class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
-            </a>
-          </li>
-          <hr class="mt-4 mb-4 bg-gray-800" />
-          <li>
-            <a href="/discord-bots" class="text-gray-400 hover:text-gray-300 relative group">Discord Bots
-              <span
-                class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
-            </a>
-          </li>
-          <li>
-            <a href="/discord-servers" class="text-gray-400 hover:text-gray-300 relative group">Discord Servers
-              <span
-                class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
-            </a>
-          </li>
-          <li>
-            <a href="/discord-members" class="text-gray-400 hover:text-gray-300 relative group">Discord Members
+            <a href="/info" class="text-gray-400 hover:text-gray-300 relative group"><%= tr('client.footer.applicationInformation', 'Application Information') %>
               <span
                 class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
             </a>
           </li>
           <hr class="mt-4 mb-4 bg-gray-800" />
           <li>
-            <a href="/legal/imprint" class="text-gray-400 hover:text-gray-300 relative group">Imprint
+            <a href="/discord-bots" class="text-gray-400 hover:text-gray-300 relative group"><%= tr('client.footer.discordBots', 'Discord Bots') %>
               <span
                 class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
             </a>
           </li>
           <li>
-            <a href="/legal/privacy-policy" class="text-gray-400 hover:text-gray-300 relative group">Privacy Policy
+            <a href="/discord-servers" class="text-gray-400 hover:text-gray-300 relative group"><%= tr('client.footer.discordServers', 'Discord Servers') %>
               <span
                 class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
             </a>
           </li>
           <li>
-            <a href="/legal/terms-of-service" class="text-gray-400 hover:text-gray-300 relative group">Terms of Service
+            <a href="/discord-members" class="text-gray-400 hover:text-gray-300 relative group"><%= tr('client.footer.discordMembers', 'Discord Members') %>
+              <span
+                class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
+            </a>
+          </li>
+          <hr class="mt-4 mb-4 bg-gray-800" />
+          <li>
+            <a href="/legal/imprint" class="text-gray-400 hover:text-gray-300 relative group"><%= tr('client.footer.imprint', 'Imprint') %>
+              <span
+                class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
+            </a>
+          </li>
+          <li>
+            <a href="/legal/privacy-policy" class="text-gray-400 hover:text-gray-300 relative group"><%= tr('client.footer.privacyPolicy', 'Privacy Policy') %>
+              <span
+                class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
+            </a>
+          </li>
+          <li>
+            <a href="/legal/terms-of-service" class="text-gray-400 hover:text-gray-300 relative group"><%= tr('client.footer.termsOfService', 'Terms of Service') %>
               <span
                 class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span>
             </a>
@@ -142,7 +143,7 @@
           <a href="/" class="text-gray-200 hover:text-gray-400 relative group">NodCord
             <span
               class="absolute left-0 bottom-0 w-0 h-0.5 bg-yellow-400 transition-all duration-300 group-hover:w-full"></span></a>.
-          All rights reserved.
+          <%= tr('client.footer.allRightsReserved', 'All rights reserved.') %>
       </p>
     </div>
 

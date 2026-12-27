@@ -4,6 +4,7 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { pickRandom, requireGuild } from '@/bot/services/commandToolkit.service';
 import { QUIZ_QUESTIONS, endQuiz, getQuiz, startQuiz } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const command: SlashCommandModule = {
@@ -25,22 +26,24 @@ const command: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction))) return;
     if (interaction.options.getSubcommand() === 'start') {
       const question = pickRandom(QUIZ_QUESTIONS);
       startQuiz(interaction.channelId, question);
       await interaction.reply(
         v2Payload(
-          `**${question.question}**\n${question.options.map((option, i) => `${i + 1}. ${option}`).join('\n')}\nAnswer with \`/quiz answer\`.`,
+          t('bot.quiz.question', {
+            question: question.question,
+            options: question.options.map((option, i) => `${i + 1}. ${option}`).join('\n'),
+          }),
         ),
       );
       return;
     }
     const question = getQuiz(interaction.channelId);
     if (!question) {
-      await interaction.reply(
-        v2Payload('No quiz is running here. Start one with `/quiz start`.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.quiz.none'), { ephemeral: true }));
       return;
     }
     const choice = interaction.options.getInteger('option', true) - 1;
@@ -48,8 +51,14 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         choice === question.answerIndex
-          ? `Correct, ${interaction.user}! The answer was **${question.options[question.answerIndex]}**.`
-          : `Not quite, ${interaction.user}. The correct answer was **${question.options[question.answerIndex]}**.`,
+          ? t('bot.quiz.correct', {
+              user: `${interaction.user}`,
+              answer: question.options[question.answerIndex] ?? '',
+            })
+          : t('bot.quiz.wrong', {
+              user: `${interaction.user}`,
+              answer: question.options[question.answerIndex] ?? '',
+            }),
       ),
     );
   },
