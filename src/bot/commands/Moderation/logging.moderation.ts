@@ -6,7 +6,7 @@ import {
   applyGuildSettingsPatch,
   type GuildSettingsRepository,
 } from '@/bot/settings/guildSettings';
-import { createTranslator, resolveLocale } from '@/i18n';
+import { translatorForInteraction } from '@/i18n';
 import prismaGuildSettingsRepository from '@/services/guildSettings.service';
 
 import type { SlashCommandModule } from '@/bot/types';
@@ -63,12 +63,12 @@ const loggingCommand: SlashCommandModule = {
     )
     .addSubcommand((sub) => sub.setName('test').setDescription('Send a test audit entry.')),
   async execute(interaction) {
-    if (!(await requireGuildAdmin(interaction, 'configure audit logging'))) return;
+    const t = translatorForInteraction(interaction);
+    if (!(await requireGuildAdmin(interaction, t('bot.logging.action')))) return;
     if (!interaction.guild) return;
     if (!(await enforceRateLimit(interaction, 'logging', 10, 60_000, 'guild'))) return;
     const guildId = interaction.guild.id;
     const subcommand = interaction.options.getSubcommand();
-    const t = createTranslator(resolveLocale(interaction.locale, interaction.guildLocale));
 
     if (subcommand === 'status') {
       const channelId = await getLoggingChannelId(guildId);

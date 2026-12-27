@@ -23,6 +23,14 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Ten more Moderation commands (`/appeal`, `/autoresponder`, `/backup`,
+  `/ban`, `/ban-word`, `/channel`, `/addemoji`, `/joinrole`, `/kick`,
+  `/logging`) now answer from the English/German message catalogs,
+  including appeal statuses, backup validation errors and the restore
+  confirmation (79 new keys per catalog, 910 to 989). English stays the
+  default and fallback; catalog texts remain editable at runtime through
+  the database overrides. SemVer: Patch.
+
 - Ten more Moderation commands (`/raid-protect`, `/history`,
   `/permission`, `/suspicious`, `/audit`, `/automod`, `/case`,
   `/nickname`, `/purge`, `/deafen`) now answer from the English/German

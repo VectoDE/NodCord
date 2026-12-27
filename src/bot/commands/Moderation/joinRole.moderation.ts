@@ -3,6 +3,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import prisma from '@/services/prisma.service';
+import { translatorForInteraction } from '@/i18n';
 
 import type { Role } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -19,16 +20,17 @@ const joinRoleCommand: SlashCommandModule = {
         .setRequired(true),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles)) {
       await interaction.reply(
-        v2Payload('You do not have permission to manage roles.', { ephemeral: true }),
+        v2Payload(t('bot.common.noPermission', { action: t('bot.joinRole.action') }), {
+          ephemeral: true,
+        }),
       );
       return;
     }
@@ -36,9 +38,7 @@ const joinRoleCommand: SlashCommandModule = {
     const role = interaction.options.getRole('role', true) as Role;
 
     if (role.managed) {
-      await interaction.reply(
-        v2Payload('Managed roles cannot be assigned to new members.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.joinRole.managedRole'), { ephemeral: true }));
       return;
     }
 
@@ -46,11 +46,7 @@ const joinRoleCommand: SlashCommandModule = {
       interaction.guild.members.me &&
       role.position >= interaction.guild.members.me.roles.highest.position
     ) {
-      await interaction.reply(
-        v2Payload('That role is higher than my highest role. Please pick a lower role.', {
-          ephemeral: true,
-        }),
-      );
+      await interaction.reply(v2Payload(t('bot.joinRole.roleTooHigh'), { ephemeral: true }));
       return;
     }
 
@@ -81,7 +77,7 @@ const joinRoleCommand: SlashCommandModule = {
 
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setDescription(`${role} will now be assigned automatically to new members.`)
+      .setDescription(t('bot.joinRole.assigned', { role: String(role) }))
       .setTimestamp();
 
     await interaction.reply(v2Payload(card));

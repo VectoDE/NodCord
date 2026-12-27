@@ -3,6 +3,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import prisma from '@/services/prisma.service';
+import { translatorForInteraction } from '@/i18n';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -35,16 +36,17 @@ const banWordCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages)) {
       await interaction.reply(
-        v2Payload('You do not have permission to manage banned words.', { ephemeral: true }),
+        v2Payload(t('bot.common.noPermission', { action: t('bot.banWord.action') }), {
+          ephemeral: true,
+        }),
       );
       return;
     }
@@ -59,13 +61,13 @@ const banWordCommand: SlashCommandModule = {
       })) as BannedWordRecord[];
 
       if (words.length === 0) {
-        await interaction.reply(v2Payload('No words are currently banned.', { ephemeral: true }));
+        await interaction.reply(v2Payload(t('bot.banWord.none'), { ephemeral: true }));
         return;
       }
 
       const card = new V2CardBuilder()
         .setColor('Blurple')
-        .setTitle('Banned Words')
+        .setTitle(t('bot.banWord.title'))
         .setDescription(words.map((wordRecord) => `• ||${wordRecord.word}||`).join('\n'))
         .setTimestamp();
 
@@ -82,7 +84,7 @@ const banWordCommand: SlashCommandModule = {
 
       if (!existing) {
         await interaction.reply(
-          v2Payload(`||${wordInput}|| is not currently banned.`, { ephemeral: true }),
+          v2Payload(t('bot.banWord.notBanned', { word: wordInput }), { ephemeral: true }),
         );
         return;
       }
@@ -93,7 +95,7 @@ const banWordCommand: SlashCommandModule = {
       });
 
       await interaction.reply(
-        v2Payload(`Removed ||${wordInput}|| from the ban list.`, { ephemeral: true }),
+        v2Payload(t('bot.banWord.removed', { word: wordInput }), { ephemeral: true }),
       );
       return;
     }
@@ -107,7 +109,7 @@ const banWordCommand: SlashCommandModule = {
 
     if (existing) {
       await interaction.reply(
-        v2Payload(`||${wordInput}|| is already banned.`, { ephemeral: true }),
+        v2Payload(t('bot.banWord.alreadyBanned', { word: wordInput }), { ephemeral: true }),
       );
       return;
     }
@@ -121,7 +123,7 @@ const banWordCommand: SlashCommandModule = {
     });
 
     await interaction.reply(
-      v2Payload(`||${wordInput}|| has been added to the ban list.`, { ephemeral: true }),
+      v2Payload(t('bot.banWord.added', { word: wordInput }), { ephemeral: true }),
     );
   },
 };

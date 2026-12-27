@@ -4,6 +4,7 @@ import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { addAppeal, listAppeals, resolveAppeal } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -44,6 +45,7 @@ const command: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'submit') {
@@ -53,14 +55,16 @@ const command: SlashCommandModule = {
         interaction.options.getString('text', true).trim(),
       );
       await interaction.reply(
-        v2Payload(`Appeal #${appeal.id} submitted. The moderators will review it.`, {
-          ephemeral: true,
-        }),
+        v2Payload(t('bot.appeal.submitted', { id: appeal.id }), { ephemeral: true }),
       );
       return;
     }
     if (
-      !(await requirePermission(interaction, PermissionFlagsBits.ModerateMembers, 'review appeals'))
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.ModerateMembers,
+        t('bot.appeal.action'),
+      ))
     ) {
       return;
     }
@@ -74,8 +78,14 @@ const command: SlashCommandModule = {
       await interaction.reply(
         v2Payload(
           appeal
-            ? `Appeal #${appeal.id} from <@${appeal.userId}> was **${decision}**.`
-            : 'No open appeal with that ID.',
+            ? t('bot.appeal.resolved', {
+                id: appeal.id,
+                userId: appeal.userId,
+                decision: t(
+                  decision === 'accepted' ? 'bot.appeal.statusAccepted' : 'bot.appeal.statusDenied',
+                ),
+              })
+            : t('bot.appeal.notFound'),
           { ephemeral: true },
         ),
       );
@@ -84,17 +94,27 @@ const command: SlashCommandModule = {
     const appeals = listAppeals(interaction.guild.id);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('Appeals')
+      .setTitle(t('bot.appeal.title'))
       .setDescription(
         appeals.length
           ? appeals
               .slice(-10)
-              .map(
-                (appeal) =>
-                  `**#${appeal.id}** (${appeal.status}) <@${appeal.userId}> — ${appeal.text.slice(0, 200)}`,
+              .map((appeal) =>
+                t('bot.appeal.line', {
+                  id: appeal.id,
+                  status: t(
+                    appeal.status === 'open'
+                      ? 'bot.appeal.statusOpen'
+                      : appeal.status === 'accepted'
+                        ? 'bot.appeal.statusAccepted'
+                        : 'bot.appeal.statusDenied',
+                  ),
+                  userId: appeal.userId,
+                  text: appeal.text.slice(0, 200),
+                }),
               )
               .join('\n')
-          : 'No appeals yet.',
+          : t('bot.appeal.empty'),
       )
       .setTimestamp();
     await interaction.reply(v2Payload(card, { ephemeral: true }));
