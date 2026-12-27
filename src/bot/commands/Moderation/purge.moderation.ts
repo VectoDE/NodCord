@@ -67,7 +67,7 @@ const purgeCommand: SlashCommandModule = {
     );
     if (!confirmed) return;
 
-    let deletedCount = amount;
+    let deletedCount: number;
     try {
       const deleted = await (channel as TextChannel).bulkDelete(amount, true);
       deletedCount = deleted?.size ?? amount;
