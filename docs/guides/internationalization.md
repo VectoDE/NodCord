@@ -80,8 +80,12 @@ descriptions additionally register Discord localizations
    registry, so locale resolution, `?lang=` selection, and the
    completeness tests pick the new language up automatically.
 3. Discord command descriptions are localized centrally at registration
-   from the `bot.command.<name>.description` catalog keys
-   (`commandDescriptionLocalizations` in `src/i18n/index.ts`), so a new
+   from the `bot.command.<name>.description` catalog keys, and option
+   and subcommand descriptions from the
+   `bot.command.<name>.option.<path>.description` keys (the path joins
+   subcommand and option names with dots)
+   (`commandDescriptionLocalizations` and
+   `localizeCommandOptionDescriptions` in `src/i18n/index.ts`), so a new
    catalog is picked up automatically; the locale code must be one
    Discord supports.
 4. Document the new language in the README feature list.
@@ -94,16 +98,17 @@ tests) is in place. The client error page, `/help`, `/ping`, the
 `/setup` command, the dashboard Setup page, the welcome message, the
 `/logging` replies, the shared admin safety layer (rate limit,
 permission, confirmation) and the contact form messages use the
-catalogs (215 keys per catalog). All 133 slash commands register German
-description localizations from the catalogs, and the web header has a
-visible English/German language switcher (desktop and mobile) with
-navigation labels from the catalogs. Remaining hard-coded user-facing strings in other bot
-commands, client views, and routers, and older German repository text
-(comments, docs, changelog, templates, workflows), are tracked as
-tasks in #171 and migrated step by step: whenever a file is touched,
-its user-facing strings move into the catalogs and its repository text
-switches to English. New code must follow the standard above
-immediately.
+catalogs. All 133 slash commands register German description
+localizations from the catalogs, including all 289 subcommand and
+option descriptions, every command answers from the catalogs, and the
+web header has a visible English/German language switcher (desktop and
+mobile) with navigation labels from the catalogs (1518 keys per
+catalog). Remaining hard-coded user-facing strings (for example slash
+command choice names, client views, and routers) and older German
+repository text (comments, docs, changelog, templates, workflows) are
+migrated step by step: whenever a file is touched, its user-facing
+strings move into the catalogs and its repository text switches to
+English. New code must follow the standard above immediately.
 
 ## Dynamic configuration standard
 

@@ -18,6 +18,17 @@ every included commit with its real title. Changes merged after the
 
 ### Added
 
+- Slash command option and subcommand descriptions are bilingual now:
+  all 289 descriptions (105 subcommands and 184 options across the 133
+  commands) have English/German catalog entries
+  (`bot.command.<name>.option.<path>.description`, 289 new keys per
+  catalog, 1229 to 1518) and are registered with Discord as
+  `description_localizations`, applied centrally at command
+  registration like the command descriptions. German Discord clients
+  now see German option help instead of English. English stays the
+  default and fallback, and catalog texts remain editable at runtime
+  through the database overrides. SemVer: Patch.
+
 - The remaining ten Community commands (`/emoji`, `/auto-translate`,
   `/counting`, `/poll`, `/marry`, `/impersonate`, `/giveaway`, `/ai`,
   `/afk`, `/translate`) now answer from the English/German message
