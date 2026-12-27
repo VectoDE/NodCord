@@ -35,7 +35,11 @@ const profileCommand: SlashCommandModule = {
       .setThumbnail(user.displayAvatarURL({ size: 256 }))
       .addFields(
         { name: t('bot.profile.user'), value: `${user}`, inline: true },
-        { name: t('bot.profile.bot'), value: user.bot ? t('bot.profile.yes') : t('bot.profile.no'), inline: true },
+        {
+          name: t('bot.profile.bot'),
+          value: user.bot ? t('bot.profile.yes') : t('bot.profile.no'),
+          inline: true,
+        },
         {
           name: t('bot.profile.accountAge'),
           value: t('bot.profile.accountAgeDays', { days: accountAgeDays }),
@@ -48,7 +52,11 @@ const profileCommand: SlashCommandModule = {
             : t('bot.profile.unknown'),
           inline: true,
         },
-        { name: t('bot.profile.roles'), value: String(member.roles.cache.size - 1), inline: true },
+        {
+          name: t('bot.profile.roles'),
+          value: String(member.roles.cache.size - 1),
+          inline: true,
+        },
         {
           name: t('bot.profile.highestRole'),
           value: highestRole.id === interaction.guild.id ? t('bot.profile.none') : `${highestRole}`,
