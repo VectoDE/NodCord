@@ -4,6 +4,7 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -37,12 +38,13 @@ const command: SlashCommandModule = {
     .addSubcommand((sub) => sub.setName('off').setDescription('Stop welcome messages.'))
     .addSubcommand((sub) => sub.setName('status').setDescription('Show the welcome setup.')),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ManageGuild,
-        'configure welcome messages',
+        t('bot.welcome.action'),
       ))
     ) {
       return;
@@ -55,22 +57,29 @@ const command: SlashCommandModule = {
       const message = interaction.options.getString('message')?.trim();
       if (message) settings.welcomeMessage = message;
       await interaction.reply(
-        v2Payload(`Welcome messages go to <#${channel.id}>: “${settings.welcomeMessage}”`, {
-          ephemeral: true,
-        }),
+        v2Payload(
+          t('bot.welcome.configured', {
+            channelId: channel.id,
+            message: settings.welcomeMessage,
+          }),
+          { ephemeral: true },
+        ),
       );
       return;
     }
     if (subcommand === 'off') {
       settings.welcomeChannelId = null;
-      await interaction.reply(v2Payload('Welcome messages are off.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.welcome.off'), { ephemeral: true }));
       return;
     }
     await interaction.reply(
       v2Payload(
         settings.welcomeChannelId
-          ? `Welcome messages go to <#${settings.welcomeChannelId}>: “${settings.welcomeMessage}”`
-          : 'Welcome messages are off. Set them up with `/welcome set`.',
+          ? t('bot.welcome.configured', {
+              channelId: settings.welcomeChannelId,
+              message: settings.welcomeMessage,
+            })
+          : t('bot.welcome.offHint'),
         { ephemeral: true },
       ),
     );

@@ -9,6 +9,7 @@ import {
   requireGuildAdmin,
 } from '@/bot/services/adminGuard.service';
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -42,7 +43,8 @@ const nukeCommand: SlashCommandModule = {
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
     ),
   async execute(interaction) {
-    if (!(await requireGuildAdmin(interaction, 'nuke channels'))) return;
+    const t = translatorForInteraction(interaction);
+    if (!(await requireGuildAdmin(interaction, t('bot.nuke.action')))) return;
     if (!interaction.guild) return;
     if (!(await enforceRateLimit(interaction, 'nuke', 1, 300_000, 'guild'))) return;
 
@@ -52,37 +54,29 @@ const nukeCommand: SlashCommandModule = {
       !channel ||
       (channel.type !== ChannelType.GuildText && channel.type !== ChannelType.GuildAnnouncement)
     ) {
-      await interaction.reply(v2Payload('Only text channels can be nuked.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.nuke.textOnly'), { ephemeral: true }));
       return;
     }
     if (isProtectedChannel(interaction.guild, channel.id)) {
-      await interaction.reply(
-        v2Payload(
-          'This is a protected server channel (system/rules/updates) and cannot be nuked.',
-          { ephemeral: true },
-        ),
-      );
+      await interaction.reply(v2Payload(t('bot.nuke.protectedChannel'), { ephemeral: true }));
       return;
     }
     const me = interaction.guild.members.me;
     if (!me?.permissions.has(PermissionFlagsBits.ManageChannels)) {
-      await interaction.reply(
-        v2Payload('I need the Manage Channels permission to nuke a channel.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.nuke.needPermission'), { ephemeral: true }));
       return;
     }
 
     const confirmed = await confirmDestructive(
       interaction,
-      `Nuke #${channel.name}? The channel is deleted and recreated empty — every message in it is permanently lost.`,
-      `Nuke #${channel.name}`,
+      t('bot.nuke.prompt', { channel: channel.name }),
+      t('bot.nuke.button', { channel: channel.name }),
     );
     if (!confirmed) return;
 
-    const clone = await channel.clone({
-      reason: `Nuked via /nuke by ${interaction.user.tag}`,
-    });
-    await channel.delete(`Nuked via /nuke by ${interaction.user.tag}`);
+    const auditReason = t('bot.nuke.auditReason', { user: interaction.user.tag });
+    const clone = await channel.clone({ reason: auditReason });
+    await channel.delete(auditReason);
     await auditAdmin(
       interaction,
       'nuke',
@@ -90,13 +84,15 @@ const nukeCommand: SlashCommandModule = {
     );
     await clone
       .send(
-        v2Payload(`Channel nuked by ${interaction.user}. All previous messages were deleted.`, {
+        v2Payload(t('bot.nuke.announcement', { user: String(interaction.user) }), {
           allowedMentions: { parse: [] },
         }),
       )
       .catch(() => undefined);
     await interaction
-      .editReply(v2EditPayload(`Nuked #${channel.name}. New channel: <#${clone.id}>`))
+      .editReply(
+        v2EditPayload(t('bot.nuke.done', { channel: channel.name, newChannelId: clone.id })),
+      )
       .catch(() => undefined);
   },
 };

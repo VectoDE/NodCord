@@ -1,6 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { User } from 'discord.js';
 import prisma from '@/services/prisma.service';
@@ -23,22 +24,23 @@ const warnCommand: SlashCommandModule = {
         .setMaxLength(400),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
       await interaction.reply(
-        v2Payload('You do not have permission to warn members.', { ephemeral: true }),
+        v2Payload(t('bot.common.noPermission', { action: t('bot.warn.action') }), {
+          ephemeral: true,
+        }),
       );
       return;
     }
 
     const targetUser: User = interaction.options.getUser('user', true);
-    const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
+    const reason = interaction.options.getString('reason')?.trim() || t('bot.moderation.noReason');
 
     await prisma.warn.create({
       data: {
@@ -52,17 +54,15 @@ const warnCommand: SlashCommandModule = {
 
     const dmCard = new V2CardBuilder()
       .setColor('Red')
-      .setDescription(
-        `You have received a warning in **${interaction.guild.name}**.\nReason: ${reason}`,
-      )
+      .setDescription(t('bot.warn.dm', { guild: interaction.guild.name, reason }))
       .setTimestamp();
 
     await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
 
     const resultCard = new V2CardBuilder()
       .setColor('Blurple')
-      .setDescription(`Warned **${targetUser.tag}**.`)
-      .addFields({ name: 'Reason', value: reason })
+      .setDescription(t('bot.warn.warned', { user: targetUser.tag }))
+      .addFields({ name: t('bot.case.reason'), value: reason })
       .setTimestamp();
 
     await interaction.reply(v2Payload(resultCard));

@@ -9,6 +9,7 @@ import {
 } from 'discord.js';
 
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -20,41 +21,30 @@ const stealStickerCommand: SlashCommandModule = {
     .setDescription('Import a sticker from another server.')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuildExpressions),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuildExpressions)) {
-      await interaction.reply(
-        v2Payload('You need the Manage Emojis & Stickers permission to use this command.', {
-          ephemeral: true,
-        }),
-      );
+      await interaction.reply(v2Payload(t('bot.sticker.permissionNeeded'), { ephemeral: true }));
       return;
     }
 
     const channel = interaction.channel;
     if (!channel || channel.type !== ChannelType.GuildText) {
-      await interaction.reply(
-        v2Payload('Please run this command inside a text channel.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.sticker.textOnly'), { ephemeral: true }));
       return;
     }
 
     const guild = interaction.guild;
     if (!guild) {
-      await interaction.reply(
-        v2Payload('I could not determine the guild context for this command.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.sticker.noGuildContext'), { ephemeral: true }));
       return;
     }
 
-    await interaction.reply(
-      v2Payload('Send the sticker you want to import within 15 seconds.', { ephemeral: true }),
-    );
+    await interaction.reply(v2Payload(t('bot.sticker.prompt'), { ephemeral: true }));
 
     const textChannel = channel as TextChannel;
 
@@ -69,22 +59,18 @@ const stealStickerCommand: SlashCommandModule = {
       const sticker = stickers.first() as GuildSticker | undefined;
 
       if (!sticker) {
-        await interaction.editReply(
-          v2EditPayload('That message did not contain a sticker. Cancelled.'),
-        );
+        await interaction.editReply(v2EditPayload(t('bot.sticker.noSticker')));
         return;
       }
 
       if (sticker.url.endsWith('.json')) {
-        await interaction.editReply(v2EditPayload('That sticker cannot be imported.'));
+        await interaction.editReply(v2EditPayload(t('bot.sticker.cannotImport')));
         return;
       }
 
       const botMember = guild.members.me;
       if (!botMember?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)) {
-        await interaction.editReply(
-          v2EditPayload('I am missing the Manage Emojis & Stickers permission.'),
-        );
+        await interaction.editReply(v2EditPayload(t('bot.sticker.botMissingPermission')));
         return;
       }
 
@@ -96,19 +82,17 @@ const stealStickerCommand: SlashCommandModule = {
           tags: sticker.tags ?? 'sticker',
         });
 
-        await interaction.editReply(v2EditPayload(`Sticker **${created.name}** has been added.`));
-      } catch (error) {
         await interaction.editReply(
-          v2EditPayload(
-            'I could not add that sticker. The server may be at capacity or the sticker file is too large.',
-          ),
+          v2EditPayload(t('bot.sticker.added', { name: created.name ?? '' })),
         );
+      } catch (error) {
+        await interaction.editReply(v2EditPayload(t('bot.sticker.failed')));
       }
     });
 
     collector.once('end', async (_collected, reason) => {
       if (reason === 'time') {
-        await interaction.editReply(v2EditPayload('Timed out waiting for a sticker.'));
+        await interaction.editReply(v2EditPayload(t('bot.sticker.timedOut')));
       }
     });
   },
