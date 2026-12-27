@@ -177,6 +177,13 @@ every included commit with its real title. Changes merged after the
 
 ### Changed
 
+- Everything GitHub-specific is consolidated in the `.github` folder:
+  discussion forms, issue forms instead of Markdown templates,
+  repository AI instructions, a composite Node setup action, and the
+  guard and release scripts moved to `.github/scripts/` with every
+  reference in `package.json`, workflows and documentation updated.
+  SemVer: Patch.
+
 - Token cookie flags and the /translate consent retention period are
   database bot settings now (`cookieDomain`, `cookieSecure`,
   `translationConsentRetentionDays`), read at call time and changeable
