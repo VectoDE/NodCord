@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 import type { Request, Response } from 'express';
 
 import { prisma } from '@/services/prisma.service';
@@ -6,9 +8,9 @@ import { safeAsync } from '@/utils/async.util';
 import { standardResponse } from '@/utils/response.util';
 import type { Prisma } from '../../generated/prisma/client';
 
-function generateBetaKey(): string {
-  const segment = Math.random().toString(36).slice(2, 10).toUpperCase();
-  return `BETA-${segment}`;
+/** Beta keys gate access, so they need cryptographic randomness (128 bits). */
+export function generateBetaKey(): string {
+  return `BETA-${randomBytes(16).toString('hex').toUpperCase()}`;
 }
 
 /**
