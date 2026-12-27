@@ -4,7 +4,14 @@ import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { getMemberStats, giveReputation, leaderboard } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
+
+/** Service error texts mapped to catalog keys; unknown errors pass through. */
+const ERROR_KEYS: Record<string, MessageKey> = {
+  'You cannot give reputation to yourself.': 'bot.reputation.self',
+  'You can give reputation again in 12 hours.': 'bot.reputation.cooldown',
+};
 
 const command: SlashCommandModule = {
   data: new SlashCommandBuilder()
@@ -28,20 +35,26 @@ const command: SlashCommandModule = {
     )
     .addSubcommand((sub) => sub.setName('leaderboard').setDescription('Most reputable members.')),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'give') {
       const user = interaction.options.getUser('user', true);
       if (user.bot) {
-        await interaction.reply(v2Payload('Bots cannot receive reputation.', { ephemeral: true }));
+        await interaction.reply(v2Payload(t('bot.reputation.botTarget'), { ephemeral: true }));
         return;
       }
       const error = giveReputation(interaction.guild.id, interaction.user.id, user.id);
+      const errorKey = error ? ERROR_KEYS[error] : undefined;
       await interaction.reply(
         error
-          ? v2Payload(error, { ephemeral: true })
+          ? v2Payload(errorKey ? t(errorKey) : error, { ephemeral: true })
           : v2Payload(
-              `${interaction.user} gave reputation to ${user}. They now have **${getMemberStats(interaction.guild.id, user.id).reputation}**.`,
+              t('bot.reputation.gave', {
+                giver: `${interaction.user}`,
+                user: `${user}`,
+                count: getMemberStats(interaction.guild.id, user.id).reputation,
+              }),
             ),
       );
       return;
@@ -50,11 +63,11 @@ const command: SlashCommandModule = {
       const top = leaderboard(interaction.guild.id, 'reputation');
       const card = new V2CardBuilder()
         .setColor('Gold')
-        .setTitle('Reputation leaderboard')
+        .setTitle(t('bot.reputation.leaderboardTitle'))
         .setDescription(
           top.length
             ? top.map((entry, i) => `${i + 1}. <@${entry.userId}> — ${entry.value}`).join('\n')
-            : 'No reputation given yet.',
+            : t('bot.reputation.leaderboardEmpty'),
         )
         .setTimestamp();
       await interaction.reply(v2Payload(card));
@@ -63,7 +76,10 @@ const command: SlashCommandModule = {
     const user = interaction.options.getUser('user') ?? interaction.user;
     await interaction.reply(
       v2Payload(
-        `**${user.tag}** has **${getMemberStats(interaction.guild.id, user.id).reputation}** reputation.`,
+        t('bot.reputation.show', {
+          user: user.tag,
+          count: getMemberStats(interaction.guild.id, user.id).reputation,
+        }),
       ),
     );
   },
