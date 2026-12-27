@@ -1,6 +1,14 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+import {
+  auditAdmin,
+  confirmDestructive,
+  enforceRateLimit,
+  requireMemberHierarchy,
+} from '@/bot/services/adminGuard.service';
+import { settingNumber } from '@/bot/services/botConfig.service';
+import { translatorForInteraction } from '@/i18n';
 
 import type { GuildMember, User } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -20,6 +28,7 @@ const banCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply(
         v2Payload('This command can only be used inside a server.', { ephemeral: true }),
@@ -35,17 +44,6 @@ const banCommand: SlashCommandModule = {
     }
 
     const targetUser: User = interaction.options.getUser('user', true);
-
-    if (targetUser.id === interaction.user.id) {
-      await interaction.reply(v2Payload('You cannot ban yourself.', { ephemeral: true }));
-      return;
-    }
-
-    if (targetUser.id === interaction.client.user?.id) {
-      await interaction.reply(v2Payload('I cannot ban myself.', { ephemeral: true }));
-      return;
-    }
-
     const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
 
     let targetMember: GuildMember | null;
@@ -55,6 +53,10 @@ const banCommand: SlashCommandModule = {
       targetMember = null;
     }
 
+    if (!(await requireMemberHierarchy(interaction, targetMember, targetUser.id, targetUser.tag))) {
+      return;
+    }
+
     if (targetMember && !targetMember.bannable) {
       await interaction.reply(
         v2Payload('I cannot ban that member due to role hierarchy.', { ephemeral: true }),
@@ -62,24 +64,50 @@ const banCommand: SlashCommandModule = {
       return;
     }
 
-    const dmCard = new V2CardBuilder()
-      .setColor('Red')
-      .setDescription(`You have been banned from **${interaction.guild.name}**.\nReason: ${reason}`)
-      .setTimestamp();
+    if (
+      !(await enforceRateLimit(
+        interaction,
+        'ban',
+        settingNumber('moderationActionsPerMinute', 10, 1),
+        60_000,
+      ))
+    ) {
+      return;
+    }
 
-    await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
+    const confirmed = await confirmDestructive(
+      interaction,
+      t('bot.admin.confirmBan', { target: targetUser.tag, reason }),
+    );
+    if (!confirmed) return;
 
     try {
       await interaction.guild.bans.create(targetUser.id, { reason });
-    } catch (error) {
-      await interaction.reply(
-        v2Payload(
+    } catch {
+      await auditAdmin(
+        interaction,
+        'ban.failed',
+        `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
+      );
+      await interaction.editReply(
+        v2EditPayload(
           'I was unable to ban that member. Please check my permissions and role hierarchy.',
-          { ephemeral: true },
         ),
       );
       return;
     }
+
+    await auditAdmin(
+      interaction,
+      'ban',
+      `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
+    );
+
+    const dmCard = new V2CardBuilder()
+      .setColor('Red')
+      .setDescription(`You have been banned from **${interaction.guild.name}**.\nReason: ${reason}`)
+      .setTimestamp();
+    await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
 
     const resultCard = new V2CardBuilder()
       .setColor('Blurple')
@@ -87,7 +115,8 @@ const banCommand: SlashCommandModule = {
       .addFields({ name: 'Reason', value: reason })
       .setTimestamp();
 
-    await interaction.reply(v2Payload(resultCard));
+    await interaction.editReply(v2EditPayload(`Successfully banned **${targetUser.tag}**.`));
+    await interaction.followUp(v2Payload(resultCard));
   },
 };
 

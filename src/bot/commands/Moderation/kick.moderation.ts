@@ -1,6 +1,14 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+import {
+  auditAdmin,
+  confirmDestructive,
+  enforceRateLimit,
+  requireMemberHierarchy,
+} from '@/bot/services/adminGuard.service';
+import { settingNumber } from '@/bot/services/botConfig.service';
+import { translatorForInteraction } from '@/i18n';
 
 import type { GuildMember, User } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -17,6 +25,7 @@ const kickCommand: SlashCommandModule = {
       option.setName('reason').setDescription('Reason for the kick.').setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
       await interaction.reply(
         v2Payload('This command can only be used inside a server.', { ephemeral: true }),
@@ -34,11 +43,6 @@ const kickCommand: SlashCommandModule = {
     const targetUser: User = interaction.options.getUser('user', true);
     const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
 
-    if (targetUser.id === interaction.user.id) {
-      await interaction.reply(v2Payload('You cannot kick yourself.', { ephemeral: true }));
-      return;
-    }
-
     let targetMember: GuildMember;
     try {
       targetMember = await interaction.guild.members.fetch(targetUser.id);
@@ -49,6 +53,10 @@ const kickCommand: SlashCommandModule = {
       return;
     }
 
+    if (!(await requireMemberHierarchy(interaction, targetMember, targetUser.id, targetUser.tag))) {
+      return;
+    }
+
     if (!targetMember.kickable) {
       await interaction.reply(
         v2Payload('I cannot kick that member due to role hierarchy.', { ephemeral: true }),
@@ -56,19 +64,46 @@ const kickCommand: SlashCommandModule = {
       return;
     }
 
-    const dmCard = new V2CardBuilder()
-      .setColor('Red')
-      .setDescription(`You have been kicked from **${interaction.guild.name}**.\nReason: ${reason}`)
-      .setTimestamp();
+    if (
+      !(await enforceRateLimit(
+        interaction,
+        'kick',
+        settingNumber('moderationActionsPerMinute', 10, 1),
+        60_000,
+      ))
+    ) {
+      return;
+    }
 
-    await targetMember.send(v2Payload(dmCard)).catch(() => undefined);
+    const confirmed = await confirmDestructive(
+      interaction,
+      t('bot.admin.confirmKick', { target: targetUser.tag, reason }),
+    );
+    if (!confirmed) return;
 
     try {
       await targetMember.kick(reason);
     } catch {
-      await interaction.reply(v2Payload('I was unable to kick that member.', { ephemeral: true }));
+      await auditAdmin(
+        interaction,
+        'kick.failed',
+        `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
+      );
+      await interaction.editReply(v2EditPayload('I was unable to kick that member.'));
       return;
     }
+
+    await auditAdmin(
+      interaction,
+      'kick',
+      `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
+    );
+
+    const dmCard = new V2CardBuilder()
+      .setColor('Red')
+      .setDescription(`You have been kicked from **${interaction.guild.name}**.\nReason: ${reason}`)
+      .setTimestamp();
+    await targetMember.send(v2Payload(dmCard)).catch(() => undefined);
 
     const resultCard = new V2CardBuilder()
       .setColor('Blurple')
@@ -76,7 +111,8 @@ const kickCommand: SlashCommandModule = {
       .addFields({ name: 'Reason', value: reason })
       .setTimestamp();
 
-    await interaction.reply(v2Payload(resultCard));
+    await interaction.editReply(v2EditPayload(`Successfully kicked **${targetUser.tag}**.`));
+    await interaction.followUp(v2Payload(resultCard));
   },
 };
 

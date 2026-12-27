@@ -67,7 +67,14 @@ let guildCounter = 0;
 
 function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) {
   guildCounter += 1;
-  const reply = jest.fn().mockResolvedValue(undefined);
+  const reply = jest.fn().mockResolvedValue({
+    awaitMessageComponent: async () => ({
+      customId: 'admin-confirm',
+      user: { id: 'user-1' },
+      update: jest.fn().mockResolvedValue(undefined),
+    }),
+  });
+  const editReply = jest.fn().mockResolvedValue(undefined);
   const interaction = {
     locale,
     guildLocale: undefined,
@@ -75,8 +82,20 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
     guild: {
       id: `guild-${guildCounter}`,
       name: 'Test Guild',
+      ownerId: 'guild-owner',
       roles: { everyone: { id: 'everyone-1' } },
-      members: { fetch: jest.fn().mockResolvedValue(options.member ?? fakeMember()) },
+      members: {
+        me: { id: 'bot-1', roles: { highest: { position: 10 } } },
+        fetch: jest.fn().mockImplementation(async (id: string) =>
+          id === 'user-1'
+            ? {
+                ...fakeMember(),
+                id: 'user-1',
+                roles: { cache: { size: 2 }, highest: { position: 5 } },
+              }
+            : (options.member ?? fakeMember()),
+        ),
+      },
       fetchAuditLogs: jest.fn().mockResolvedValue({
         entries: new Map((options.auditEntries ?? []).map((entry, index) => [index, entry])),
       }),
@@ -98,8 +117,11 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
       }),
     },
     reply,
+    editReply,
+    followUp: jest.fn().mockResolvedValue(undefined),
+    client: { user: { id: 'bot-1' }, channels: { fetch: jest.fn().mockResolvedValue(null) } },
   };
-  return { interaction: interaction as never, reply };
+  return { interaction: interaction as never, reply, editReply };
 }
 
 function v2Text(payload: unknown): string {
@@ -113,8 +135,9 @@ function v2Text(payload: unknown): string {
 
 function fakeMember() {
   return {
+    id: 'target-1',
     permissions: { toArray: () => ['ManageMessages'], has: () => false },
-    roles: { cache: { size: 1 } },
+    roles: { cache: { size: 1 }, highest: { position: 1 } },
     joinedTimestamp: Date.now(),
     manageable: true,
     setNickname: jest.fn().mockResolvedValue(undefined),
@@ -341,19 +364,21 @@ describe('moderation commands i18n', () => {
     );
 
     const channel = {
+      id: 'channel-1',
       type: ChannelType.GuildText,
       bulkDelete: jest.fn().mockResolvedValue(undefined),
     };
     const purge = fakeInteraction('de', { channel, integers: { amount: 5 } });
     await purgeCommand.execute(purge.interaction, fakeClient);
     expect(channel.bulkDelete).toHaveBeenCalledWith(5, true);
-    expect(v2Text(purge.reply.mock.calls[0]?.[0])).toContain(
+    expect(v2Text(purge.reply.mock.calls[0]?.[0])).toContain('Nachrichten in');
+    expect(v2Text(purge.editReply.mock.calls[0]?.[0])).toContain(
       '**5** Nachrichten wurden erfolgreich gelöscht.',
     );
 
     const purgeOne = fakeInteraction(undefined, { channel, integers: { amount: 1 } });
     await purgeCommand.execute(purgeOne.interaction, fakeClient);
-    expect(v2Text(purgeOne.reply.mock.calls[0]?.[0])).toContain(
+    expect(v2Text(purgeOne.editReply.mock.calls[0]?.[0])).toContain(
       'Successfully deleted **1** message.',
     );
 
