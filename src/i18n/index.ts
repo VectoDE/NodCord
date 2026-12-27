@@ -97,7 +97,7 @@ export const MAX_OVERRIDE_LENGTH = 2000;
 
 /**
  * Runtime-editable catalog texts from the database `i18nOverrides` bot
- * setting (#171): a JSON object `{ locale: { messageKey: text } }`
+ * setting: a JSON object `{ locale: { messageKey: text } }`
  * (a JSON string is also accepted). Overrides apply without a redeploy
  * once the bot settings cache refreshes. Safety rules, all falling back
  * to the shipped catalogs: unknown locales and message keys are

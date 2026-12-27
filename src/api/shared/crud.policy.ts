@@ -17,7 +17,7 @@
  * - access 'public-read': every signed-in user may read, but only
  *                         records matching publicWhere. Writing is
  *                         privileged roles only.
- * - access 'member':      members (member table, #107) may read,
+ * - access 'member':      members (member table) may read,
  *                         writing is privileged roles only. With
  *                         'owner' plus memberRelation, members may read
  *                         in addition to the owner.
@@ -93,13 +93,13 @@ export interface CrudPolicy {
   allowCreate?: boolean;
   /**
    * Relation to a model with tenantId (for example bug -> project): admins with
-   * a tenant are limited to their tenant through the relation (#108).
+   * a tenant are limited to their tenant through the relation.
    */
   tenantRelation?: string;
-  /** Global admins only (without tenant), for example file without tenant reference (#108). */
+  /** Global admins only (without tenant), for example file without tenant reference. */
   globalAdminOnly?: boolean;
   /**
-   * Member table for member read access (#107), for example
+   * Member table for member read access, for example
    * project -> memberRecords (ProjectMember). The Json field members is
    * therefore no longer authoritative and not settable through the API.
    */
@@ -179,12 +179,12 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     memberRelation: 'participantRecords',
     tenantScoped: true,
     omit: [],
-    // participants (Json) is legacy; ChatParticipant is authoritative (#107).
+    // participants (Json) is legacy; ChatParticipant is authoritative.
     writable: ['type', 'title', 'topic', 'isArchived', 'archivedAt', 'metadata'],
     updatedByField: 'updatedById',
   },
   comment: {
-    // Decision #107 (fail-closed): even approved comments are
+    // Access-control decision (fail-closed): even approved comments are
     // NOT publicly readable; reading stays owner/admin only
     // until the owner explicitly allows public access.
     access: 'owner',
@@ -234,7 +234,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   },
   feedback: {
     // Owner reference via ownerUserId (Discord ID in userId is resolved
-    // to User.discordId on creation, #107).
+    // to User.discordId on creation).
     access: 'owner',
     ownerField: 'ownerUserId',
     ownerOperations: ['list', 'get', 'create'],
@@ -258,7 +258,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     memberRelation: 'memberRecords',
     tenantScoped: true,
     omit: [],
-    // members (Json) is legacy; GroupMember is authoritative (#107).
+    // members (Json) is legacy; GroupMember is authoritative.
     writable: ['name', 'description', 'visibility', 'isArchived', 'metadata'],
     updatedByField: 'updatedById',
   },
@@ -316,7 +316,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     memberRelation: 'memberRecords',
     tenantScoped: true,
     omit: [],
-    // members (Json) is legacy; OrganizationMember is authoritative (#107).
+    // members (Json) is legacy; OrganizationMember is authoritative.
     writable: ['name', 'description', 'foundedDate', 'isArchived', 'metadata'],
   },
   payment: {
@@ -338,7 +338,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     ],
   },
   product: {
-    // Decision #107 (fail-closed): products are NOT publicly
+    // Access-control decision (fail-closed): products are NOT publicly
     // readable unless the owner explicitly allows it.
     access: 'admin',
     tenantScoped: true,
@@ -362,7 +362,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
     memberRelation: 'memberRecords',
     tenantScoped: true,
     omit: [],
-    // members (Json) is legacy; ProjectMember is authoritative (#107).
+    // members (Json) is legacy; ProjectMember is authoritative.
     writable: [
       'picture',
       'title',
@@ -450,7 +450,7 @@ export const crudPolicies: Readonly<Record<CrudResource, CrudPolicy>> = Object.f
   },
   ticket: {
     // Owner reference via ownerUserId (Discord ID in userId is resolved
-    // to User.discordId on creation, #107). Owners may
+    // to User.discordId on creation). Owners may
     // read, create and maintain their own details; status/assignment admin only.
     access: 'owner',
     ownerField: 'ownerUserId',
@@ -540,7 +540,7 @@ export function authorize(
   if (!principal) return { allowed: false, status: 401 };
 
   const privileged = isPrivileged(policy, principal);
-  // #108: non-admins get 403 instead of 405 (apiKey/file) so the
+  // non-admins get 403 instead of 405 (apiKey/file) so the
   // blocked creation does not replace permission information.
   if (!privileged && policy.access === 'admin') {
     return { allowed: false, status: 403 };
@@ -600,7 +600,7 @@ export function buildScopeWhere(
 
   if (!privileged) {
     const isRead = operation === 'list' || operation === 'get';
-    // Members read through the member table (#107); writing stays
+    // Members read through the member table; writing stays
     // owner/admin only, hence no OR in the write scope (Prisma
     // does not allow OR in the unique where of update/delete).
     const memberWhere = policy.memberRelation
@@ -685,7 +685,7 @@ export function allowedWriteFields(
 }
 
 /**
- * Decision #107: unknown fields are rejected with 400 instead of
+ * Access-control decision: unknown fields are rejected with 400 instead of
  * silently dropped, so typos and mass-assignment attempts
  * become visible. Returns the field names (never values).
  */
@@ -715,7 +715,7 @@ export function stripOmitted<T>(policy: CrudPolicy, record: T): T {
   return copy as T;
 }
 
-/** Field type for list filters/sorting (#39). */
+/** Field type for list filters/sorting. */
 export type CrudListFieldType = 'string' | 'number' | 'boolean' | 'date';
 
 export interface CrudListFields {
@@ -728,7 +728,7 @@ export interface CrudListFields {
 }
 
 /**
- * List allowlists per resource (#39): writable scalar fields
+ * List allowlists per resource: writable scalar fields
  * (including createOnly/privilegedWritable, visible in output anyway)
  * plus id/createdAt/updatedAt (where present in the model), without
  * omit fields. A drift-guard test compares this table with

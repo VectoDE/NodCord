@@ -88,7 +88,7 @@ async function alertModerators(member: GuildMember, text: string): Promise<void>
 }
 
 /**
- * Batch-2 member-join features (issue #170): welcome text from the
+ * Batch-2 member-join features: welcome text from the
  * database-backed guild feature settings, anti-alt flag and raid alert.
  * The welcome text is skipped when the database-backed /setup welcome
  * already sent one, so members never get two welcomes.

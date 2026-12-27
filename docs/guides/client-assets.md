@@ -60,7 +60,7 @@ self-hosted assets above:
 - `style-src 'self'` plus a per-response nonce: external styles are
   self-hosted and inline `<style>` blocks carry the nonce. There is no
   `'unsafe-inline'` anywhere: `style-src-attr 'none'` forbids `style`
-  attributes in the views (#174); dynamic badge colours use nonce `<style>`
+  attributes in the views; dynamic badge colours use nonce `<style>`
   rules with validated values instead.
 - `font-src 'self'` covers Bootstrap Icons and Roboto.
 

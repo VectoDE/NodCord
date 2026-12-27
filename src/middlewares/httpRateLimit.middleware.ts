@@ -26,7 +26,7 @@ const common = {
 } as const;
 
 /**
- * Store der Zaehler (#91): express-rate-limit nutzt standardmaessig einen
+ * Store der Zaehler: express-rate-limit nutzt standardmaessig einen
  * MemoryStore je Prozess. Die API laeuft als eine PM2-Instanz
  * (scripts/start.sh), damit ist das Limit je Client konsistent. Bei mehreren
  * Instanzen muessen die Limiter einen gemeinsamen Store (z. B. Redis) teilen,
@@ -43,7 +43,7 @@ export const globalApiLimiter = rateLimit({
 
 /** Router-Limit (zusaetzlich zum globalen, eigener Zaehler): 120 Anfragen pro Minute und IP.
  * Eine geteilte Instanz fuer alle CRUD-Router: Das Limit gilt in Summe ueber
- * alle Router, nicht je Router (#110). */
+ * alle Router, nicht je Router. */
 export const routerLimiter = rateLimit({
   ...common,
   windowMs: 60_000,

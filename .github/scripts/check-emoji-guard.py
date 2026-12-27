@@ -10,7 +10,7 @@ user-facing strings, not in comments, so this guard only inspects:
 - added comment lines in that range's diff (`//`, `/*`, `*`, `#`, `<!--`),
   excluding vendor and generated paths.
 
-Existing emojis elsewhere in the tree are tracked separately; this guard is a
+Existing emojis elsewhere in the tree are tracked as follow-up work; this guard is a
 ratchet that stops new ones from landing while that cleanup runs.
 
 Usage:

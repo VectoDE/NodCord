@@ -59,7 +59,7 @@ export function buildMetadata(
   metadata.set('intent', intent);
   if (user?.id) metadata.set('userId', user.id);
   if (user?.email) metadata.set('userEmail', user.email);
-  // tenantId nur serverseitig aus dem angemeldeten Nutzer (#111), nie vom Client.
+  // tenantId nur serverseitig aus dem angemeldeten Nutzer, nie vom Client.
   const tenantId = (user as { tenantId?: unknown } | undefined)?.tenantId;
   if (typeof tenantId === 'string' && tenantId.length > 0) metadata.set('tenantId', tenantId);
 

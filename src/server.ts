@@ -20,7 +20,7 @@ async function bootstrap(): Promise<void> {
     // the API and bot start, so a misconfiguration cannot leave a
     // half-started process behind.
     initClientSecurity();
-    // Dynamic configuration lives in the database (#204): load it before
+    // Dynamic configuration lives in the database: load it before
     // the API registers strategies and routes that read bot settings,
     // and keep it fresh so changes apply at runtime.
     try {

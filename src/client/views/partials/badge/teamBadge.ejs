@@ -1,6 +1,6 @@
 <% if (user.team) { %>
   <%
-    // #174: no style attributes (CSP style-src-attr 'none'). The dynamic team
+    // no style attributes (CSP style-src-attr 'none'). The dynamic team
     // colour goes into a nonce <style> rule; only hex colours are accepted so
     // a stored value cannot break out of the declaration.
     const teamColor = /^#[0-9a-fA-F]{3,8}$/.test(String(user.team.color ?? ''))

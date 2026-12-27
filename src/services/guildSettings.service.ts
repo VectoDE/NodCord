@@ -94,7 +94,7 @@ export const prismaGuildSettingsRepository: GuildSettingsRepository = {
 
 /**
  * The guild's configured log channel (`logChannelId` setup setting in
- * the database, #172), or null when none is set. Used by the moderation
+ * the database), or null when none is set. Used by the moderation
  * events and /logging; the audit consumer adds a global fallback.
  */
 export async function loadGuildLogChannelId(guildId: string): Promise<string | null> {

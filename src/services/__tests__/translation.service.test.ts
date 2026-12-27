@@ -177,7 +177,7 @@ describe('translation.service', () => {
       expect((error as TranslationFailedError).status).toBe(400);
     });
 
-    it('retries once with the legacy code when an old server rejects zh-Hans (#132)', async () => {
+    it('retries once with the legacy code when an old server rejects zh-Hans', async () => {
       fetchMock
         .mockResolvedValueOnce(jsonResponse({ error: 'bad language' }, 400))
         .mockResolvedValueOnce(jsonResponse({ translatedText: '你好' }));
@@ -189,7 +189,7 @@ describe('translation.service', () => {
       expect(JSON.parse(fetchMock.mock.calls[1][1].body).target).toBe('zh');
     });
 
-    it('does not retry other targets or other errors (#132)', async () => {
+    it('does not retry other targets or other errors', async () => {
       fetchMock.mockResolvedValue(jsonResponse({ error: 'boom' }, 500));
       await expect(
         translateText('Hallo', 'pt-BR', { LIBRETRANSLATE_URL: 'https://lt.example.org' }),
@@ -246,7 +246,7 @@ describe('translation.service', () => {
       await expect(readLimitedBody(new Response('abc'), 3)).resolves.toBe('abc');
     });
   });
-  it('rejects http LibreTranslate URLs for public hosts (#104)', async () => {
+  it('rejects http LibreTranslate URLs for public hosts', async () => {
     // Invalid configuration is rejected fail-closed as "not configured".
     await expect(
       translateText('Hallo', 'en', { LIBRETRANSLATE_URL: 'http://lt.example.com' }),
@@ -254,7 +254,7 @@ describe('translation.service', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('allows http LibreTranslate URLs for localhost (#104)', async () => {
+  it('allows http LibreTranslate URLs for localhost', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ translatedText: 'Hello' }));
     const result = await translateText('Hallo', 'en', {
       LIBRETRANSLATE_URL: 'http://localhost:5000',
@@ -262,7 +262,7 @@ describe('translation.service', () => {
     expect(result).toEqual({ text: 'Hello' });
   });
 
-  it('rejects LibreTranslate URLs with credentials (#104)', async () => {
+  it('rejects LibreTranslate URLs with credentials', async () => {
     await expect(
       translateText('Hallo', 'en', {
         LIBRETRANSLATE_URL: 'https://user:pass@lt.example.com',
@@ -271,7 +271,7 @@ describe('translation.service', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('rejects oversized translation responses (#104)', async () => {
+  it('rejects oversized translation responses', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ translatedText: 'x'.repeat(70 * 1024) }));
     await expect(
       translateText('Hallo', 'en', { LIBRETRANSLATE_URL: 'https://lt.example' }),

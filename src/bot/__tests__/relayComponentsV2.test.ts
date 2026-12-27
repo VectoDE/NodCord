@@ -16,7 +16,7 @@ jest.mock('@/services/logger.service', () => ({
 
 /**
  * The three former plain-text (V1) relays converted to Components V2 by
- * owner decision on 2026-12-25 (issue #172): the `/impersonate` webhook
+ * owner decision on 2026-12-25: the `/impersonate` webhook
  * relay, prefix `say <text>` and prefix `say dm`. Behaviour changes:
  * the text renders inside a container, links no longer unfurl, and the
  * webhook relay needs the `with_components` opt-in because a channel

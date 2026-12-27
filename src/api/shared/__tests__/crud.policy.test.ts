@@ -157,7 +157,7 @@ describe('buildScopeWhere', () => {
   it('user without a tenant sees only records without a tenant', () => {
     const p = resolvePrincipal({ id: 'u1' });
     if (!p) throw new Error('principal');
-    // Lesen: Besitzer oder Chat-Teilnehmer (#107), Tenant bleibt null.
+    // Lesen: Besitzer oder Chat-Teilnehmer, Tenant bleibt null.
     expect(buildScopeWhere(crudPolicies.chat, p, false)).toEqual({
       tenantId: null,
       OR: [{ createdById: 'u1' }, { participantRecords: { some: { userId: 'u1', leftAt: null } } }],
@@ -308,7 +308,7 @@ describe('stripOmitted', () => {
   });
 });
 
-describe('Security-Reste #107/#108', () => {
+describe('Access-control security leftovers', () => {
   const user = resolvePrincipal({ id: 'u1', role: 'user' });
 
   it('member-Ressourcen: Lesen erlaubt, Schreiben nur Admin', () => {
@@ -384,7 +384,7 @@ describe('Security-Reste #107/#108', () => {
   });
 });
 
-describe('crudListFields (Listen-Allowlisten, #39)', () => {
+describe('crudListFields (Listen-Allowlisten)', () => {
   it('stimmt mit Policies und prisma/schema.prisma ueberein (Drift-Guard)', () => {
     const schema = fs.readFileSync(
       path.join(__dirname, '../../../../prisma/schema.prisma'),

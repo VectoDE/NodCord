@@ -14,7 +14,7 @@ jest.mock('@/services/prisma.service', () => {
   return { __esModule: true, prisma: stub, default: stub };
 });
 
-describe('/api/v1/auth Rate-Limit (#88)', () => {
+describe('/api/v1/auth Rate-Limit', () => {
   it('liefert nach Ueberschreitung des Auth-Limits 429', async () => {
     let last: request.Response | undefined;
     const statuses: number[] = [];

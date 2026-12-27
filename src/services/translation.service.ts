@@ -2,7 +2,7 @@
  * Translation exclusively through a self-hosted LibreTranslate server.
  *
  * Configuration:
- * - `libretranslateUrl` database bot setting (#204): base URL of the
+ * - `libretranslateUrl` database bot setting: base URL of the
  *   operator's own server. Empty = /translate disabled.
  * - LIBRETRANSLATE_API_KEY: optional, if the server requires a key;
  *   secrets stay in the environment.
@@ -147,7 +147,7 @@ export function isHttpAllowedHost(rawHost: string): boolean {
  * the rejection reason. The reason never contains the API key or URL
  * credentials. Without an explicit `env` (tests), the URL comes from the
  * `libretranslateUrl` database bot setting and the API key from the
- * environment (#204).
+ * environment.
  */
 export function getTranslationConfig(env?: Env): TranslationConfig {
   const raw = (env ? env['LIBRETRANSLATE_URL'] : settingString('libretranslateUrl'))?.trim();
@@ -230,11 +230,11 @@ export async function readLimitedBody(
 }
 
 /**
- * Language codes of older LibreTranslate versions (before PR #780, April
- * 2025): they only know zh/zt/pb instead of zh-Hans/zh-Hant/pt-BR and
+ * Language codes of older LibreTranslate versions (before the upstream
+ * language-code change of April 2025): they only know zh/zt/pb instead of zh-Hans/zh-Hant/pt-BR and
  * answer the new codes with HTTP 400. translateText then repeats the
  * request once with the legacy code instead of confronting the user
- * with an error (#132). GET /languages on the server shows which codes
+ * with an error. GET /languages on the server shows which codes
  * the operator's own server provides.
  */
 export const LEGACY_LANGUAGE_CODES: Readonly<Record<string, string>> = Object.freeze({

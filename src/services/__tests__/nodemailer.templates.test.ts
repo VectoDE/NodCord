@@ -10,11 +10,11 @@ import {
 } from '@/services/nodemailer.service';
 
 /**
- * Regression tests for #218: every template name used in code must load
+ * Regression tests for the e-mail template location fix: every template name used in code must load
  * a real, non-empty HTML file for every supported locale, so a template
  * e-mail can never fail with "not found" or send a blank body again.
  */
-describe('e-mail templates (#218)', () => {
+describe('e-mail templates', () => {
   it('loads a non-empty template for every name and locale', async () => {
     for (const locale of SUPPORTED_LOCALES) {
       for (const name of EMAIL_TEMPLATE_NAMES) {
