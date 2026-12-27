@@ -29,9 +29,7 @@ const permissionCommand: SlashCommandModule = {
     const user = interaction.options.getUser('user', true);
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply(
-        v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
       return;
     }
     const names = member.permissions.toArray();

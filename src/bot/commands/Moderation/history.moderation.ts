@@ -41,9 +41,7 @@ const historyCommand: SlashCommandModule = {
     const card = new V2CardBuilder()
       .setColor('Orange')
       .setTitle(t('bot.history.title', { user: user.tag }))
-      .setDescription(
-        lines.length > 0 ? lines.join('\n') : t('bot.history.empty'),
-      )
+      .setDescription(lines.length > 0 ? lines.join('\n') : t('bot.history.empty'))
       .setFooter({ text: t('bot.history.footer', { count: warnings.length }) })
       .setTimestamp();
     await interaction.reply(v2Payload(card, { ephemeral: true }));

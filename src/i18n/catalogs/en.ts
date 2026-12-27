@@ -928,8 +928,7 @@ export const en = {
   'bot.permission.administrator': 'Administrator',
   'bot.suspicious.action': 'check members',
   'bot.suspicious.title': 'Risk check: {user}',
-  'bot.suspicious.none':
-    'No simple risk signals found. This is a heuristic, not a guarantee.',
+  'bot.suspicious.none': 'No simple risk signals found. This is a heuristic, not a guarantee.',
   'bot.suspicious.footer': 'Heuristic only — always judge the actual behaviour.',
   'bot.suspicious.flagAccount7': 'Account is less than 7 days old.',
   'bot.suspicious.flagAccount30': 'Account is less than 30 days old.',

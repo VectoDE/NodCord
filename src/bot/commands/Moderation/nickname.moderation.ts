@@ -37,15 +37,11 @@ const nicknameCommand: SlashCommandModule = {
     const nickname = interaction.options.getString('nickname')?.trim() || null;
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply(
-        v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
       return;
     }
     if (!member.manageable) {
-      await interaction.reply(
-        v2Payload(t('bot.nickname.notManageable'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.nickname.notManageable'), { ephemeral: true }));
       return;
     }
     try {
@@ -54,9 +50,7 @@ const nicknameCommand: SlashCommandModule = {
         t('bot.nickname.auditReason', { user: interaction.user.tag }),
       );
     } catch {
-      await interaction.reply(
-        v2Payload(t('bot.nickname.failed'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.nickname.failed'), { ephemeral: true }));
       return;
     }
     await interaction.reply(

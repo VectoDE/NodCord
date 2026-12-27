@@ -37,9 +37,7 @@ const auditCommand: SlashCommandModule = {
       const logs = await interaction.guild.fetchAuditLogs({ limit });
       entries = [...logs.entries.values()];
     } catch {
-      await interaction.reply(
-        v2Payload(t('bot.audit.readFailed'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.audit.readFailed'), { ephemeral: true }));
       return;
     }
     const lines = entries.map((entry) => {

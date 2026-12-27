@@ -50,9 +50,7 @@ const antilink = (
   }
 ).antilink;
 
-const warn = (
-  prisma as unknown as { warn: { findMany: jest.Mock; findFirst: jest.Mock } }
-).warn;
+const warn = (prisma as unknown as { warn: { findMany: jest.Mock; findFirst: jest.Mock } }).warn;
 
 interface FakeOptions {
   booleans?: Record<string, boolean>;
@@ -269,9 +267,7 @@ describe('moderation commands i18n', () => {
       booleans: { enabled: true },
     });
     await autoModCommand.execute(toggle.interaction, fakeClient);
-    expect(v2Text(toggle.reply.mock.calls[0]?.[0])).toContain(
-      'On: Anti-spam (via master switch)',
-    );
+    expect(v2Text(toggle.reply.mock.calls[0]?.[0])).toContain('On: Anti-spam (via master switch)');
   });
 
   it('/history, /permission and /suspicious answer from the catalogs', async () => {
@@ -360,7 +356,10 @@ describe('moderation commands i18n', () => {
     );
 
     const voiceMember = fakeMember();
-    const deafen = fakeInteraction(undefined, { member: voiceMember, booleans: { deafened: true } });
+    const deafen = fakeInteraction(undefined, {
+      member: voiceMember,
+      booleans: { deafened: true },
+    });
     await deafenCommand.execute(deafen.interaction, fakeClient);
     expect(voiceMember.voice.setDeaf).toHaveBeenCalledWith(true, 'No reason provided.');
     expect(v2Text(deafen.reply.mock.calls[0]?.[0])).toContain(

@@ -31,22 +31,18 @@ const suspiciousCommand: SlashCommandModule = {
     const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
-      !(
-        await requirePermission(
-          interaction,
-          PermissionFlagsBits.ModerateMembers,
-          t('bot.suspicious.action'),
-        )
-      )
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.ModerateMembers,
+        t('bot.suspicious.action'),
+      ))
     ) {
       return;
     }
     const user = interaction.options.getUser('user', true);
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply(
-        v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
       return;
     }
     const now = Date.now();

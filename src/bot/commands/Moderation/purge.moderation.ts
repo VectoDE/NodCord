@@ -22,9 +22,7 @@ const purgeCommand: SlashCommandModule = {
   async execute(interaction) {
     const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload(t('bot.common.guildOnly'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
@@ -39,9 +37,7 @@ const purgeCommand: SlashCommandModule = {
 
     const channel = interaction.channel;
     if (!channel || channel.type !== ChannelType.GuildText) {
-      await interaction.reply(
-        v2Payload(t('bot.purge.textOnly'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.purge.textOnly'), { ephemeral: true }));
       return;
     }
 
@@ -50,9 +46,7 @@ const purgeCommand: SlashCommandModule = {
     try {
       await (channel as TextChannel).bulkDelete(amount, true);
     } catch {
-      await interaction.reply(
-        v2Payload(t('bot.purge.failed'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.purge.failed'), { ephemeral: true }));
       return;
     }
 

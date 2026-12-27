@@ -31,39 +31,30 @@ const deafenCommand: SlashCommandModule = {
     const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
-      !(
-        await requirePermission(
-          interaction,
-          PermissionFlagsBits.DeafenMembers,
-          t('bot.deafen.action'),
-        )
-      )
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.DeafenMembers,
+        t('bot.deafen.action'),
+      ))
     ) {
       return;
     }
     const user = interaction.options.getUser('user', true);
     const deafened = interaction.options.getBoolean('deafened') ?? true;
-    const reason =
-      interaction.options.getString('reason')?.trim() || t('bot.moderation.noReason');
+    const reason = interaction.options.getString('reason')?.trim() || t('bot.moderation.noReason');
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply(
-        v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
       return;
     }
     if (!member.voice.channel) {
-      await interaction.reply(
-        v2Payload(t('bot.deafen.notInVoice'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.deafen.notInVoice'), { ephemeral: true }));
       return;
     }
     try {
       await member.voice.setDeaf(deafened, reason);
     } catch {
-      await interaction.reply(
-        v2Payload(t('bot.deafen.failed'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.deafen.failed'), { ephemeral: true }));
       return;
     }
     await interaction.reply(

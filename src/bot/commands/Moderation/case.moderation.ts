@@ -37,9 +37,7 @@ const caseCommand: SlashCommandModule = {
       where: { id, guildId: interaction.guild.id },
     });
     if (!warning) {
-      await interaction.reply(
-        v2Payload(t('bot.case.notFound'), { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.case.notFound'), { ephemeral: true }));
       return;
     }
     const card = new V2CardBuilder()
