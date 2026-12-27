@@ -30,21 +30,21 @@ const banCommand: SlashCommandModule = {
   async execute(interaction) {
     const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.BanMembers)) {
       await interaction.reply(
-        v2Payload('You do not have permission to ban members.', { ephemeral: true }),
+        v2Payload(t('bot.common.noPermission', { action: t('bot.ban.action') }), {
+          ephemeral: true,
+        }),
       );
       return;
     }
 
     const targetUser: User = interaction.options.getUser('user', true);
-    const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
+    const reason = interaction.options.getString('reason')?.trim() || t('bot.moderation.noReason');
 
     let targetMember: GuildMember | null;
     try {
@@ -58,9 +58,7 @@ const banCommand: SlashCommandModule = {
     }
 
     if (targetMember && !targetMember.bannable) {
-      await interaction.reply(
-        v2Payload('I cannot ban that member due to role hierarchy.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.ban.notBannable'), { ephemeral: true }));
       return;
     }
 
@@ -89,11 +87,7 @@ const banCommand: SlashCommandModule = {
         'ban.failed',
         `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
       );
-      await interaction.editReply(
-        v2EditPayload(
-          'I was unable to ban that member. Please check my permissions and role hierarchy.',
-        ),
-      );
+      await interaction.editReply(v2EditPayload(t('bot.ban.failed')));
       return;
     }
 
@@ -105,17 +99,17 @@ const banCommand: SlashCommandModule = {
 
     const dmCard = new V2CardBuilder()
       .setColor('Red')
-      .setDescription(`You have been banned from **${interaction.guild.name}**.\nReason: ${reason}`)
+      .setDescription(t('bot.ban.dm', { guild: interaction.guild.name, reason }))
       .setTimestamp();
     await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
 
     const resultCard = new V2CardBuilder()
       .setColor('Blurple')
-      .setDescription(`Successfully banned **${targetUser.tag}**.`)
-      .addFields({ name: 'Reason', value: reason })
+      .setDescription(t('bot.ban.banned', { user: targetUser.tag }))
+      .addFields({ name: t('bot.case.reason'), value: reason })
       .setTimestamp();
 
-    await interaction.editReply(v2EditPayload(`Successfully banned **${targetUser.tag}**.`));
+    await interaction.editReply(v2EditPayload(t('bot.ban.banned', { user: targetUser.tag })));
     await interaction.followUp(v2Payload(resultCard));
   },
 };

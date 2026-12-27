@@ -13,7 +13,7 @@ The release process is in [RELEASING.md](RELEASING.md).
 - Member-targeting moderation commands are guarded end to end: `/ban`,
   `/kick`, `/timeout`, `/warn` and `/purge` ask for an explicit
   Components V2 confirmation naming the target and the consequence
-  (English/German, 6 new catalog keys per catalog, 910 to 916), cancel
+  (English/German, 6 new catalog keys per catalog, 989 to 995), cancel
   and timeout change nothing, and `/ban`, `/kick`, `/timeout`, `/warn`,
   `/mute`, `/deafen` and `/nickname` refuse self-targeting, the bot,
   the guild owner and members at or above the actor's or the bot's
@@ -38,6 +38,14 @@ The release process is in [RELEASING.md](RELEASING.md).
   SemVer: Minor.
 
 ### Added
+
+- Ten more Moderation commands (`/appeal`, `/autoresponder`, `/backup`,
+  `/ban`, `/ban-word`, `/channel`, `/addemoji`, `/joinrole`, `/kick`,
+  `/logging`) now answer from the English/German message catalogs,
+  including appeal statuses, backup validation errors and the restore
+  confirmation (79 new keys per catalog, 910 to 989). English stays the
+  default and fallback; catalog texts remain editable at runtime through
+  the database overrides. SemVer: Patch.
 
 - Ten more Moderation commands (`/raid-protect`, `/history`,
   `/permission`, `/suspicious`, `/audit`, `/automod`, `/case`,
