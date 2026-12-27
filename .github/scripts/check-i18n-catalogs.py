@@ -7,7 +7,7 @@ same `{placeholder}` names per key and no empty values, so a missing or
 drifted translation fails CI instead of silently falling back at runtime.
 
 Usage:
-    python3 scripts/check-i18n-catalogs.py [--catalog-dir src/i18n/catalogs]
+    python3 .github/scripts/check-i18n-catalogs.py [--catalog-dir src/i18n/catalogs]
 
 Exit code 0 means all catalogs are complete and consistent.
 """

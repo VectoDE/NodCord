@@ -49,12 +49,12 @@ Jedes Release bekommt ein Banner (PNG, 1600 × 500) mit Version und
 Release-Titel im Stil von `public/branding/nodcord-banner.svg`. Die Banner
 der Kette 0.1.0 bis 0.9.9 plus 1.0.0-beta.1 gehören unter
 `docs/releases/banners/` (PNG-Einspielung offen in #196) (Manifest: `titles.json`), erzeugt mit
-`scripts/generate-release-banner.py`. Ablauf je Release:
+`.github/scripts/generate-release-banner.py`. Ablauf je Release:
 
 1. Titel festlegen; weicht der tatsächliche Inhalt vom geplanten Scope ab,
    Titel in `docs/releases/banners/titles.json` korrigieren.
 2. Banner erzeugen bzw. aktualisieren:
-   `python3 scripts/generate-release-banner.py --all` (oder einzeln mit
+   `python3 .github/scripts/generate-release-banner.py --all` (oder einzeln mit
    `--version`/`--title` für Releases nach der Beta) und
    `npm run banner:check` ausführen.
 3. Banner als erste Zeile unter der Überschrift in die Release Notes
