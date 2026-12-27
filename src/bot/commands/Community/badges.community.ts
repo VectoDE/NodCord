@@ -2,22 +2,23 @@ import { SlashCommandBuilder, UserFlagsBitField } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
-const BADGE_LABELS: Array<[keyof typeof UserFlagsBitField.Flags, string]> = [
-  ['Staff', 'Discord Staff'],
-  ['Partner', 'Partnered Server Owner'],
-  ['Hypesquad', 'HypeSquad Events'],
-  ['BugHunterLevel1', 'Bug Hunter'],
-  ['BugHunterLevel2', 'Bug Hunter (Gold)'],
-  ['HypeSquadOnlineHouse1', 'HypeSquad Bravery'],
-  ['HypeSquadOnlineHouse2', 'HypeSquad Brilliance'],
-  ['HypeSquadOnlineHouse3', 'HypeSquad Balance'],
-  ['PremiumEarlySupporter', 'Early Supporter'],
-  ['VerifiedBot', 'Verified Bot'],
-  ['VerifiedDeveloper', 'Early Verified Bot Developer'],
-  ['CertifiedModerator', 'Certified Moderator'],
-  ['ActiveDeveloper', 'Active Developer'],
+const BADGE_LABELS: Array<[keyof typeof UserFlagsBitField.Flags, MessageKey]> = [
+  ['Staff', 'bot.badges.staff'],
+  ['Partner', 'bot.badges.partner'],
+  ['Hypesquad', 'bot.badges.hypesquad'],
+  ['BugHunterLevel1', 'bot.badges.bugHunter'],
+  ['BugHunterLevel2', 'bot.badges.bugHunterGold'],
+  ['HypeSquadOnlineHouse1', 'bot.badges.bravery'],
+  ['HypeSquadOnlineHouse2', 'bot.badges.brilliance'],
+  ['HypeSquadOnlineHouse3', 'bot.badges.balance'],
+  ['PremiumEarlySupporter', 'bot.badges.earlySupporter'],
+  ['VerifiedBot', 'bot.badges.verifiedBot'],
+  ['VerifiedDeveloper', 'bot.badges.verifiedDeveloper'],
+  ['CertifiedModerator', 'bot.badges.certifiedModerator'],
+  ['ActiveDeveloper', 'bot.badges.activeDeveloper'],
 ];
 
 const badgesCommand: SlashCommandModule = {
@@ -31,19 +32,20 @@ const badgesCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const user = interaction.options.getUser('user') ?? interaction.user;
     const fetched = await user.fetch().catch(() => user);
     const flags = fetched.flags;
     const badges = flags
-      ? BADGE_LABELS.filter(([flag]) => flags.has(UserFlagsBitField.Flags[flag])).map(
-          ([, label]) => `${label}`,
+      ? BADGE_LABELS.filter(([flag]) => flags.has(UserFlagsBitField.Flags[flag])).map(([, label]) =>
+          t(label),
         )
       : [];
     const card = new V2CardBuilder()
       .setColor('Blurple')
       .setAuthor({ name: fetched.tag, iconURL: fetched.displayAvatarURL() })
-      .setDescription(badges.length > 0 ? badges.join('\n') : 'This user has no profile badges.')
-      .setFooter({ text: `User ID: ${fetched.id}` })
+      .setDescription(badges.length > 0 ? badges.join('\n') : t('bot.badges.none'))
+      .setFooter({ text: t('bot.userinfo.footer', { id: fetched.id }) })
       .setTimestamp();
     await interaction.reply(v2Payload(card));
   },

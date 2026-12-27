@@ -10,6 +10,7 @@ import {
   type AiChatRequest,
 } from '@/bot/services/aiChat.service';
 import logger from '@/services/logger.service';
+import { translatorForInteraction, type Translator } from '@/i18n';
 
 const TRUNCATE_THRESHOLD = 3800;
 
@@ -20,11 +21,13 @@ const truncate = (value: string, limit = TRUNCATE_THRESHOLD): string => {
 
 const formatHistory = (
   messages: Awaited<ReturnType<typeof fetchAiSession>>['messages'],
+  t: Translator,
 ): string => {
   const recent = messages.slice(-4);
   return recent
     .map((message) => {
-      const role = message.role === 'ASSISTANT' ? 'Assistant' : 'User';
+      const role =
+        message.role === 'ASSISTANT' ? t('bot.aiChat.roleAssistant') : t('bot.aiChat.roleUser');
       return `**${role}**: ${truncate(message.content, 600)}`;
     })
     .join('\n\n');
@@ -61,6 +64,7 @@ const aiChatCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const query = interaction.options.getString('query', true).trim();
     const sessionOption = interaction.options.getString('session') ?? undefined;
     const isPublic = interaction.options.getBoolean('public') ?? false;
@@ -88,28 +92,28 @@ const aiChatCommand: SlashCommandModule = {
       const assistantMessage = response.messages.find((msg) => msg.role === 'ASSISTANT');
       const answer = assistantMessage?.content
         ? truncate(assistantMessage.content)
-        : 'I could not produce an answer.';
+        : t('bot.aiChat.noAnswer');
 
       const card = new V2CardBuilder()
         .setColor(0x5865f2)
         .setAuthor({
-          name: 'NodCord AI Assistant',
+          name: t('bot.aiChat.author'),
         })
         .setDescription(answer)
         .addFields(
-          { name: 'Session ID', value: `\`${response.session.id}\`` },
+          { name: t('bot.aiChat.sessionId'), value: `\`${response.session.id}\`` },
           {
-            name: 'Provider',
-            value: response.provider ?? 'unknown',
+            name: t('bot.aiChat.provider'),
+            value: response.provider ?? t('bot.common.unknown'),
             inline: true,
           },
           {
-            name: 'Latency',
-            value: `${response.latencyMs.toLocaleString()} ms`,
+            name: t('bot.aiChat.latency'),
+            value: t('bot.aiChat.latencyValue', { ms: response.latencyMs.toLocaleString() }),
             inline: true,
           },
         )
-        .setFooter({ text: 'Use the session ID to continue the conversation.' })
+        .setFooter({ text: t('bot.aiChat.footer') })
         .setTimestamp(new Date(response.session.updatedAt));
 
       if (response.usage) {
@@ -117,10 +121,12 @@ const aiChatCommand: SlashCommandModule = {
           response.usage.totalTokens ??
           (response.usage.promptTokens ?? 0) + (response.usage.completionTokens ?? 0);
         card.addFields({
-          name: 'Token Usage',
-          value: `${response.usage.promptTokens ?? '—'} prompt / ${
-            response.usage.completionTokens ?? '—'
-          } completion / ${total ?? '—'} total`,
+          name: t('bot.aiChat.tokenUsage'),
+          value: t('bot.aiChat.tokenUsageValue', {
+            prompt: response.usage.promptTokens ?? '—',
+            completion: response.usage.completionTokens ?? '—',
+            total: total ?? '—',
+          }),
           inline: false,
         });
       }
@@ -129,8 +135,8 @@ const aiChatCommand: SlashCommandModule = {
         try {
           const session = await fetchAiSession(response.session.id);
           card.addFields({
-            name: 'Recent History',
-            value: formatHistory(session.messages),
+            name: t('bot.aiChat.recentHistory'),
+            value: formatHistory(session.messages, t),
           });
         } catch (historyError) {
           logger.warn('[AI] Failed to load session history', { error: historyError });
@@ -144,11 +150,9 @@ const aiChatCommand: SlashCommandModule = {
         return;
       }
 
-      const message = error instanceof Error ? error.message : 'Unknown AI error';
+      const message = error instanceof Error ? error.message : t('bot.aiChat.unknownError');
       logger.error('[AI] Command failed', { error: message });
-      await interaction.editReply(
-        v2EditPayload(`I could not contact the AI service. Details: ${message}`),
-      );
+      await interaction.editReply(v2EditPayload(t('bot.aiChat.failed', { details: message })));
     }
   },
 };
