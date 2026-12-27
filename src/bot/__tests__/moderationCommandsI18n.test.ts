@@ -271,6 +271,7 @@ describe('moderation commands i18n', () => {
   });
 
   it('/history, /permission and /suspicious answer from the catalogs', async () => {
+    warn.findMany.mockResolvedValueOnce([]);
     const history = fakeInteraction('de');
     await historyCommand.execute(history.interaction, fakeClient);
     const historyText = v2Text(history.reply.mock.calls[0]?.[0]);
@@ -307,6 +308,7 @@ describe('moderation commands i18n', () => {
     expect(auditText).toContain('Audit-Log');
     expect(auditText).toContain('von mod#0003');
 
+    warn.findFirst.mockResolvedValueOnce(null);
     const missing = fakeInteraction(undefined, { strings: { id: 'case-1' } });
     await caseCommand.execute(missing.interaction, fakeClient);
     expect(v2Text(missing.reply.mock.calls[0]?.[0])).toContain(
