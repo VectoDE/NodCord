@@ -1,0 +1,100 @@
+name: Release publish
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to publish, for example v1.2.3
+        required: true
+        type: string
+      title:
+        description: Release title without the tag prefix
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      TITLE: ${{ inputs.title }}
+      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/ci
+      DATABASE_URL_TEST: mysql://ci:ci@127.0.0.1:3306/ci
+      NODE_ENV: test
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: ci
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Check version against tag
+        run: |
+          tag="${TAG#v}"
+          version="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag $TAG does not match package.json ($version)."
+            exit 1
+          fi
+      - name: Verify release notes and banner
+        run: |
+          notes="docs/releases/notes/${TAG}.md"
+          banner="docs/releases/banners/${TAG}.png"
+          checksum="${TARBALL}.sha256"
+          title="$TITLE"
+          if [ -z "$title" ]; then
+            heading=$(head -n 1 "$notes")
+            case "$heading" in
+              *" - "*) title="${heading##* - }" ;;
+            esac
+          fi
+          release_title="$TAG"
+          if [ -n "$title" ]; then
+            release_title="$TAG - $title"
+          fi
+          args=(--title "$release_title" --notes-file "$notes")
+          case "$TAG" in
+            *-*) args+=(--prerelease --latest=false) ;;
+            *) args+=(--prerelease=false --latest) ;;
+          esac
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" "${args[@]}"
+            gh release upload "$TAG" "$TARBALL" "$checksum" "$banner" --clobber
+          else
+            gh release create "$TAG" "$TARBALL" "$checksum" "$banner" --verify-tag "${args[@]}"
+          fi

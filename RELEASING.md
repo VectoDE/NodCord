@@ -1,64 +1,85 @@
 # Releases
 
-NodCord nutzt [Semantic Versioning](https://semver.org/lang/de/)
-(`MAJOR.MINOR.PATCH`) und GitHub Releases mit Tags `vX.Y.Z`.
+NodCord uses [Semantic Versioning](https://semver.org/)
+(`MAJOR.MINOR.PATCH`) and GitHub Releases with tags `vX.Y.Z`.
+Releases are automatic; this page documents the rules the automation
+follows and the two manual paths that remain.
 
-## Welche Nummer steigt?
+## Automatic weekly release
 
-- **Patch** (`0.4.7` -> `0.4.8`): Bugfixes, Security-Fixes ohne
-  Verhaltensbruch, Doku, interne Refactorings, Dependency-Patches.
-- **Minor** (`0.4.7` -> `0.5.0`): neue Features, neue Endpunkte/Kommandos,
-  abwärtskompatible Erweiterungen. Vor `1.0.0` dürfen Minor-Releases auch
-  brechende Änderungen enthalten, sie müssen dann im Changelog und in den
-  Release Notes ausdrücklich als **Breaking** markiert werden.
-- **Major** (`0.4.7` -> `1.0.0`, danach `1.x` -> `2.0.0`): brechende
-  API-/Verhaltensänderungen, entfernte Endpunkte, geänderte
-  Konfigurationspflichten.
+`.github/workflows/weekly-release.yml` runs every Monday at 07:23 UTC
+(GitHub cron is UTC and can be delayed under load) and can be started
+manually, by default as a dry run that only prints the plan.
 
-Die Einstufung wird im PR angegeben (siehe PR-Template) und im Changelog
-unter `[Unreleased]` gesammelt.
+1. **Plan** (`scripts/weekly-release.py plan`, unit-tested in
+   `scripts/tests/`): look at the non-merge commits on `main` since
+   the newest release tag. No release-worthy commit means no release;
+   the run finishes green and says why.
+2. **Version** is derived from the Conventional Commits in that range:
+   - breaking change (`type!:` subject or `BREAKING CHANGE:` footer)
+     -> major, or minor while the current major version is 0;
+   - `feat` -> minor;
+   - `fix`, `perf`, `refactor`, `security`, `revert` and
+     unconventional subjects -> patch;
+   - `chore(deps)` / `chore(deps-dev)` with a major version jump
+     -> patch, because a dependency major can change behaviour;
+   - only `docs`/`ci`/`chore`/`test`/`style`/`build` -> no release.
+3. **Pre-release line**: while `package.json` declares a pre-release
+   whose tag exists (for example `1.0.0-beta.1`), the weekly release
+   is the next pre-release of the same line (`1.0.0-beta.2`), published
+   as a GitHub pre-release and never as latest. Graduating to the
+   stable version is a deliberate decision: set `package.json` to the
+   stable version in a pull request and the next weekly run publishes
+   exactly that version. The automation never graduates on its own.
+4. **Prepare**: bump `package.json` and `package-lock.json`, move the
+   CHANGELOG `[Unreleased]` section to the new version and date, write
+   English release notes from the real commit titles to
+   `docs/releases/notes/vX.Y.Z.md`, and generate the banner PNG with
+   version and title at `docs/releases/banners/vX.Y.Z.png`. All of it
+   is committed to `main` as `chore(release): vX.Y.Z` and tagged.
+5. **Publish** through the shared reusable workflow
+   `.github/workflows/_release-publish.yml`: verify tag, package
+   version, notes and banner; install, typecheck, lint, test and
+   build; create the npm tarball with a SHA256 checksum; create the
+   GitHub Release titled `vX.Y.Z - <title>` with the notes, tarball,
+   checksum and banner attached. Publishing is idempotent, so a retry
+   updates the existing release instead of duplicating it.
 
-## Ablauf
+Warnings and errors fail the run; nothing is masked with
+`continue-on-error`. If `main` moves between planning and tagging,
+the run fails loudly and the next weekly run replans.
 
-1. Version in `package.json` (und `package-lock.json` über `npm install`)
-   auf die neue Nummer setzen, Changelog-Abschnitt `[Unreleased]` in
-   `[X.Y.Z] - YYYY-MM-DD` umbenennen. Per PR nach `main` mergen
-   (Checks und CodeQL grün).
-2. Tag auf dem Merge-Commit setzen und pushen: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-   Der Tag muss exakt zur Version in `package.json` passen, der Workflow
-   bricht sonst ab.
-3. Der Release-Workflow (`.github/workflows/release.yml`) läuft automatisch:
-   Abhängigkeiten installieren, Prisma-Client erzeugen, Typecheck, Tests,
-   Build, `npm pack` als Artefakt (`.tgz`) erzeugen und ein GitHub Release
-   mit generierten Release Notes (Kategorien aus `.github/release.yml`)
-   plus Artefakt veröffentlichen.
-4. Release Notes prüfen und bei Bedarf Breaking Changes ergänzen.
+## Manual tag release
 
-Es werden keine kostenpflichtigen Dienste genutzt; der Workflow läuft auf
-den Standard-GitHub-Runnern.
+Pushing a `vX.Y.Z` tag by hand runs `.github/workflows/release.yml`,
+which derives title and pre-release flag from the tag and calls the
+same reusable publish workflow. Before tagging manually, prepare the
+version in `package.json`, the English notes in
+`docs/releases/notes/vX.Y.Z.md` and the banner in
+`docs/releases/banners/vX.Y.Z.png` on `main`; the publish workflow
+fails if any of them is missing or does not match the tag.
 
-## Branch-Schutz (Owner-Aufgabe)
+Note: a tag pushed by a workflow with `GITHUB_TOKEN` does not trigger
+`release.yml`. That is why the weekly workflow calls the publish
+workflow directly instead of relying on the tag event.
 
-Über den Connector nicht setzbar, in den Repo-Einstellungen zu aktivieren:
-`main` schützen mit Pflicht-PR, erforderlichen Status-Checks
-(Typecheck/Tests/Build, CodeQL), keine Force-Pushes.
+## Release banner
 
-## Release-Banner
+Every release gets a banner (PNG, 1600 x 500) with version and release
+title, generated by `scripts/generate-release-banner.py`
+(`--version`, `--title`, `--kind release|prerelease|milestone`).
+The banner is committed before tagging, embedded at the top of the
+release notes and attached as a release asset. Style details are in
+`docs/releases/banners/README.md`.
 
-Jedes Release bekommt ein Banner (PNG, 1600 × 500) mit Version und
-Release-Titel im Stil von `public/branding/nodcord-banner.svg`. Die Banner
-der Kette 0.1.0 bis 0.9.9 plus 1.0.0-beta.1 gehören unter
-`docs/releases/banners/` (banner PNG files still to be added) (Manifest: `titles.json`), erzeugt mit
-`.github/scripts/generate-release-banner.py`. Ablauf je Release:
+## Branch protection
 
-1. Titel festlegen; weicht der tatsächliche Inhalt vom geplanten Scope ab,
-   Titel in `docs/releases/banners/titles.json` korrigieren.
-2. Banner erzeugen bzw. aktualisieren:
-   `python3 .github/scripts/generate-release-banner.py --all` (oder einzeln mit
-   `--version`/`--title` für Releases nach der Beta) und
-   `npm run banner:check` ausführen.
-3. Banner als erste Zeile unter der Überschrift in die Release Notes
-   einbinden (Raw-URL auf `main`, Schema in
-   `docs/releases/banners/README.md`) und die PNG-Datei als
-   Release-Artefakt anhängen, auch bei rückwirkenden Meilensteinen ohne
-   npm-Artefakt.
+The weekly workflow pushes the release commit and tag to `main` with
+the workflow token. If branch protection requires pull requests for
+`main`, allow the GitHub Actions app to bypass that rule for this
+workflow, or the weekly run will fail at the push step and say so.
+Required status checks still run on the release commit through CI,
+and the publish workflow runs typecheck, lint, tests and build again
+before anything is published.
+
+No paid services are used; everything runs on standard GitHub runners.
