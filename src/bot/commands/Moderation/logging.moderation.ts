@@ -6,7 +6,7 @@ import {
   applyGuildSettingsPatch,
   type GuildSettingsRepository,
 } from '@/bot/settings/guildSettings';
-import { createTranslator, resolveLocale } from '@/i18n';
+import { translatorForInteraction } from '@/i18n';
 import prismaGuildSettingsRepository from '@/services/guildSettings.service';
 
 import type { SlashCommandModule } from '@/bot/types';
@@ -14,7 +14,7 @@ import type { SlashCommandModule } from '@/bot/types';
 /**
  * /logging — configure where administrative audit entries are posted for
  * this guild (guild admins only). The channel is the shared `logChannelId`
- * guild setting stored in the database, the same setting /setup
+ * guild setting stored in the database (#172), the same setting /setup
  * and the dashboard Setup page edit, so it survives restarts and the
  * audit consumer in `adminGuard.service` reads it from there. Audit
  * entries are always written to the structured log and the database log
@@ -63,12 +63,12 @@ const loggingCommand: SlashCommandModule = {
     )
     .addSubcommand((sub) => sub.setName('test').setDescription('Send a test audit entry.')),
   async execute(interaction) {
-    if (!(await requireGuildAdmin(interaction, 'configure audit logging'))) return;
+    const t = translatorForInteraction(interaction);
+    if (!(await requireGuildAdmin(interaction, t('bot.logging.action')))) return;
     if (!interaction.guild) return;
     if (!(await enforceRateLimit(interaction, 'logging', 10, 60_000, 'guild'))) return;
     const guildId = interaction.guild.id;
     const subcommand = interaction.options.getSubcommand();
-    const t = createTranslator(resolveLocale(interaction.locale, interaction.guildLocale));
 
     if (subcommand === 'status') {
       const channelId = await getLoggingChannelId(guildId);

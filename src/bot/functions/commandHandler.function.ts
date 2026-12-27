@@ -5,7 +5,11 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 
 import logger from '@/services/logger.service';
-import { commandDescriptionLocalizations } from '@/i18n';
+import {
+  commandDescriptionLocalizations,
+  localizeCommandChoices,
+  localizeCommandOptionDescriptions,
+} from '@/i18n';
 
 import { getBotConfig } from '@/bot/config';
 import type { NodCordClient, SlashCommandModule } from '@/bot/types';
@@ -116,15 +120,23 @@ export default function registerCommandHandler(client: NodCordClient): void {
         }
 
         // Description localizations for every command come from the
-        // message catalogs; commands without a catalog entry keep
+        // message catalogs (#171); commands without a catalog entry keep
         // their registered English description only.
         const localizations = commandDescriptionLocalizations(name);
         if (localizations && typeof command.data.setDescriptionLocalizations === 'function') {
           command.data.setDescriptionLocalizations(localizations);
         }
 
+        const payload = command.data.toJSON();
+        // Option and subcommand description localizations and choice
+        // name localizations also come from the message catalogs,
+        // applied to the serialized payload.
+        const payloadOptions = (payload as { options?: unknown }).options;
+        localizeCommandOptionDescriptions(name, payloadOptions);
+        localizeCommandChoices(name, payloadOptions);
+
         client.commands.set(name, command);
-        client.commandArray.push(command.data.toJSON());
+        client.commandArray.push(payload);
       }
     }
 

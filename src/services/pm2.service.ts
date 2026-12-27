@@ -4,7 +4,7 @@
  * ------------------------------------------------------------
  *
  * Features:
- * - PM2.io live metrics integration (CPU, memory, latency, errors)
+ * - PM2.io live metrics integration (CPU, memory, errors)
  * - Express middleware for telemetry instrumentation
  * - Async-safe metric updates with graceful error handling
  * - Structured metrics logging (Winston)
@@ -64,7 +64,6 @@ const metrics = {
     id: 'app/realtime/users',
     type: 'gauge',
   } as any),
-  latency: io.metric({ name: 'Latency (ms)', type: 'histogram', measurement: 'mean' } as any),
   requests: io.counter({ name: 'Request Count', id: 'app/requests/count' } as any),
   errorRate: io.meter({
     name: 'Error Rate',
@@ -237,12 +236,6 @@ export const pm2Component = (app: Express, componentName: string): void => {
       logger.warn('[PM2] Scheduled metric update failed', { error: err.message });
     });
   }, 2000);
-
-  // Latency Simulation Metric (Optional Demo)
-  setInterval(() => {
-    const latencyVal = Math.floor(Math.random() * 150);
-    metrics.latency.set(latencyVal);
-  }, 1000);
 
   // Static metrics init
   metrics.nodeVersion.set(process.version);

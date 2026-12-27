@@ -8,6 +8,7 @@ import {
   createVerifyChallenge,
   getGuildSettings,
 } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -41,6 +42,7 @@ const command: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const settings = getGuildSettings(interaction.guild.id);
     const subcommand = interaction.options.getSubcommand();
@@ -49,7 +51,7 @@ const command: SlashCommandModule = {
         !(await requirePermission(
           interaction,
           PermissionFlagsBits.ManageGuild,
-          'configure verification',
+          t('bot.verify.action'),
         ))
       ) {
         return;
@@ -57,7 +59,7 @@ const command: SlashCommandModule = {
       const role = interaction.options.getRole('role', true) as Role;
       settings.verifyRoleId = role.id;
       await interaction.reply(
-        v2Payload(`Verified members now receive ${role}. Members verify with \`/verify start\`.`, {
+        v2Payload(t('bot.verify.setupDone', { role: String(role) }), {
           ephemeral: true,
         }),
       );
@@ -65,7 +67,7 @@ const command: SlashCommandModule = {
     }
     if (!settings.verifyRoleId) {
       await interaction.reply(
-        v2Payload('Verification is not set up here. A moderator can use `/verify setup`.', {
+        v2Payload(t('bot.verify.notSetUp'), {
           ephemeral: true,
         }),
       );
@@ -73,18 +75,13 @@ const command: SlashCommandModule = {
     }
     if (subcommand === 'start') {
       const code = createVerifyChallenge(interaction.guild.id, interaction.user.id);
-      await interaction.reply(
-        v2Payload(
-          `Your verification code is **${code}**. Enter it with \`/verify code\` within 10 minutes.`,
-          { ephemeral: true },
-        ),
-      );
+      await interaction.reply(v2Payload(t('bot.verify.codePrompt', { code }), { ephemeral: true }));
       return;
     }
     const code = interaction.options.getString('code', true);
     if (!checkVerifyChallenge(interaction.guild.id, interaction.user.id, code)) {
       await interaction.reply(
-        v2Payload('That code is wrong or expired. Start again with `/verify start`.', {
+        v2Payload(t('bot.verify.wrongCode'), {
           ephemeral: true,
         }),
       );
@@ -94,15 +91,15 @@ const command: SlashCommandModule = {
     const role = await interaction.guild.roles.fetch(settings.verifyRoleId).catch(() => null);
     if (!member || !role) {
       await interaction.reply(
-        v2Payload('The verified role no longer exists. Please ask a moderator.', {
+        v2Payload(t('bot.verify.roleGone'), {
           ephemeral: true,
         }),
       );
       return;
     }
-    await member.roles.add(role, 'Member verification').catch(() => undefined);
+    await member.roles.add(role, t('bot.verify.auditReason')).catch(() => undefined);
     await interaction.reply(
-      v2Payload(`Verified! You received ${role}. Welcome!`, { ephemeral: true }),
+      v2Payload(t('bot.verify.verified', { role: String(role) }), { ephemeral: true }),
     );
   },
 };

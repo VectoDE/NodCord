@@ -9,6 +9,7 @@ import {
   pickWinner,
   setGiveaway,
 } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const ENTRY_EMOJI = '🎉';
@@ -46,6 +47,7 @@ const command: SlashCommandModule = {
     )
     .addSubcommand((sub) => sub.setName('status').setDescription('Show the active giveaway.')),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'status') {
@@ -53,23 +55,30 @@ const command: SlashCommandModule = {
       await interaction.reply(
         v2Payload(
           giveaway && !giveaway.ended
-            ? `Active giveaway: **${giveaway.prize}** — enter with ${ENTRY_EMOJI} in <#${giveaway.channelId}>, planned end <t:${Math.floor(giveaway.endsAt / 1000)}:R>.`
-            : 'No giveaway is running right now.',
+            ? t('bot.giveaway.status', {
+                prize: giveaway.prize,
+                emoji: ENTRY_EMOJI,
+                channel: `<#${giveaway.channelId}>`,
+                ends: `<t:${Math.floor(giveaway.endsAt / 1000)}:R>`,
+              })
+            : t('bot.giveaway.noneRunning'),
         ),
       );
       return;
     }
-    if (!(await requirePermission(interaction, PermissionFlagsBits.ManageGuild, 'run giveaways'))) {
+    if (
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.ManageGuild,
+        t('bot.giveaway.action'),
+      ))
+    ) {
       return;
     }
     if (subcommand === 'start') {
       const existing = getGiveaway(interaction.guild.id);
       if (existing && !existing.ended) {
-        await interaction.reply(
-          v2Payload('A giveaway is already running. End it first with `/giveaway end`.', {
-            ephemeral: true,
-          }),
-        );
+        await interaction.reply(v2Payload(t('bot.giveaway.alreadyRunning'), { ephemeral: true }));
         return;
       }
       const prize = interaction.options.getString('prize', true).trim();
@@ -77,11 +86,15 @@ const command: SlashCommandModule = {
       const endsAt = Date.now() + minutes * 60_000;
       const card = new V2CardBuilder()
         .setColor('Fuchsia')
-        .setTitle('Giveaway')
+        .setTitle(t('bot.giveaway.title'))
         .setDescription(
-          `Prize: **${prize}**\n\nReact with ${ENTRY_EMOJI} to enter. Planned end <t:${Math.floor(endsAt / 1000)}:R> (a moderator draws the winner).`,
+          t('bot.giveaway.card', {
+            prize,
+            emoji: ENTRY_EMOJI,
+            ends: `<t:${Math.floor(endsAt / 1000)}:R>`,
+          }),
         )
-        .setFooter({ text: `Hosted by ${interaction.user.tag}` })
+        .setFooter({ text: t('bot.giveaway.hostedBy', { user: interaction.user.tag }) })
         .setTimestamp();
       const message = await interaction.reply({ ...v2Payload(card), fetchReply: true });
       await message.react(ENTRY_EMOJI).catch(() => undefined);
@@ -97,7 +110,7 @@ const command: SlashCommandModule = {
     }
     const giveaway = getGiveaway(interaction.guild.id);
     if (!giveaway || giveaway.ended) {
-      await interaction.reply(v2Payload('No active giveaway to end.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.giveaway.noneToEnd'), { ephemeral: true }));
       return;
     }
     giveaway.ended = true;
@@ -118,8 +131,12 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         winner
-          ? `Giveaway ended! **${giveaway.prize}** goes to <@${winner}> — congratulations! (${entrants.length} entrant(s))`
-          : `Giveaway for **${giveaway.prize}** ended with no entrants.`,
+          ? t('bot.giveaway.endedWinner', {
+              prize: giveaway.prize,
+              winner: `<@${winner}>`,
+              count: entrants.length,
+            })
+          : t('bot.giveaway.endedNoEntrants', { prize: giveaway.prize }),
       ),
     );
   },

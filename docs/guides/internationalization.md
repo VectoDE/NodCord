@@ -13,7 +13,7 @@ languages.
 - **Other languages** (German first) exist only as user-facing text in
   the message catalogs: bot replies, command descriptions, dashboard
   and demo pages, and user-facing error messages. German repository
-  text outside the catalogs is converted to English (tracked in the language-standard migration).
+  text outside the catalogs is converted to English (tracked in #171).
 - User-facing strings are never hard-coded in bot commands, views, or
   routers. They live in the message catalogs under `src/i18n/catalogs/`
   and are referenced by typed message keys.
@@ -80,10 +80,16 @@ descriptions additionally register Discord localizations
    registry, so locale resolution, `?lang=` selection, and the
    completeness tests pick the new language up automatically.
 3. Discord command descriptions are localized centrally at registration
-   from the `bot.command.<name>.description` catalog keys
-   (`commandDescriptionLocalizations` in `src/i18n/index.ts`), so a new
-   catalog is picked up automatically; the locale code must be one
-   Discord supports.
+   from the `bot.command.<name>.description` catalog keys, and option
+   and subcommand descriptions from the
+   `bot.command.<name>.option.<path>.description` keys (the path joins
+   subcommand and option names with dots)
+   (`commandDescriptionLocalizations` and
+   `localizeCommandOptionDescriptions` in `src/i18n/index.ts`), and
+   choice names from the
+   `bot.command.<name>.option.<path>.choice.<value>.name` keys
+   (`localizeCommandChoices`), so a new catalog is picked up
+   automatically; the locale code must be one Discord supports.
 4. Document the new language in the README feature list.
 5. Run `npm run typecheck` and `npm test`.
 
@@ -94,16 +100,26 @@ tests) is in place. The client error page, `/help`, `/ping`, the
 `/setup` command, the dashboard Setup page, the welcome message, the
 `/logging` replies, the shared admin safety layer (rate limit,
 permission, confirmation) and the contact form messages use the
-catalogs (215 keys per catalog). All 133 slash commands register German
-description localizations from the catalogs, and the web header has a
-visible English/German language switcher (desktop and mobile) with
-navigation labels from the catalogs. Remaining hard-coded user-facing strings in other bot
-commands, client views, and routers, and older German repository text
-(comments, docs, changelog, templates, workflows), are tracked as
-tasks in the language-standard migration and migrated step by step: whenever a file is touched,
-its user-facing strings move into the catalogs and its repository text
-switches to English. New code must follow the standard above
-immediately.
+catalogs. All 133 slash commands register German description
+localizations from the catalogs, including all 289 subcommand and
+option descriptions and all 107 choice names, every command answers
+from the catalogs, and the web header has a visible English/German
+language switcher (desktop and mobile) with navigation labels from the
+catalogs (1709 keys per catalog). Discord button, select and modal
+texts come from the catalogs as well, including the mention card, the
+AFK event cards and the prefix help paginator (message-based surfaces
+resolve the locale from the guild's preferred locale). The shared
+client view partials use the catalogs too: the dashboard sidebar
+(navigation labels, section headings and the profile menu, included by
+168 dashboard templates) and the public footer (contact, link and
+legal labels, included by 25 templates) render from the catalogs, so
+27 of the 276 client EJS templates are catalog-based. Remaining
+hard-coded user-facing strings (for example most client views and
+routers) and older German repository text (comments, docs, changelog,
+templates, workflows) are migrated step by step: whenever a file is
+touched, its user-facing strings move into the catalogs and its
+repository text switches to English. New code must follow the standard
+above immediately.
 
 ## Dynamic configuration standard
 
@@ -128,13 +144,13 @@ need a reason (for example Discord API limits or protocol constants).
 - Remaining non-secret environment configuration elsewhere in the
   repository is inventoried and moved into the database step by step
   (inventoried in `docs/reference/configuration-inventory.md`, tracked in
-  the database-backed configuration migration and the language-standard migration); new settings must be database-backed from the start.
+  #204 and #171); new settings must be database-backed from the start.
   Message catalogs are shipped as typed code catalogs and are also
   editable at runtime through the `i18nOverrides` bot setting: a JSON
   object `{ locale: { messageKey: text } }` in `bot_setting` overrides
   individual texts without a redeploy once the settings cache refreshes.
   Unknown locales/keys, empty or overlong texts, and overrides whose
   `{placeholder}` set differs from the shipped English template are
-  ignored, so the shipped catalogs remain the safe fallback.
+  ignored, so the shipped catalogs remain the safe fallback (#171).
   Feature flags are likewise `bot_setting` rows and changeable at
   runtime.

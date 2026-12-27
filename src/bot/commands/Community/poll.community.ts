@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const REACTIONS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣'];
@@ -50,6 +51,7 @@ const pollCommand: SlashCommandModule = {
         .setMaxLength(100),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction))) return;
     const question = interaction.options.getString('question', true).trim();
     const options = ['option1', 'option2', 'option3', 'option4', 'option5']
@@ -57,16 +59,14 @@ const pollCommand: SlashCommandModule = {
       .filter((value): value is string => Boolean(value));
     const unique = [...new Set(options.map((option) => option.toLowerCase()))];
     if (unique.length !== options.length) {
-      await interaction.reply(
-        v2Payload('Poll options must be different from each other.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.poll.duplicateOptions'), { ephemeral: true }));
       return;
     }
     const card = new V2CardBuilder()
       .setColor('Blurple')
       .setTitle(`${question}`)
       .setDescription(options.map((option, index) => `${REACTIONS[index]} ${option}`).join('\n\n'))
-      .setFooter({ text: `Poll by ${interaction.user.tag} · Vote with the reactions below` })
+      .setFooter({ text: t('bot.poll.footer', { user: interaction.user.tag }) })
       .setTimestamp();
     const message = await interaction.reply({ ...v2Payload(card), fetchReply: true });
     for (let index = 0; index < options.length; index += 1) {

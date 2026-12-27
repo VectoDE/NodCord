@@ -16,7 +16,7 @@ import path from 'path';
 import jwt from 'jsonwebtoken';
 import type { JwtPayload, SignOptions, VerifyOptions, Secret, PrivateKey } from 'jsonwebtoken';
 import type { StringValue } from 'ms';
-import { settingNumber, settingString } from '@/bot/services/botConfig.service';
+import { settingNumber, settingString, settingValue } from '@/bot/services/botConfig.service';
 import logger from '@/services/logger.service';
 
 // ============================================================
@@ -60,7 +60,7 @@ export type JwtAlgorithm = 'HS256' | 'RS256';
 
 /**
  * Signing algorithm from the database `jwtAlgorithm` bot setting, read at
- * call time (key-rotation review). Only `HS256` and `RS256` are
+ * call time (#204 key-rotation review). Only `HS256` and `RS256` are
  * accepted; any other value fails closed instead of silently falling
  * back, so a mistyped or tampered row can never downgrade verification
  * to an unexpected algorithm. Verification always allows exactly the
@@ -80,7 +80,7 @@ export function resolveJwtAlgorithm(): JwtAlgorithm {
 }
 
 /**
- * JWT claims and lifetimes are database bot settings, read at call
+ * JWT claims and lifetimes are database bot settings (#204), read at call
  * time. Changing issuer/audience invalidates previously issued tokens;
  * signing keys/secrets stay in the environment.
  */
@@ -102,8 +102,24 @@ export function resolveJwtConfig(): JwtConfig {
   };
 }
 
-const COOKIE_DOMAIN = process.env['COOKIE_DOMAIN'];
-const COOKIE_SECURE = (process.env['COOKIE_SECURE'] ?? (IS_PROD ? 'true' : 'false')) === 'true';
+/**
+ * Token cookie flags are database bot settings (`cookieDomain`,
+ * `cookieSecure`), read at call time so changes apply without a
+ * redeploy. `cookieSecure` is tri-state: an explicit boolean (or the
+ * strings 'true'/'false') wins, anything else (including the seeded
+ * `null`) keeps the previous automatic default - Secure in
+ * production, off otherwise - so a missing row can never silently
+ * downgrade production cookies. An empty `cookieDomain` sets no
+ * Domain attribute. Operators who previously set COOKIE_DOMAIN /
+ * COOKIE_SECURE copy those values into the rows once.
+ */
+export function resolveCookieConfig(): { domain: string | undefined; secure: boolean } {
+  const domain = settingString('cookieDomain');
+  const raw = settingValue('cookieSecure');
+  const secure =
+    typeof raw === 'boolean' ? raw : raw === 'true' ? true : raw === 'false' ? false : IS_PROD;
+  return { domain: domain === '' ? undefined : domain, secure };
+}
 
 // ============================================================
 // Key Management (Lazy Cached)
@@ -343,16 +359,17 @@ export function buildTokenCookie(
   name: string,
   value: string,
   maxAgeMs?: number,
-  sameSite: 'none' | 'lax' | 'strict' = COOKIE_SECURE ? 'none' : 'strict',
+  sameSite?: 'none' | 'lax' | 'strict',
 ): CookieOptions {
+  const cookie = resolveCookieConfig();
   return {
     name,
     value,
     options: {
       httpOnly: true,
-      secure: COOKIE_SECURE,
-      sameSite,
-      domain: COOKIE_DOMAIN ?? undefined,
+      secure: cookie.secure,
+      sameSite: sameSite ?? (cookie.secure ? 'none' : 'strict'),
+      domain: cookie.domain,
       path: '/',
       maxAge: maxAgeMs ?? undefined,
     },

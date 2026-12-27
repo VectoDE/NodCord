@@ -97,7 +97,7 @@ export const MAX_OVERRIDE_LENGTH = 2000;
 
 /**
  * Runtime-editable catalog texts from the database `i18nOverrides` bot
- * setting: a JSON object `{ locale: { messageKey: text } }`
+ * setting (#171): a JSON object `{ locale: { messageKey: text } }`
  * (a JSON string is also accepted). Overrides apply without a redeploy
  * once the bot settings cache refreshes. Safety rules, all falling back
  * to the shipped catalogs: unknown locales and message keys are
@@ -194,7 +194,44 @@ export function findMissingKeys(catalog: Partial<Record<MessageKey, string>>): M
 export function commandDescriptionLocalizations(
   commandName: string,
 ): Partial<Record<SupportedLocale, string>> | null {
-  const key = `bot.command.${commandName}.description` as MessageKey;
+  return localizationsForKey(`bot.command.${commandName}.description`);
+}
+
+/**
+ * Description localizations for one slash command option or subcommand,
+ * from the message catalogs
+ * (`bot.command.<name>.option.<path>.description`, where the path joins
+ * subcommand and option names with dots, for example `resolve.decision`).
+ * Returns `null` when the option has no catalog entry, so registration
+ * never invents text.
+ */
+export function commandOptionDescriptionLocalizations(
+  commandName: string,
+  optionPath: string,
+): Partial<Record<SupportedLocale, string>> | null {
+  return localizationsForKey(`bot.command.${commandName}.option.${optionPath}.description`);
+}
+
+/**
+ * Name localizations for one slash command choice, from the message
+ * catalogs (`bot.command.<name>.option.<path>.choice.<value>.name`, where
+ * the path joins subcommand and option names with dots and the value is
+ * the registered choice value, for example `resolve.decision` /
+ * `accepted`). Returns `null` when the choice has no catalog entry, so
+ * registration never invents text.
+ */
+export function commandChoiceNameLocalizations(
+  commandName: string,
+  optionPath: string,
+  choiceValue: string | number,
+): Partial<Record<SupportedLocale, string>> | null {
+  return localizationsForKey(
+    `bot.command.${commandName}.option.${optionPath}.choice.${choiceValue}.name`,
+  );
+}
+
+function localizationsForKey(keyText: string): Partial<Record<SupportedLocale, string>> | null {
+  const key = keyText as MessageKey;
   if (!(key in en)) return null;
   const localizations: Partial<Record<SupportedLocale, string>> = {};
   for (const locale of SUPPORTED_LOCALES) {
@@ -203,6 +240,73 @@ export function commandDescriptionLocalizations(
     if (value) localizations[locale] = value;
   }
   return Object.keys(localizations).length > 0 ? localizations : null;
+}
+
+/** One choice entry of a serialized slash command option. */
+export interface LocalizableCommandChoice {
+  name?: unknown;
+  value?: unknown;
+  name_localizations?: Partial<Record<SupportedLocale, string>>;
+  [key: string]: unknown;
+}
+
+/** One option entry of a serialized slash command payload. */
+export interface LocalizableCommandOption {
+  name?: unknown;
+  options?: unknown;
+  choices?: unknown;
+  description_localizations?: Partial<Record<SupportedLocale, string>>;
+  [key: string]: unknown;
+}
+
+/**
+ * Adds `description_localizations` from the message catalogs to every
+ * option and subcommand of a serialized slash command payload, in place.
+ * Options without a catalog entry keep their registered English
+ * description only. Additional locales are picked up automatically once
+ * their catalog carries the keys.
+ */
+export function localizeCommandOptionDescriptions(
+  commandName: string,
+  options: unknown,
+  parentPath = '',
+): void {
+  if (!Array.isArray(options)) return;
+  for (const entry of options as LocalizableCommandOption[]) {
+    if (!entry || typeof entry !== 'object' || typeof entry.name !== 'string') continue;
+    const optionPath = parentPath ? `${parentPath}.${entry.name}` : entry.name;
+    const localizations = commandOptionDescriptionLocalizations(commandName, optionPath);
+    if (localizations) entry.description_localizations = localizations;
+    localizeCommandOptionDescriptions(commandName, entry.options, optionPath);
+  }
+}
+
+/**
+ * Adds `name_localizations` from the message catalogs to every choice of
+ * every option of a serialized slash command payload, in place. Choices
+ * without a catalog entry keep their registered English name only.
+ * Additional locales are picked up automatically once their catalog
+ * carries the keys.
+ */
+export function localizeCommandChoices(
+  commandName: string,
+  options: unknown,
+  parentPath = '',
+): void {
+  if (!Array.isArray(options)) return;
+  for (const entry of options as LocalizableCommandOption[]) {
+    if (!entry || typeof entry !== 'object' || typeof entry.name !== 'string') continue;
+    const optionPath = parentPath ? `${parentPath}.${entry.name}` : entry.name;
+    if (Array.isArray(entry.choices)) {
+      for (const choice of entry.choices as LocalizableCommandChoice[]) {
+        if (!choice || typeof choice !== 'object') continue;
+        if (typeof choice.value !== 'string' && typeof choice.value !== 'number') continue;
+        const localizations = commandChoiceNameLocalizations(commandName, optionPath, choice.value);
+        if (localizations) choice.name_localizations = localizations;
+      }
+    }
+    localizeCommandChoices(commandName, entry.options, optionPath);
+  }
 }
 
 /**

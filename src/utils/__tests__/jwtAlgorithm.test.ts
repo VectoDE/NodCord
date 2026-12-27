@@ -2,13 +2,15 @@ import { generateKeyPairSync } from 'crypto';
 
 import { setBotSettingsCacheForTests } from '@/bot/services/botConfig.service';
 import {
+  buildTokenCookie,
   decodeToken,
+  resolveCookieConfig,
   resolveJwtAlgorithm,
   signAccessToken,
   verifyAccessToken,
 } from '@/utils/jwt.util';
 
-describe('database-backed JWT algorithm', () => {
+describe('database-backed JWT algorithm (#204)', () => {
   const originalEnv = { ...process.env };
 
   beforeAll(() => {
@@ -65,5 +67,41 @@ describe('database-backed JWT algorithm', () => {
     const payload = verifyAccessToken(token);
     expect(payload.iss).toBe('nodcord');
     expect(payload.aud).toBe('nodcord-app');
+  });
+});
+
+describe('database-backed token cookie flags', () => {
+  afterEach(() => {
+    setBotSettingsCacheForTests({});
+  });
+
+  it('defaults to no domain and the automatic secure flag', () => {
+    setBotSettingsCacheForTests({});
+    const config = resolveCookieConfig();
+    expect(config.domain).toBeUndefined();
+    // Automatic: Secure only in production; tests do not run as production.
+    expect(config.secure).toBe(process.env['NODE_ENV'] === 'production');
+    const cookie = buildTokenCookie('access_token', 'value', 1000, 'lax');
+    expect(cookie.options.domain).toBeUndefined();
+    expect(cookie.options.secure).toBe(config.secure);
+    expect(cookie.options.sameSite).toBe('lax');
+  });
+
+  it('reads domain and explicit secure flag from the database at call time', () => {
+    setBotSettingsCacheForTests({ cookieDomain: 'example.com', cookieSecure: true });
+    expect(resolveCookieConfig()).toEqual({ domain: 'example.com', secure: true });
+    const cookie = buildTokenCookie('refresh_token', 'value');
+    expect(cookie.options.domain).toBe('example.com');
+    expect(cookie.options.secure).toBe(true);
+    expect(cookie.options.sameSite).toBe('none');
+  });
+
+  it('accepts string booleans and falls back to automatic on invalid values', () => {
+    setBotSettingsCacheForTests({ cookieSecure: 'false' });
+    expect(resolveCookieConfig().secure).toBe(false);
+    setBotSettingsCacheForTests({ cookieSecure: 'yes' });
+    expect(resolveCookieConfig().secure).toBe(process.env['NODE_ENV'] === 'production');
+    setBotSettingsCacheForTests({ cookieDomain: '  ' });
+    expect(resolveCookieConfig().domain).toBeUndefined();
   });
 });

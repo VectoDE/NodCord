@@ -1,6 +1,14 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+import {
+  auditAdmin,
+  confirmDestructive,
+  enforceRateLimit,
+  requireMemberHierarchy,
+} from '@/bot/services/adminGuard.service';
+import { settingNumber } from '@/bot/services/botConfig.service';
+import { translatorForInteraction } from '@/i18n';
 
 import type { GuildMember, User } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -61,16 +69,17 @@ const timeoutCommand: SlashCommandModule = {
       option.setName('reason').setDescription('Reason for the timeout.').setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers)) {
       await interaction.reply(
-        v2Payload('You do not have permission to timeout members.', { ephemeral: true }),
+        v2Payload(t('bot.common.noPermission', { action: t('bot.timeout.action') }), {
+          ephemeral: true,
+        }),
       );
       return;
     }
@@ -80,62 +89,90 @@ const timeoutCommand: SlashCommandModule = {
     const timeoutSeconds = parseDuration(durationInput);
 
     if (timeoutSeconds === null) {
-      await interaction.reply(
-        v2Payload('Invalid duration. Use formats like `30m`, `2h`, or `1d` (maximum 28 days).', {
-          ephemeral: true,
-        }),
-      );
+      await interaction.reply(v2Payload(t('bot.timeout.invalidDuration'), { ephemeral: true }));
       return;
     }
 
-    const reason = interaction.options.getString('reason')?.trim() || 'No reason provided.';
+    const reason = interaction.options.getString('reason')?.trim() || t('bot.moderation.noReason');
 
     let targetMember: GuildMember;
     try {
       targetMember = await interaction.guild.members.fetch(targetUser.id);
     } catch {
-      await interaction.reply(
-        v2Payload('I could not find that member in this server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
+      return;
+    }
+
+    if (!(await requireMemberHierarchy(interaction, targetMember, targetUser.id, targetUser.tag))) {
       return;
     }
 
     if (!targetMember.moderatable) {
-      await interaction.reply(
-        v2Payload('I cannot timeout that member due to role hierarchy.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.timeout.notModeratable'), { ephemeral: true }));
       return;
     }
+
+    if (
+      !(await enforceRateLimit(
+        interaction,
+        'timeout',
+        settingNumber('moderationActionsPerMinute', 10, 1),
+        60_000,
+      ))
+    ) {
+      return;
+    }
+
+    const confirmed = await confirmDestructive(
+      interaction,
+      t('bot.admin.confirmTimeout', {
+        target: targetUser.tag,
+        duration: durationInput,
+        reason,
+      }),
+    );
+    if (!confirmed) return;
 
     const durationMs = timeoutSeconds * 1000;
     const expiryTimestamp = new Date(Date.now() + durationMs);
 
-    const dmCard = new V2CardBuilder()
-      .setColor('Red')
-      .setDescription(
-        `You have been timed out in **${interaction.guild.name}** until <t:${Math.floor(
-          expiryTimestamp.getTime() / 1000,
-        )}:R>.\nReason: ${reason}`,
-      );
-
-    await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
-
     try {
       await targetMember.timeout(durationMs, reason);
     } catch {
-      await interaction.reply(
-        v2Payload('I was unable to apply that timeout.', { ephemeral: true }),
+      await auditAdmin(
+        interaction,
+        'timeout.failed',
+        `guild=${interaction.guild.id} target=${targetUser.id} duration=${durationInput} reason=${reason}`,
       );
+      await interaction.editReply(v2EditPayload(t('bot.timeout.failed')));
       return;
     }
 
+    await auditAdmin(
+      interaction,
+      'timeout',
+      `guild=${interaction.guild.id} target=${targetUser.id} duration=${durationInput} reason=${reason}`,
+    );
+
+    const dmCard = new V2CardBuilder().setColor('Red').setDescription(
+      t('bot.timeout.dm', {
+        guild: interaction.guild.name,
+        expiry: Math.floor(expiryTimestamp.getTime() / 1000),
+        reason,
+      }),
+    );
+    await targetUser.send(v2Payload(dmCard)).catch(() => undefined);
+
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setDescription(`Timed out **${targetUser.tag}** for ${durationInput}.`)
-      .addFields({ name: 'Reason', value: reason })
+      .setDescription(t('bot.timeout.timedOut', { user: targetUser.tag, duration: durationInput }))
+      .addFields({ name: t('bot.case.reason'), value: reason })
       .setTimestamp();
 
-    await interaction.reply(v2Payload(card));
+    await interaction.editReply(
+      v2EditPayload(t('bot.timeout.timedOut', { user: targetUser.tag, duration: durationInput })),
+    );
+    await interaction.followUp(v2Payload(card));
   },
 };
 

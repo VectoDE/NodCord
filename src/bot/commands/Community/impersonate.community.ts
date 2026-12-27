@@ -10,6 +10,7 @@ import {
 } from '@/bot/services/adminGuard.service';
 import { v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -34,14 +35,13 @@ const impersonateCommand: SlashCommandModule = {
         .setMaxLength(2000),
     ),
   async execute(interaction) {
-    if (!(await requireGuildAdmin(interaction, 'impersonate members'))) return;
+    const t = translatorForInteraction(interaction);
+    if (!(await requireGuildAdmin(interaction, t('bot.impersonate.action')))) return;
     if (!(await enforceRateLimit(interaction, 'impersonate', 3, 60_000))) return;
 
     const channel = interaction.channel;
     if (!channel || !('createWebhook' in channel)) {
-      await interaction.reply(
-        v2Payload('I can only impersonate users in text channels.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.impersonate.textOnly'), { ephemeral: true }));
       return;
     }
 
@@ -52,10 +52,10 @@ const impersonateCommand: SlashCommandModule = {
       const webhook = await (channel as TextChannel).createWebhook({
         name: targetUser.username,
         avatar: targetUser.displayAvatarURL({ forceStatic: false }),
-        reason: `Impersonation via /impersonate by ${interaction.user.tag}`,
+        reason: t('bot.impersonate.auditReason', { user: interaction.user.tag }),
       });
 
-      // Components V2 relay (owner decision 2026-12-25): the text
+      // Components V2 relay (owner decision 2026-12-25, #172): the text
       // renders inside a container instead of as plain message content.
       // A channel webhook is not application-owned, so Discord only
       // honours the components with the `with_components` opt-in
@@ -74,14 +74,10 @@ const impersonateCommand: SlashCommandModule = {
         `target=${targetUser.id} channel=${channel.id} message sha256:${hashForAudit(messageContent)}`,
       );
       await interaction.reply(
-        v2Payload(`${targetUser} has been impersonated below. This use was audit-logged.`, {
-          ephemeral: true,
-        }),
+        v2Payload(t('bot.impersonate.done', { user: `${targetUser}` }), { ephemeral: true }),
       );
     } catch {
-      await interaction.reply(
-        v2Payload('I was unable to create a webhook in this channel.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.impersonate.webhookFailed'), { ephemeral: true }));
     }
   },
 };

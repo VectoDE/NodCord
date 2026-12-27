@@ -5,6 +5,7 @@ import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 import prisma from '@/services/prisma.service';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -46,6 +47,7 @@ const ticketCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const subcommand = interaction.options.getSubcommand();
     if (subcommand === 'create') {
@@ -62,10 +64,7 @@ const ticketCommand: SlashCommandModule = {
         },
       });
       await interaction.reply(
-        v2Payload(
-          `Ticket created: **${title}** (ID: \`${ticket.id}\`). The team will get back to you.`,
-          { ephemeral: true },
-        ),
+        v2Payload(t('bot.ticket.created', { title, id: ticket.id }), { ephemeral: true }),
       );
       return;
     }
@@ -75,14 +74,13 @@ const ticketCommand: SlashCommandModule = {
         orderBy: { createdAt: 'desc' },
         take: 10,
       });
-      const lines = tickets.map(
-        (ticket: { title: string; id: string }) =>
-          `• **${ticket.title.slice(0, 100)}** (\`${ticket.id}\`)`,
+      const lines = tickets.map((ticket: { title: string; id: string }) =>
+        t('bot.ticket.line', { title: ticket.title.slice(0, 100), id: ticket.id }),
       );
       const card = new V2CardBuilder()
         .setColor('Blurple')
-        .setTitle('Your open tickets')
-        .setDescription(lines.length > 0 ? lines.join('\n') : 'You have no open tickets here.')
+        .setTitle(t('bot.ticket.title'))
+        .setDescription(lines.length > 0 ? lines.join('\n') : t('bot.ticket.empty'))
         .setTimestamp();
       await interaction.reply(v2Payload(card, { ephemeral: true }));
       return;
@@ -92,9 +90,7 @@ const ticketCommand: SlashCommandModule = {
       where: { id, guildId: interaction.guild.id },
     });
     if (!ticket) {
-      await interaction.reply(
-        v2Payload('No ticket with that ID exists in this server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.ticket.notFound'), { ephemeral: true }));
       return;
     }
     const isOwner = ticket.userId === interaction.user.id;
@@ -102,12 +98,12 @@ const ticketCommand: SlashCommandModule = {
       const allowed = await requirePermission(
         interaction,
         PermissionFlagsBits.ModerateMembers,
-        'close tickets of other members',
+        t('bot.ticket.action'),
       );
       if (!allowed) return;
     }
     if (ticket.status === 'CLOSED') {
-      await interaction.reply(v2Payload('That ticket is already closed.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.ticket.alreadyClosed'), { ephemeral: true }));
       return;
     }
     await prisma.ticket.update({
@@ -115,7 +111,7 @@ const ticketCommand: SlashCommandModule = {
       data: { status: 'CLOSED' },
     });
     await interaction.reply(
-      v2Payload(`Ticket **${ticket.title.slice(0, 100)}** was closed.`, { ephemeral: true }),
+      v2Payload(t('bot.ticket.closed', { title: ticket.title.slice(0, 100) }), { ephemeral: true }),
     );
   },
 };

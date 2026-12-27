@@ -4,6 +4,7 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings, modRiskScore } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -37,21 +38,36 @@ const command: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ManageMessages,
-        'use the mod risk check',
+        t('bot.modAi.action'),
       ))
     ) {
       return;
     }
     if (interaction.options.getSubcommand() === 'check') {
       const { score, reasons } = modRiskScore(interaction.options.getString('text', true));
+      const reasonLabels: Record<string, string> = {
+        'self-harm encouragement': t('bot.modAi.reason.selfHarm'),
+        insult: t('bot.modAi.reason.insult'),
+        'character spam': t('bot.modAi.reason.characterSpam'),
+        'link flood': t('bot.modAi.reason.linkFlood'),
+        'shouting (caps)': t('bot.modAi.reason.shouting'),
+        'server invite': t('bot.modAi.reason.serverInvite'),
+        'possible leaked token': t('bot.modAi.reason.leakedToken'),
+      };
       await interaction.reply(
         v2Payload(
-          `Risk score: **${score}/100**${reasons.length ? ` — ${reasons.join(', ')}` : ' — no rule matched'}.`,
+          t('bot.modAi.score', {
+            score,
+            reasons: reasons.length
+              ? reasons.map((reason) => reasonLabels[reason] ?? reason).join(', ')
+              : t('bot.modAi.noRuleMatched'),
+          }),
           { ephemeral: true },
         ),
       );
@@ -60,7 +76,12 @@ const command: SlashCommandModule = {
     const settings = getGuildSettings(interaction.guild.id);
     settings.modAi = interaction.options.getBoolean('enabled', true);
     await interaction.reply(
-      v2Payload(`/mod-ai filter is now **${settings.modAi ? 'on' : 'off'}**.`, { ephemeral: true }),
+      v2Payload(
+        t('bot.modAi.status', {
+          state: t(settings.modAi ? 'bot.moderation.stateOn' : 'bot.moderation.stateOff'),
+        }),
+        { ephemeral: true },
+      ),
     );
   },
 };

@@ -42,7 +42,7 @@ let stripeClient: Stripe | null = null;
 
 if (stripeSecretKey) {
   stripeClient = new Stripe(stripeSecretKey, {
-    apiVersion: '2025-10-29.clover',
+    apiVersion: '2026-12-16.endive',
     typescript: true,
   });
   logger.info('[STRIPE] Stripe service initialized successfully.');
@@ -60,7 +60,7 @@ const webhookLock = new Mutex();
 // ============================================================
 
 /**
- * Checkout redirect URLs are database bot settings, read at call
+ * Checkout redirect URLs are database bot settings (#204), read at call
  * time; only the Stripe keys/secrets stay in the environment.
  */
 export function resolveStripeRedirectUrls(): { successUrl: string; cancelUrl: string } {
@@ -103,11 +103,37 @@ interface CheckoutSessionOptions {
   cancelUrl?: string | undefined;
 }
 
+/**
+ * Webhook payloads follow the API version configured on the webhook
+ * endpoint, which can lag the pinned client version. Current API versions
+ * expose the subscription under `parent.subscription_details` and payments
+ * under `payments`; older endpoint versions still send the top-level
+ * `subscription` and `payment_intent` fields, so both shapes are read.
+ */
 type WebhookInvoice = Stripe.Invoice & {
   payment_intent?: string | Stripe.PaymentIntent | null;
   subscription?: string | Stripe.Subscription | null;
   paid?: boolean;
 };
+
+const extractInvoiceSubscriptionId = (invoice: WebhookInvoice): string | null =>
+  extractStripeId(invoice.parent?.subscription_details?.subscription) ??
+  extractStripeId(invoice.subscription);
+
+const extractInvoiceTransactionId = (invoice: WebhookInvoice): string | null => {
+  for (const invoicePayment of invoice.payments?.data ?? []) {
+    const paymentIntentId = extractStripeId(invoicePayment.payment.payment_intent);
+    if (paymentIntentId) return paymentIntentId;
+    const chargeId = extractStripeId(invoicePayment.payment.charge);
+    if (chargeId) return chargeId;
+  }
+  return extractStripeId(invoice.payment_intent);
+};
+
+const resolveInvoiceMetadata = (invoice: WebhookInvoice): Record<string, string> => ({
+  ...(invoice.parent?.subscription_details?.metadata ?? {}),
+  ...(invoice.metadata ?? {}),
+});
 
 // ============================================================
 // Create Checkout Session – One-Time Product
@@ -290,7 +316,7 @@ async function persistInvoicePayment(
   invoice: WebhookInvoice,
   overrideStatus?: PaymentStatus,
 ): Promise<void> {
-  const metadata = invoice.metadata ?? {};
+  const metadata = resolveInvoiceMetadata(invoice);
   const userId = metadata['userId'];
 
   if (!userId) {
@@ -304,9 +330,9 @@ async function persistInvoicePayment(
   const status =
     overrideStatus ?? (invoice.status === 'paid' ? PaymentStatus.COMPLETED : PaymentStatus.PENDING);
   const amount = toDecimal(invoice.amount_paid ?? invoice.amount_due);
-  const transactionId = extractStripeId(invoice.payment_intent);
+  const transactionId = extractInvoiceTransactionId(invoice);
   const processedAt = status === PaymentStatus.COMPLETED ? new Date() : undefined;
-  const subscriptionId = extractStripeId(invoice.subscription);
+  const subscriptionId = extractInvoiceSubscriptionId(invoice);
 
   const payload: Prisma.InputJsonValue = {
     stripeInvoiceId: invoice.id,
@@ -407,7 +433,7 @@ export const handleStripeWebhook = async (req: Request, res: Response): Promise<
   let event: Stripe.Event;
 
   try {
-    // Hard reject without the raw body: the signature covers the
+    // Hard reject without the raw body (#111): the signature covers the
     // unchanged bytes; a re-serialised body could not be verified.
     const rawBody = (req as { rawBody?: unknown }).rawBody;
     if (!Buffer.isBuffer(rawBody) || rawBody.length === 0 || typeof sig !== 'string' || !sig) {
@@ -454,7 +480,7 @@ export const handleStripeWebhook = async (req: Request, res: Response): Promise<
 
         case 'invoice.payment_failed': {
           const invoice = event.data.object as WebhookInvoice;
-          const subscriptionId = extractStripeId(invoice.subscription);
+          const subscriptionId = extractInvoiceSubscriptionId(invoice);
           logger.warn('[STRIPE] Invoice payment failed', {
             invoiceId: invoice.id,
             customer: invoice.customer_email,

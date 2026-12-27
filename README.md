@@ -2,19 +2,11 @@
 
 ![NodCord Banner](./public/branding/nodcord-banner.svg)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/ci.yml?branch=main&label=tests&style=flat-square)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/codeql.yml?branch=main&label=CodeQL&style=flat-square)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
-[![Scorecard](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/scorecard.yml?branch=main&label=Scorecard&style=flat-square)](https://github.com/VectoDE/NodCord/actions/workflows/scorecard.yml)
-[![Snyk](https://img.shields.io/badge/Snyk-monitored-4C4A73?style=flat-square&logo=snyk&logoColor=white)](https://app.snyk.io/org/vectode)
-[![Release](https://img.shields.io/github/v/release/VectoDE/NodCord?label=release&style=flat-square)](https://github.com/VectoDE/NodCord/releases)
-[![Version](https://img.shields.io/github/package-json/v/VectoDE/NodCord?label=version&style=flat-square)](https://github.com/VectoDE/NodCord/blob/main/package.json)
-[![License: BSD-3-Clause](https://img.shields.io/github/license/VectoDE/NodCord?label=license&style=flat-square)](./LICENSE)
-[![Node.js 24.22.1](https://img.shields.io/badge/node-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/github/package-json/dependency-version/VectoDE/NodCord/dev/typescript?label=TypeScript&style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![discord.js](https://img.shields.io/github/package-json/dependency-version/VectoDE/NodCord/discord.js?label=discord.js&style=flat-square&logo=discord&logoColor=white)](https://discord.js.org/)
-[![Demo](https://img.shields.io/github/actions/workflow/status/VectoDE/NodCord/pages.yml?branch=main&label=demo&style=flat-square)](https://vectode.github.io/NodCord/)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3?style=flat-square)](./CONTRIBUTING.md)
+[![CI](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml/badge.svg)](https://github.com/VectoDE/NodCord/actions/workflows/codeql.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-35C5E3.svg)
+![Node.js](https://img.shields.io/badge/node-24.22.1-F5A623)
+![PRs welcome](https://img.shields.io/badge/PRs-welcome-35C5E3.svg)
 
 NodCord is a **TypeScript** service platform for Discord automation. The REST API is powered by Express.js, the integrated bot uses discord.js, and all persistence is handled through **Prisma** with a MySQL database. The goal is to provide a unified codebase so that the API, bot, and supporting tools all operate on the same data sources.
 
@@ -154,7 +146,7 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
    - **Core runtime:** `NODE_ENV`, `TZ`
    - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`, `API_KEY_PEPPER`
    - **Databases:** `DATABASE_URL`, `DATABASE_URL_TEST` (integration tests and CI), `DISABLE_PRISMA`
-   - **Security:** `SESSION_SECRET`, JWT signing keys/secrets (the algorithm is the `jwtAlgorithm` database setting), `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
+   - **Security:** `SESSION_SECRET`, JWT signing keys/secrets (the algorithm is the `jwtAlgorithm` database setting), `ACCESS_TOKEN_SECRET`, `CSRF_SECRET` (token cookie flags are the `cookieDomain`/`cookieSecure` database settings)
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`
    - **Reverse proxy:** `TRUST_PROXY_HOPS` (production: `2` for Cloudflare plus your own reverse proxy)
    - **Discord & bot:** `BOT_TOKEN`/`DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_SECRET` (the client/dev-guild/report-channel IDs are database bot settings)
