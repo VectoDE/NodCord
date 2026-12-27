@@ -79,8 +79,7 @@ jobs:
           failures = []
           for row in rows:
               tag = row["tag"].strip()
-              try:
-                  banner_title = (row.get("banner_title") or "").strip()
+              try:                  banner_title = (row.get("banner_title") or "").strip()
                   title = f"{tag} - {banner_title}" if banner_title else tag
                   prerelease = str(row.get("prerelease", "")).strip().lower() == "true"
                   latest = str(row.get("latest", "")).strip().lower() == "true"

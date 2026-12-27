@@ -48,7 +48,9 @@ WHITE = (255, 255, 255)
 LIGHT = (216, 221, 229)      # #D8DDE5
 MUTED = (126, 135, 148)      # #7E8794
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+# This script lives in .github/scripts/, so the repository root is
+# three levels up from the file.
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_MANIFEST = REPO_ROOT / "docs" / "releases" / "banners" / "titles.json"
 DEFAULT_OUT_DIR = REPO_ROOT / "docs" / "releases" / "banners"
 

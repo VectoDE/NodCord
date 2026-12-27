@@ -5,7 +5,7 @@
   "main": "dist/src/server.js",
   "type": "module",
   "private": false,
-  "license": "BSD-3-Clause",
+  "license": "MIT",
   "engines": {
     "node": "24.22.1",
     "npm": ">=11.6.2"
@@ -26,11 +26,10 @@
     "build": "npm run build:css && node scripts/build.mjs",
     "build:css": "tailwindcss -i ./src/assets/css/tailwind.css -o ./public/assets/css/tailwind.css --minify",
     "start": "node --import ./scripts/register-alias-loader.mjs dist/src/server.js",
-    "test": "jest --config jest.config.cjs --passWithNoTests",
+    "test": "jest --config jest.config.cjs",
     "test:watch": "jest --config jest.config.cjs --watch",
     "test:coverage": "jest --config jest.config.cjs --coverage",
     "test:ci": "npm run lint && npm run typecheck && npm run test:coverage",
-    "check:issue-refs": "python3 .github/scripts/check-issue-references.py",
     "test:api": "jest --config jest.config.cjs --selectProjects api",
     "test:bot": "jest --config jest.config.cjs --selectProjects bot",
     "test:views": "jest --config jest.config.cjs --selectProjects views",
@@ -52,10 +51,10 @@
     "security:audit:fix": "npm audit fix --force",
     "banner:release": "python3 .github/scripts/generate-release-banner.py",
     "banner:check": "python3 .github/scripts/generate-release-banner.py --check",
-    "check:i18n": "python3 scripts/check-i18n-catalogs.py",
+    "check:i18n": "python3 .github/scripts/check-i18n-catalogs.py",
     "check:emoji": "python3 .github/scripts/check-emoji-guard.py",
     "check:links": "python3 .github/scripts/check-doc-links.py",
-    "check:version": "python3 scripts/check-version-consistency.py",
+    "check:version": "python3 .github/scripts/check-version-consistency.py",
     "release:weekly-plan": "python3 .github/scripts/weekly-release.py plan"
   },
   "browserslist": {
