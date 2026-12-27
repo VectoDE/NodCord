@@ -31,6 +31,10 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Fixed
 
+- `npm run dev` now builds the Tailwind stylesheet once before starting
+  nodemon, so a fresh checkout no longer serves pages without the
+  generated CSS. SemVer: Patch.
+
 - Seed chain connected: `npm run prisma:seed` now runs the roles, users
   and bot-settings seeds in order through the seed entry in
   `prisma.config.ts`, the bot-settings seed is importable without running
