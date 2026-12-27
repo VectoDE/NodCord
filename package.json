@@ -21,7 +21,7 @@
     "CONTRIBUTING.md"
   ],
   "scripts": {
-    "dev": "nodemon --config nodemon.json",
+    "dev": "npm run build:css && nodemon --config nodemon.json",
     "dev:css": "tailwindcss -i ./src/assets/css/tailwind.css -o ./public/assets/css/tailwind.css --watch",
     "build": "npm run build:css && node scripts/build.mjs",
     "build:css": "tailwindcss -i ./src/assets/css/tailwind.css -o ./public/assets/css/tailwind.css --minify",
