@@ -937,4 +937,36 @@ export const de: Record<MessageKey, string> = {
   'bot.story.twist.3': 'der Schatz entpuppte sich als Rezept',
   'bot.story.twist.4': 'ihr Schatten begann, ihnen Ratschläge zu geben',
   'bot.story.twist.5': 'die Tür, die sie öffneten, führte in den gestrigen Tag',
+  'bot.moderation.action': 'Moderationsfilter zu ändern',
+  'bot.moderation.channelAction': 'Kanäle zu verwalten',
+  'bot.moderation.stateOn': 'an',
+  'bot.moderation.stateOff': 'aus',
+  'bot.antiAlt.status':
+    '/anti-alt ist jetzt **{state}** (Konten, die jünger als {days} Tage sind, werden markiert, aber nie automatisch gekickt).',
+  'bot.antiAttachment.status': '/anti-attachment ist jetzt **{state}** auf diesem Server.',
+  'bot.antiCaps.status': '/anti-caps ist jetzt **{state}** auf diesem Server.',
+  'bot.antiInvite.status': '/anti-invite ist jetzt **{state}** auf diesem Server.',
+  'bot.antiSpam.status': '/anti-spam ist jetzt **{state}** auf diesem Server.',
+  'bot.antiToken.status': '/anti-token ist jetzt **{state}** auf diesem Server.',
+  'bot.antiMassMention.status':
+    '/anti-mass-mention ist jetzt **{state}** (Limit {limit} Erwähnungen).',
+  'bot.antiLink.action': 'diese Funktion zu verwalten',
+  'bot.antiLink.enabled':
+    'Anti-Link-System aktiviert. Mitglieder mit der Berechtigung **{permission}** umgehen den Filter.',
+  'bot.antiLink.alreadyDisabled': 'Das Anti-Link-System ist bereits deaktiviert.',
+  'bot.antiLink.disabled': 'Das Anti-Link-System wurde deaktiviert.',
+  'bot.antiLink.currentlyDisabled': 'Das Anti-Link-System ist derzeit deaktiviert.',
+  'bot.antiLink.checkEnabled':
+    'Das Anti-Link-System ist **aktiviert**.\nBypass-Berechtigung: **{permission}**',
+  'bot.antiLink.notSetUp':
+    'Das Anti-Link-System ist noch nicht eingerichtet. Nutze zuerst `/anti-link setup`.',
+  'bot.antiLink.updated':
+    'Bypass-Berechtigung auf **{permission}** aktualisiert; das System bleibt aktiviert.',
+  'bot.lock.textOnly': 'Mit diesem Befehl können nur Textkanäle gesperrt werden.',
+  'bot.lock.updateFailed': 'Ich konnte die Berechtigungen dieses Kanals nicht aktualisieren.',
+  'bot.lock.locked': '{channel} ist jetzt für @everyone gesperrt.',
+  'bot.slowmode.invalidChannel': 'Bitte wähle einen gültigen Textkanal.',
+  'bot.slowmode.updateFailed': 'Ich konnte den Slowmode des Kanals nicht aktualisieren.',
+  'bot.slowmode.enabledOne': '{channel} hat jetzt einen Slowmode von **{seconds}** Sekunde.',
+  'bot.slowmode.enabledOther': '{channel} hat jetzt einen Slowmode von **{seconds}** Sekunden.',
 };

@@ -3,6 +3,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import prisma from '@/services/prisma.service';
+import { translatorForInteraction } from '@/i18n';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -59,16 +60,17 @@ const antiLinkCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
       await interaction.reply(
-        v2Payload('You do not have permission to manage this feature.', { ephemeral: true }),
+        v2Payload(t('bot.common.noPermission', { action: t('bot.antiLink.action') }), {
+          ephemeral: true,
+        }),
       );
       return;
     }
@@ -89,9 +91,7 @@ const antiLinkCommand: SlashCommandModule = {
 
         const card = new V2CardBuilder()
           .setColor('Blurple')
-          .setDescription(
-            `Anti-link system enabled. Members with **${permission}** permission will bypass the filter.`,
-          )
+          .setDescription(t('bot.antiLink.enabled', { permission }))
           .setTimestamp();
 
         await interaction.reply(v2Payload(card));
@@ -101,7 +101,7 @@ const antiLinkCommand: SlashCommandModule = {
         const existing = await prisma.antilink.findUnique({ where: { guild: guildId } });
         if (!existing || !existing.isEnabled) {
           await interaction.reply(
-            v2Payload('The anti-link system is already disabled.', { ephemeral: true }),
+            v2Payload(t('bot.antiLink.alreadyDisabled'), { ephemeral: true }),
           );
           return;
         }
@@ -111,25 +111,21 @@ const antiLinkCommand: SlashCommandModule = {
           data: { isEnabled: false },
         });
 
-        await interaction.reply(
-          v2Payload('Anti-link system has been disabled.', { ephemeral: true }),
-        );
+        await interaction.reply(v2Payload(t('bot.antiLink.disabled'), { ephemeral: true }));
         break;
       }
       case 'check': {
         const existing = await prisma.antilink.findUnique({ where: { guild: guildId } });
         if (!existing || !existing.isEnabled) {
           await interaction.reply(
-            v2Payload('The anti-link system is currently disabled.', { ephemeral: true }),
+            v2Payload(t('bot.antiLink.currentlyDisabled'), { ephemeral: true }),
           );
           return;
         }
 
         const card = new V2CardBuilder()
           .setColor('Blurple')
-          .setDescription(
-            `Anti-link system is **enabled**.\nBypass permission: **${existing.perms}**`,
-          )
+          .setDescription(t('bot.antiLink.checkEnabled', { permission: existing.perms }))
           .setTimestamp();
 
         await interaction.reply(v2Payload(card, { ephemeral: true }));
@@ -140,11 +136,7 @@ const antiLinkCommand: SlashCommandModule = {
         const existing = await prisma.antilink.findUnique({ where: { guild: guildId } });
 
         if (!existing) {
-          await interaction.reply(
-            v2Payload('The anti-link system is not set up yet. Use `/anti-link setup` first.', {
-              ephemeral: true,
-            }),
-          );
+          await interaction.reply(v2Payload(t('bot.antiLink.notSetUp'), { ephemeral: true }));
           return;
         }
 
@@ -154,9 +146,7 @@ const antiLinkCommand: SlashCommandModule = {
         });
 
         await interaction.reply(
-          v2Payload(`Updated bypass permission to **${permission}** and kept the system enabled.`, {
-            ephemeral: true,
-          }),
+          v2Payload(t('bot.antiLink.updated', { permission }), { ephemeral: true }),
         );
         break;
       }
