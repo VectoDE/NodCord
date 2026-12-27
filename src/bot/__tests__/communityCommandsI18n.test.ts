@@ -22,6 +22,18 @@ import quoteWallCommand from '@/bot/commands/Community/quoteWall.community';
 import reputationCommand from '@/bot/commands/Community/reputation.community';
 import { createTranslateConsentCommand } from '@/bot/commands/Community/translateConsent.community';
 import prisma from '@/services/prisma.service';
+import afkCommand from '@/bot/commands/Community/afk.community';
+import aiChatCommand from '@/bot/commands/Community/aiChat.community';
+import autoTranslateCommand from '@/bot/commands/Community/autoTranslate.community';
+import countingCommand from '@/bot/commands/Community/counting.community';
+import emojiCommand from '@/bot/commands/Community/emoji.community';
+import giveawayCommand from '@/bot/commands/Community/giveaway.community';
+import impersonateCommand from '@/bot/commands/Community/impersonate.community';
+import marryCommand from '@/bot/commands/Community/marry.community';
+import pollCommand from '@/bot/commands/Community/poll.community';
+import { createTranslateCommand } from '@/bot/commands/Community/translator.community';
+import { createAiChat } from '@/bot/services/aiChat.service';
+import { fetchAfkStatus } from '@/bot/services/afk.service';
 import type { NodCordClient } from '@/bot/types';
 
 /**
@@ -29,6 +41,20 @@ import type { NodCordClient } from '@/bot/types';
  * and German for a German interaction locale, still as Components V2
  * payloads.
  */
+
+jest.mock('@/bot/services/aiChat.service', () => ({
+  AiServiceUnavailableError: class AiServiceUnavailableError extends Error {},
+  createAiChat: jest.fn(),
+  fetchAiSession: jest.fn(),
+}));
+
+jest.mock('@/bot/services/afk.service', () => ({
+  AfkServiceError: class AfkServiceError extends Error {},
+  setAfkStatus: jest.fn(),
+  clearAfkStatus: jest.fn(),
+  fetchAfkStatus: jest.fn(),
+  setCacheEntry: jest.fn(),
+}));
 
 jest.mock('@/services/prisma.service', () => ({
   __esModule: true,
@@ -272,5 +298,101 @@ describe('community commands i18n', () => {
     (birthday.interaction as { guild: { id: string } }).guild.id = 'guild-birthday-en';
     await birthdayCommand.execute(birthday.interaction, fakeClient);
     expect(v2Text(birthday.reply.mock.calls[0]?.[0])).toContain('Upcoming birthdays');
+  });
+
+  it('batch 2: remaining Community commands answer in German for a German locale', async () => {
+    const emoji = fakeInteraction('de', { strings: { input: 'kein-emoji' } });
+    await emojiCommand.execute(emoji.interaction, fakeClient);
+    expect(v2Text(emoji.reply.mock.calls[0]?.[0])).toContain('Ich kann nur eigene Server-Emojis');
+
+    const autoTranslate = fakeInteraction('de', { subcommand: 'status' });
+    (autoTranslate.interaction as { guild: { id: string } }).guild.id = 'guild-autotr-de';
+    await autoTranslateCommand.execute(autoTranslate.interaction, fakeClient);
+    expect(v2Text(autoTranslate.reply.mock.calls[0]?.[0])).toContain(
+      'Auto-Translate ist für dich aus.',
+    );
+
+    const counting = fakeInteraction('de', { subcommand: 'status' });
+    (counting.interaction as { guild: { id: string } }).guild.id = 'guild-counting-de';
+    await countingCommand.execute(counting.interaction, fakeClient);
+    expect(v2Text(counting.reply.mock.calls[0]?.[0])).toContain(
+      'Counting ist noch nicht eingerichtet.',
+    );
+
+    const poll = fakeInteraction('de', {
+      strings: { question: 'Frage?', option1: 'Ja', option2: 'ja' },
+    });
+    await pollCommand.execute(poll.interaction, fakeClient);
+    expect(v2Text(poll.reply.mock.calls[0]?.[0])).toContain(
+      'Umfrage-Optionen müssen sich voneinander unterscheiden.',
+    );
+
+    const marry = fakeInteraction('de', { subcommand: 'status' });
+    (marry.interaction as { guild: { id: string } }).guild.id = 'guild-marry-de';
+    await marryCommand.execute(marry.interaction, fakeClient);
+    expect(v2Text(marry.reply.mock.calls[0]?.[0])).toContain(
+      '**tester#0001** ist auf diesem Server nicht verheiratet.',
+    );
+
+    const impersonate = fakeInteraction('de', {
+      strings: { message: 'Hallo' },
+      users: { user: { id: 'user-2', username: 'other' } },
+    });
+    (impersonate.interaction as { guild: Record<string, unknown> }).guild['ownerId'] = 'user-1';
+    (impersonate.interaction as { channel: unknown }).channel = {};
+    await impersonateCommand.execute(impersonate.interaction, fakeClient);
+    expect(v2Text(impersonate.reply.mock.calls[0]?.[0])).toContain(
+      'Ich kann Nutzer nur in Textkanälen imitieren.',
+    );
+
+    const giveaway = fakeInteraction('de', { subcommand: 'status' });
+    (giveaway.interaction as { guild: { id: string } }).guild.id = 'guild-giveaway-de';
+    await giveawayCommand.execute(giveaway.interaction, fakeClient);
+    expect(v2Text(giveaway.reply.mock.calls[0]?.[0])).toContain('Gerade läuft kein Gewinnspiel.');
+
+    (createAiChat as jest.Mock).mockResolvedValue({
+      messages: [{ role: 'ASSISTANT', content: 'Antwort' }],
+      session: { id: 'session-1', updatedAt: new Date().toISOString() },
+      provider: 'test',
+      latencyMs: 12,
+      usage: null,
+    });
+    const ai = fakeInteraction('de', { strings: { query: 'Frage?' } });
+    const aiEdit = jest.fn().mockResolvedValue(undefined);
+    (ai.interaction as Record<string, unknown>)['deferReply'] = jest
+      .fn()
+      .mockResolvedValue(undefined);
+    (ai.interaction as Record<string, unknown>)['editReply'] = aiEdit;
+    await aiChatCommand.execute(ai.interaction, fakeClient);
+    const aiText = v2Text(aiEdit.mock.calls[0]?.[0]);
+    expect(aiText).toContain('NodCord KI-Assistent');
+    expect(aiText).toContain('Sitzungs-ID');
+    expect(aiText).toContain('Nutze die Sitzungs-ID');
+
+    (fetchAfkStatus as jest.Mock).mockResolvedValue(null);
+    const afk = fakeInteraction('de', { subcommand: 'status' });
+    (afk.interaction as Record<string, unknown>)['guildId'] = 'guild-1';
+    const afkEdit = jest.fn().mockResolvedValue(undefined);
+    (afk.interaction as Record<string, unknown>)['deferReply'] = jest
+      .fn()
+      .mockResolvedValue(undefined);
+    (afk.interaction as Record<string, unknown>)['editReply'] = afkEdit;
+    await afkCommand.execute(afk.interaction, fakeClient);
+    expect(v2Text(afkEdit.mock.calls[0]?.[0])).toContain(
+      'tester#0001 ist gerade nicht als AFK markiert.',
+    );
+
+    const translateCommand = createTranslateCommand({
+      consentStore: {} as never,
+      translate: jest.fn(),
+      isConfigured: () => false,
+      cooldown: { remaining: () => 0, start: jest.fn() } as never,
+      consentTimeoutMs: 1000,
+    });
+    const translate = fakeInteraction('de', { strings: { text: 'Hallo', to: 'en' } });
+    await translateCommand.execute(translate.interaction, fakeClient);
+    expect(v2Text(translate.reply.mock.calls[0]?.[0])).toContain(
+      'Übersetzung ist auf diesem Bot nicht konfiguriert.',
+    );
   });
 });

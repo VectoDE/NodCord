@@ -11,6 +11,7 @@ import {
   AfkServiceError,
 } from '@/bot/services/afk.service';
 import logger from '@/services/logger.service';
+import { translatorForInteraction } from '@/i18n';
 
 const COLOR_PRIMARY = 0x5865f2;
 const COLOR_SUCCESS = 0x57f287;
@@ -61,9 +62,10 @@ const afkCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guildId) {
       await interaction.reply(
-        v2Payload(buildWarningCard('This command can only be used inside a guild.'), {
+        v2Payload(buildWarningCard(t('bot.common.guildOnly')), {
           ephemeral: true,
         }),
       );
@@ -75,7 +77,8 @@ const afkCommand: SlashCommandModule = {
     const subcommand = interaction.options.getSubcommand();
 
     if (subcommand === 'set') {
-      const message = interaction.options.getString('message')?.trim() || "I'm currently AFK.";
+      const message =
+        interaction.options.getString('message')?.trim() || t('bot.afk.defaultMessage');
 
       await interaction.deferReply({ ephemeral: true });
 
@@ -85,21 +88,17 @@ const afkCommand: SlashCommandModule = {
           setCacheEntry(guildId, userId, status);
           const since = unixTimestamp(status.setAt);
           const card = buildSuccessCard(
-            'AFK enabled',
-            `Reason: **${status.message}**\nSince: <t:${since}:F> (<t:${since}:R>)`,
+            t('bot.afk.enabledTitle'),
+            t('bot.afk.enabled', { message: status.message, since }),
           );
           await interaction.editReply(v2EditPayload(card));
         } else {
-          await interaction.editReply(
-            v2EditPayload(
-              buildWarningCard('Unable to persist AFK status. Please try again later.'),
-            ),
-          );
+          await interaction.editReply(v2EditPayload(buildWarningCard(t('bot.afk.persistFailed'))));
         }
       } catch (error) {
         logger.error('[AFK] Failed to set AFK status', { guildId, userId, error });
         const reason =
-          error instanceof AfkServiceError ? error.message : 'Unable to reach the AFK service.';
+          error instanceof AfkServiceError ? error.message : t('bot.afk.serviceFailed');
         await interaction.editReply(v2EditPayload(buildWarningCard(reason)));
       }
       return;
@@ -111,20 +110,18 @@ const afkCommand: SlashCommandModule = {
       try {
         const existing = await fetchAfkStatus(guildId, userId);
         if (!existing) {
-          await interaction.editReply(
-            v2EditPayload(buildWarningCard('You are not marked as AFK.')),
-          );
+          await interaction.editReply(v2EditPayload(buildWarningCard(t('bot.afk.notAfk'))));
           return;
         }
 
         await clearAfkStatus(guildId, userId);
         await interaction.editReply(
-          v2EditPayload(buildSuccessCard('AFK removed', 'Welcome back!')),
+          v2EditPayload(buildSuccessCard(t('bot.afk.removedTitle'), t('bot.afk.welcomeBack'))),
         );
       } catch (error) {
         logger.error('[AFK] Failed to clear AFK status', { guildId, userId, error });
         const reason =
-          error instanceof AfkServiceError ? error.message : 'Unable to reach the AFK service.';
+          error instanceof AfkServiceError ? error.message : t('bot.afk.serviceFailed');
         await interaction.editReply(v2EditPayload(buildWarningCard(reason)));
       }
       return;
@@ -138,28 +135,28 @@ const afkCommand: SlashCommandModule = {
         const status = await fetchAfkStatus(guildId, target.id);
         if (!status) {
           await interaction.editReply(
-            v2EditPayload(buildWarningCard(`${target.tag} is currently not marked as AFK.`)),
+            v2EditPayload(buildWarningCard(t('bot.afk.statusNotAfk', { user: target.tag }))),
           );
           return;
         }
 
         const since = unixTimestamp(status.setAt);
         const card = buildInfoCard(
-          `${target.username} is AFK`,
-          `Reason: **${status.message}**\nSet: <t:${since}:F> (<t:${since}:R>)`,
+          t('bot.afk.isAfkTitle', { user: target.username }),
+          t('bot.afk.status', { message: status.message, since }),
         );
         await interaction.editReply(v2EditPayload(card));
       } catch (error) {
         logger.error('[AFK] Failed to fetch AFK status', { guildId, target: target.id, error });
         const reason =
-          error instanceof AfkServiceError ? error.message : 'Unable to reach the AFK service.';
+          error instanceof AfkServiceError ? error.message : t('bot.afk.serviceFailed');
         await interaction.editReply(v2EditPayload(buildWarningCard(reason)));
       }
       return;
     }
 
     await interaction.reply(
-      v2Payload(buildWarningCard('Unknown subcommand.'), { ephemeral: true }),
+      v2Payload(buildWarningCard(t('bot.afk.unknownSubcommand')), { ephemeral: true }),
     );
   },
 };

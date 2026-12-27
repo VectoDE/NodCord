@@ -23,6 +23,16 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- The remaining ten Community commands (`/emoji`, `/auto-translate`,
+  `/counting`, `/poll`, `/marry`, `/impersonate`, `/giveaway`, `/ai`,
+  `/afk`, `/translate`) now answer from the English/German message
+  catalogs, including the /translate consent notice and buttons, the
+  impersonate audit reason and the marry service errors (83 new keys
+  per catalog, 1139 to 1222). Every Community command is bilingual
+  now; English stays the default and fallback, and catalog texts
+  remain editable at runtime through the database overrides.
+  SemVer: Patch.
+
 - Eleven more Community commands (`/feedback`, `/badges`, `/levels`,
   `/avatar`, `/profile`, `/quiz`, `/quote-wall`, `/translate-consent`,
   `/reputation`, `/music`, `/birthday`) now answer from the
