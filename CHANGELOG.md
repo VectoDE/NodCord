@@ -23,6 +23,13 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Ten Moderation commands (`/anti-alt`, `/anti-attachment`, `/anti-caps`,
+  `/anti-invite`, `/anti-link`, `/anti-mass-mention`, `/anti-spam`,
+  `/anti-token`, `/lock`, `/slowmode-enable`) now answer from the
+  English/German message catalogs (26 new keys per catalog, 822 to 848).
+  English stays the default and fallback; catalog texts remain editable
+  at runtime through the database overrides. SemVer: Patch.
+
 - Ten Community commands (`/ascii`, `/achievements`, `/suggest`,
   `/compliment`, `/streak`, `/topic`, `/activity`, `/challenge`,
   `/roast`, `/story`) now answer from the English/German message

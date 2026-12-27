@@ -885,6 +885,36 @@ export const en = {
   'bot.story.twist.3': 'the treasure turned out to be a recipe',
   'bot.story.twist.4': 'their shadow started giving them advice',
   'bot.story.twist.5': 'the door they opened led to yesterday',
+  'bot.moderation.action': 'change moderation filters',
+  'bot.moderation.channelAction': 'manage channels',
+  'bot.moderation.stateOn': 'on',
+  'bot.moderation.stateOff': 'off',
+  'bot.antiAlt.status':
+    '/anti-alt is now **{state}** (accounts younger than {days} days are flagged, never auto-kicked).',
+  'bot.antiAttachment.status': '/anti-attachment is now **{state}** in this server.',
+  'bot.antiCaps.status': '/anti-caps is now **{state}** in this server.',
+  'bot.antiInvite.status': '/anti-invite is now **{state}** in this server.',
+  'bot.antiSpam.status': '/anti-spam is now **{state}** in this server.',
+  'bot.antiToken.status': '/anti-token is now **{state}** in this server.',
+  'bot.antiMassMention.status': '/anti-mass-mention is now **{state}** (limit {limit} mentions).',
+  'bot.antiLink.action': 'manage this feature',
+  'bot.antiLink.enabled':
+    'Anti-link system enabled. Members with **{permission}** permission will bypass the filter.',
+  'bot.antiLink.alreadyDisabled': 'The anti-link system is already disabled.',
+  'bot.antiLink.disabled': 'Anti-link system has been disabled.',
+  'bot.antiLink.currentlyDisabled': 'The anti-link system is currently disabled.',
+  'bot.antiLink.checkEnabled':
+    'Anti-link system is **enabled**.\nBypass permission: **{permission}**',
+  'bot.antiLink.notSetUp': 'The anti-link system is not set up yet. Use `/anti-link setup` first.',
+  'bot.antiLink.updated':
+    'Updated bypass permission to **{permission}** and kept the system enabled.',
+  'bot.lock.textOnly': 'Only text channels can be locked with this command.',
+  'bot.lock.updateFailed': "I was unable to update that channel's permissions.",
+  'bot.lock.locked': '{channel} is now locked for @everyone.',
+  'bot.slowmode.invalidChannel': 'Please choose a valid text channel.',
+  'bot.slowmode.updateFailed': 'I was unable to update the channel slowmode.',
+  'bot.slowmode.enabledOne': '{channel} now has slowmode set to **{seconds}** second.',
+  'bot.slowmode.enabledOther': '{channel} now has slowmode set to **{seconds}** seconds.',
 } as const;
 
 export type MessageKey = keyof typeof en;
