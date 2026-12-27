@@ -23,6 +23,12 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Five Community commands (`/avatar`, `/feedback`, `/levels`,
+  `/profile`, `/quiz`) now answer from the English/German message
+  catalogs (25 new keys per catalog, 1075 to 1100). English stays the
+  default and fallback; catalog texts remain editable at runtime
+  through the database overrides. SemVer: Patch.
+
 - The remaining twelve Moderation commands (`/mod-ai`, `/mute`, `/note`,
   `/nuke`, `/reaction-role`, `/role-give`, `/steal-sticker`, `/ticket`,
   `/timeout`, `/verify`, `/warn`, `/welcome`) now answer from the

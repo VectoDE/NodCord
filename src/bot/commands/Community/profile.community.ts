@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const profileCommand: SlashCommandModule = {
@@ -17,11 +18,12 @@ const profileCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
+    const t = translatorForInteraction(interaction);
     const user = interaction.options.getUser('user') ?? interaction.user;
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
       await interaction.reply(
-        v2Payload('I could not find that member in this server.', { ephemeral: true }),
+        v2Payload(t('bot.profile.notFound'), { ephemeral: true }),
       );
       return;
     }
@@ -32,24 +34,28 @@ const profileCommand: SlashCommandModule = {
       .setAuthor({ name: member.displayName, iconURL: user.displayAvatarURL() })
       .setThumbnail(user.displayAvatarURL({ size: 256 }))
       .addFields(
-        { name: 'User', value: `${user}`, inline: true },
-        { name: 'Bot', value: user.bot ? 'Yes' : 'No', inline: true },
-        { name: 'Account age', value: `${accountAgeDays} days`, inline: true },
+        { name: t('bot.profile.user'), value: `${user}`, inline: true },
+        { name: t('bot.profile.bot'), value: user.bot ? t('bot.profile.yes') : t('bot.profile.no'), inline: true },
         {
-          name: 'Joined server',
-          value: member.joinedTimestamp
-            ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>`
-            : 'Unknown',
+          name: t('bot.profile.accountAge'),
+          value: t('bot.profile.accountAgeDays', { days: accountAgeDays }),
           inline: true,
         },
-        { name: 'Roles', value: String(member.roles.cache.size - 1), inline: true },
         {
-          name: 'Highest role',
-          value: highestRole.id === interaction.guild.id ? 'None' : `${highestRole}`,
+          name: t('bot.profile.joinedServer'),
+          value: member.joinedTimestamp
+            ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:R>`
+            : t('bot.profile.unknown'),
+          inline: true,
+        },
+        { name: t('bot.profile.roles'), value: String(member.roles.cache.size - 1), inline: true },
+        {
+          name: t('bot.profile.highestRole'),
+          value: highestRole.id === interaction.guild.id ? t('bot.profile.none') : `${highestRole}`,
           inline: true,
         },
       )
-      .setFooter({ text: `User ID: ${user.id}` })
+      .setFooter({ text: t('bot.profile.userId', { id: user.id }) })
       .setTimestamp();
     await interaction.reply(v2Payload(card));
   },
