@@ -31,7 +31,7 @@ const command: SlashCommandModule = {
       startQuiz(interaction.channelId, question);
       await interaction.reply(
         v2Payload(
-          `❓ **${question.question}**\n${question.options.map((option, i) => `${i + 1}. ${option}`).join('\n')}\nAnswer with \`/quiz answer\`.`,
+          `**${question.question}**\n${question.options.map((option, i) => `${i + 1}. ${option}`).join('\n')}\nAnswer with \`/quiz answer\`.`,
         ),
       );
       return;
@@ -48,8 +48,8 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         choice === question.answerIndex
-          ? `✅ Correct, ${interaction.user}! The answer was **${question.options[question.answerIndex]}**.`
-          : `❌ Not quite, ${interaction.user}. The correct answer was **${question.options[question.answerIndex]}**.`,
+          ? `Correct, ${interaction.user}! The answer was **${question.options[question.answerIndex]}**.`
+          : `Not quite, ${interaction.user}. The correct answer was **${question.options[question.answerIndex]}**.`,
       ),
     );
   },

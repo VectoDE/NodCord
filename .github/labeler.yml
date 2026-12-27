@@ -1,0 +1,27 @@
+# Path-based labels for pull requests (actions/labeler).
+# Labels must exist in the repository; unknown labels are skipped by
+# the labeler action with a warning, so create them once in Settings.
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md', 'pages/**']
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['package.json', 'package-lock.json']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**', 'scripts/check-*.py']
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/middlewares/**'
+          - 'src/api/**'
+          - 'SECURITY.md'
+database:
+  - changed-files:
+      - any-glob-to-any-file: ['prisma/**']
+i18n:
+  - changed-files:
+      - any-glob-to-any-file: ['src/i18n/**']
+bot:
+  - changed-files:
+      - any-glob-to-any-file: ['src/bot/**']

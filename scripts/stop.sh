@@ -1,3 +1,2 @@
-# Stop NodCord with PM2
+# Stop NodCord (single PM2 process: API, web client and bot).
 pm2 stop "nodcord"
-pm2 stop "nodcordbot"

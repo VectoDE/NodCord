@@ -9,6 +9,7 @@ import {
 
 import { v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const cardBuilderCommand: SlashCommandModule = {
@@ -17,46 +18,47 @@ const cardBuilderCommand: SlashCommandModule = {
     .setDescription('Open a modal that collects information to build a custom card.')
     .setDefaultMemberPermissions(PermissionsBitField.Flags.Administrator),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild()) {
-      await interaction.reply(
-        v2Payload('You can only use this command inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
-    const modal = new ModalBuilder().setTitle('Card Builder').setCustomId('card-builder.modal');
+    const modal = new ModalBuilder()
+      .setTitle(t('bot.cardBuilder.title'))
+      .setCustomId('card-builder.modal');
 
     const titleInput = new TextInputBuilder()
       .setCustomId('title')
-      .setLabel('Title')
-      .setPlaceholder('Enter the card title')
+      .setLabel(t('bot.cardBuilder.fieldTitle'))
+      .setPlaceholder(t('bot.cardBuilder.titlePlaceholder'))
       .setRequired(true)
       .setStyle(TextInputStyle.Short);
 
     const descriptionInput = new TextInputBuilder()
       .setCustomId('description')
-      .setLabel('Description')
-      .setPlaceholder('Enter the card description')
+      .setLabel(t('bot.cardBuilder.fieldDescription'))
+      .setPlaceholder(t('bot.cardBuilder.descriptionPlaceholder'))
       .setRequired(true)
       .setStyle(TextInputStyle.Paragraph);
 
     const colorInput = new TextInputBuilder()
       .setCustomId('color')
-      .setLabel('Colour (hex)')
-      .setPlaceholder('e.g. #00ffff')
+      .setLabel(t('bot.cardBuilder.fieldColour'))
+      .setPlaceholder(t('bot.cardBuilder.colourPlaceholder'))
       .setRequired(true)
       .setStyle(TextInputStyle.Short);
 
     const imageInput = new TextInputBuilder()
       .setCustomId('image')
-      .setLabel('Image URL')
+      .setLabel(t('bot.cardBuilder.fieldImage'))
       .setPlaceholder('https://example.com/image.png')
       .setRequired(false)
       .setStyle(TextInputStyle.Short);
 
     const thumbnailInput = new TextInputBuilder()
       .setCustomId('thumbnail')
-      .setLabel('Thumbnail URL')
+      .setLabel(t('bot.cardBuilder.fieldThumbnail'))
       .setPlaceholder('https://example.com/thumbnail.png')
       .setRequired(false)
       .setStyle(TextInputStyle.Short);

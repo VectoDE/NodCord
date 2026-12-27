@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">NodCord - Discord Automation Platform</title>
+  <desc id="desc">GitHub social preview for NodCord: Node.js + Express REST API with an integrated Discord bot. nodcord.uplytech.de</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0F14"/><stop offset="0.6" stop-color="#0E141B"/><stop offset="1" stop-color="#141B24"/>
+    </linearGradient>
+    <linearGradient id="nSplit" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0.55" stop-color="#35C5E3"/><stop offset="0.55" stop-color="#F5A623"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#35C5E3" stop-opacity="0.20"/><stop offset="1" stop-color="#35C5E3" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowOrange" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F5A623" stop-opacity="0.15"/><stop offset="1" stop-color="#F5A623" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 H 0 V 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.035"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <ellipse cx="1060" cy="60" rx="460" ry="300" fill="url(#glowCyan)"/>
+  <ellipse cx="120" cy="600" rx="380" ry="240" fill="url(#glowOrange)"/>
+  <rect width="640" height="5" fill="#35C5E3"/><rect x="640" width="640" height="5" fill="#F5A623"/>
+  <g stroke="#35C5E3" stroke-opacity="0.35" stroke-width="2">
+    <path d="M90 110 L210 70 L1080 120" fill="none"/><path d="M90 110 L150 210 L90 500 L230 560" fill="none"/>
+    <path d="M1150 470 L1040 540 M1150 470 L1190 350" fill="none"/>
+  </g>
+  <g>
+    <circle cx="90" cy="110" r="6" fill="#F5A623"/><circle cx="210" cy="70" r="5" fill="#35C5E3"/>
+    <circle cx="150" cy="210" r="6" fill="#35C5E3"/><circle cx="1080" cy="120" r="6" fill="#F5A623"/>
+    <circle cx="90" cy="500" r="6" fill="#35C5E3"/><circle cx="230" cy="560" r="6" fill="#35C5E3"/>
+    <circle cx="1150" cy="470" r="6" fill="#F5A623"/><circle cx="1040" cy="540" r="6" fill="#35C5E3"/>
+    <circle cx="1190" cy="350" r="5" fill="#35C5E3"/>
+  </g>
+  <g font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" text-anchor="middle">
+    <path d="M 392 268 L 426 118 L 486 268 L 520 118" fill="none" stroke="url(#nSplit)" stroke-width="34" stroke-linejoin="miter"/>
+    <text x="730" y="252" font-size="118" font-weight="700" fill="#C6CCD6">odCord</text>
+    <text x="640" y="345" font-size="30" font-weight="700" letter-spacing="7" fill="#35C5E3">DISCORD AUTOMATION PLATFORM</text>
+    <text x="640" y="402" font-size="27" fill="#E2E8F0">Node.js + Express REST API with an integrated Discord bot</text>
+    <text x="640" y="438" font-size="24" fill="#94A3B8">One TypeScript codebase for API, bot and client</text>
+    <g font-size="19" font-weight="700" letter-spacing="2">
+      <rect x="352" y="478" width="168" height="44" rx="22" fill="#0E141B" stroke="#35C5E3" stroke-width="2"/>
+      <circle cx="380" cy="500" r="5" fill="#35C5E3"/><text x="448" y="507" fill="#E2E8F0">REST API</text>
+      <rect x="538" y="478" width="216" height="44" rx="22" fill="#0E141B" stroke="#35C5E3" stroke-width="2"/>
+      <circle cx="566" cy="500" r="5" fill="#35C5E3"/><text x="658" y="507" fill="#E2E8F0">DISCORD BOT</text>
+      <rect x="772" y="478" width="196" height="44" rx="22" fill="#0E141B" stroke="#F5A623" stroke-width="2"/>
+      <circle cx="800" cy="500" r="5" fill="#F5A623"/><text x="882" y="507" fill="#E2E8F0">TYPESCRIPT</text>
+    </g>
+    <text x="640" y="582" font-size="26" font-weight="700" fill="#F5A623">nodcord.uplytech.de</text>
+  </g>
+</svg>

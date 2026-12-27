@@ -28,6 +28,7 @@ import {
 import {
   configureGuildFeatureSettingsStore,
   hydrateGuildFeatureSettings,
+  hydrateGuildFeatureState,
 } from '@/bot/services/guildFeatures.service';
 import { defaultGuildSettings } from '@/bot/settings/guildSettings';
 
@@ -150,7 +151,7 @@ async function ensurePermissions(
   if (missingInvoker.length > 0) {
     await ctx.message.reply(
       v2Payload(
-        `❌ You are missing the following permissions: ${missingInvoker
+        `You are missing the following permissions: ${missingInvoker
           .map(formatPermissionName)
           .join(', ')}`,
       ),
@@ -163,7 +164,7 @@ async function ensurePermissions(
   if (missingBot.length > 0) {
     await ctx.message.reply(
       v2Payload(
-        `❌ I am missing the following permissions to execute this command: ${missingBot
+        `I am missing the following permissions to execute this command: ${missingBot
           .map(formatPermissionName)
           .join(', ')}`,
       ),
@@ -373,9 +374,7 @@ client.on('messageCreate', async (message) => {
         error as Error,
       );
     } else {
-      await message.reply(
-        v2Payload('❌ An unexpected error occurred while executing that command.'),
-      );
+      await message.reply(v2Payload('An unexpected error occurred while executing that command.'));
     }
   }
 });
@@ -546,6 +545,8 @@ export async function startBot(): Promise<void> {
   try {
     const hydrated = await hydrateGuildFeatureSettings();
     logger.info('[BOT] Loaded guild feature settings from database', { count: hydrated });
+    const hydratedState = await hydrateGuildFeatureState();
+    logger.info('[BOT] Loaded guild feature state from database', { count: hydratedState });
   } catch (error) {
     logger.error('[BOT] Failed to load guild feature settings, using defaults', { error });
   }

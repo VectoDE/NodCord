@@ -21,7 +21,7 @@ router.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ------------------------------------------------------------
-// ⭐ Favorites overview
+// Favorites overview
 // ------------------------------------------------------------
 router.get('/', async (_req: Request, res: Response) => {
   try {

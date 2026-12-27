@@ -26,3 +26,9 @@ As an issue: <https://github.com/VectoDE/NodCord/issues>. Security problems priv
 
 **More questions?**
 Read [`docs/guides/faq.md`](https://github.com/VectoDE/NodCord/blob/main/docs/guides/faq.md) or open a discussion: <https://github.com/VectoDE/NodCord/discussions>.
+
+**Where do release announcements appear?**
+In the Announcements category of [Discussions](https://github.com/VectoDE/NodCord/discussions), automatically for every published release. Questions belong in Q&A, feature ideas in Ideas.
+
+**What is the official website?**
+<https://nodcord.uplytech.de>

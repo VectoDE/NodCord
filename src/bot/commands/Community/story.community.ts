@@ -3,28 +3,29 @@ import { SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { pickRandom } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
-const HEROES = [
-  'a retired pirate',
-  'a curious robot',
-  'a tiny dragon',
-  'a night-shift baker',
-  'a lighthouse keeper',
+const HERO_KEYS: MessageKey[] = [
+  'bot.story.hero.1',
+  'bot.story.hero.2',
+  'bot.story.hero.3',
+  'bot.story.hero.4',
+  'bot.story.hero.5',
 ];
-const PLACES = [
-  'a floating market',
-  'an abandoned arcade',
-  'a forest of glass trees',
-  'a train that never stops',
-  'a library under the sea',
+const PLACE_KEYS: MessageKey[] = [
+  'bot.story.place.1',
+  'bot.story.place.2',
+  'bot.story.place.3',
+  'bot.story.place.4',
+  'bot.story.place.5',
 ];
-const TWISTS = [
-  'the map they trusted was drawn by their future self',
-  'every clock in town started running backwards',
-  'the treasure turned out to be a recipe',
-  'their shadow started giving them advice',
-  'the door they opened led to yesterday',
+const TWIST_KEYS: MessageKey[] = [
+  'bot.story.twist.1',
+  'bot.story.twist.2',
+  'bot.story.twist.3',
+  'bot.story.twist.4',
+  'bot.story.twist.5',
 ];
 
 const storyCommand: SlashCommandModule = {
@@ -32,14 +33,17 @@ const storyCommand: SlashCommandModule = {
     .setName('story')
     .setDescription('Get a random story prompt to write or roleplay together.'),
   async execute(interaction) {
-    const prompt =
-      `Write a short story about ${pickRandom(HEROES)} in ${pickRandom(PLACES)}. ` +
-      `The twist: ${pickRandom(TWISTS)}.`;
+    const t = translatorForInteraction(interaction);
+    const prompt = t('bot.story.prompt', {
+      hero: t(pickRandom(HERO_KEYS)),
+      place: t(pickRandom(PLACE_KEYS)),
+      twist: t(pickRandom(TWIST_KEYS)),
+    });
     const card = new V2CardBuilder()
       .setColor('Purple')
-      .setTitle('📖 Story prompt')
+      .setTitle(t('bot.story.title'))
       .setDescription(prompt)
-      .setFooter({ text: 'Continue it in chat and tag the next writer.' })
+      .setFooter({ text: t('bot.story.footer') })
       .setTimestamp();
     await interaction.reply(v2Payload(card));
   },

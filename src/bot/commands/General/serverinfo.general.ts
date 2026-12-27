@@ -1,21 +1,25 @@
 import { GuildVerificationLevel, SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { SlashCommandModule } from '@/bot/types';
 
-function formatVerificationLevel(level: GuildVerificationLevel): string {
+function formatVerificationLevel(
+  level: GuildVerificationLevel,
+  t: ReturnType<typeof translatorForInteraction>,
+): string {
   switch (level) {
     case GuildVerificationLevel.VeryHigh:
-      return 'Very High';
+      return t('bot.serverinfo.verification.veryHigh');
     case GuildVerificationLevel.High:
-      return 'High';
+      return t('bot.serverinfo.verification.high');
     case GuildVerificationLevel.Medium:
-      return 'Medium';
+      return t('bot.serverinfo.verification.medium');
     case GuildVerificationLevel.Low:
-      return 'Low';
+      return t('bot.serverinfo.verification.low');
     default:
-      return 'None';
+      return t('bot.serverinfo.verification.none');
   }
 }
 
@@ -24,10 +28,9 @@ const serverInfoCommand: SlashCommandModule = {
     .setName('serverinfo')
     .setDescription('Display key information about this server.'),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
@@ -36,7 +39,7 @@ const serverInfoCommand: SlashCommandModule = {
 
     const owner = await guild.fetchOwner();
     const createdTimestamp = Math.floor(guild.createdTimestamp / 1000);
-    const verificationLevel = formatVerificationLevel(guild.verificationLevel);
+    const verificationLevel = formatVerificationLevel(guild.verificationLevel, t);
     const boostCount = guild.premiumSubscriptionCount ?? 0;
 
     const card = new V2CardBuilder().setColor('Blurple').setTitle(guild.name).setTimestamp();
@@ -49,14 +52,14 @@ const serverInfoCommand: SlashCommandModule = {
     }
 
     card.addFields(
-      { name: 'Server ID', value: `\`${guild.id}\`` },
-      { name: 'Owner', value: `${owner.user.tag} (\`${owner.id}\`)` },
-      { name: 'Members', value: `${guild.memberCount}`, inline: true },
-      { name: 'Roles', value: `${guild.roles.cache.size}`, inline: true },
-      { name: 'Emojis', value: `${guild.emojis.cache.size}`, inline: true },
-      { name: 'Verification', value: verificationLevel, inline: true },
-      { name: 'Boosts', value: `${boostCount}`, inline: true },
-      { name: 'Created', value: `<t:${createdTimestamp}:R>` },
+      { name: t('bot.serverinfo.serverId'), value: `\`${guild.id}\`` },
+      { name: t('bot.serverinfo.owner'), value: `${owner.user.tag} (\`${owner.id}\`)` },
+      { name: t('bot.common.members'), value: `${guild.memberCount}`, inline: true },
+      { name: t('bot.common.roles'), value: `${guild.roles.cache.size}`, inline: true },
+      { name: t('bot.serverinfo.emojis'), value: `${guild.emojis.cache.size}`, inline: true },
+      { name: t('bot.serverinfo.verification'), value: verificationLevel, inline: true },
+      { name: t('bot.serverinfo.boosts'), value: `${boostCount}`, inline: true },
+      { name: t('bot.common.created'), value: `<t:${createdTimestamp}:R>` },
     );
 
     await interaction.reply(v2Payload(card));

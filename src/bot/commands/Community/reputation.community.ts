@@ -41,7 +41,7 @@ const command: SlashCommandModule = {
         error
           ? v2Payload(error, { ephemeral: true })
           : v2Payload(
-              `⭐ ${interaction.user} gave reputation to ${user}. They now have **${getMemberStats(interaction.guild.id, user.id).reputation}**.`,
+              `${interaction.user} gave reputation to ${user}. They now have **${getMemberStats(interaction.guild.id, user.id).reputation}**.`,
             ),
       );
       return;
@@ -50,7 +50,7 @@ const command: SlashCommandModule = {
       const top = leaderboard(interaction.guild.id, 'reputation');
       const card = new V2CardBuilder()
         .setColor('Gold')
-        .setTitle('⭐ Reputation leaderboard')
+        .setTitle('Reputation leaderboard')
         .setDescription(
           top.length
             ? top.map((entry, i) => `${i + 1}. <@${entry.userId}> — ${entry.value}`).join('\n')
@@ -63,7 +63,7 @@ const command: SlashCommandModule = {
     const user = interaction.options.getUser('user') ?? interaction.user;
     await interaction.reply(
       v2Payload(
-        `⭐ **${user.tag}** has **${getMemberStats(interaction.guild.id, user.id).reputation}** reputation.`,
+        `**${user.tag}** has **${getMemberStats(interaction.guild.id, user.id).reputation}** reputation.`,
       ),
     );
   },

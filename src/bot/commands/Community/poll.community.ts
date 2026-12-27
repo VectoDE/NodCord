@@ -64,7 +64,7 @@ const pollCommand: SlashCommandModule = {
     }
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle(`📊 ${question}`)
+      .setTitle(`${question}`)
       .setDescription(options.map((option, index) => `${REACTIONS[index]} ${option}`).join('\n\n'))
       .setFooter({ text: `Poll by ${interaction.user.tag} · Vote with the reactions below` })
       .setTimestamp();

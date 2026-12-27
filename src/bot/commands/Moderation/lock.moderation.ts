@@ -56,7 +56,7 @@ const lockCommand: SlashCommandModule = {
 
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setDescription(`🔒 ${guildChannel} is now locked for @everyone.`)
+      .setDescription(`${guildChannel} is now locked for @everyone.`)
       .setTimestamp();
 
     await interaction.reply(v2Payload(card));

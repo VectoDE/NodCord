@@ -164,7 +164,7 @@ export async function confirmDestructive(
       .setStyle(ButtonStyle.Secondary),
   );
   const response = await interaction.reply(
-    v2Payload(`⚠️ ${truncate(redactSecrets(prompt), 1800)}`, {
+    v2Payload(`${truncate(redactSecrets(prompt), 1800)}`, {
       ephemeral: true,
       actionRows: [row],
     }),
@@ -276,7 +276,7 @@ export async function auditAdmin(
     const channel = await interaction.client.channels.fetch(channelId);
     if (channel?.isTextBased() && 'send' in channel) {
       await channel.send(
-        `🛡️ **${action}** by <@${entry.userId}>${entry.guildId ? ` in guild ${entry.guildId}` : ''}: ${entry.detail}`,
+        `**${action}** by <@${entry.userId}>${entry.guildId ? ` in guild ${entry.guildId}` : ''}: ${entry.detail}`,
       );
     }
   } catch (error) {

@@ -11,6 +11,7 @@ import { v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import { settingBaseUrl } from '@/bot/services/botConfig.service';
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 import prisma from '@/services/prisma.service';
 
@@ -45,6 +46,7 @@ const apiCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireBotOwner(interaction))) return;
     if (!(await enforceRateLimit(interaction, 'api', 10, 60_000))) return;
     const subcommand = interaction.options.getSubcommand();
@@ -57,14 +59,18 @@ const apiCommand: SlashCommandModule = {
         });
         await interaction.reply(
           v2Payload(
-            `API health: HTTP ${response.status} (${Date.now() - started}ms) at ${apiBaseUrl()}`,
+            t('bot.api.health', {
+              status: response.status,
+              ms: Date.now() - started,
+              url: apiBaseUrl(),
+            }),
             { ephemeral: true },
           ),
         );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         await interaction.reply(
-          v2Payload(`API health check failed: ${truncate(redactSecrets(message), 300)}`, {
+          v2Payload(t('bot.api.healthFailed', { error: truncate(redactSecrets(message), 300) }), {
             ephemeral: true,
           }),
         );
@@ -95,17 +101,25 @@ const apiCommand: SlashCommandModule = {
             expiresAt: Date;
             lastUsedAt: Date | null;
           }) =>
-            `• ${key.name} (\`${key.id}\`) owner=${key.userId} expires=${key.expiresAt.toISOString().slice(0, 10)} lastUsed=${key.lastUsedAt ? key.lastUsedAt.toISOString().slice(0, 10) : 'never'}`,
+            t('bot.api.keyLine', {
+              name: key.name,
+              id: key.id,
+              owner: key.userId,
+              expires: key.expiresAt.toISOString().slice(0, 10),
+              lastUsed: key.lastUsedAt
+                ? key.lastUsedAt.toISOString().slice(0, 10)
+                : t('bot.api.never'),
+            }),
         );
         await interaction.reply(
-          v2Payload(truncate(lines.length ? lines.join('\n') : 'No API keys found.', 1900), {
+          v2Payload(truncate(lines.length ? lines.join('\n') : t('bot.api.none'), 1900), {
             ephemeral: true,
           }),
         );
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         await interaction.reply(
-          v2Payload(`Listing API keys failed: ${truncate(redactSecrets(message), 300)}`, {
+          v2Payload(t('bot.api.listFailed', { error: truncate(redactSecrets(message), 300) }), {
             ephemeral: true,
           }),
         );
@@ -118,18 +132,18 @@ const apiCommand: SlashCommandModule = {
       .findUnique({ where: { id }, select: { id: true, name: true, userId: true } })
       .catch(() => null);
     if (!existing) {
-      await interaction.reply(v2Payload('No API key with that id.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.api.notFound'), { ephemeral: true }));
       return;
     }
     const confirmed = await confirmDestructive(
       interaction,
-      `Revoke API key "${existing.name}" (\`${existing.id}\`, owner ${existing.userId})? Clients using it stop working immediately.`,
-      'Revoke key',
+      t('bot.api.revokeConfirm', { name: existing.name, id: existing.id, owner: existing.userId }),
+      t('bot.api.revokeButton'),
     );
     if (!confirmed) return;
     await prisma.apiKey.delete({ where: { id } });
     await auditAdmin(interaction, 'api.revoke', `id=${id} name=${existing.name}`);
-    await interaction.editReply(v2EditPayload(`API key "${existing.name}" revoked.`));
+    await interaction.editReply(v2EditPayload(t('bot.api.revoked', { name: existing.name })));
   },
 };
 

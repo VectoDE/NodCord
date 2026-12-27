@@ -61,7 +61,7 @@ const muteCommand: SlashCommandModule = {
     }
     await interaction.reply(
       v2Payload(
-        `${muted ? '🔇' : '🔊'} **${user.tag}** is now ${muted ? 'server-muted' : 'unmuted'} in voice. Reason: ${reason}`,
+        `**${user.tag}** is now ${muted ? 'server-muted' : 'unmuted'} in voice. Reason: ${reason}`,
       ),
     );
   },

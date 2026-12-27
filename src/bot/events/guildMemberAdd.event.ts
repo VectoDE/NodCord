@@ -115,14 +115,14 @@ export async function handleMemberJoin(
     if (age < settings.antiAltMinAgeDays) {
       await alertModerators(
         member,
-        `⚠️ Anti-alt: ${member.user} joined with an account only ${age} day(s) old (minimum ${settings.antiAltMinAgeDays}). No automatic action was taken.`,
+        `Anti-alt: ${member.user} joined with an account only ${age} day(s) old (minimum ${settings.antiAltMinAgeDays}). No automatic action was taken.`,
       );
     }
   }
   if (settings.raidProtect && isRaidJoin(member.guild.id)) {
     await alertModerators(
       member,
-      '🚨 Raid protection: many members are joining at once. Please check the member list; no automatic kicks were performed.',
+      'Raid protection: many members are joining at once. Please check the member list; no automatic kicks were performed.',
     );
   }
 }

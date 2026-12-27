@@ -39,8 +39,8 @@ const command: SlashCommandModule = {
       await interaction.reply(
         v2Payload(
           settings.countingChannelId
-            ? `🔢 Current count: **${settings.countingCurrent}** in <#${settings.countingChannelId}>. Next number: **${settings.countingCurrent + 1}**.`
-            : '🔢 Counting is not set up yet. A moderator can use `/counting setup`.',
+            ? `Current count: **${settings.countingCurrent}** in <#${settings.countingChannelId}>. Next number: **${settings.countingCurrent + 1}**.`
+            : 'Counting is not set up yet. A moderator can use `/counting setup`.',
         ),
       );
       return;
@@ -61,14 +61,14 @@ const command: SlashCommandModule = {
       settings.countingLastUserId = null;
       await interaction.reply(
         v2Payload(
-          `🔢 Counting starts in <#${channel.id}> — post **1** to begin. One number per member in a row.`,
+          `Counting starts in <#${channel.id}> — post **1** to begin. One number per member in a row.`,
         ),
       );
       return;
     }
     settings.countingCurrent = 0;
     settings.countingLastUserId = null;
-    await interaction.reply(v2Payload('🔢 Count reset to **0**. Next number: **1**.'));
+    await interaction.reply(v2Payload('Count reset to **0**. Next number: **1**.'));
   },
 };
 

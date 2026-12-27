@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2EditPayload } from '@/bot/components/v2';
 
 import { fetchWeather, weatherDescription } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /** Current weather via Open-Meteo (no API key). */
@@ -18,22 +19,31 @@ const command: SlashCommandModule = {
         .setMaxLength(100),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const place = interaction.options.getString('place', true).trim();
     await interaction.deferReply();
     const weather = await fetchWeather(place).catch(() => null);
     if (!weather) {
-      await interaction.editReply(v2EditPayload(`🌦️ No weather found for **${place}**.`));
+      await interaction.editReply(v2EditPayload(t('bot.weather.notFound', { place })));
       return;
     }
     const card = new V2CardBuilder()
       .setColor('Aqua')
-      .setTitle(`🌦️ Weather in ${weather.place}${weather.country ? `, ${weather.country}` : ''}`)
-      .addFields(
-        { name: 'Conditions', value: weatherDescription(weather.weatherCode), inline: true },
-        { name: 'Temperature', value: `${weather.temperatureC} °C`, inline: true },
-        { name: 'Wind', value: `${weather.windKmh} km/h`, inline: true },
+      .setTitle(
+        t('bot.weather.title', {
+          place: weather.country ? `${weather.place}, ${weather.country}` : weather.place,
+        }),
       )
-      .setFooter({ text: 'Source: Open-Meteo' })
+      .addFields(
+        {
+          name: t('bot.weather.conditions'),
+          value: weatherDescription(weather.weatherCode),
+          inline: true,
+        },
+        { name: t('bot.weather.temperature'), value: `${weather.temperatureC} °C`, inline: true },
+        { name: t('bot.weather.wind'), value: `${weather.windKmh} km/h`, inline: true },
+      )
+      .setFooter({ text: t('bot.weather.source') })
       .setTimestamp();
     await interaction.editReply(v2EditPayload(card));
   },

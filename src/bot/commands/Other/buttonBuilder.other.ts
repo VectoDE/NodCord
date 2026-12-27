@@ -9,6 +9,7 @@ import {
 import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const buttonBuilderCommand: SlashCommandModule = {
@@ -62,9 +63,14 @@ const buttonBuilderCommand: SlashCommandModule = {
         .setMaxLength(500),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction))) return;
     if (
-      !(await requirePermission(interaction, PermissionFlagsBits.ManageMessages, 'post buttons'))
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.ManageMessages,
+        t('bot.buttonBuilder.action'),
+      ))
     ) {
       return;
     }
@@ -76,7 +82,7 @@ const buttonBuilderCommand: SlashCommandModule = {
       if (!label && !rawUrl) continue;
       if (!label || !rawUrl) {
         await interaction.reply(
-          v2Payload(`Button ${index} needs both a label and a URL.`, { ephemeral: true }),
+          v2Payload(t('bot.buttonBuilder.needsBoth', { index }), { ephemeral: true }),
         );
         return;
       }
@@ -85,13 +91,13 @@ const buttonBuilderCommand: SlashCommandModule = {
         url = new URL(rawUrl);
       } catch {
         await interaction.reply(
-          v2Payload(`Button ${index} does not contain a valid URL.`, { ephemeral: true }),
+          v2Payload(t('bot.buttonBuilder.invalidUrl', { index }), { ephemeral: true }),
         );
         return;
       }
       if (url.protocol !== 'https:') {
         await interaction.reply(
-          v2Payload(`Button ${index} must use an https URL.`, { ephemeral: true }),
+          v2Payload(t('bot.buttonBuilder.httpsOnly', { index }), { ephemeral: true }),
         );
         return;
       }

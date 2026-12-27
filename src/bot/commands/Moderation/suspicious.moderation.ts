@@ -43,11 +43,11 @@ const suspiciousCommand: SlashCommandModule = {
     });
     const card = new V2CardBuilder()
       .setColor(flags.length > 0 ? 'Orange' : 'Green')
-      .setTitle(`🔎 Risk check: ${user.tag}`)
+      .setTitle(`Risk check: ${user.tag}`)
       .setDescription(
         flags.length > 0
-          ? flags.map((flag) => `⚠️ ${flag}`).join('\n')
-          : '✅ No simple risk signals found. This is a heuristic, not a guarantee.',
+          ? flags.map((flag) => `${flag}`).join('\n')
+          : 'No simple risk signals found. This is a heuristic, not a guarantee.',
       )
       .setFooter({ text: 'Heuristic only — always judge the actual behaviour.' })
       .setTimestamp();

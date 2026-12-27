@@ -8,6 +8,129 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Added
+
+- Ten Community commands (`/ascii`, `/achievements`, `/suggest`,
+  `/compliment`, `/streak`, `/topic`, `/activity`, `/challenge`,
+  `/roast`, `/story`) now answer from the English/German message
+  catalogs (82 new keys per catalog, 740 to 822). English stays the
+  default and fallback; catalog texts remain editable at runtime
+  through the database overrides. SemVer: Patch.
+
+- All Game, Developer and Other commands (`/connect-4`, `/fight`,
+  `/guess-number`, `/hangman`, `/meme-war`, `/race`, `/rps`, `/ship`,
+  `/tic-tac-toe`, `/trivia`, `/truth-or-dare`, `/word-chain`,
+  `/would-you-rather`, `/api`, `/bot-banner`, `/broadcast`, `/database`,
+  `/deploy`, `/eval`, `/logs`, `/membership`, `/permissions`, `/reload`,
+  `/shard`, `/status`, `/system`, `/test`, `/uptime`, `/webhook`,
+  `/button-builder`, `/buttons`, `/card-builder`, `/embeds`,
+  `/modal-builder`, `/modals`) now answer from the English/German message
+  catalogs, including game content, confirmation prompts, modal labels
+  and card fields. English stays the default and fallback; catalog texts
+  remain editable at runtime through the database overrides.
+
+### Fixed
+
+- Seed chain connected: `npm run prisma:seed` now runs the roles, users
+  and bot-settings seeds in order through the seed entry in
+  `prisma.config.ts`, the bot-settings seed is importable without running
+  itself, and the seed files use an ESM direct-run guard instead of the
+  CommonJS `require.main` check that cannot work in this ESM project.
+  The unused legacy database variables (`PROD_DATABASE_URL`,
+  `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`) are
+  removed from `.env.example` and the documentation; code and CI read
+  `DATABASE_URL` and `DATABASE_URL_TEST`. The dashboard documentation
+  page and the wiki now name `DISCORD_BOT_TOKEN` and the
+  `discordClientId` / `discordDevGuildId` database bot settings instead
+  of the old environment names, and
+  `docs/reference/canonical-addresses.md` records which address is
+  canonical for the repository, demo, website, API and docs. SemVer:
+  Patch.
+
+### Added
+
+- Discussions and Wiki automation: wiki pages are validated and
+  published from `docs/wiki/` with a generated Changelog page, every
+  published release gets one announcement discussion, and stale
+  discussions are marked weekly. Stale wiki facts (licence, migrations,
+  production domain `nodcord.uplytech.de`) corrected.
+
+### Fixed
+
+- Seed chain connected: `npm run prisma:seed` now runs the roles, users
+  and bot-settings seeds in order through the seed entry in
+  `prisma.config.ts`, the bot-settings seed is importable without running
+  itself, and the seed files use an ESM direct-run guard instead of the
+  CommonJS `require.main` check that cannot work in this ESM project.
+  The unused legacy database variables (`PROD_DATABASE_URL`,
+  `DEV_DATABASE_URL`, `TEST_DATABASE_URL`, `STAGING_DATABASE_URL`) are
+  removed from `.env.example` and the documentation; code and CI read
+  `DATABASE_URL` and `DATABASE_URL_TEST`. The dashboard documentation
+  page and the wiki now name `DISCORD_BOT_TOKEN` and the
+  `discordClientId` / `discordDevGuildId` database bot settings instead
+  of the old environment names, and
+  `docs/reference/canonical-addresses.md` records which address is
+  canonical for the repository, demo, website, API and docs. SemVer:
+  Patch.
+
+### Added
+
+- Guard check scripts wired in `package.json` (`check:i18n`,
+  `check:emoji`, `check:links`, `check:version`,
+  `release:weekly-plan`), weekly automatic release core
+  (`scripts/weekly-release.py`, #225) and
+  `docs/github-workflows/README.md` now lists every active workflow
+  plus the prepared automation.
+
+### Added
+
+- Repository configuration completed: CODEOWNERS, SUPPORT.md, issue
+  templates with default labels and contact links (security reports and
+  questions are routed away from public issues), Dependabot labels and
+  commit prefixes with a fixed weekly schedule, and release-note
+  categories aligned with the existing labels.
+
+### Fixed
+
+- Connectivity fixes from the end-to-end inventory: documentation index
+  (`docs/README.md`) links every document, PM2 shell scripts point at the
+  real single-process entry point (`dist/src/server.js`) instead of
+  non-existent files, `.env.example` lists `DATABASE_URL_TEST`, and the
+  README describes the committed Prisma migrations, all three seed files
+  and the BSD 3-Clause licence correctly.
+
+### Changed
+
+- Production domain corrected to `nodcord.uplytech.de`, including the
+  `api.`, `stage.api.` and `docs.` subdomains in the OpenAPI
+  specification, the API CORS origin allowlist, its test and the
+  funding configuration. SemVer: Patch.
+- General bot commands are bilingual now: `/bug`, `/calculate`,
+  `/color`, `/convert`, `/define`, `/generator`, `/latest`, `/qr-code`,
+  `/quote`, `/reminder`, `/report`, `/short-link`, `/snipe` and
+  `/weather` answer from the en/de message catalogs (419 to 473 keys
+  per locale), including the quote texts and the reminder DM. Every
+  General command reply text is catalog-backed now. SemVer: Minor.
+- Decorative emojis removed from the README, bot texts and titles,
+  prefix commands and dashboard code comments: real graphics and icons
+  stay in place (README banner SVG, branding assets, Bootstrap Icons in
+  the dashboard, avatar/server thumbnails in bot cards), status is plain
+  text and bars use block characters. Only functional Discord symbols
+  (reactions for poll/giveaway/suggestions/votes, the counting
+  confirmation reaction and the Connect Four board) remain; the
+  allowlist is documented in CONTRIBUTING.md and comments/commit
+  messages are guarded by `scripts/check-emoji-guard.py`. SemVer: Patch.
+- GitHub Pages demo rebuilt as a static mirror of the official web
+  interface: design, layout, colours and structure now follow
+  `src/client/views` (header, hero, feature cards, call to action,
+  testimonials, FAQ, dashboard sidebar and overview, footer) instead of a
+  generic landing page. All public views and every dashboard section are
+  available as clearly labelled mock-data views with disabled forms, in
+  English and German, with the project's own graphics. The command
+  explorer now lists all 133 implemented slash commands from
+  `docs/reference/bot-commands.md`. No backend, login, tokens or secrets
+  are involved.
+
 ### Changed
 
 - Issue and pull request numbers removed from code comments, texts in
@@ -42,8 +165,29 @@ The release process is in [RELEASING.md](RELEASING.md).
   samples under `src/assets/template/codes/` were filled in. A
   regression test loads every template name in every locale.
 
+### Added
+
+- Durable guild runtime state in the database (#171, #172): member
+  stats/XP/levels/streaks/reputation, birthdays, marriages, quotes, mod
+  notes, appeals, giveaways, music queues, reaction roles and
+  auto-translate preferences are stored per guild in the `Prefix` row
+  (`metadata.state`), short links, note/appeal counters, per-channel
+  games and reminders in a global state row; everything is hydrated at
+  bot startup and written through on change (debounced), and reminders
+  are rescheduled at startup with overdue ones delivered immediately.
+  Only marriage proposals, verify challenges, sniped messages and
+  spam/raid windows stay ephemeral by design.
+
 ### Changed
 
+- Bilingual bot replies, first batch (#171, #172): the shared command
+  guards (guild-only, permission, owner) and the general info commands
+  (`/membercount`, `/checkinvites`, `/time`, `/roleinfo`,
+  `/channelinfo`, `/serverinfo`, `/userinfo`, `/stats`) now answer from
+  the en/de message catalogs via the new `translatorForInteraction`
+  helper (419 keys per locale); `/time` also formats with the matching
+  locale tag. The remaining command reply texts follow in later
+  batches.
 - Language standard (#171): German comments, test names and log/error
   texts in `src/` converted to English, remaining German user-facing
   texts (dashboard overview/key pages, controls, maintenance pages,

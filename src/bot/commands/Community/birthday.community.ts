@@ -42,14 +42,14 @@ const command: SlashCommandModule = {
       setBirthday(interaction.guild.id, interaction.user.id, parsed);
       const [month, day] = parsed.split('-');
       await interaction.reply(
-        v2Payload(`🎂 Birthday saved: **${day}.${month}**.`, { ephemeral: true }),
+        v2Payload(`Birthday saved: **${day}.${month}**.`, { ephemeral: true }),
       );
       return;
     }
     const upcoming = upcomingBirthdays(interaction.guild.id);
     const card = new V2CardBuilder()
       .setColor('Fuchsia')
-      .setTitle('🎂 Upcoming birthdays')
+      .setTitle('Upcoming birthdays')
       .setDescription(
         upcoming.length
           ? upcoming
@@ -57,7 +57,7 @@ const command: SlashCommandModule = {
                 const [month, day] = entry.monthDay.split('-');
                 const when =
                   entry.inDays === 0
-                    ? 'today 🎉'
+                    ? 'today'
                     : entry.inDays === 1
                       ? 'tomorrow'
                       : `in ${entry.inDays} days`;

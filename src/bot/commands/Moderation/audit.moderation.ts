@@ -49,7 +49,7 @@ const auditCommand: SlashCommandModule = {
     });
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('📜 Audit log')
+      .setTitle('Audit log')
       .setDescription(lines.length > 0 ? lines.join('\n') : 'No audit log entries found.')
       .setTimestamp();
     await interaction.reply(v2Payload(card, { ephemeral: true }));

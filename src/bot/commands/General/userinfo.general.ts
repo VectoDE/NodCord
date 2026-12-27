@@ -1,14 +1,15 @@
 import { SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { GuildMember } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
 
-function resolveRoles(member: GuildMember): string {
+function resolveRoles(member: GuildMember, t: ReturnType<typeof translatorForInteraction>): string {
   const roles = member.roles.cache.filter((role) => role.id !== member.guild.id);
   if (roles.size === 0) {
-    return 'No roles';
+    return t('bot.userinfo.noRoles');
   }
 
   return roles.map((role) => role.toString()).join(' ');
@@ -25,10 +26,9 @@ const userInfoCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
@@ -38,9 +38,7 @@ const userInfoCommand: SlashCommandModule = {
     try {
       member = await interaction.guild.members.fetch(user.id);
     } catch {
-      await interaction.reply(
-        v2Payload('I could not find that member in this server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.userinfo.notFound'), { ephemeral: true }));
       return;
     }
 
@@ -54,16 +52,20 @@ const userInfoCommand: SlashCommandModule = {
       .setAuthor({ name: user.tag, iconURL: user.displayAvatarURL() })
       .setThumbnail(user.displayAvatarURL())
       .addFields(
-        { name: 'User', value: `${user}`, inline: true },
-        { name: 'Roles', value: resolveRoles(member), inline: true },
-        { name: 'Joined Discord', value: `<t:${createdTimestamp}:R>`, inline: false },
+        { name: t('bot.userinfo.user'), value: `${user}`, inline: true },
+        { name: t('bot.common.roles'), value: resolveRoles(member, t), inline: true },
         {
-          name: 'Joined Server',
-          value: joinedTimestamp ? `<t:${joinedTimestamp}:R>` : 'Unknown',
+          name: t('bot.userinfo.joinedDiscord'),
+          value: `<t:${createdTimestamp}:R>`,
+          inline: false,
+        },
+        {
+          name: t('bot.userinfo.joinedServer'),
+          value: joinedTimestamp ? `<t:${joinedTimestamp}:R>` : t('bot.common.unknown'),
           inline: false,
         },
       )
-      .setFooter({ text: `User ID: ${user.id}` })
+      .setFooter({ text: t('bot.userinfo.footer', { id: user.id }) })
       .setTimestamp();
 
     await interaction.reply(v2Payload(card));

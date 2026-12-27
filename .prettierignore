@@ -8,3 +8,4 @@ prisma/migrations/
 **/*.ejs
 public/assets/vendor/
 public/assets/css/tailwind.css
+.github/workflows/release-chain.yml

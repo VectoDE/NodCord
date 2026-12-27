@@ -92,7 +92,7 @@ export async function handleGuildMessage(message: Message): Promise<void> {
       await message.delete().catch(() => undefined);
       await logToChannel(
         message,
-        `🛡️ Deleted message by ${message.author} in <#${message.channelId}>: ${violations.join('; ')}.`,
+        `Deleted message by ${message.author} in <#${message.channelId}>: ${violations.join('; ')}.`,
       );
       return;
     }
@@ -104,7 +104,7 @@ export async function handleGuildMessage(message: Message): Promise<void> {
     try {
       const result = await translateText(message.content.slice(0, 1000), target);
       if (result.text && result.text !== message.content) {
-        await message.reply(v2Payload(`🌐 ${result.text.slice(0, 1800)}`)).catch(() => undefined);
+        await message.reply(v2Payload(`${result.text.slice(0, 1800)}`)).catch(() => undefined);
       }
     } catch (error) {
       logger.debug('[BOT] Auto-translate failed', { guildId, error });

@@ -10,6 +10,7 @@ import {
   parseAcceptLanguage,
   resolveLocale,
   translate,
+  translatorForInteraction,
 } from '@/i18n';
 
 describe('message catalogs', () => {
@@ -88,5 +89,15 @@ describe('translate', () => {
   it('createTranslator binds the locale', () => {
     const t = createTranslator('de');
     expect(t('common.language')).toBe('Sprache');
+  });
+
+  it('translatorForInteraction prefers the user locale over the guild locale', () => {
+    expect(translatorForInteraction({ locale: 'de', guildLocale: 'en-US' })('bot.common.yes')).toBe(
+      'Ja',
+    );
+    expect(translatorForInteraction({ locale: 'fr', guildLocale: 'de' })('bot.common.yes')).toBe(
+      'Ja',
+    );
+    expect(translatorForInteraction({})('bot.common.yes')).toBe('Yes');
   });
 });

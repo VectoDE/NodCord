@@ -115,7 +115,7 @@ const command: SlashCommandModule = {
     }
     addReactionRole(interaction.guild.id, { messageId, emoji, roleId: role.id });
     await interaction.reply(
-      v2Payload(`✅ Reacting with ${emoji} now grants ${role}.`, { ephemeral: true }),
+      v2Payload(`Reacting with ${emoji} now grants ${role}.`, { ephemeral: true }),
     );
   },
 };

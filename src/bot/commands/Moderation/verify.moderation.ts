@@ -57,10 +57,9 @@ const command: SlashCommandModule = {
       const role = interaction.options.getRole('role', true) as Role;
       settings.verifyRoleId = role.id;
       await interaction.reply(
-        v2Payload(
-          `✅ Verified members now receive ${role}. Members verify with \`/verify start\`.`,
-          { ephemeral: true },
-        ),
+        v2Payload(`Verified members now receive ${role}. Members verify with \`/verify start\`.`, {
+          ephemeral: true,
+        }),
       );
       return;
     }
@@ -76,7 +75,7 @@ const command: SlashCommandModule = {
       const code = createVerifyChallenge(interaction.guild.id, interaction.user.id);
       await interaction.reply(
         v2Payload(
-          `🔐 Your verification code is **${code}**. Enter it with \`/verify code\` within 10 minutes.`,
+          `Your verification code is **${code}**. Enter it with \`/verify code\` within 10 minutes.`,
           { ephemeral: true },
         ),
       );
@@ -103,7 +102,7 @@ const command: SlashCommandModule = {
     }
     await member.roles.add(role, 'Member verification').catch(() => undefined);
     await interaction.reply(
-      v2Payload(`✅ Verified! You received ${role}. Welcome!`, { ephemeral: true }),
+      v2Payload(`Verified! You received ${role}. Welcome!`, { ephemeral: true }),
     );
   },
 };

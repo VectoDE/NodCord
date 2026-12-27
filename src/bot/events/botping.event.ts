@@ -35,13 +35,8 @@ const botPingEvent: BotEventModule<'messageCreate'> = {
     const inviteUrl = `https://discord.com/oauth2/authorize?client_id=${client.user?.id ?? clientId}&scope=bot&permissions=${PermissionsBitField.Flags.Administrator}`;
 
     const buttons = new ActionRowBuilder<ButtonBuilder>().addComponents(
+      new ButtonBuilder().setLabel('Invite Me').setURL(inviteUrl).setStyle(ButtonStyle.Link),
       new ButtonBuilder()
-        .setEmoji('🤖')
-        .setLabel('Invite Me')
-        .setURL(inviteUrl)
-        .setStyle(ButtonStyle.Link),
-      new ButtonBuilder()
-        .setEmoji('🛡️')
         .setLabel('Support Server')
         .setURL(settingString('discordSupportServerUrl'))
         .setStyle(ButtonStyle.Link),

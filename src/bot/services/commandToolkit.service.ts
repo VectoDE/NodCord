@@ -2,6 +2,7 @@ import { randomInt } from 'crypto';
 
 import { v2Payload } from '@/bot/components/v2';
 import { settingString } from '@/bot/services/botConfig.service';
+import { translatorForInteraction } from '@/i18n';
 
 import { PermissionFlagsBits } from 'discord.js';
 
@@ -16,7 +17,7 @@ import type { ChatInputCommandInteraction, PermissionResolvable } from 'discord.
 export async function requireGuild(interaction: ChatInputCommandInteraction): Promise<boolean> {
   if (interaction.inGuild() && interaction.guild) return true;
   await interaction.reply(
-    v2Payload('This command can only be used inside a server.', { ephemeral: true }),
+    v2Payload(translatorForInteraction(interaction)('bot.common.guildOnly'), { ephemeral: true }),
   );
   return false;
 }
@@ -28,7 +29,9 @@ export async function requirePermission(
 ): Promise<boolean> {
   if (interaction.memberPermissions?.has(permission)) return true;
   await interaction.reply(
-    v2Payload(`You do not have permission to ${label}.`, { ephemeral: true }),
+    v2Payload(translatorForInteraction(interaction)('bot.common.noPermission', { action: label }), {
+      ephemeral: true,
+    }),
   );
   return false;
 }
@@ -42,7 +45,7 @@ export function isBotOwner(userId: string): boolean {
 export async function requireBotOwner(interaction: ChatInputCommandInteraction): Promise<boolean> {
   if (!settingString('ownerId')) {
     await interaction.reply(
-      v2Payload('The bot owner has not configured the ownerId bot setting in the database.', {
+      v2Payload(translatorForInteraction(interaction)('bot.common.ownerNotConfigured'), {
         ephemeral: true,
       }),
     );
@@ -50,7 +53,9 @@ export async function requireBotOwner(interaction: ChatInputCommandInteraction):
   }
   if (!isBotOwner(interaction.user.id)) {
     await interaction.reply(
-      v2Payload('You are not authorised to use this command.', { ephemeral: true }),
+      v2Payload(translatorForInteraction(interaction)('bot.common.notAuthorised'), {
+        ephemeral: true,
+      }),
     );
     return false;
   }

@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const suggestCommand: SlashCommandModule = {
@@ -18,12 +19,13 @@ const suggestCommand: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!(await requireGuild(interaction))) return;
+    const t = translatorForInteraction(interaction);
     const suggestion = interaction.options.getString('suggestion', true).trim();
     const card = new V2CardBuilder()
       .setColor('Green')
-      .setTitle('💡 Suggestion')
+      .setTitle(t('bot.suggest.title'))
       .setDescription(suggestion)
-      .setFooter({ text: `Suggested by ${interaction.user.tag} · Vote with 👍 / 👎` })
+      .setFooter({ text: t('bot.suggest.footer', { user: interaction.user.tag }) })
       .setTimestamp();
     const message = await interaction.reply({ ...v2Payload(card), fetchReply: true });
     await message.react('👍').catch(() => undefined);

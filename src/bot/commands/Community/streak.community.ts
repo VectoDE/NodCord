@@ -4,6 +4,7 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
 import { checkIn, getMemberStats } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const command: SlashCommandModule = {
@@ -14,10 +15,11 @@ const command: SlashCommandModule = {
     .addSubcommand((sub) => sub.setName('show').setDescription('Show your current streak.')),
   async execute(interaction) {
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
+    const t = translatorForInteraction(interaction);
     if (interaction.options.getSubcommand() === 'show') {
       const stats = getMemberStats(interaction.guild.id, interaction.user.id);
       await interaction.reply(
-        v2Payload(`🔥 Your check-in streak: **${stats.streakDays} day(s)**.`, { ephemeral: true }),
+        v2Payload(t('bot.streak.show', { days: stats.streakDays }), { ephemeral: true }),
       );
       return;
     }
@@ -25,8 +27,8 @@ const command: SlashCommandModule = {
     await interaction.reply(
       v2Payload(
         result.alreadyCheckedIn
-          ? `🔥 You already checked in today. Streak: **${result.streakDays} day(s)**.`
-          : `🔥 Checked in! Streak: **${result.streakDays} day(s)**. Come back tomorrow to keep it going.`,
+          ? t('bot.streak.already', { days: result.streakDays })
+          : t('bot.streak.checkedIn', { days: result.streakDays }),
       ),
     );
   },

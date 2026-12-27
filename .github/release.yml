@@ -9,15 +9,23 @@ changelog:
     - title: Features
       labels:
         - enhancement
-        - feature
     - title: Bug Fixes
       labels:
         - bug
+    - title: API, Bot and Views
+      labels:
+        - api
+        - bot
+        - views
+        - prisma
     - title: Dependencies
       labels:
         - dependencies
-    - title: Documentation
+        - javascript
+        - github_actions
+    - title: CI and Documentation
       labels:
+        - ci
         - documentation
     - title: Other Changes
       labels:

@@ -37,25 +37,25 @@ const command: SlashCommandModule = {
     if (subcommand === 'add') {
       const track = interaction.options.getString('track', true).trim();
       const position = queueAdd(guildId, { title: track, requestedById: interaction.user.id });
-      await interaction.reply(v2Payload(`🎵 Added **${track}** at position **${position}**.`));
+      await interaction.reply(v2Payload(`Added **${track}** at position **${position}**.`));
       return;
     }
     if (subcommand === 'skip') {
       const skipped = queueSkip(guildId);
       await interaction.reply(
-        v2Payload(skipped ? `⏭️ Skipped **${skipped.title}**.` : '🎵 The queue is empty.'),
+        v2Payload(skipped ? `Skipped **${skipped.title}**.` : 'The queue is empty.'),
       );
       return;
     }
     if (subcommand === 'stop') {
       const cleared = queueClear(guildId);
-      await interaction.reply(v2Payload(`⏹️ Queue cleared (${cleared} track(s) removed).`));
+      await interaction.reply(v2Payload(`Queue cleared (${cleared} track(s) removed).`));
       return;
     }
     const queue = queueList(guildId);
     const card = new V2CardBuilder()
       .setColor('Blurple')
-      .setTitle('🎵 Listening queue')
+      .setTitle('Listening queue')
       .setDescription(
         queue.length
           ? queue
