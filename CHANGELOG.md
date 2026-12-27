@@ -8,6 +8,19 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Token cookie flags and the /translate consent retention period are
+  database bot settings now (`cookieDomain`, `cookieSecure`,
+  `translationConsentRetentionDays`), read at call time and changeable
+  at runtime; `COOKIE_DOMAIN`, `COOKIE_SECURE` and
+  `TRANSLATION_CONSENT_RETENTION_DAYS` are no longer read from the
+  environment (`.env.example` 40 to 38 keys). `cookieSecure` is
+  tri-state: `null` keeps the automatic default (Secure in
+  production). Operators copy previous environment values into the
+  rows once (migration `20261229_cookie_consent_bot_settings`).
+  SemVer: Minor.
+
 ### Added
 
 - Ten Community commands (`/ascii`, `/achievements`, `/suggest`,

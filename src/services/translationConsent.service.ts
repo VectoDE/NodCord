@@ -1,3 +1,4 @@
+import { settingValue } from '@/bot/services/botConfig.service';
 import logger from '@/services/logger.service';
 import prisma from '@/services/prisma.service';
 
@@ -11,8 +12,8 @@ import prisma from '@/services/prisma.service';
  * Revocation does not delete the entry immediately, it sets `revokedAt`,
  * so it stays provable that consent existed before revocation
  * (Art. 7(1) GDPR). The retention run deletes revoked entries after
- * TRANSLATION_CONSENT_RETENTION_DAYS days (default 1095; have the period
- * confirmed by a lawyer).
+ * the `translationConsentRetentionDays` database bot setting
+ * (default 1095 days; have the period confirmed by a lawyer).
  */
 // 2: notice mentions retention of the revocation record (Art. 7(1) GDPR).
 export const TRANSLATION_CONSENT_VERSION = 2;
@@ -78,13 +79,21 @@ export const prismaTranslationConsentStore: TranslationConsentStore = {
   },
 };
 
-type Env = Record<string, string | undefined>;
-
-/** TRANSLATION_CONSENT_RETENTION_DAYS als ganze Zahl 1..36500, sonst der Standard. */
-export function getConsentRetentionDays(env: Env = process.env): number {
-  const raw = env['TRANSLATION_CONSENT_RETENTION_DAYS']?.trim() ?? '';
-  if (!/^[0-9]+$/.test(raw)) return DEFAULT_CONSENT_RETENTION_DAYS;
-  const days = Number(raw);
+/**
+ * Retention in days from the `translationConsentRetentionDays`
+ * database bot setting, read at call time: an integer 1..36500
+ * (number or numeric string), anything else falls back to the
+ * default. Operators who previously set the environment variable
+ * copy its value into the row once.
+ */
+export function getConsentRetentionDays(): number {
+  const raw = settingValue('translationConsentRetentionDays');
+  const days =
+    typeof raw === 'number'
+      ? raw
+      : typeof raw === 'string' && /^[0-9]+$/.test(raw.trim())
+        ? Number(raw.trim())
+        : Number.NaN;
   if (!Number.isSafeInteger(days) || days < 1 || days > MAX_CONSENT_RETENTION_DAYS) {
     return DEFAULT_CONSENT_RETENTION_DAYS;
   }
@@ -104,15 +113,15 @@ export interface ConsentRetentionJob {
 export function startConsentRetentionJob(
   options: {
     store?: TranslationConsentStore;
-    env?: Env;
     now?: () => number;
   } = {},
 ): ConsentRetentionJob {
   const store = options.store ?? prismaTranslationConsentStore;
   const now = options.now ?? Date.now;
-  const days = getConsentRetentionDays(options.env ?? process.env);
 
   const run = async (): Promise<void> => {
+    // Read per run so a database change applies without a restart.
+    const days = getConsentRetentionDays();
     try {
       const removed = await store.purgeRevokedBefore(new Date(now() - days * DAY_MS));
       if (removed > 0) {
