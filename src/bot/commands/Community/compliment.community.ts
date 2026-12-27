@@ -3,17 +3,18 @@ import { SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { pickRandom } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
-const COMPLIMENTS = [
-  'you make this server a better place just by being here.',
-  'your ideas always spark great conversations.',
-  'you have an excellent taste in communities.',
-  'the chat is noticeably brighter when you show up.',
-  'you explain things in a way that just clicks.',
-  'your energy is contagious in the best possible way.',
-  'you are the kind of member every server hopes for.',
-  'your timing with jokes is honestly unmatched.',
+const COMPLIMENT_KEYS: MessageKey[] = [
+  'bot.compliment.1',
+  'bot.compliment.2',
+  'bot.compliment.3',
+  'bot.compliment.4',
+  'bot.compliment.5',
+  'bot.compliment.6',
+  'bot.compliment.7',
+  'bot.compliment.8',
 ];
 
 const complimentCommand: SlashCommandModule = {
@@ -27,8 +28,16 @@ const complimentCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const user = interaction.options.getUser('user') ?? interaction.user;
-    await interaction.reply(v2Payload(`${user}, ${pickRandom(COMPLIMENTS)}`));
+    await interaction.reply(
+      v2Payload(
+        t('bot.compliment.format', {
+          user: String(user),
+          compliment: t(pickRandom(COMPLIMENT_KEYS)),
+        }),
+      ),
+    );
   },
 };
 

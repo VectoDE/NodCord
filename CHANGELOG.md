@@ -10,6 +10,13 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Ten Community commands (`/ascii`, `/achievements`, `/suggest`,
+  `/compliment`, `/streak`, `/topic`, `/activity`, `/challenge`,
+  `/roast`, `/story`) now answer from the English/German message
+  catalogs (82 new keys per catalog, 740 to 822). English stays the
+  default and fallback; catalog texts remain editable at runtime
+  through the database overrides. SemVer: Patch.
+
 - All Game, Developer and Other commands (`/connect-4`, `/fight`,
   `/guess-number`, `/hangman`, `/meme-war`, `/race`, `/rps`, `/ship`,
   `/tic-tac-toe`, `/trivia`, `/truth-or-dare`, `/word-chain`,
