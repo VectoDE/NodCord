@@ -10,6 +10,19 @@ The release process is in [RELEASING.md](RELEASING.md).
 
 ### Added
 
+- Automatic weekly versioning: `weekly-release.yml` derives the next
+  semantic version from the Conventional Commits since the last
+  release tag (breaking -> major, or minor before 1.0; `feat` ->
+  minor; fixes -> patch; an active pre-release line continues as the
+  next pre-release), prepares package version, changelog, English
+  release notes and the version banner, tags and publishes through
+  the shared reusable `_release-publish.yml`. Weeks without
+  release-worthy changes create no release. The planning logic in
+  `scripts/weekly-release.py` is covered by unit tests in
+  `scripts/tests/`, and `RELEASING.md` documents the rules.
+
+### Added
+
 - All Game, Developer and Other commands (`/connect-4`, `/fight`,
   `/guess-number`, `/hangman`, `/meme-war`, `/race`, `/rps`, `/ship`,
   `/tic-tac-toe`, `/trivia`, `/truth-or-dare`, `/word-chain`,

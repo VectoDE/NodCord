@@ -50,10 +50,26 @@ the static demo under `pages/` to GitHub Pages.
 
 ### `release.yml` - Release
 
-Runs on tag push. Builds the npm artefact and creates the GitHub
-release for the tag. The automated chain mode for the complete
-0.1.0-0.9.9 plus 1.0.0-beta.1 release chain is prepared and tracked
-in #225/#195; it is not active on `main` yet.
+Runs on a manual version tag push. Derives title and pre-release flag
+from the tag and calls the shared publish workflow below.
+
+### `weekly-release.yml` - Weekly release
+
+Runs Mondays at 07:23 UTC and manually (dry run by default). Plans
+the next version from the Conventional Commits since the last release
+tag with `scripts/weekly-release.py`; with no release-worthy change
+it finishes green without a release. Otherwise it bumps the version,
+changelog, English notes and banner, commits and tags on `main`, and
+publishes through the shared publish workflow. Rules and the
+pre-release line are documented in `RELEASING.md`.
+
+### `_release-publish.yml` - Release publish (reusable)
+
+The single publish path, called by `release.yml` and
+`weekly-release.yml`: verifies tag, package version, notes and
+banner, runs typecheck, lint, tests and build, creates the npm
+tarball with SHA256 checksum and publishes the GitHub Release with
+notes, tarball, checksum and banner. Idempotent on retry.
 
 ## Prepared automation (not active yet)
 
