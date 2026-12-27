@@ -281,6 +281,11 @@ every included commit with its real title. Changes merged after the
 
 ### Security
 
+- Generated beta keys now come from `crypto.randomBytes` (128 bits,
+  `BETA-` plus 32 uppercase hex characters) instead of an 8-character
+  `Math.random()` segment, so beta access keys are unpredictable.
+  Existing keys keep working. SemVer: Patch.
+
 - Member-targeting moderation commands are guarded end to end: `/ban`,
   `/kick`, `/timeout`, `/warn` and `/purge` ask for an explicit
   Components V2 confirmation naming the target and the consequence
