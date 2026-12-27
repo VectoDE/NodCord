@@ -5,7 +5,6 @@ import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 import prisma from '@/services/prisma.service';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
-import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const historyCommand: SlashCommandModule = {
@@ -17,13 +16,12 @@ const historyCommand: SlashCommandModule = {
       option.setName('user').setDescription('The member.').setRequired(true),
     ),
   async execute(interaction) {
-    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ModerateMembers,
-        t('bot.history.action'),
+        'view moderation history',
       ))
     ) {
       return;
@@ -40,9 +38,11 @@ const historyCommand: SlashCommandModule = {
     });
     const card = new V2CardBuilder()
       .setColor('Orange')
-      .setTitle(t('bot.history.title', { user: user.tag }))
-      .setDescription(lines.length > 0 ? lines.join('\n') : t('bot.history.empty'))
-      .setFooter({ text: t('bot.history.footer', { count: warnings.length }) })
+      .setTitle(`Warning history of ${user.tag}`)
+      .setDescription(
+        lines.length > 0 ? lines.join('\n') : 'This member has no warnings in this server.',
+      )
+      .setFooter({ text: `Showing ${warnings.length} most recent warning(s)` })
       .setTimestamp();
     await interaction.reply(v2Payload(card, { ephemeral: true }));
   },

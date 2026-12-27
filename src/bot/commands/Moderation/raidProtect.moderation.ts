@@ -4,7 +4,6 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
-import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -20,13 +19,12 @@ const command: SlashCommandModule = {
       option.setName('enabled').setDescription('Turn raid alerts on or off.').setRequired(true),
     ),
   async execute(interaction) {
-    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ManageGuild,
-        t('bot.moderation.action'),
+        'change moderation filters',
       ))
     ) {
       return;
@@ -34,12 +32,9 @@ const command: SlashCommandModule = {
     const settings = getGuildSettings(interaction.guild.id);
     settings.raidProtect = interaction.options.getBoolean('enabled', true);
     await interaction.reply(
-      v2Payload(
-        t('bot.raidProtect.status', {
-          state: t(settings.raidProtect ? 'bot.moderation.stateOn' : 'bot.moderation.stateOff'),
-        }),
-        { ephemeral: true },
-      ),
+      v2Payload(`/raid-protect is now **${settings.raidProtect ? 'on' : 'off'}**.`, {
+        ephemeral: true,
+      }),
     );
   },
 };
