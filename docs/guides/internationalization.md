@@ -105,10 +105,15 @@ localizations from the catalogs, including all 289 subcommand and
 option descriptions and all 107 choice names, every command answers
 from the catalogs, and the web header has a visible English/German
 language switcher (desktop and mobile) with navigation labels from the
-catalogs (1653 keys per catalog). Discord button, select and modal
+catalogs (1709 keys per catalog). Discord button, select and modal
 texts come from the catalogs as well, including the mention card, the
 AFK event cards and the prefix help paginator (message-based surfaces
-resolve the locale from the guild's preferred locale). Remaining
+resolve the locale from the guild's preferred locale). The shared
+client view partials use the catalogs too: the dashboard sidebar
+(navigation labels, section headings and the profile menu, included by
+168 dashboard templates) and the public footer (contact, link and
+legal labels, included by 25 templates) render from the catalogs, so
+27 of the 276 client EJS templates are catalog-based. Remaining
 hard-coded user-facing strings (for example most client views and
 routers) and older German repository text (comments, docs, changelog,
 templates, workflows) are migrated step by step: whenever a file is

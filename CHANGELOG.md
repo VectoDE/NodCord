@@ -18,6 +18,19 @@ every included commit with its real title. Changes merged after the
 
 ### Added
 
+- The shared client view partials are bilingual now: the dashboard
+  sidebar (all 58 navigation labels, the 9 section headings, the logo
+  alt text and the profile menu; included by 168 dashboard templates)
+  and the public footer (contact, social, link and legal labels;
+  included by 25 templates) render from the English/German message
+  catalogs instead of hard-coded English text, reusing the existing
+  dashboard resource and navigation keys where the label already
+  existed (56 new keys per catalog, 1653 to 1709). German comments in
+  both partials switched to English. 27 of the 276 client EJS
+  templates are catalog-based now; the rest follow step by step.
+  English stays the default and fallback, and catalog texts remain
+  editable at runtime through the database overrides. SemVer: Patch.
+
 - Slash command choice names are bilingual now: all 107 choices across
   10 commands (language lists, units, permissions, game picks and more)
   have English/German catalog entries
