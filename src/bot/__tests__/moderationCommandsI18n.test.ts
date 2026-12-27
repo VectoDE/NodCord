@@ -494,7 +494,7 @@ describe('moderation commands i18n', () => {
     expect(foundText).toContain('Unbekannt');
   });
 
-  it.skip('/nickname, /purge and /deafen answer from the catalogs', async () => {
+  it('/nickname, /purge and /deafen answer from the catalogs', async () => {
     const member = fakeMember();
     const nickname = fakeInteraction('de', { member, strings: { nickname: 'New Name' } });
     await nicknameCommand.execute(nickname.interaction, fakeClient);
@@ -620,7 +620,7 @@ describe('moderation commands i18n', () => {
     expect(v2Text(payload)).toContain('keine Nachrichten oder Mitgliederdaten');
   });
 
-  it.skip('/ban and /kick answer from the catalogs', async () => {
+  it('/ban and /kick answer from the catalogs', async () => {
     const ban = fakeInteraction('de');
     await banCommand.execute(ban.interaction, fakeClient);
     expect(v2Text(ban.reply.mock.calls[0]?.[0])).toContain('bannen');
@@ -670,7 +670,7 @@ describe('moderation commands i18n', () => {
       'Kein Audit-Kanal für diesen Server gesetzt.',
     );
   });
-  it.skip('/mod-ai, /mute and /note answer from the catalogs', async () => {
+  it('/mod-ai, /mute and /note answer from the catalogs', async () => {
     const check = fakeInteraction('de', {
       subcommand: 'check',
       strings: { text: 'HELLO EVERYONE THIS IS SHOUTING' },
@@ -796,7 +796,7 @@ describe('moderation commands i18n', () => {
     expect(v2Text(list.reply.mock.calls[0]?.[0])).toContain('You have no open tickets here.');
   });
 
-  it.skip('/timeout, /verify, /warn and /welcome answer from the catalogs', async () => {
+  it('/timeout, /verify, /warn and /welcome answer from the catalogs', async () => {
     const member = fakeMember();
     const timeout = fakeInteraction('de', {
       member,
