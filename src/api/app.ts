@@ -75,8 +75,8 @@ if (isProd) {
 app.use(loggingMiddleware());
 // http://localhost:3000 only outside production (#116).
 const apiCorsOrigins = isProd
-  ? ['https://nodcord.hauknetz.de']
-  : ['https://nodcord.hauknetz.de', 'http://localhost:3000'];
+  ? ['https://nodcord.uplytech.de']
+  : ['https://nodcord.uplytech.de', 'http://localhost:3000'];
 applyCorsAndRateLimits(app, {
   corsOrigins: apiCorsOrigins,
 });

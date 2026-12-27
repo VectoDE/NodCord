@@ -8,6 +8,7 @@ import {
 import { v2EditPayload } from '@/bot/components/v2';
 
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 import { reregisterCommands, resolveCommandsDir } from './deploy.developer';
@@ -26,12 +27,13 @@ const reloadCommand: SlashCommandModule = {
     .setDescription('Reload and re-register all slash commands (bot owner only).')
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   async execute(interaction, client) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireBotOwner(interaction))) return;
     if (!(await enforceRateLimit(interaction, 'reload', 3, 60_000))) return;
     const confirmed = await confirmDestructive(
       interaction,
-      'Reload all command modules and re-register them with Discord?',
-      'Reload',
+      t('bot.reload.confirm'),
+      t('bot.reload.button'),
     );
     if (!confirmed) return;
     await auditAdmin(interaction, 'reload', `commandsBefore=${client.commands.size}`);
@@ -39,12 +41,12 @@ const reloadCommand: SlashCommandModule = {
       const folders = await reregisterCommands(client.handleCommands, resolveCommandsDir());
       await interaction.editReply(
         v2EditPayload(
-          `Reloaded from ${folders.length} folders: ${client.commandArray.length} commands published. Changed code still needs a restart to take effect.`,
+          t('bot.reload.done', { folders: folders.length, count: client.commandArray.length }),
         ),
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      await interaction.editReply(v2EditPayload(`Reload failed: ${message}`));
+      await interaction.editReply(v2EditPayload(t('bot.reload.failed', { error: message })));
     }
   },
 };

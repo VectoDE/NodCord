@@ -7,6 +7,7 @@ import {
 } from 'discord.js';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 export const FEEDBACK_MODAL_ID = 'modals.feedback';
@@ -18,15 +19,16 @@ export const FEEDBACK_MODAL_ID = 'modals.feedback';
 const command: SlashCommandModule = {
   data: new SlashCommandBuilder().setName('modals').setDescription('Open a feedback form modal.'),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction))) return;
     const modal = new ModalBuilder()
       .setCustomId(FEEDBACK_MODAL_ID)
-      .setTitle('Feedback')
+      .setTitle(t('bot.modals.title'))
       .addComponents(
         new ActionRowBuilder<TextInputBuilder>().addComponents(
           new TextInputBuilder()
             .setCustomId('subject')
-            .setLabel('Subject')
+            .setLabel(t('bot.modals.subject'))
             .setStyle(TextInputStyle.Short)
             .setMaxLength(100)
             .setRequired(true),
@@ -34,7 +36,7 @@ const command: SlashCommandModule = {
         new ActionRowBuilder<TextInputBuilder>().addComponents(
           new TextInputBuilder()
             .setCustomId('message')
-            .setLabel('Your feedback')
+            .setLabel(t('bot.modals.message'))
             .setStyle(TextInputStyle.Paragraph)
             .setMaxLength(1500)
             .setRequired(true),

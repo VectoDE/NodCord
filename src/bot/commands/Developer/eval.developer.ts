@@ -14,6 +14,7 @@ import {
 import { v2Payload } from '@/bot/components/v2';
 
 import { requireBotOwner } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -85,14 +86,10 @@ const evalCommand: SlashCommandModule = {
         .setMaxLength(2000),
     ),
   async execute(interaction, client) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireBotOwner(interaction))) return;
     if (!isFeatureEnabled('evalEnabled')) {
-      await interaction.reply(
-        v2Payload(
-          'Eval is disabled. Set evalEnabled=true in the bot settings (database) to enable it.',
-          { ephemeral: true },
-        ),
-      );
+      await interaction.reply(v2Payload(t('bot.eval.disabled'), { ephemeral: true }));
       return;
     }
     if (!(await enforceRateLimit(interaction, 'eval', 5, 60_000))) return;
@@ -121,7 +118,7 @@ const evalCommand: SlashCommandModule = {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       await interaction.reply(
-        v2Payload(`Evaluation failed: ${truncate(redactSecrets(message), 500)}`, {
+        v2Payload(t('bot.eval.failed', { error: truncate(redactSecrets(message), 500) }), {
           ephemeral: true,
         }),
       );

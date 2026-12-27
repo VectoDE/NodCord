@@ -3,6 +3,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
 import { parseColor, requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const embedsCommand: SlashCommandModule = {
@@ -35,9 +36,14 @@ const embedsCommand: SlashCommandModule = {
         .setMaxLength(500),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction))) return;
     if (
-      !(await requirePermission(interaction, PermissionFlagsBits.ManageMessages, 'post embeds'))
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.ManageMessages,
+        t('bot.embeds.action'),
+      ))
     ) {
       return;
     }
@@ -51,7 +57,7 @@ const embedsCommand: SlashCommandModule = {
         card.setColor(parseColor(colorInput).int);
       } catch (error) {
         await interaction.reply(
-          v2Payload(error instanceof Error ? error.message : 'Invalid colour.', {
+          v2Payload(error instanceof Error ? error.message : t('bot.embeds.invalidColour'), {
             ephemeral: true,
           }),
         );
@@ -65,13 +71,11 @@ const embedsCommand: SlashCommandModule = {
       try {
         url = new URL(image);
       } catch {
-        await interaction.reply(v2Payload('The image must be a valid URL.', { ephemeral: true }));
+        await interaction.reply(v2Payload(t('bot.embeds.imageInvalidUrl'), { ephemeral: true }));
         return;
       }
       if (url.protocol !== 'https:') {
-        await interaction.reply(
-          v2Payload('Only https image URLs are allowed.', { ephemeral: true }),
-        );
+        await interaction.reply(v2Payload(t('bot.embeds.imageHttpsOnly'), { ephemeral: true }));
         return;
       }
       card.setImage(url.toString());

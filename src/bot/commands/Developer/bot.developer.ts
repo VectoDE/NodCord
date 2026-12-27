@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import { settingString } from '@/bot/services/botConfig.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const botBannerCommand: SlashCommandModule = {
@@ -16,10 +17,11 @@ const botBannerCommand: SlashCommandModule = {
         .setRequired(true),
     ),
   async execute(interaction, client) {
+    const t = translatorForInteraction(interaction);
     const ownerId = settingString('ownerId');
     if (!ownerId) {
       await interaction.reply(
-        v2Payload('The bot owner has not configured the ownerId bot setting in the database.', {
+        v2Payload(t('bot.common.ownerNotConfigured'), {
           ephemeral: true,
         }),
       );
@@ -27,23 +29,19 @@ const botBannerCommand: SlashCommandModule = {
     }
 
     if (interaction.user.id !== ownerId) {
-      await interaction.reply(
-        v2Payload('You are not authorised to use this command.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.notAuthorised'), { ephemeral: true }));
       return;
     }
 
     const attachment = interaction.options.getAttachment('banner', true);
     const contentType = attachment.contentType ?? '';
     if (!contentType.startsWith('image/')) {
-      await interaction.reply(v2Payload('Please provide a valid image file.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.botBanner.invalidImage'), { ephemeral: true }));
       return;
     }
 
     if (!client.token) {
-      await interaction.reply(
-        v2Payload('The bot token is not available. Cannot update the banner.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.botBanner.noToken'), { ephemeral: true }));
       return;
     }
 
@@ -72,12 +70,10 @@ const botBannerCommand: SlashCommandModule = {
         throw new Error(`Failed to update banner (${patchResponse.status}): ${errorBody}`);
       }
 
-      await interaction.editReply(v2EditPayload('The bot banner has been updated successfully.'));
+      await interaction.editReply(v2EditPayload(t('bot.botBanner.updated')));
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      await interaction.editReply(
-        v2EditPayload(`An error occurred whilst updating the banner: ${message}`),
-      );
+      const message = error instanceof Error ? error.message : t('bot.botBanner.unknownError');
+      await interaction.editReply(v2EditPayload(t('bot.botBanner.failed', { error: message })));
     }
   },
 };

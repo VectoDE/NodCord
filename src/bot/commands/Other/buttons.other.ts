@@ -2,6 +2,7 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, SlashCommandBuilder } fro
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const buttonsCommand: SlashCommandModule = {
@@ -9,27 +10,31 @@ const buttonsCommand: SlashCommandModule = {
     .setName('buttons')
     .setDescription('Preview the different button styles.'),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     const previewCard = new V2CardBuilder()
       .setColor('Blurple')
-      .setDescription('Here are some example buttons you can use in your own commands:');
+      .setDescription(t('bot.buttons.intro'));
 
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder()
         .setCustomId('buttons.primary')
-        .setLabel('Primary')
+        .setLabel(t('bot.buttons.primary'))
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
         .setCustomId('buttons.secondary')
-        .setLabel('Secondary')
+        .setLabel(t('bot.buttons.secondary'))
         .setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setLabel('Link').setStyle(ButtonStyle.Link).setURL('https://youtube.com'),
+      new ButtonBuilder()
+        .setLabel(t('bot.buttons.link'))
+        .setStyle(ButtonStyle.Link)
+        .setURL('https://youtube.com'),
       new ButtonBuilder()
         .setCustomId('buttons.danger')
-        .setLabel('Danger')
+        .setLabel(t('bot.buttons.danger'))
         .setStyle(ButtonStyle.Danger),
       new ButtonBuilder()
         .setCustomId('buttons.disabled')
-        .setLabel('Disabled')
+        .setLabel(t('bot.buttons.disabled'))
         .setStyle(ButtonStyle.Success)
         .setDisabled(true),
     );

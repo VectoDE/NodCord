@@ -14,3 +14,10 @@
 - [Security](Security)
 - [FAQ](FAQ)
 - [Contributing](Contributing)
+- [Changelog](Changelog)
+
+## Community
+
+- [Discussions](https://github.com/VectoDE/NodCord/discussions)
+- [Releases](https://github.com/VectoDE/NodCord/releases)
+- [nodcord.uplytech.de](https://nodcord.uplytech.de)

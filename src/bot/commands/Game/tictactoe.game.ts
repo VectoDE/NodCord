@@ -12,6 +12,7 @@ import {
   ticTacToeBotMove,
   ticTacToeWinner,
 } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const command: SlashCommandModule = {
@@ -41,14 +42,11 @@ const command: SlashCommandModule = {
     ),
   async execute(interaction) {
     if (!(await requireGuild(interaction))) return;
+    const t = translatorForInteraction(interaction);
     if (interaction.options.getSubcommand() === 'start') {
       const opponent = interaction.options.getUser('opponent');
       if (opponent && (opponent.bot || opponent.id === interaction.user.id)) {
-        await interaction.reply(
-          v2Payload('Pick another member, or leave the opponent empty to play the bot.', {
-            ephemeral: true,
-          }),
-        );
+        await interaction.reply(v2Payload(t('bot.ticTacToe.pickOpponent'), { ephemeral: true }));
         return;
       }
       const game = {
@@ -59,25 +57,27 @@ const command: SlashCommandModule = {
       startTicTacToe(interaction.channelId, game);
       await interaction.reply(
         v2Payload(
-          `${interaction.user} (X) vs ${opponent ?? 'the bot'} (O)\n\`\`\`\n${renderTicTacToe(game.board)}\n\`\`\`\nX moves with \`/tic-tac-toe move\`.`,
+          t('bot.ticTacToe.start', {
+            user: String(interaction.user),
+            opponent: opponent ? String(opponent) : t('bot.ticTacToe.theBot'),
+            board: renderTicTacToe(game.board),
+          }),
         ),
       );
       return;
     }
     const game = getTicTacToe(interaction.channelId);
     if (!game) {
-      await interaction.reply(
-        v2Payload('No game here. Start one with `/tic-tac-toe start`.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.ticTacToe.none'), { ephemeral: true }));
       return;
     }
     if (game.players[game.turn] !== interaction.user.id) {
-      await interaction.reply(v2Payload('It is not your turn.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.ticTacToe.notYourTurn'), { ephemeral: true }));
       return;
     }
     const cell = interaction.options.getInteger('cell', true) - 1;
     if (game.board[cell]) {
-      await interaction.reply(v2Payload('That cell is taken.', { ephemeral: true }));
+      await interaction.reply(v2Payload(t('bot.ticTacToe.cellTaken'), { ephemeral: true }));
       return;
     }
     game.board[cell] = game.turn === 0 ? 'X' : 'O';
@@ -95,13 +95,22 @@ const command: SlashCommandModule = {
       endTicTacToe(interaction.channelId);
       const text =
         winner === 'draw'
-          ? `Draw!\n${board}`
-          : `${winner === 'X' ? `<@${game.players[0]}>` : game.players[1] === 'bot' ? 'The bot' : `<@${game.players[1]}>`} wins!\n${board}`;
+          ? t('bot.ticTacToe.draw', { board })
+          : t('bot.ticTacToe.wins', {
+              winner:
+                winner === 'X'
+                  ? `<@${game.players[0]}>`
+                  : game.players[1] === 'bot'
+                    ? t('bot.ticTacToe.botWins')
+                    : `<@${game.players[1]}>`,
+              board,
+            });
       await interaction.reply(v2Payload(text));
       return;
     }
-    const next = game.players[1] === 'bot' ? interaction.user : `<@${game.players[game.turn]}>`;
-    await interaction.reply(v2Payload(`${board}\n${next} to move.`));
+    const next =
+      game.players[1] === 'bot' ? String(interaction.user) : `<@${game.players[game.turn]}>`;
+    await interaction.reply(v2Payload(t('bot.ticTacToe.toMove', { board, player: next })));
   },
 };
 
