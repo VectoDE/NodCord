@@ -5,7 +5,6 @@ import avatarCommand from '@/bot/commands/Community/avatar.community';
 import activityCommand from '@/bot/commands/Community/activity.community';
 import asciiCommand from '@/bot/commands/Community/ascii.community';
 import challengeCommand from '@/bot/commands/Community/challenge.community';
-import feedbackCommand from '@/bot/commands/Community/feedback.community';
 import levelsCommand from '@/bot/commands/Community/levels.community';
 import profileCommand from '@/bot/commands/Community/profile.community';
 import quizCommand from '@/bot/commands/Community/quiz.community';
