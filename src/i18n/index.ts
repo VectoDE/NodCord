@@ -194,7 +194,30 @@ export function findMissingKeys(catalog: Partial<Record<MessageKey, string>>): M
 export function commandDescriptionLocalizations(
   commandName: string,
 ): Partial<Record<SupportedLocale, string>> | null {
-  const key = `bot.command.${commandName}.description` as MessageKey;
+  return descriptionLocalizationsForKey(`bot.command.${commandName}.description`);
+}
+
+/**
+ * Description localizations for one slash command option or subcommand,
+ * from the message catalogs
+ * (`bot.command.<name>.option.<path>.description`, where the path joins
+ * subcommand and option names with dots, for example `resolve.decision`).
+ * Returns `null` when the option has no catalog entry, so registration
+ * never invents text.
+ */
+export function commandOptionDescriptionLocalizations(
+  commandName: string,
+  optionPath: string,
+): Partial<Record<SupportedLocale, string>> | null {
+  return descriptionLocalizationsForKey(
+    `bot.command.${commandName}.option.${optionPath}.description`,
+  );
+}
+
+function descriptionLocalizationsForKey(
+  keyText: string,
+): Partial<Record<SupportedLocale, string>> | null {
+  const key = keyText as MessageKey;
   if (!(key in en)) return null;
   const localizations: Partial<Record<SupportedLocale, string>> = {};
   for (const locale of SUPPORTED_LOCALES) {
@@ -203,6 +226,36 @@ export function commandDescriptionLocalizations(
     if (value) localizations[locale] = value;
   }
   return Object.keys(localizations).length > 0 ? localizations : null;
+}
+
+/** One option entry of a serialized slash command payload. */
+export interface LocalizableCommandOption {
+  name?: unknown;
+  options?: unknown;
+  description_localizations?: Partial<Record<SupportedLocale, string>>;
+  [key: string]: unknown;
+}
+
+/**
+ * Adds `description_localizations` from the message catalogs to every
+ * option and subcommand of a serialized slash command payload, in place.
+ * Options without a catalog entry keep their registered English
+ * description only. Additional locales are picked up automatically once
+ * their catalog carries the keys.
+ */
+export function localizeCommandOptionDescriptions(
+  commandName: string,
+  options: unknown,
+  parentPath = '',
+): void {
+  if (!Array.isArray(options)) return;
+  for (const entry of options as LocalizableCommandOption[]) {
+    if (!entry || typeof entry !== 'object' || typeof entry.name !== 'string') continue;
+    const optionPath = parentPath ? `${parentPath}.${entry.name}` : entry.name;
+    const localizations = commandOptionDescriptionLocalizations(commandName, optionPath);
+    if (localizations) entry.description_localizations = localizations;
+    localizeCommandOptionDescriptions(commandName, entry.options, optionPath);
+  }
 }
 
 /**
