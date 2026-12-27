@@ -209,7 +209,7 @@ describe('community commands i18n', () => {
     expect(avatarText).toContain('Angefragt von tester#0001');
 
     const profile = fakeInteraction('de');
-    (profile.interaction as { guild: Record<string, unknown> }).guild.members = {
+    (profile.interaction as { guild: Record<string, unknown> }).guild['members'] = {
       fetch: jest.fn().mockResolvedValue(null),
     };
     await profileCommand.execute(profile.interaction, fakeClient);
