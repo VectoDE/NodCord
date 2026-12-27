@@ -2,6 +2,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 import { v2Payload } from '@/bot/components/v2';
 
+import { auditAdmin, requireMemberHierarchy } from '@/bot/services/adminGuard.service';
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -45,6 +46,7 @@ const muteCommand: SlashCommandModule = {
       );
       return;
     }
+    if (!(await requireMemberHierarchy(interaction, member, user.id, user.tag))) return;
     if (!member.voice.channel) {
       await interaction.reply(
         v2Payload('That member is not connected to a voice channel.', { ephemeral: true }),
@@ -54,11 +56,21 @@ const muteCommand: SlashCommandModule = {
     try {
       await member.voice.setMute(muted, reason);
     } catch {
+      await auditAdmin(
+        interaction,
+        'mute.failed',
+        `guild=${interaction.guild.id} target=${user.id} muted=${muted} reason=${reason}`,
+      );
       await interaction.reply(
         v2Payload('I was unable to change that voice mute.', { ephemeral: true }),
       );
       return;
     }
+    await auditAdmin(
+      interaction,
+      muted ? 'mute' : 'unmute',
+      `guild=${interaction.guild.id} target=${user.id} reason=${reason}`,
+    );
     await interaction.reply(
       v2Payload(
         `**${user.tag}** is now ${muted ? 'server-muted' : 'unmuted'} in voice. Reason: ${reason}`,

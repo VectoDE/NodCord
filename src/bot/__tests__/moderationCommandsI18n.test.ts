@@ -121,7 +121,13 @@ let guildCounter = 0;
 
 function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) {
   guildCounter += 1;
-  const reply = jest.fn().mockResolvedValue(undefined);
+  const reply = jest.fn().mockResolvedValue({
+    awaitMessageComponent: async () => ({
+      customId: 'admin-confirm',
+      user: { id: 'user-1' },
+      update: jest.fn().mockResolvedValue(undefined),
+    }),
+  });
   const editReply = jest.fn().mockResolvedValue(undefined);
   const guildId = options.guildId ?? `guild-${guildCounter}`;
   const interaction = {
@@ -155,8 +161,16 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
         })),
       },
       members: {
-        me: { roles: { highest: { position: 10 } } },
-        fetch: jest.fn().mockResolvedValue(options.member ?? fakeMember()),
+        me: { id: 'bot-1', roles: { highest: { position: 10 } } },
+        fetch: jest.fn().mockImplementation(async (id: string) =>
+          id === 'user-1'
+            ? {
+                ...fakeMember(),
+                id: 'user-1',
+                roles: { cache: { size: 2 }, highest: { position: 5 } },
+              }
+            : (options.member ?? fakeMember()),
+        ),
       },
       fetchAuditLogs: jest.fn().mockResolvedValue({
         entries: new Map((options.auditEntries ?? []).map((entry, index) => [index, entry])),
@@ -195,9 +209,15 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
     },
     reply,
     editReply,
+    followUp: jest.fn().mockResolvedValue(undefined),
     deferReply: jest.fn().mockResolvedValue(undefined),
   };
-  return { interaction: interaction as never, reply, editReply };
+  return {
+    interaction: interaction as never,
+    reply,
+    editReply,
+    followUp: interaction.followUp as jest.Mock,
+  };
 }
 
 function v2Text(payload: unknown): string {
@@ -211,8 +231,9 @@ function v2Text(payload: unknown): string {
 
 function fakeMember() {
   return {
+    id: 'target-1',
     permissions: { toArray: () => ['ManageMessages'], has: () => false },
-    roles: { cache: { size: 1 } },
+    roles: { cache: { size: 1 }, highest: { position: 1 } },
     joinedTimestamp: Date.now(),
     manageable: true,
     bannable: true,
@@ -443,19 +464,21 @@ describe('moderation commands i18n', () => {
     );
 
     const channel = {
+      id: 'channel-1',
       type: ChannelType.GuildText,
       bulkDelete: jest.fn().mockResolvedValue(undefined),
     };
     const purge = fakeInteraction('de', { channel, integers: { amount: 5 } });
     await purgeCommand.execute(purge.interaction, fakeClient);
     expect(channel.bulkDelete).toHaveBeenCalledWith(5, true);
-    expect(v2Text(purge.reply.mock.calls[0]?.[0])).toContain(
+    expect(v2Text(purge.reply.mock.calls[0]?.[0])).toContain('Nachrichten in');
+    expect(v2Text(purge.editReply.mock.calls[0]?.[0])).toContain(
       '**5** Nachrichten wurden erfolgreich gelöscht.',
     );
 
     const purgeOne = fakeInteraction(undefined, { channel, integers: { amount: 1 } });
     await purgeCommand.execute(purgeOne.interaction, fakeClient);
-    expect(v2Text(purgeOne.reply.mock.calls[0]?.[0])).toContain(
+    expect(v2Text(purgeOne.editReply.mock.calls[0]?.[0])).toContain(
       'Successfully deleted **1** message.',
     );
 
@@ -560,7 +583,8 @@ describe('moderation commands i18n', () => {
   it('/ban and /kick answer from the catalogs', async () => {
     const ban = fakeInteraction('de');
     await banCommand.execute(ban.interaction, fakeClient);
-    const banText = v2Text(ban.reply.mock.calls[0]?.[0]);
+    expect(v2Text(ban.reply.mock.calls[0]?.[0])).toContain('bannen');
+    const banText = v2Text(ban.followUp.mock.calls[0]?.[0]);
     expect(banText).toContain('**target#0002** wurde erfolgreich gebannt.');
     expect(banText).toContain('Grund');
     expect(banText).toContain('Kein Grund angegeben.');
@@ -569,7 +593,7 @@ describe('moderation commands i18n', () => {
     const kick = fakeInteraction(undefined, { member, strings: { reason: 'spam' } });
     await kickCommand.execute(kick.interaction, fakeClient);
     expect(member.kick).toHaveBeenCalledWith('spam');
-    expect(v2Text(kick.reply.mock.calls[0]?.[0])).toContain('Successfully kicked **target#0002**.');
+    expect(v2Text(kick.followUp.mock.calls[0]?.[0])).toContain('Successfully kicked **target#0002**.');
   });
 
   it('/channel, /addemoji and /joinrole answer from the catalogs', async () => {

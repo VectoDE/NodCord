@@ -2,6 +2,7 @@ import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 import { v2Payload } from '@/bot/components/v2';
 
+import { auditAdmin, requireMemberHierarchy } from '@/bot/services/adminGuard.service';
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
@@ -47,6 +48,7 @@ const deafenCommand: SlashCommandModule = {
       await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
       return;
     }
+    if (!(await requireMemberHierarchy(interaction, member, user.id, user.tag))) return;
     if (!member.voice.channel) {
       await interaction.reply(v2Payload(t('bot.deafen.notInVoice'), { ephemeral: true }));
       return;
@@ -54,9 +56,19 @@ const deafenCommand: SlashCommandModule = {
     try {
       await member.voice.setDeaf(deafened, reason);
     } catch {
+      await auditAdmin(
+        interaction,
+        'deafen.failed',
+        `guild=${interaction.guild.id} target=${user.id} deafened=${deafened} reason=${reason}`,
+      );
       await interaction.reply(v2Payload(t('bot.deafen.failed'), { ephemeral: true }));
       return;
     }
+    await auditAdmin(
+      interaction,
+      deafened ? 'deafen' : 'undeafen',
+      `guild=${interaction.guild.id} target=${user.id} reason=${reason}`,
+    );
     await interaction.reply(
       v2Payload(
         t(deafened ? 'bot.deafen.deafened' : 'bot.deafen.undeafened', {

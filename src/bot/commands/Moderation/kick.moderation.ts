@@ -1,6 +1,13 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
-import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+import {
+  auditAdmin,
+  confirmDestructive,
+  enforceRateLimit,
+  requireMemberHierarchy,
+} from '@/bot/services/adminGuard.service';
+import { settingNumber } from '@/bot/services/botConfig.service';
 import { translatorForInteraction } from '@/i18n';
 
 import type { GuildMember, User } from 'discord.js';
@@ -36,11 +43,6 @@ const kickCommand: SlashCommandModule = {
     const targetUser: User = interaction.options.getUser('user', true);
     const reason = interaction.options.getString('reason')?.trim() || t('bot.moderation.noReason');
 
-    if (targetUser.id === interaction.user.id) {
-      await interaction.reply(v2Payload(t('bot.kick.selfKick'), { ephemeral: true }));
-      return;
-    }
-
     let targetMember: GuildMember;
     try {
       targetMember = await interaction.guild.members.fetch(targetUser.id);
@@ -49,24 +51,55 @@ const kickCommand: SlashCommandModule = {
       return;
     }
 
+    if (!(await requireMemberHierarchy(interaction, targetMember, targetUser.id, targetUser.tag))) {
+      return;
+    }
+
     if (!targetMember.kickable) {
       await interaction.reply(v2Payload(t('bot.kick.notKickable'), { ephemeral: true }));
       return;
     }
 
-    const dmCard = new V2CardBuilder()
-      .setColor('Red')
-      .setDescription(t('bot.kick.dm', { guild: interaction.guild.name, reason }))
-      .setTimestamp();
+    if (
+      !(await enforceRateLimit(
+        interaction,
+        'kick',
+        settingNumber('moderationActionsPerMinute', 10, 1),
+        60_000,
+      ))
+    ) {
+      return;
+    }
 
-    await targetMember.send(v2Payload(dmCard)).catch(() => undefined);
+    const confirmed = await confirmDestructive(
+      interaction,
+      t('bot.admin.confirmKick', { target: targetUser.tag, reason }),
+    );
+    if (!confirmed) return;
 
     try {
       await targetMember.kick(reason);
     } catch {
-      await interaction.reply(v2Payload(t('bot.kick.failed'), { ephemeral: true }));
+      await auditAdmin(
+        interaction,
+        'kick.failed',
+        `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
+      );
+      await interaction.editReply(v2EditPayload(t('bot.kick.failed')));
       return;
     }
+
+    await auditAdmin(
+      interaction,
+      'kick',
+      `guild=${interaction.guild.id} target=${targetUser.id} reason=${reason}`,
+    );
+
+    const dmCard = new V2CardBuilder()
+      .setColor('Red')
+      .setDescription(t('bot.kick.dm', { guild: interaction.guild.name, reason }))
+      .setTimestamp();
+    await targetMember.send(v2Payload(dmCard)).catch(() => undefined);
 
     const resultCard = new V2CardBuilder()
       .setColor('Blurple')
@@ -74,7 +107,8 @@ const kickCommand: SlashCommandModule = {
       .addFields({ name: t('bot.case.reason'), value: reason })
       .setTimestamp();
 
-    await interaction.reply(v2Payload(resultCard));
+    await interaction.editReply(v2EditPayload(t('bot.kick.kicked', { user: targetUser.tag })));
+    await interaction.followUp(v2Payload(resultCard));
   },
 };
 

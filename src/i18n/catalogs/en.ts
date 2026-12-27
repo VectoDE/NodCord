@@ -136,6 +136,18 @@ export const en = {
   'bot.admin.cancelled': 'Cancelled. Nothing was changed.',
   'bot.admin.confirmedWorking': 'Confirmed. Working…',
   'bot.admin.confirmTimedOut': 'Confirmation timed out. Nothing was changed.',
+  'bot.admin.hierarchyDenied':
+    '**{target}** cannot be targeted by this command: self-targeting, the guild owner, the bot and members at or above your or my highest role are protected.',
+  'bot.admin.confirmBan':
+    'Ban **{target}** from this server? They lose access immediately. Reason: {reason}',
+  'bot.admin.confirmKick':
+    'Kick **{target}** from this server? They can only return with a new invite. Reason: {reason}',
+  'bot.admin.confirmTimeout':
+    'Time out **{target}** for {duration}? They cannot send messages or join voice during that time. Reason: {reason}',
+  'bot.admin.confirmWarn':
+    'Warn **{target}**? The warning is stored in their moderation history. Reason: {reason}',
+  'bot.admin.confirmPurge':
+    'Delete up to **{amount}** recent messages in <#{channel}>? Deleted messages cannot be restored.',
   'client.contact.success': 'Thank you for your message. We will get back to you soon.',
   'client.contact.error': 'There was a problem sending your message. Please try again later.',
   'client.contact.subject': 'Contact request from {name}',
