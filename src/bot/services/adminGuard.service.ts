@@ -153,7 +153,7 @@ export interface MemberHierarchyInput {
   targetId: string;
   /** Null when the target is not a guild member (for example a pre-emptive ban). */
   targetHighestPosition: number | null;
-  allowSelf?: boolean;
+  allowSelf?: boolean | undefined;
 }
 
 /**
