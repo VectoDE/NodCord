@@ -1,9 +1,14 @@
 import { Collection, MessageFlags } from 'discord.js';
 
 import achievementsCommand from '@/bot/commands/Community/achievements.community';
+import avatarCommand from '@/bot/commands/Community/avatar.community';
 import activityCommand from '@/bot/commands/Community/activity.community';
 import asciiCommand from '@/bot/commands/Community/ascii.community';
 import challengeCommand from '@/bot/commands/Community/challenge.community';
+import feedbackCommand from '@/bot/commands/Community/feedback.community';
+import levelsCommand from '@/bot/commands/Community/levels.community';
+import profileCommand from '@/bot/commands/Community/profile.community';
+import quizCommand from '@/bot/commands/Community/quiz.community';
 import complimentCommand from '@/bot/commands/Community/compliment.community';
 import roastCommand from '@/bot/commands/Community/roast.community';
 import storyCommand from '@/bot/commands/Community/story.community';
@@ -29,13 +34,34 @@ function fakeInteraction(locale: string | undefined, options: FakeOptions = {}) 
   const interaction = {
     locale,
     guildLocale: undefined,
-    user: { id: 'user-1', tag: 'tester#0001', username: 'tester', bot: false },
-    guild: { id: 'guild-1', name: 'Test Guild' },
+    user: {
+      id: 'user-1',
+      tag: 'tester#0001',
+      username: 'tester',
+      bot: false,
+      createdTimestamp: 1_600_000_000_000,
+      displayAvatarURL: () => 'https://example.invalid/avatar.png',
+    },
+    guild: {
+      id: 'guild-1',
+      name: 'Test Guild',
+      members: {
+        fetch: jest.fn().mockResolvedValue({
+          displayName: 'tester',
+          displayColor: 0,
+          joinedTimestamp: 1_700_000_000_000,
+          roles: { cache: { size: 2 }, highest: { id: 'guild-1' } },
+        }),
+      },
+    },
+    channelId: 'channel-1',
     inGuild: () => true,
     options: {
       getString: (name: string) => options.strings?.[name] ?? null,
       getUser: (name: string) => options.users?.[name] ?? null,
       getSubcommand: () => options.subcommand ?? 'show',
+      getBoolean: () => null,
+      getInteger: () => 1,
     },
     reply,
   };
@@ -141,5 +167,33 @@ describe('community commands i18n', () => {
     expect(text).toContain('Story-Idee');
     expect(text).toContain('Schreibe eine kurze Geschichte über');
     expect(text).toContain('Die Wendung:');
+  });
+
+  it('/avatar uses German title and footer for a German locale', async () => {
+    const { interaction, reply } = fakeInteraction('de');
+    await avatarCommand.execute(interaction, fakeClient);
+    const text = v2Text(reply.mock.calls[0]?.[0]);
+    expect(text).toContain('Avatar-Vorschau');
+    expect(text).toContain('Angefordert von tester#0001');
+  });
+
+  it('/levels leaderboard uses German title for a German locale', async () => {
+    const { interaction, reply } = fakeInteraction('de', { subcommand: 'leaderboard' });
+    await levelsCommand.execute(interaction, fakeClient);
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('XP-Rangliste');
+  });
+
+  it('/profile uses German field names for a German locale', async () => {
+    const { interaction, reply } = fakeInteraction('de');
+    await profileCommand.execute(interaction, fakeClient);
+    const text = v2Text(reply.mock.calls[0]?.[0]);
+    expect(text).toContain('Kontoalter');
+    expect(text).toContain('Höchste Rolle');
+  });
+
+  it('/quiz start asks in German for a German locale', async () => {
+    const { interaction, reply } = fakeInteraction('de', { subcommand: 'start' });
+    await quizCommand.execute(interaction, fakeClient);
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('Antworte mit');
   });
 });

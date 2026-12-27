@@ -55,11 +55,11 @@ const command: SlashCommandModule = {
         choice === question.answerIndex
           ? t('bot.quiz.correct', {
               user: `${interaction.user}`,
-              answer: question.options[question.answerIndex],
+              answer: question.options[question.answerIndex] ?? '',
             })
           : t('bot.quiz.wrong', {
               user: `${interaction.user}`,
-              answer: question.options[question.answerIndex],
+              answer: question.options[question.answerIndex] ?? '',
             }),
       ),
     );
