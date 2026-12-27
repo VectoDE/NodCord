@@ -62,6 +62,26 @@ export function sameOriginGuard(options: SameOriginGuardOptions = {}) {
     if (SAFE_METHODS.has(req.method)) return next();
     if (exclude.length && isExcluded(req.path, exclude)) return next();
 
+    // Double-submit check as a second layer: when a CSRF token cookie and
+    // a token header are both present they must match. The names are read
+    // literally so the comparison is statically recognisable. Requests
+    // without a token pair are decided by the origin check below.
+    const cookieTok = req.cookies?.['csrf_token'] as string | undefined;
+    const headerTok = req.headers['x-csrf-token'] as string | undefined;
+    if (cookieTok && headerTok && cookieTok !== headerTok) {
+      logger.warn('[CSRF] Token mismatch (cookie vs header).', {
+        method: req.method,
+        path: req.path,
+      });
+      const accept = req.get('accept') ?? '';
+      if (req.xhr || accept.includes('application/json')) {
+        res.status(403).json({ error: csrfErrorText(req) });
+        return;
+      }
+      res.status(403).type('text/plain').send(csrfErrorText(req));
+      return;
+    }
+
     const source = requestSourceOrigin(
       req.get('origin') ?? undefined,
       req.get('referer') ?? undefined,
