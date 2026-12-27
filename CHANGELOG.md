@@ -29,17 +29,6 @@ every included commit with its real title. Changes merged after the
 
 ### Added
 
-- Automatic weekly versioning: `weekly-release.yml` derives the next
-  semantic version from the Conventional Commits since the last
-  release tag (breaking -> major, or minor before 1.0; `feat` ->
-  minor; fixes -> patch; an active pre-release line continues as the
-  next pre-release), prepares package version, changelog, English
-  release notes and the version banner, tags and publishes through
-  the shared reusable `_release-publish.yml`. Weeks without
-  release-worthy changes create no release. The planning logic in
-  `scripts/weekly-release.py` is covered by unit tests in
-  `scripts/tests/`, and `RELEASING.md` documents the rules.
-
 - The shared client view partials are bilingual now: the dashboard
   sidebar (all 58 navigation labels, the 9 section headings, the logo
   alt text and the profile menu; included by 168 dashboard templates)
