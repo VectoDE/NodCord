@@ -7,7 +7,17 @@ import {
   requirePermission,
   suspiciousFlags,
 } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
+
+/** Catalog texts per risk flag; unknown flags fall back to the service text. */
+const FLAG_KEYS: Record<string, MessageKey> = {
+  'Account is less than 7 days old.': 'bot.suspicious.flagAccount7',
+  'Account is less than 30 days old.': 'bot.suspicious.flagAccount30',
+  'Account uses the default avatar.': 'bot.suspicious.flagDefaultAvatar',
+  'Member has no roles besides @everyone.': 'bot.suspicious.flagNoRoles',
+  'Member joined this server less than a day ago.': 'bot.suspicious.flagJoinedRecently',
+};
 
 const suspiciousCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
@@ -18,18 +28,21 @@ const suspiciousCommand: SlashCommandModule = {
       option.setName('user').setDescription('The member to check.').setRequired(true),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
-      !(await requirePermission(interaction, PermissionFlagsBits.ModerateMembers, 'check members'))
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.ModerateMembers,
+        t('bot.suspicious.action'),
+      ))
     ) {
       return;
     }
     const user = interaction.options.getUser('user', true);
     const member = await interaction.guild.members.fetch(user.id).catch(() => null);
     if (!member) {
-      await interaction.reply(
-        v2Payload('I could not find that member in this server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.moderation.memberNotFound'), { ephemeral: true }));
       return;
     }
     const now = Date.now();
@@ -43,13 +56,18 @@ const suspiciousCommand: SlashCommandModule = {
     });
     const card = new V2CardBuilder()
       .setColor(flags.length > 0 ? 'Orange' : 'Green')
-      .setTitle(`Risk check: ${user.tag}`)
+      .setTitle(t('bot.suspicious.title', { user: user.tag }))
       .setDescription(
         flags.length > 0
-          ? flags.map((flag) => `${flag}`).join('\n')
-          : 'No simple risk signals found. This is a heuristic, not a guarantee.',
+          ? flags
+              .map((flag) => {
+                const key = FLAG_KEYS[flag];
+                return key ? t(key) : flag;
+              })
+              .join('\n')
+          : t('bot.suspicious.none'),
       )
-      .setFooter({ text: 'Heuristic only — always judge the actual behaviour.' })
+      .setFooter({ text: t('bot.suspicious.footer') })
       .setTimestamp();
     await interaction.reply(v2Payload(card, { ephemeral: true }));
   },

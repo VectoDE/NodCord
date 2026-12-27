@@ -146,7 +146,7 @@ The Prisma schema lives at [`prisma/schema.prisma`](./prisma/schema.prisma). It 
    - **Core runtime:** `NODE_ENV`, `TZ`
    - **Server & API:** `PORT`, `BASE_URL`, `API_HTTPS`, `API_BASE_URL`, `API_PORT`, `API_KEY`, `BOT_API_KEY`, `API_KEY_PEPPER`
    - **Databases:** `DATABASE_URL`, `DATABASE_URL_TEST` (integration tests and CI), `DISABLE_PRISMA`
-   - **Security:** `SESSION_SECRET`, JWT signing keys/secrets (the algorithm is the `jwtAlgorithm` database setting), `ACCESS_TOKEN_SECRET`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `CSRF_SECRET`
+   - **Security:** `SESSION_SECRET`, JWT signing keys/secrets (the algorithm is the `jwtAlgorithm` database setting), `ACCESS_TOKEN_SECRET`, `CSRF_SECRET` (token cookie flags are the `cookieDomain`/`cookieSecure` database settings)
    - **Client routing:** `CLIENT_HTTPS`, `CLIENT_BASE_URL`, `CLIENT_PORT`, `CLIENT_TRUSTED_ORIGINS`
    - **Reverse proxy:** `TRUST_PROXY_HOPS` (production: `2` for Cloudflare plus your own reverse proxy)
    - **Discord & bot:** `BOT_TOKEN`/`DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_SECRET` (the client/dev-guild/report-channel IDs are database bot settings)

@@ -1,4 +1,4 @@
-<!-- TODO: Alphabetisch sortieren -->
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 
 <aside class="sidebar bg-gray-800 text-white shadow-md dark:bg-gray-900 fixed inset-y-0 left-0 w-64 lg:w-72 z-50">
   <div class="flex flex-col h-full">
@@ -10,8 +10,8 @@
 
       <!-- Dashboard Logo Section -->
       <a href="/" class="flex items-center">
-        <img src="<%= logoImage %>" alt="NodCord Logo" class="h-8 w-8 lg:h-10 lg:w-10" />
-        <span class="hidden lg:block ml-2 text-lg font-bold">Dashboard</span>
+        <img src="<%= logoImage %>" alt="<%= tr('client.dashboard.nav.logoAlt', 'NodCord Logo') %>" class="h-8 w-8 lg:h-10 lg:w-10" />
+        <span class="hidden lg:block ml-2 text-lg font-bold"><%= tr('client.nav.dashboard', 'Dashboard') %></span>
       </a>
     </div>
 
@@ -19,318 +19,318 @@
     <div class="nav-container mt-4 space-y-4 px-2 lg:px-4 flex-1 overflow-y-auto">
       <a href="/dashboard" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'overview' ? 'true' : 'false' %>">
         <i class="bi bi-house"></i>
-        <span class="hidden lg:inline">Overview</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.overview', 'Overview') %></span>
         <span class="nav-underline"></span>
       </a>
 
       <hr class="border-gray-700 dark:border-gray-800" />
-      <p class="hidden lg:block text-sm font-semibold">CRUD</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.crud', 'CRUD') %></p>
       <!-- Example CRUD items -->
       <a href="/dashboard/blogs" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'blogs' ? 'true' : 'false' %>">
         <i class="bi bi-postage"></i>
-        <span class="hidden lg:inline">Blogs</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.blogs', 'Blogs') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/bugs" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'bugs' ? 'true' : 'false' %>">
         <i class="bi bi-bug"></i>
-        <span class="hidden lg:inline">Bugs</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.bugs', 'Bugs') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/categories" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'categories' ? 'true' : 'false' %>">
         <i class="bi bi-bookmark"></i>
-        <span class="hidden lg:inline">Categories</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.categories', 'Categories') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/companies" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'companies' ? 'true' : 'false' %>">
         <i class="bi bi-building"></i>
-        <span class="hidden lg:inline">Companies</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.companies', 'Companies') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/favorites" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'favorites' ? 'true' : 'false' %>">
         <i class="bi bi-star"></i>
-        <span class="hidden lg:inline">Favorites</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.favorites', 'Favorites') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/features" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'features' ? 'true' : 'false' %>">
         <i class="bi bi-gear-wide-connected"></i>
-        <span class="hidden lg:inline">Features</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.features', 'Features') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/feedbacks" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'feedbacks' ? 'true' : 'false' %>">
         <i class="bi bi-yelp"></i>
-        <span class="hidden lg:inline">Feedbacks</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.feedbacks', 'Feedbacks') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/files" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'files' ? 'true' : 'false' %>">
         <i class="bi bi-file-earmark"></i>
-        <span class="hidden lg:inline">Files</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.files', 'Files') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/games" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'games' ? 'true' : 'false' %>">
         <i class="bi bi-joystick"></i>
-        <span class="hidden lg:inline">Games</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.games', 'Games') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/groups" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'groups' ? 'true' : 'false' %>">
         <i class="bi bi-people"></i>
-        <span class="hidden lg:inline">Groups</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.groups', 'Groups') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/issues" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'issues' ? 'true' : 'false' %>">
         <i class="bi bi-exclamation-diamond"></i>
-        <span class="hidden lg:inline">Issues</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.issues', 'Issues') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/organizations" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'organizations' ? 'true' : 'false' %>">
         <i class="bi bi-buildings"></i>
-        <span class="hidden lg:inline">Organizations</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.organizations', 'Organizations') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/projects" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'projects' ? 'true' : 'false' %>">
         <i class="bi bi-kanban"></i>
-        <span class="hidden lg:inline">Projects</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.projects', 'Projects') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/roles" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'roles' ? 'true' : 'false' %>">
         <i class="bi bi-person-rolodex"></i>
-        <span class="hidden lg:inline">Roles</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.roles', 'Roles') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/stories" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'stories' ? 'true' : 'false' %>">
         <i class="bi bi-clock-history"></i>
-        <span class="hidden lg:inline">Stories</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.stories', 'Stories') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/subscribers" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'subscribers' ? 'true' : 'false' %>">
         <i class="bi bi-file-person"></i>
-        <span class="hidden lg:inline">Subscribers</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.subscribers', 'Subscribers') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/tags" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tags' ? 'true' : 'false' %>">
         <i class="bi bi-tags"></i>
-        <span class="hidden lg:inline">Tags</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.tags', 'Tags') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/tasks" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tasks' ? 'true' : 'false' %>">
         <i class="bi bi-list-task"></i>
-        <span class="hidden lg:inline">Tasks</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.tasks', 'Tasks') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/teams" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'teams' ? 'true' : 'false' %>">
         <i class="bi bi-microsoft-teams"></i>
-        <span class="hidden lg:inline">Teams</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.teams', 'Teams') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/tickets" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tickets' ? 'true' : 'false' %>">
         <i class="bi bi-ticket-perforated"></i>
-        <span class="hidden lg:inline">Tickets</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.tickets', 'Tickets') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/users" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'users' ? 'true' : 'false' %>">
         <i class="bi bi-person"></i>
-        <span class="hidden lg:inline">Users</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.users', 'Users') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/versions" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'versions' ? 'true' : 'false' %>">
         <i class="bi bi-file-earmark-diff"></i>
-        <span class="hidden lg:inline">Versions</span>
+        <span class="hidden lg:inline"><%= tr('client.nav.versions', 'Versions') %></span>
         <span class="nav-underline"></span>
       </a>
-      <p class="hidden lg:block text-sm font-semibold">~ Coming Soon</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.comingSoon', '~ Coming Soon') %></p>
 
       <hr class="border-gray-700 dark:border-gray-800" />
-      <p class="hidden lg:block text-sm font-semibold">Keys</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.keys', 'Keys') %></p>
       <a href="/dashboard/api/keys" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'api-keys' ? 'true' : 'false' %>">
         <i class="bi bi-key"></i>
-        <span class="hidden lg:inline">API Keys</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.apiKeys', 'API Keys') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/beta/keys" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'beta-keys' ? 'true' : 'false' %>">
         <i class="bi bi-key"></i>
-        <span class="hidden lg:inline">Beta Keys</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.betaKeys', 'Beta Keys') %></span>
         <span class="nav-underline"></span>
       </a>
 
       <hr class="border-gray-700 dark:border-gray-800" />
-      <p class="hidden lg:block text-sm font-semibold">Shopping</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.shopping', 'Shopping') %></p>
       <a href="/dashboard/products" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'products' ? 'true' : 'false' %>">
         <i class="bi bi-kanban"></i>
-        <span class="hidden lg:inline">Products</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.products', 'Products') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/payments" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'payments' ? 'true' : 'false' %>">
         <i class="bi bi-credit-card"></i>
-        <span class="hidden lg:inline">Payments</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.payments', 'Payments') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/customers" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'customers' ? 'true' : 'false' %>">
         <i class="bi bi-person"></i>
-        <span class="hidden lg:inline">Customers</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.customers', 'Customers') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/orders" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'orders' ? 'true' : 'false' %>">
         <i class="bi bi-truck"></i>
-        <span class="hidden lg:inline">Orders</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.orders', 'Orders') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/returns" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'returns' ? 'true' : 'false' %>">
         <i class="bi bi-truck-flatbed"></i>
-        <span class="hidden lg:inline">Returns</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.returns', 'Returns') %></span>
         <span class="nav-underline"></span>
       </a>
 
       <hr class="border-gray-700 dark:border-gray-800" />
-      <p class="hidden lg:block text-sm font-semibold">Tournament Planner</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.tournamentPlanner', 'Tournament Planner') %></p>
       <a href="/dashboard/tournaments" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tournaments' ? 'true' : 'false' %>">
         <i class="bi bi-trophy"></i>
-        <span class="hidden lg:inline">Tournaments</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.tournaments', 'Tournaments') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/tournaments/games" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tournaments-matches' ? 'true' : 'false' %>">
         <i class="bi bi-joystick"></i>
-        <span class="hidden lg:inline">Games</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.games', 'Games') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/tournaments/matches" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tournaments-matches' ? 'true' : 'false' %>">
         <i class="bi bi-controller"></i>
-        <span class="hidden lg:inline">Matches</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.matches', 'Matches') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/tournaments/teams" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tournaments-teams' ? 'true' : 'false' %>">
         <i class="bi bi-people"></i>
-        <span class="hidden lg:inline">Teams</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.teams', 'Teams') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/tournaments/players" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tournaments-players' ? 'true' : 'false' %>">
         <i class="bi bi-person"></i>
-        <span class="hidden lg:inline">Players</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.players', 'Players') %></span>
         <span class="nav-underline"></span>
       </a>
 
       <hr class="border-gray-700 dark:border-gray-800" />
-      <p class="hidden lg:block text-sm font-semibold">Services</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.services', 'Services') %></p>
       <a href="/dashboard/analytics" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'analytics' ? 'true' : 'false' %>">
         <i class="bi bi-graph-up"></i>
-        <span class="hidden lg:inline">Analytics</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.analytics', 'Analytics') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/cloudnet" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'cloudnet' ? 'true' : 'false' %>">
         <i class="bi bi-cloud"></i>
-        <span class="hidden lg:inline">CloudNet</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.cloudnet', 'CloudNet') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/faceit" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'faceit' ? 'true' : 'false' %>">
         <i class="bi bi-suit-heart"></i>
-        <span class="hidden lg:inline">FaceIt</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.faceit', 'FaceIt') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/plex" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'plex' ? 'true' : 'false' %>">
         <i class="bi bi-cast"></i>
-        <span class="hidden lg:inline">Plex</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.plex', 'Plex') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/proxmox" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'proxmox' ? 'true' : 'false' %>">
         <i class="bi bi-hdd-stack"></i>
-        <span class="hidden lg:inline">ProxMox</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.proxmox', 'ProxMox') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/pterodactyl" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'pterodactyl' ? 'true' : 'false' %>">
         <i class="bi bi-menu-button"></i>
-        <span class="hidden lg:inline">Pterodactyl</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.pterodactyl', 'Pterodactyl') %></span>
         <span class="nav-underline"></span>
       </a>
 
       <hr class="border-gray-700 dark:border-gray-800" />
-      <p class="hidden lg:block text-sm font-semibold">Control</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.control', 'Control') %></p>
       <a href="/dashboard/beta" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'beta' ? 'true' : 'false' %>">
         <i class="bi bi-toggle-off"></i>
-        <span class="hidden lg:inline">Beta</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.beta', 'Beta') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/securities" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'securities' ? 'true' : 'false' %>">
         <i class="bi bi-shield-check"></i>
-        <span class="hidden lg:inline">Security</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.security', 'Security') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/api" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'api' ? 'true' : 'false' %>">
         <i class="bi bi-cpu"></i>
-        <span class="hidden lg:inline">API</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.api', 'API') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/client" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'client' ? 'true' : 'false' %>">
         <i class="bi bi-display"></i>
-        <span class="hidden lg:inline">Client</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.client', 'Client') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/discord-bot" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'discord-bot' ? 'true' : 'false' %>">
         <i class="bi bi-robot"></i>
-        <span class="hidden lg:inline">Discord Bot</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.discordBot', 'Discord Bot') %></span>
         <span class="nav-underline"></span>
       </a>
 
       <hr class="border-gray-700 dark:border-gray-800" />
-      <p class="hidden lg:block text-sm font-semibold">CMS</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.cms', 'CMS') %></p>
       <a href="/dashboard/youtube" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'youtube' ? 'true' : 'false' %>">
         <i class="bi bi-youtube"></i>
-        <span class="hidden lg:inline">YouTube</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.youtube', 'YouTube') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/twitch" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'twitch' ? 'true' : 'false' %>">
         <i class="bi bi-twitch"></i>
-        <span class="hidden lg:inline">Twitch</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.twitch', 'Twitch') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/instgram" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'instgram' ? 'true' : 'false' %>">
         <i class="bi bi-instagram"></i>
-        <span class="hidden lg:inline">Instagram</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.instagram', 'Instagram') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/tiktok" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'tiktok' ? 'true' : 'false' %>">
         <i class="bi bi-tiktok"></i>
-        <span class="hidden lg:inline">TikTok</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.tiktok', 'TikTok') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/twitter" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'twitter' ? 'true' : 'false' %>">
         <i class="bi bi-twitter"></i>
-        <span class="hidden lg:inline">Twitter (X)</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.twitter', 'Twitter (X)') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/github" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'github' ? 'true' : 'false' %>">
         <i class="bi bi-github"></i>
-        <span class="hidden lg:inline">GitHub</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.github', 'GitHub') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/discord" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'discord' ? 'true' : 'false' %>">
         <i class="bi bi-discord"></i>
-        <span class="hidden lg:inline">Discord</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.discord', 'Discord') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/linkedin" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'linkedin' ? 'true' : 'false' %>">
         <i class="bi bi-linkedin"></i>
-        <span class="hidden lg:inline">LinkedIn</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.linkedin', 'LinkedIn') %></span>
         <span class="nav-underline"></span>
       </a>
 
       <hr class="border-gray-700 dark:border-gray-800" />
-      <p class="hidden lg:block text-sm font-semibold">Protocol</p>
+      <p class="hidden lg:block text-sm font-semibold"><%= tr('client.dashboard.nav.section.protocol', 'Protocol') %></p>
       <a href="/dashboard/logs" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'logs' ? 'true' : 'false' %>">
         <i class="bi bi-door-open"></i>
-        <span class="hidden lg:inline">Logs</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.resource.logs', 'Logs') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/api-log" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'api-log' ? 'true' : 'false' %>">
         <i class="bi bi-cpu"></i>
-        <span class="hidden lg:inline">API Log</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.apiLog', 'API Log') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/bot-log" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'bot-log' ? 'true' : 'false' %>">
         <i class="bi bi-robot"></i>
-        <span class="hidden lg:inline">Bot Log</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.botLog', 'Bot Log') %></span>
         <span class="nav-underline"></span>
       </a>
       <a href="/dashboard/web-log" class="nav-item flex items-center space-x-2 relative hover:text-yellow-400 transition duration-300" data-active="<%= currentPage === 'web-log' ? 'true' : 'false' %>">
         <i class="bi bi-browser-edge"></i>
-        <span class="hidden lg:inline">Web Log</span>
+        <span class="hidden lg:inline"><%= tr('client.dashboard.nav.webLog', 'Web Log') %></span>
         <span class="nav-underline"></span>
       </a>
     </div>
@@ -359,10 +359,10 @@
           <div id="userDropdownContent"
             class="absolute mt-2 w-48 bg-gray-800 text-white rounded shadow-lg hidden z-50 dark:bg-gray-900">
             <a href="/user/profile/<%= user.username %>"
-              class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Profile</a>
+              class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.profile', 'Profile') %></a>
             <a href="/user/profile/<%= user.username %>/settings"
-              class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Settings</a>
-            <a href="/logout" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700">Logout</a>
+              class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.settings', 'Settings') %></a>
+            <a href="/logout" class="block px-4 py-2 hover:bg-gray-600 dark:hover:bg-gray-700"><%= tr('client.nav.logout', 'Logout') %></a>
           </div>
         </div>
       </div>

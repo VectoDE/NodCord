@@ -10,6 +10,7 @@ import {
 import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import type { PrefixCommandContext, PrefixCommandModule } from '@/bot/types';
+import { createTranslator, resolveLocale, type Translator } from '@/i18n';
 
 const CARD_COLOR = 0x5865f2;
 const ERROR_COLOR = 0xff4d4d;
@@ -58,37 +59,47 @@ function buildListCard(
   prefix: string,
   pageIndex: number,
   totalPages: number,
+  t: Translator,
 ): V2CardBuilder {
   const card = new V2CardBuilder()
     .setColor(CARD_COLOR)
-    .setTitle('Prefix Commands')
-    .setDescription(`Use ${'`'}${prefix}help <command>${'`'} for detailed information.`)
-    .setFooter({ text: `Page ${pageIndex + 1} of ${totalPages}` });
+    .setTitle(t('bot.prefixHelp.title'))
+    .setDescription(t('bot.prefixHelp.description', { prefix }))
+    .setFooter({ text: t('bot.prefixHelp.page', { page: pageIndex + 1, total: totalPages }) });
 
   modules.forEach((mod) => {
     const aliases = mod.aliases?.length
-      ? `**Aliases:** ${mod.aliases.map((alias) => `${prefix}${alias}`).join(', ')}`
-      : '**Aliases:** none';
+      ? t('bot.prefixHelp.aliases', {
+          aliases: mod.aliases.map((alias) => `${prefix}${alias}`).join(', '),
+        })
+      : t('bot.prefixHelp.aliasesNone');
     card.addFields({
       name: `${prefix}${mod.name}`,
-      value: `${mod.description ?? 'No description provided.'}\\n${aliases}`,
+      value: `${mod.description ?? t('bot.help.noDescription')}\\n${aliases}`,
     });
   });
 
   return card;
 }
 
-function buildPaginatorRow(current: number, total: number): ActionRowBuilder<ButtonBuilder> {
+function buildPaginatorRow(
+  current: number,
+  total: number,
+  t: Translator,
+): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId('help_prev')
-      .setLabel('Previous')
+      .setLabel(t('bot.prefixHelp.previous'))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(current === 0),
-    new ButtonBuilder().setCustomId('help_stop').setLabel('Close').setStyle(ButtonStyle.Danger),
+    new ButtonBuilder()
+      .setCustomId('help_stop')
+      .setLabel(t('bot.prefixHelp.close'))
+      .setStyle(ButtonStyle.Danger),
     new ButtonBuilder()
       .setCustomId('help_next')
-      .setLabel('Next')
+      .setLabel(t('bot.prefixHelp.next'))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(current >= total - 1),
   );
@@ -96,11 +107,12 @@ function buildPaginatorRow(current: number, total: number): ActionRowBuilder<But
 
 async function handleHelpList(ctx: PrefixCommandContext): Promise<void> {
   const { message, prefix } = ctx;
+  const t = createTranslator(resolveLocale(message.guild?.preferredLocale));
   const modules = uniquePrefixModules(ctx);
 
   if (modules.length === 0) {
     await message.reply(
-      v2Payload(buildInfoCard('No Commands', 'There are currently no prefix commands registered.')),
+      v2Payload(buildInfoCard(t('bot.prefixHelp.noCommandsTitle'), t('bot.prefixHelp.noCommands'))),
     );
     return;
   }
@@ -109,8 +121,8 @@ async function handleHelpList(ctx: PrefixCommandContext): Promise<void> {
   let pageIndex = 0;
 
   const reply = await message.reply(
-    v2Payload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length), {
-      actionRows: pages.length > 1 ? [buildPaginatorRow(pageIndex, pages.length)] : [],
+    v2Payload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length, t), {
+      actionRows: pages.length > 1 ? [buildPaginatorRow(pageIndex, pages.length, t)] : [],
     }),
   );
 
@@ -130,14 +142,14 @@ async function handleHelpList(ctx: PrefixCommandContext): Promise<void> {
     } else if (interaction.customId === 'help_stop') {
       collector.stop('stopped');
       await interaction.update(
-        v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length)),
+        v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length, t)),
       );
       return;
     }
 
     await interaction.update(
-      v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length), {
-        actionRows: [buildPaginatorRow(pageIndex, pages.length)],
+      v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length, t), {
+        actionRows: [buildPaginatorRow(pageIndex, pages.length, t)],
       }),
     );
   });
@@ -146,7 +158,7 @@ async function handleHelpList(ctx: PrefixCommandContext): Promise<void> {
     if (reason === 'messageDelete') return;
     if (reply.editable) {
       await reply.edit(
-        v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length)),
+        v2EditPayload(buildListCard(pages[pageIndex]!, prefix, pageIndex, pages.length, t)),
       );
     }
   });
@@ -155,27 +167,28 @@ async function handleHelpList(ctx: PrefixCommandContext): Promise<void> {
 function buildCommandDetailsCard(
   ctx: PrefixCommandContext,
   command: PrefixCommandModule,
+  t: Translator,
 ): V2CardBuilder {
   const { prefix } = ctx;
   const card = new V2CardBuilder()
     .setColor(CARD_COLOR)
-    .setTitle(`Command: ${prefix}${command.name}`)
-    .setDescription(command.description ?? 'No description provided.');
+    .setTitle(t('bot.prefixHelp.commandTitle', { prefix, name: command.name }))
+    .setDescription(command.description ?? t('bot.help.noDescription'));
 
   if (command.usage) {
-    card.addFields({ name: 'Usage', value: `\`${prefix}${command.usage}\`` });
+    card.addFields({ name: t('bot.prefixHelp.usage'), value: `\`${prefix}${command.usage}\`` });
   }
 
   if (command.aliases?.length) {
     card.addFields({
-      name: 'Aliases',
+      name: t('bot.prefixHelp.aliasesField'),
       value: command.aliases.map((alias) => `${prefix}${alias}`).join(', '),
     });
   }
 
   if (command.requiredPermissions?.length) {
     card.addFields({
-      name: 'Required Permissions',
+      name: t('bot.prefixHelp.requiredPermissions'),
       value: command.requiredPermissions.map((perm) => formatPermissionResolvable(perm)).join(', '),
     });
   }
@@ -184,14 +197,16 @@ function buildCommandDetailsCard(
     const details = command.subcommands
       .map((sub) => {
         const aliasText = sub.aliases?.length
-          ? `\nAliases: ${sub.aliases.map((alias) => `${prefix}${command.name} ${alias}`).join(', ')}`
+          ? `\n${t('bot.prefixHelp.subAliases', { aliases: sub.aliases.map((alias) => `${prefix}${command.name} ${alias}`).join(', ') })}`
           : '';
-        const usage = sub.usage ? `\nUsage: \`${prefix}${sub.usage}\`` : '';
-        return `• **${sub.name}** — ${sub.description ?? 'No description provided.'}${aliasText}${usage}`;
+        const usage = sub.usage
+          ? `\n${t('bot.prefixHelp.subUsage', { prefix, usage: sub.usage })}`
+          : '';
+        return `• **${sub.name}** — ${sub.description ?? t('bot.help.noDescription')}${aliasText}${usage}`;
       })
       .join('\n\n');
 
-    card.addFields({ name: 'Subcommands', value: details });
+    card.addFields({ name: t('bot.prefixHelp.subcommands'), value: details });
   }
 
   if (command.subcommandGroups?.length) {
@@ -199,18 +214,22 @@ function buildCommandDetailsCard(
       const entries = group.subcommands
         .map((sub) => {
           const aliasText = sub.aliases?.length
-            ? `\nAliases: ${sub.aliases
-                .map((alias) => `${prefix}${command.name} ${group.name} ${alias}`)
-                .join(', ')}`
+            ? `\n${t('bot.prefixHelp.subAliases', {
+                aliases: sub.aliases
+                  .map((alias) => `${prefix}${command.name} ${group.name} ${alias}`)
+                  .join(', '),
+              })}`
             : '';
-          const usage = sub.usage ? `\nUsage: \`${prefix}${sub.usage}\`` : '';
-          return `• **${sub.name}** — ${sub.description ?? 'No description provided.'}${aliasText}${usage}`;
+          const usage = sub.usage
+            ? `\n${t('bot.prefixHelp.subUsage', { prefix, usage: sub.usage })}`
+            : '';
+          return `• **${sub.name}** — ${sub.description ?? t('bot.help.noDescription')}${aliasText}${usage}`;
         })
         .join('\n\n');
 
       card.addFields({
-        name: `Group: ${group.name}`,
-        value: `${group.description ?? 'No description provided.'}\n\n${entries}`,
+        name: t('bot.prefixHelp.group', { name: group.name }),
+        value: `${group.description ?? t('bot.help.noDescription')}\n\n${entries}`,
       });
     });
   }
@@ -220,6 +239,7 @@ function buildCommandDetailsCard(
 
 async function handleHelpDetail(ctx: PrefixCommandContext): Promise<void> {
   const { message, args } = ctx;
+  const t = createTranslator(resolveLocale(message.guild?.preferredLocale));
   const query = args[0]?.toLowerCase();
   if (!query) {
     await handleHelpList(ctx);
@@ -228,13 +248,11 @@ async function handleHelpDetail(ctx: PrefixCommandContext): Promise<void> {
 
   const command = ctx.client.prefix.get(query);
   if (!command) {
-    await message.reply(
-      v2Payload(buildErrorCard(`I couldn't find a prefix command named \`${query}\`.`)),
-    );
+    await message.reply(v2Payload(buildErrorCard(t('bot.prefixHelp.notFound', { query }))));
     return;
   }
 
-  const card = buildCommandDetailsCard(ctx, command);
+  const card = buildCommandDetailsCard(ctx, command, t);
   await message.reply(v2Payload(card));
 }
 

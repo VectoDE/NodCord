@@ -1,6 +1,7 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2EditPayload, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { GuildEmoji } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -26,10 +27,9 @@ const addEmojiCommand: SlashCommandModule = {
         .setMaxLength(MAX_EMOJI_NAME_LENGTH),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
@@ -38,7 +38,7 @@ const addEmojiCommand: SlashCommandModule = {
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
       await interaction.reply(
-        v2Payload('You do not have permission to manage emojis in this server.', {
+        v2Payload(t('bot.common.noPermission', { action: t('bot.emoji.action') }), {
           ephemeral: true,
         }),
       );
@@ -50,19 +50,12 @@ const addEmojiCommand: SlashCommandModule = {
       rawName.length === 0 ||
       rawName.length > MAX_EMOJI_NAME_LENGTH
     ) {
-      await interaction.reply(
-        v2Payload(
-          'Please provide a valid emoji name (letters, numbers, underscores and dashes only).',
-          { ephemeral: true },
-        ),
-      );
+      await interaction.reply(v2Payload(t('bot.emoji.invalidName'), { ephemeral: true }));
       return;
     }
 
     if (!attachment.contentType?.startsWith('image/')) {
-      await interaction.reply(
-        v2Payload('Only image files can be used to create emojis.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.emoji.imageOnly'), { ephemeral: true }));
       return;
     }
 
@@ -77,17 +70,13 @@ const addEmojiCommand: SlashCommandModule = {
       const card = new V2CardBuilder()
         .setColor('Blurple')
         .setDescription(
-          `Emoji ${createdEmoji} (\`:${createdEmoji.name}:\`) has been added successfully.`,
+          t('bot.emoji.added', { emoji: String(createdEmoji), name: createdEmoji.name ?? '' }),
         )
         .setTimestamp();
 
       await interaction.editReply(v2EditPayload(card));
     } catch (error) {
-      await interaction.editReply(
-        v2EditPayload(
-          'I was unable to add that emoji. Please ensure the file is a valid image and try again.',
-        ),
-      );
+      await interaction.editReply(v2EditPayload(t('bot.emoji.failed')));
     }
   },
 };

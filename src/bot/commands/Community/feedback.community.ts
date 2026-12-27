@@ -5,6 +5,7 @@ import { v2Payload } from '@/bot/components/v2';
 import prisma from '@/services/prisma.service';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const feedbackCommand: SlashCommandModule = {
@@ -27,6 +28,7 @@ const feedbackCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     const text = interaction.options.getString('text', true).trim();
     const category = interaction.options.getString('category');
@@ -40,7 +42,7 @@ const feedbackCommand: SlashCommandModule = {
       },
     });
     await interaction.reply(
-      v2Payload(`Thanks for your feedback! It was recorded with ID \`${feedback.id}\`.`, {
+      v2Payload(t('bot.feedback.thanks', { id: feedback.id }), {
         ephemeral: true,
       }),
     );

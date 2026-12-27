@@ -13,6 +13,7 @@ import {
   truncate,
 } from '@/bot/services/adminGuard.service';
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction, type MessageKey } from '@/i18n';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -53,29 +54,30 @@ export interface GuildBackup {
 const MAX_BACKUP_BYTES = 1_000_000;
 const MAX_BACKUP_ENTRIES = 500;
 
-/** Validates an uploaded backup. Returns the backup or an error message. */
-export function parseGuildBackup(raw: string): GuildBackup | string {
+/** Validates an uploaded backup. Returns the backup or an error message key. */
+export function parseGuildBackup(raw: string): GuildBackup | MessageKey {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return 'File is not valid JSON.';
+    return 'bot.backup.error.notJson';
   }
-  if (!parsed || typeof parsed !== 'object') return 'Backup must be a JSON object.';
+  if (!parsed || typeof parsed !== 'object') return 'bot.backup.error.notObject';
   const backup = parsed as Partial<GuildBackup>;
-  if (backup.version !== 1) return 'Unsupported backup version.';
+  if (backup.version !== 1) return 'bot.backup.error.unsupportedVersion';
   if (!Array.isArray(backup.roles) || !Array.isArray(backup.channels)) {
-    return 'Backup must contain roles and channels arrays.';
+    return 'bot.backup.error.missingArrays';
   }
   if (backup.roles.length > MAX_BACKUP_ENTRIES || backup.channels.length > MAX_BACKUP_ENTRIES) {
-    return 'Backup contains too many entries.';
+    return 'bot.backup.error.tooManyEntries';
   }
   for (const role of backup.roles) {
-    if (typeof role?.name !== 'string' || role.name.length > 100) return 'Invalid role entry.';
+    if (typeof role?.name !== 'string' || role.name.length > 100)
+      return 'bot.backup.error.invalidRole';
   }
   for (const channel of backup.channels) {
     if (typeof channel?.name !== 'string' || channel.name.length > 100) {
-      return 'Invalid channel entry.';
+      return 'bot.backup.error.invalidChannel';
     }
     if (
       channel.type !== ChannelType.GuildText &&
@@ -83,7 +85,7 @@ export function parseGuildBackup(raw: string): GuildBackup | string {
       channel.type !== ChannelType.GuildCategory &&
       channel.type !== ChannelType.GuildVoice
     ) {
-      return 'Backup contains an unsupported channel type.';
+      return 'bot.backup.error.unsupportedChannelType';
     }
   }
   return backup as GuildBackup;
@@ -106,7 +108,8 @@ const backupCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
-    if (!(await requireGuildAdmin(interaction, 'manage server backups'))) return;
+    const t = translatorForInteraction(interaction);
+    if (!(await requireGuildAdmin(interaction, t('bot.backup.action')))) return;
     if (!interaction.guild) return;
     if (!(await enforceRateLimit(interaction, 'backup', 3, 300_000, 'guild'))) return;
     const guild = interaction.guild;
@@ -152,7 +155,10 @@ const backupCommand: SlashCommandModule = {
       );
       await interaction.reply({
         ...v2Payload(
-          `Backup created: ${backup.roles.length} roles, ${backup.channels.length} channels. It contains structure only — no messages or member data.`,
+          t('bot.backup.created', {
+            roles: backup.roles.length,
+            channels: backup.channels.length,
+          }),
           { ephemeral: true },
         ),
         files: [attachment],
@@ -162,23 +168,21 @@ const backupCommand: SlashCommandModule = {
 
     const file = interaction.options.getAttachment('file', true);
     if (file.size > MAX_BACKUP_BYTES) {
-      await interaction.reply(
-        v2Payload('Backup file is too large (max 1 MB).', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.backup.tooLarge'), { ephemeral: true }));
       return;
     }
     const response = await fetch(file.url, { signal: AbortSignal.timeout(10_000) }).catch(
       () => null,
     );
     if (!response?.ok) {
-      await interaction.reply(
-        v2Payload('I could not download the backup file.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.backup.downloadFailed'), { ephemeral: true }));
       return;
     }
     const parsed = parseGuildBackup(await response.text());
     if (typeof parsed === 'string') {
-      await interaction.reply(v2Payload(`Invalid backup: ${parsed}`, { ephemeral: true }));
+      await interaction.reply(
+        v2Payload(t('bot.backup.invalid', { error: t(parsed) }), { ephemeral: true }),
+      );
       return;
     }
     const missingRoles = parsed.roles.filter(
@@ -188,17 +192,17 @@ const backupCommand: SlashCommandModule = {
       (channel) => !guild.channels.cache.some((existing) => existing.name === channel.name),
     );
     if (missingRoles.length === 0 && missingChannels.length === 0) {
-      await interaction.reply(
-        v2Payload('Nothing to restore: every role and channel already exists.', {
-          ephemeral: true,
-        }),
-      );
+      await interaction.reply(v2Payload(t('bot.backup.nothingToRestore'), { ephemeral: true }));
       return;
     }
     const confirmed = await confirmDestructive(
       interaction,
-      `Restore from backup of "${truncate(parsed.guildName, 60)}"? This recreates ${missingRoles.length} missing role(s) and ${missingChannels.length} missing channel(s). Nothing existing is deleted or changed.`,
-      'Restore',
+      t('bot.backup.restorePrompt', {
+        guildName: truncate(parsed.guildName ?? '', 60),
+        roles: missingRoles.length,
+        channels: missingChannels.length,
+      }),
+      t('bot.backup.restoreButton'),
     );
     if (!confirmed) return;
 
@@ -211,7 +215,7 @@ const backupCommand: SlashCommandModule = {
           hoist: role.hoist,
           mentionable: role.mentionable,
           permissions: BigInt(role.permissions),
-          reason: `Restored via /backup by ${interaction.user.tag}`,
+          reason: t('bot.backup.restoreReason', { user: interaction.user.tag }),
         });
         createdRoles += 1;
       } catch {
@@ -236,7 +240,7 @@ const backupCommand: SlashCommandModule = {
           type: channel.type as ChannelType.GuildText,
           ...(channel.topic ? { topic: channel.topic } : {}),
           ...(parent ? { parent: parent.id } : {}),
-          reason: `Restored via /backup by ${interaction.user.tag}`,
+          reason: t('bot.backup.restoreReason', { user: interaction.user.tag }),
         });
         createdChannels += 1;
       } catch {
@@ -250,7 +254,12 @@ const backupCommand: SlashCommandModule = {
     );
     await interaction.editReply(
       v2EditPayload(
-        `Restore finished: ${createdRoles}/${missingRoles.length} roles and ${createdChannels}/${missingChannels.length} channels recreated.`,
+        t('bot.backup.restoreFinished', {
+          createdRoles,
+          missingRoles: missingRoles.length,
+          createdChannels,
+          missingChannels: missingChannels.length,
+        }),
       ),
     );
   },

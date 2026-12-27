@@ -9,6 +9,7 @@ import {
   type TranslationConsentStore,
 } from '@/services/translationConsent.service';
 
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 export function createTranslateConsentCommand(store: TranslationConsentStore): SlashCommandModule {
@@ -23,6 +24,7 @@ export function createTranslateConsentCommand(store: TranslationConsentStore): S
         sub.setName('revoke').setDescription('Withdraw your consent for /translate.'),
       ),
     async execute(interaction) {
+      const t = translatorForInteraction(interaction);
       const userId = interaction.user.id;
       const subcommand = interaction.options.getSubcommand(true);
 
@@ -31,9 +33,7 @@ export function createTranslateConsentCommand(store: TranslationConsentStore): S
           const removed = await store.revoke(userId);
           await interaction.reply(
             v2Payload(
-              removed
-                ? 'Your consent for /translate is withdrawn. /translate will ask again before it sends anything. The record of your earlier consent and of the withdrawal is kept as proof for a limited time and then deleted (details in the privacy policy).'
-                : 'There was no active consent for you. Nothing to withdraw.',
+              removed ? t('bot.translateConsent.revoked') : t('bot.translateConsent.noneActive'),
               { ephemeral: true },
             ),
           );
@@ -43,9 +43,7 @@ export function createTranslateConsentCommand(store: TranslationConsentStore): S
         const agreed = await store.hasConsent(userId, TRANSLATION_CONSENT_VERSION);
         await interaction.reply(
           v2Payload(
-            agreed
-              ? 'You have agreed to /translate. Withdraw with `/translate-consent revoke`.'
-              : 'You have not agreed to /translate. It will ask before the first translation.',
+            agreed ? t('bot.translateConsent.agreed') : t('bot.translateConsent.notAgreed'),
             { ephemeral: true },
           ),
         );
@@ -55,7 +53,7 @@ export function createTranslateConsentCommand(store: TranslationConsentStore): S
           error: error instanceof Error ? error.name : 'unknown',
         });
         await interaction.reply(
-          v2Payload('Your consent could not be read or changed. Please try again later.', {
+          v2Payload(t('bot.translateConsent.failed'), {
             ephemeral: true,
           }),
         );

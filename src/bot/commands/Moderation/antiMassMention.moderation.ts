@@ -4,6 +4,7 @@ import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
 import { getGuildSettings } from '@/bot/services/guildFeatures.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 const command: SlashCommandModule = {
@@ -23,12 +24,13 @@ const command: SlashCommandModule = {
         .setMaxValue(50),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
       !(await requirePermission(
         interaction,
         PermissionFlagsBits.ManageGuild,
-        'change moderation filters',
+        t('bot.moderation.action'),
       ))
     ) {
       return;
@@ -39,7 +41,10 @@ const command: SlashCommandModule = {
     if (limit) settings.antiMassMentionLimit = limit;
     await interaction.reply(
       v2Payload(
-        `/anti-mass-mention is now **${settings.antiMassMention ? 'on' : 'off'}** (limit ${settings.antiMassMentionLimit} mentions).`,
+        t('bot.antiMassMention.status', {
+          state: t(settings.antiMassMention ? 'bot.moderation.stateOn' : 'bot.moderation.stateOff'),
+          limit: settings.antiMassMentionLimit,
+        }),
         { ephemeral: true },
       ),
     );

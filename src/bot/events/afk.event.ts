@@ -10,26 +10,27 @@ import {
   setCacheEntry,
 } from '@/bot/services/afk.service';
 import logger from '@/services/logger.service';
+import { createTranslator, resolveLocale, type Translator } from '@/i18n';
 
 const COLOR_NOTICE = 0xfacc15;
 const COLOR_RETURN = 0x57f287;
 
-function formatDisplayName(member: GuildMember | null): string {
-  if (!member) return 'Unknown member';
+function formatDisplayName(member: GuildMember | null, t: Translator): string {
+  if (!member) return t('bot.afk.unknownMember');
   return member.displayName ?? member.user.username;
 }
 
-function buildReturnCard(member: GuildMember): V2CardBuilder {
+function buildReturnCard(member: GuildMember, t: Translator): V2CardBuilder {
   return new V2CardBuilder()
     .setColor(COLOR_RETURN)
-    .setDescription(`Welcome back, **${member.displayName}**! I removed your AFK status.`)
+    .setDescription(t('bot.afk.returned', { user: member.displayName }))
     .setTimestamp();
 }
 
-function buildNoticeCard(lines: string[]): V2CardBuilder {
+function buildNoticeCard(lines: string[], t: Translator): V2CardBuilder {
   return new V2CardBuilder()
     .setColor(COLOR_NOTICE)
-    .setTitle('AFK Notice')
+    .setTitle(t('bot.afk.noticeTitle'))
     .setDescription(lines.join('\n'))
     .setTimestamp();
 }
@@ -41,6 +42,7 @@ const afkEvent: BotEventModule<'messageCreate'> = {
     if (!message.channel.isTextBased() || message.channel.isDMBased()) return;
 
     const channel = message.channel;
+    const t = createTranslator(resolveLocale(message.guild.preferredLocale));
 
     const guildId = message.guild.id;
     const authorId = message.author.id;
@@ -51,7 +53,7 @@ const afkEvent: BotEventModule<'messageCreate'> = {
         await clearAfkStatus(guildId, authorId);
         const member = await message.guild.members.fetch(authorId).catch(() => null);
         if (member) {
-          await channel.send(v2Payload(buildReturnCard(member)));
+          await channel.send(v2Payload(buildReturnCard(member, t)));
         }
       }
     } catch (error) {
@@ -70,9 +72,9 @@ const afkEvent: BotEventModule<'messageCreate'> = {
         if (!status) continue;
 
         const member = await message.guild.members.fetch(userId).catch(() => null);
-        const displayName = formatDisplayName(member);
+        const displayName = formatDisplayName(member, t);
         const since = Math.floor(new Date(status.setAt).getTime() / 1000);
-        lines.push(`• **${displayName}** — ${status.message} (set <t:${since}:R>)`);
+        lines.push(t('bot.afk.noticeLine', { user: displayName, message: status.message, since }));
         setCacheEntry(guildId, userId, status);
       } catch (error) {
         logger.warn('[AFK] Failed to fetch AFK status for mention', { guildId, userId, error });
@@ -80,7 +82,7 @@ const afkEvent: BotEventModule<'messageCreate'> = {
     }
 
     if (lines.length > 0) {
-      await message.reply(v2Payload(buildNoticeCard(lines), { allowedMentions: { users: [] } }));
+      await message.reply(v2Payload(buildNoticeCard(lines, t), { allowedMentions: { users: [] } }));
     }
   },
 };

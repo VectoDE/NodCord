@@ -1,6 +1,7 @@
 import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 
 import { V2CardBuilder, v2Payload } from '@/bot/components/v2';
+import { translatorForInteraction } from '@/i18n';
 
 import type { TextChannel } from 'discord.js';
 import type { SlashCommandModule } from '@/bot/types';
@@ -28,16 +29,17 @@ const enableSlowmodeCommand: SlashCommandModule = {
         .setRequired(false),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!interaction.inGuild() || !interaction.guild) {
-      await interaction.reply(
-        v2Payload('This command can only be used inside a server.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.common.guildOnly'), { ephemeral: true }));
       return;
     }
 
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels)) {
       await interaction.reply(
-        v2Payload('You do not have permission to manage channels.', { ephemeral: true }),
+        v2Payload(t('bot.common.noPermission', { action: t('bot.moderation.channelAction') }), {
+          ephemeral: true,
+        }),
       );
       return;
     }
@@ -46,25 +48,24 @@ const enableSlowmodeCommand: SlashCommandModule = {
     const channel = interaction.options.getChannel('channel') ?? interaction.channel ?? null;
 
     if (!channel || channel.type !== ChannelType.GuildText) {
-      await interaction.reply(
-        v2Payload('Please choose a valid text channel.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.slowmode.invalidChannel'), { ephemeral: true }));
       return;
     }
 
     try {
       await (channel as TextChannel).setRateLimitPerUser(duration);
     } catch {
-      await interaction.reply(
-        v2Payload('I was unable to update the channel slowmode.', { ephemeral: true }),
-      );
+      await interaction.reply(v2Payload(t('bot.slowmode.updateFailed'), { ephemeral: true }));
       return;
     }
 
     const card = new V2CardBuilder()
       .setColor('Blurple')
       .setDescription(
-        `${channel} now has slowmode set to **${duration}** second${duration === 1 ? '' : 's'}.`,
+        t(duration === 1 ? 'bot.slowmode.enabledOne' : 'bot.slowmode.enabledOther', {
+          channel: String(channel),
+          seconds: duration,
+        }),
       )
       .setTimestamp();
 

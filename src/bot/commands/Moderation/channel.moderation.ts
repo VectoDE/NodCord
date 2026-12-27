@@ -3,6 +3,7 @@ import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from 'discord.j
 import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild, requirePermission } from '@/bot/services/commandToolkit.service';
+import { translatorForInteraction } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -72,9 +73,14 @@ const channelCommand: SlashCommandModule = {
         ),
     ),
   async execute(interaction) {
+    const t = translatorForInteraction(interaction);
     if (!(await requireGuild(interaction)) || !interaction.guild) return;
     if (
-      !(await requirePermission(interaction, PermissionFlagsBits.ManageChannels, 'manage channels'))
+      !(await requirePermission(
+        interaction,
+        PermissionFlagsBits.ManageChannels,
+        t('bot.moderation.channelAction'),
+      ))
     ) {
       return;
     }
@@ -87,9 +93,9 @@ const channelCommand: SlashCommandModule = {
           name,
           type: ChannelType.GuildText,
           ...(topic ? { topic } : {}),
-          reason: `Created by ${interaction.user.tag} via /channel`,
+          reason: t('bot.channel.createdReason', { user: interaction.user.tag }),
         });
-        await interaction.reply(v2Payload(`Created channel ${created}.`));
+        await interaction.reply(v2Payload(t('bot.channel.created', { channel: String(created) })));
         return;
       }
       const channelOption = interaction.options.getChannel('channel', true);
@@ -98,28 +104,26 @@ const channelCommand: SlashCommandModule = {
         !channel ||
         (channel.type !== ChannelType.GuildText && channel.type !== ChannelType.GuildAnnouncement)
       ) {
-        await interaction.reply(
-          v2Payload('Only text channels are supported here.', { ephemeral: true }),
-        );
+        await interaction.reply(v2Payload(t('bot.channel.textOnly'), { ephemeral: true }));
         return;
       }
       if (subcommand === 'rename') {
         const name = interaction.options.getString('name', true).trim();
-        await channel.setName(name, `Renamed by ${interaction.user.tag} via /channel`);
-        await interaction.reply(v2Payload(`Channel renamed to ${channel}.`));
+        await channel.setName(name, t('bot.channel.renamedReason', { user: interaction.user.tag }));
+        await interaction.reply(v2Payload(t('bot.channel.renamed', { channel: String(channel) })));
         return;
       }
       const topic = interaction.options.getString('topic')?.trim() ?? '';
-      await channel.setTopic(topic, `Topic changed by ${interaction.user.tag} via /channel`);
+      await channel.setTopic(topic, t('bot.channel.topicReason', { user: interaction.user.tag }));
       await interaction.reply(
-        v2Payload(topic ? `Topic of ${channel} updated.` : `Topic of ${channel} cleared.`),
+        v2Payload(
+          topic
+            ? t('bot.channel.topicUpdated', { channel: String(channel) })
+            : t('bot.channel.topicCleared', { channel: String(channel) }),
+        ),
       );
     } catch {
-      await interaction.reply(
-        v2Payload('I was unable to complete that channel action. Check my permissions.', {
-          ephemeral: true,
-        }),
-      );
+      await interaction.reply(v2Payload(t('bot.channel.failed'), { ephemeral: true }));
     }
   },
 };

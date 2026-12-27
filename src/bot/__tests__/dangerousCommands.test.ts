@@ -14,13 +14,20 @@ import membershipCommand from '@/bot/commands/Developer/membership.developer';
 import webhookCommand from '@/bot/commands/Developer/webhook.developer';
 import impersonateCommand from '@/bot/commands/Community/impersonate.community';
 import backupCommand, { parseGuildBackup } from '@/bot/commands/Moderation/backup.moderation';
+import banCommand from '@/bot/commands/Moderation/ban.moderation';
+import kickCommand from '@/bot/commands/Moderation/kick.moderation';
 import loggingCommand from '@/bot/commands/Moderation/logging.moderation';
+import muteCommand from '@/bot/commands/Moderation/mute.moderation';
 import nukeCommand, { isProtectedChannel } from '@/bot/commands/Moderation/nuke.moderation';
+import purgeCommand from '@/bot/commands/Moderation/purge.moderation';
+import timeoutCommand from '@/bot/commands/Moderation/timeout.moderation';
+import warnCommand from '@/bot/commands/Moderation/warn.moderation';
 import {
   RateLimiter,
   adminRateLimiter,
   clearAuditTrail,
   getAuditTrail,
+  memberHierarchyDenial,
   redactSecrets,
   resolveAuditChannelId,
 } from '@/bot/services/adminGuard.service';
@@ -36,6 +43,7 @@ jest.mock('@/services/prisma.service', () => ({
       delete: jest.fn(),
     },
     log: { create: jest.fn() },
+    warn: { create: jest.fn() },
     prefix: { findUnique: jest.fn(), upsert: jest.fn() },
     antilink: { findUnique: jest.fn(), upsert: jest.fn() },
     joinRole: { findFirst: jest.fn(), upsert: jest.fn(), updateMany: jest.fn() },
@@ -146,6 +154,7 @@ const fakeClient = {
 const db = prisma as unknown as {
   apiKey: { findMany: jest.Mock; findUnique: jest.Mock; delete: jest.Mock };
   log: { create: jest.Mock };
+  warn: { create: jest.Mock };
   prefix: { findUnique: jest.Mock; upsert: jest.Mock };
   antilink: { findUnique: jest.Mock; upsert: jest.Mock };
   joinRole: { findFirst: jest.Mock; upsert: jest.Mock; updateMany: jest.Mock };
@@ -167,6 +176,7 @@ beforeEach(() => {
   db.apiKey.findUnique.mockResolvedValue({ id: 'key-1', name: 'ci', userId: 'user-9' });
   db.apiKey.delete.mockResolvedValue({});
   db.log.create.mockResolvedValue({});
+  db.warn.create.mockResolvedValue({});
   db.user.count.mockResolvedValue(3);
   db.$queryRawUnsafe.mockResolvedValue([{ ok: 1 }]);
   adminRateLimiter.reset();
@@ -264,6 +274,18 @@ describe('/database', () => {
     expect(validateReadOnlyQuery('SELECT 1; DROP TABLE user')).not.toBeNull();
     expect(validateReadOnlyQuery('SELECT * FROM user INTO OUTFILE "/tmp/x"')).not.toBeNull();
     expect(validateReadOnlyQuery('UPDATE user SET name = "x"')).not.toBeNull();
+  });
+
+  it('validator rejects file access, variable assignment and locking reads', () => {
+    expect(validateReadOnlyQuery("SELECT LOAD_FILE('/etc/passwd')")).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT id INTO @taken FROM user')).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT id FROM user FOR UPDATE')).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT id FROM user LOCK IN SHARE MODE')).not.toBeNull();
+    expect(validateReadOnlyQuery("SELECT GET_LOCK('x', 10)")).not.toBeNull();
+    expect(validateReadOnlyQuery('SELECT id, name FROM user WHERE id = 1')).toBeNull();
+    expect(
+      validateReadOnlyQuery('WITH recent AS (SELECT id FROM user) SELECT id FROM recent'),
+    ).toBeNull();
   });
 
   it('query subcommand fails closed without the env gate', async () => {
@@ -487,5 +509,176 @@ describe('owner commands', () => {
     const { interaction, reply } = fakeInteraction({ subcommand: 'audit' });
     await logsCommand.execute(interaction, fakeClient);
     expect(v2Text(reply.mock.calls[0]?.[0])).toContain('logging.set');
+  });
+});
+
+describe('member-targeting moderation safeguards (confirmation, hierarchy, audit)', () => {
+  function targetMember(position = 1) {
+    return {
+      id: 'target-1',
+      roles: { highest: { position } },
+      bannable: true,
+      kickable: true,
+      moderatable: true,
+      kick: jest.fn().mockResolvedValue(undefined),
+      timeout: jest.fn().mockResolvedValue(undefined),
+      send: jest.fn().mockResolvedValue(undefined),
+      voice: { channel: { id: 'voice-1' }, setMute: jest.fn().mockResolvedValue(undefined) },
+    };
+  }
+
+  function moderationInteraction(
+    member: ReturnType<typeof targetMember>,
+    confirm = true,
+    extra: Record<string, unknown> = {},
+  ) {
+    const targetUser = {
+      id: 'target-1',
+      tag: 'target#0002',
+      send: jest.fn().mockResolvedValue(undefined),
+    };
+    const bansCreate = jest.fn().mockResolvedValue(undefined);
+    const guild = {
+      id: 'guild-1',
+      name: 'Test Guild',
+      ownerId: 'guild-owner',
+      members: {
+        me: { id: 'bot-1', roles: { highest: { position: 10 } } },
+        fetch: jest
+          .fn()
+          .mockImplementation(async (id: string) =>
+            id === 'owner-1' ? { id, roles: { highest: { position: 5 } } } : member,
+          ),
+      },
+      bans: { create: bansCreate },
+    };
+    const followUp = jest.fn().mockResolvedValue(undefined);
+    const { interaction, reply, editReply } = fakeInteraction(
+      {
+        users: { user: targetUser },
+        strings: { reason: 'spam', duration: '30m' },
+        integers: { amount: 5 },
+      },
+      {
+        guild,
+        member: { roles: { highest: { position: 5 } } },
+        client: {
+          user: { id: 'bot-1' },
+          channels: { fetch: jest.fn().mockResolvedValue(null) },
+        },
+        followUp,
+        ...extra,
+      },
+      confirm,
+    );
+    return { interaction, reply, editReply, followUp, targetUser, bansCreate };
+  }
+
+  it('hierarchy decision fails closed and protects self, bot and guild owner', () => {
+    const base = {
+      actorId: 'actor',
+      actorHighestPosition: 5,
+      actorIsGuildOwner: false,
+      botId: 'bot',
+      botHighestPosition: 10,
+      guildOwnerId: 'owner',
+      targetId: 'target',
+      targetHighestPosition: 1,
+    };
+    expect(memberHierarchyDenial(base)).toBeNull();
+    expect(memberHierarchyDenial({ ...base, targetId: 'actor' })).toBe('self');
+    expect(memberHierarchyDenial({ ...base, targetId: 'bot' })).toBe('bot');
+    expect(memberHierarchyDenial({ ...base, targetId: 'owner' })).toBe('guild-owner');
+    expect(memberHierarchyDenial({ ...base, targetHighestPosition: 5 })).toBe('actor');
+    expect(memberHierarchyDenial({ ...base, actorHighestPosition: null })).toBe('actor');
+    expect(
+      memberHierarchyDenial({
+        ...base,
+        actorIsGuildOwner: true,
+        actorHighestPosition: 0,
+        targetHighestPosition: 10,
+      }),
+    ).toBe('bot-hierarchy');
+    expect(memberHierarchyDenial({ ...base, targetHighestPosition: null })).toBeNull();
+    expect(memberHierarchyDenial({ ...base, targetId: 'actor', allowSelf: true })).toBeNull();
+  });
+
+  it('/ban does nothing when the confirmation is cancelled', async () => {
+    const member = targetMember();
+    const { interaction, targetUser, bansCreate } = moderationInteraction(member, false);
+    await banCommand.execute(interaction, fakeClient);
+    expect(bansCreate).not.toHaveBeenCalled();
+    expect(targetUser.send).not.toHaveBeenCalled();
+  });
+
+  it('/ban refuses a target at the actor hierarchy level before confirming', async () => {
+    const member = targetMember(5);
+    const { interaction, reply, bansCreate } = moderationInteraction(member);
+    await banCommand.execute(interaction, fakeClient);
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('cannot be targeted');
+    expect(bansCreate).not.toHaveBeenCalled();
+  });
+
+  it('/ban confirms in German, executes, audit-logs and reports publicly', async () => {
+    const member = targetMember();
+    const { interaction, reply, followUp, bansCreate } = moderationInteraction(member, true, {
+      locale: 'de',
+    });
+    await banCommand.execute(interaction, fakeClient);
+    expect(v2Text(reply.mock.calls[0]?.[0])).toContain('bannen');
+    expect(bansCreate).toHaveBeenCalledWith('target-1', { reason: 'spam' });
+    expect(getAuditTrail().some((entry) => entry.action === 'ban')).toBe(true);
+    expect(v2Text(followUp.mock.calls[0]?.[0])).toContain('wurde erfolgreich gebannt');
+  });
+
+  it('/kick, /timeout and /warn require confirmation and audit-log success', async () => {
+    const kickMember = targetMember();
+    const cancelled = moderationInteraction(kickMember, false);
+    await kickCommand.execute(cancelled.interaction, fakeClient);
+    expect(kickMember.kick).not.toHaveBeenCalled();
+
+    const timeoutMember = targetMember();
+    const timeout = moderationInteraction(timeoutMember);
+    await timeoutCommand.execute(timeout.interaction, fakeClient);
+    expect(timeoutMember.timeout).toHaveBeenCalledWith(30 * 60_000, 'spam');
+    expect(getAuditTrail().some((entry) => entry.action === 'timeout')).toBe(true);
+
+    const warnMember = targetMember();
+    const warn = moderationInteraction(warnMember);
+    await warnCommand.execute(warn.interaction, fakeClient);
+    expect(db.warn.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ userId: 'target-1', reason: 'spam' }),
+    });
+    expect(getAuditTrail().some((entry) => entry.action === 'warn')).toBe(true);
+  });
+
+  it('/purge confirms, reports the actual deleted count and audit-logs', async () => {
+    const channel = {
+      id: 'channel-1',
+      type: ChannelType.GuildText,
+      bulkDelete: jest.fn().mockResolvedValue({ size: 2 }),
+    };
+    const cancelled = moderationInteraction(targetMember(), false, { channel });
+    await purgeCommand.execute(cancelled.interaction, fakeClient);
+    expect(channel.bulkDelete).not.toHaveBeenCalled();
+
+    const confirmed = moderationInteraction(targetMember(), true, { channel });
+    await purgeCommand.execute(confirmed.interaction, fakeClient);
+    expect(channel.bulkDelete).toHaveBeenCalledWith(5, true);
+    expect(v2Text(confirmed.editReply.mock.calls[0]?.[0])).toContain('**2** messages');
+    expect(getAuditTrail().some((entry) => entry.action === 'purge')).toBe(true);
+  });
+
+  it('/mute refuses a higher member and audit-logs a successful mute', async () => {
+    const higher = targetMember(9);
+    const denied = moderationInteraction(higher);
+    await muteCommand.execute(denied.interaction, fakeClient);
+    expect(higher.voice.setMute).not.toHaveBeenCalled();
+
+    const member = targetMember();
+    const allowed = moderationInteraction(member);
+    await muteCommand.execute(allowed.interaction, fakeClient);
+    expect(member.voice.setMute).toHaveBeenCalledWith(true, 'spam');
+    expect(getAuditTrail().some((entry) => entry.action === 'mute')).toBe(true);
   });
 });

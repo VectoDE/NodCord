@@ -28,6 +28,7 @@ import {
   type TranslationConsentStore,
 } from '@/services/translationConsent.service';
 
+import { createTranslator, translatorForInteraction, type Translator } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
 /**
@@ -118,27 +119,31 @@ function buildData() {
     );
 }
 
-function consentButtons() {
+function consentButtons(t: Translator) {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId(CONSENT_ACCEPT_ID)
-      .setLabel('Agree and translate')
+      .setLabel(t('bot.translate.agree'))
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
       .setCustomId(CONSENT_DECLINE_ID)
-      .setLabel('Decline')
+      .setLabel(t('bot.translate.decline'))
       .setStyle(ButtonStyle.Secondary),
   );
 }
 
-export function buildResultCard(original: string, translated: string): V2CardBuilder {
+export function buildResultCard(
+  original: string,
+  translated: string,
+  t: Translator = createTranslator('en'),
+): V2CardBuilder {
   return new V2CardBuilder()
-    .setTitle('Translation Result')
+    .setTitle(t('bot.translate.resultTitle'))
     .addFields(
-      { name: 'Original', value: original.substring(0, 1024) || '-' },
-      { name: 'Translated', value: translated.substring(0, 1024) || '-' },
+      { name: t('bot.translate.original'), value: original.substring(0, 1024) || '-' },
+      { name: t('bot.translate.translated'), value: translated.substring(0, 1024) || '-' },
     )
-    .setFooter({ text: TRANSLATION_FOOTER });
+    .setFooter({ text: t('bot.translate.footer', { service: TRANSLATION_SERVICE_NAME }) });
 }
 
 /**
@@ -155,12 +160,12 @@ function logFailure(error: unknown): void {
   });
 }
 
-function failureMessage(error: unknown): string {
-  if (error instanceof TranslationNotConfiguredError) return NOT_CONFIGURED_MESSAGE;
+function failureMessage(error: unknown, t: Translator): string {
+  if (error instanceof TranslationNotConfiguredError) return t('bot.translate.notConfigured');
   if (error instanceof TranslationFailedError && error.status === 400) {
-    return 'The translation server does not support this language or text.';
+    return t('bot.translate.unsupported');
   }
-  return "I couldn't translate that text. Please try again later.";
+  return t('bot.translate.failed');
 }
 
 /**
@@ -171,11 +176,15 @@ async function ensureConsent(
   interaction: ChatInputCommandInteraction,
   deps: TranslateDeps,
 ): Promise<'granted' | 'already' | 'denied'> {
+  const t = translatorForInteraction(interaction);
   const userId = interaction.user.id;
   if (await deps.consentStore.hasConsent(userId, TRANSLATION_CONSENT_VERSION)) return 'already';
 
   await interaction.reply(
-    v2Payload(CONSENT_NOTICE, { actionRows: [consentButtons()], ephemeral: true }),
+    v2Payload(t('bot.translate.consentNotice', { service: TRANSLATION_SERVICE_NAME }), {
+      actionRows: [consentButtons(t)],
+      ephemeral: true,
+    }),
   );
   const prompt = await interaction.fetchReply();
 
@@ -187,23 +196,17 @@ async function ensureConsent(
       time: deps.consentTimeoutMs,
     });
   } catch {
-    await interaction.editReply(
-      v2EditPayload('No answer received. Nothing was sent for translation.'),
-    );
+    await interaction.editReply(v2EditPayload(t('bot.translate.noAnswer')));
     return 'denied';
   }
 
   if (choice.customId !== CONSENT_ACCEPT_ID) {
-    await choice.update(v2EditPayload('Declined. Nothing was sent for translation.'));
+    await choice.update(v2EditPayload(t('bot.translate.declined')));
     return 'denied';
   }
 
   await deps.consentStore.grant(userId, TRANSLATION_CONSENT_VERSION);
-  await choice.update(
-    v2EditPayload(
-      'Thanks, your consent is saved. Withdraw any time with `/translate-consent revoke`.',
-    ),
-  );
+  await choice.update(v2EditPayload(t('bot.translate.consentSaved')));
   return 'granted';
 }
 
@@ -211,21 +214,20 @@ export function createTranslateCommand(deps: TranslateDeps): SlashCommandModule 
   return {
     data: buildData(),
     async execute(interaction) {
+      const t = translatorForInteraction(interaction);
       const text = interaction.options.getString('text', true);
       const language = interaction.options.getString('to', true);
       const hidden = interaction.options.getBoolean('hidden') ?? false;
       const userId = interaction.user.id;
 
       if (!deps.isConfigured()) {
-        await interaction.reply(v2Payload(NOT_CONFIGURED_MESSAGE, { ephemeral: true }));
+        await interaction.reply(v2Payload(t('bot.translate.notConfigured'), { ephemeral: true }));
         return;
       }
 
       if (text.length > MAX_TEXT_LENGTH) {
         await interaction.reply(
-          v2Payload(`The text is too long (max. ${MAX_TEXT_LENGTH} characters).`, {
-            ephemeral: true,
-          }),
+          v2Payload(t('bot.translate.tooLong', { max: MAX_TEXT_LENGTH }), { ephemeral: true }),
         );
         return;
       }
@@ -233,7 +235,7 @@ export function createTranslateCommand(deps: TranslateDeps): SlashCommandModule 
       const waitMs = deps.cooldown.remaining(userId);
       if (waitMs > 0) {
         await interaction.reply(
-          v2Payload(`Please wait ${Math.ceil(waitMs / 1000)} s before the next translation.`, {
+          v2Payload(t('bot.translate.cooldown', { seconds: Math.ceil(waitMs / 1000) }), {
             ephemeral: true,
           }),
         );
@@ -245,7 +247,7 @@ export function createTranslateCommand(deps: TranslateDeps): SlashCommandModule 
         consent = await ensureConsent(interaction, deps);
       } catch (error) {
         logFailure(error);
-        const content = 'Consent could not be checked. Nothing was sent for translation.';
+        const content = t('bot.translate.consentCheckFailed');
         if (interaction.replied || interaction.deferred) {
           await interaction.followUp(v2Payload(content, { ephemeral: true }));
         } else {
@@ -272,10 +274,10 @@ export function createTranslateCommand(deps: TranslateDeps): SlashCommandModule 
       deps.cooldown.start(userId);
       try {
         const { text: translated } = await deps.translate(text, language);
-        await send(buildResultCard(text, translated));
+        await send(buildResultCard(text, translated, t));
       } catch (error) {
         logFailure(error);
-        await send(failureMessage(error));
+        await send(failureMessage(error, t));
       }
     },
   };
