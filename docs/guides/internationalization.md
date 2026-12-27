@@ -13,7 +13,7 @@ languages.
 - **Other languages** (German first) exist only as user-facing text in
   the message catalogs: bot replies, command descriptions, dashboard
   and demo pages, and user-facing error messages. German repository
-  text outside the catalogs is converted to English (tracked in #171).
+  text outside the catalogs is converted to English.
 - User-facing strings are never hard-coded in bot commands, views, or
   routers. They live in the message catalogs under `src/i18n/catalogs/`
   and are referenced by typed message keys.
@@ -143,14 +143,13 @@ need a reason (for example Discord API limits or protocol constants).
   code, the database, or other unsafe sources.
 - Remaining non-secret environment configuration elsewhere in the
   repository is inventoried and moved into the database step by step
-  (inventoried in `docs/reference/configuration-inventory.md`, tracked in
-  #204 and #171); new settings must be database-backed from the start.
+  (inventoried in `docs/reference/configuration-inventory.md`); new settings must be database-backed from the start.
   Message catalogs are shipped as typed code catalogs and are also
   editable at runtime through the `i18nOverrides` bot setting: a JSON
   object `{ locale: { messageKey: text } }` in `bot_setting` overrides
   individual texts without a redeploy once the settings cache refreshes.
   Unknown locales/keys, empty or overlong texts, and overrides whose
   `{placeholder}` set differs from the shipped English template are
-  ignored, so the shipped catalogs remain the safe fallback (#171).
+  ignored, so the shipped catalogs remain the safe fallback.
   Feature flags are likewise `bot_setting` rows and changeable at
   runtime.

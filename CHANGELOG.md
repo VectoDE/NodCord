@@ -177,6 +177,13 @@ every included commit with its real title. Changes merged after the
 
 ### Changed
 
+- Tracker numbers are removed from code comments, texts in code files,
+  documentation and the README, guarded by
+  `scripts/check-issue-references.py` (`npm run check:issue-refs`) and
+  its test; references stay allowed in issues, pull request
+  descriptions, commit messages, the changelog and release notes. The
+  README badge row is complete and uniform. SemVer: Patch.
+
 - Token cookie flags and the /translate consent retention period are
   database bot settings now (`cookieDomain`, `cookieSecure`,
   `translationConsentRetentionDays`), read at call time and changeable
