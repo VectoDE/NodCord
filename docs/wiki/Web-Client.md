@@ -11,7 +11,7 @@ The dashboard is an EJS application in `src/client`, served separately from the 
 
 ## Login
 
-Users sign in with Discord OAuth2. The session is stored server-side and protected by `SESSION_SECRET`; cookie flags follow `COOKIE_SECURE`/`COOKIE_DOMAIN`. Dashboard areas check roles before rendering.
+Users sign in with Discord OAuth2. The session is stored server-side and protected by `SESSION_SECRET`; cookie flags follow the `cookieSecure`/`cookieDomain` database bot settings (`cookieSecure` null = Secure in production). Dashboard areas check roles before rendering.
 
 ## Assets and CSP
 
