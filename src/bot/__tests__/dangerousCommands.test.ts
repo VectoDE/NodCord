@@ -614,7 +614,7 @@ describe('member-targeting moderation safeguards', () => {
     expect(v2Text(reply.mock.calls[0]?.[0])).toContain('bannen');
     expect(bansCreate).toHaveBeenCalledWith('target-1', { reason: 'spam' });
     expect(getAuditTrail().some((entry) => entry.action === 'ban')).toBe(true);
-    expect(v2Text(followUp.mock.calls[0]?.[0])).toContain('Successfully banned');
+    expect(v2Text(followUp.mock.calls[0]?.[0])).toContain('wurde erfolgreich gebannt');
   });
 
   it('/kick, /timeout and /warn require confirmation and audit-log success', async () => {
