@@ -43,6 +43,13 @@ every included commit with its real title. Changes merged after the
   locking reads and lock functions. The fabricated PM2 latency metric was
   removed; published metrics are measured values only. SemVer: Patch.
 
+- More code-analysis hardening: the maintenance countdown writes its
+  text with `textContent` instead of `innerHTML`, the log inspection
+  command only opens a regular, non-symlink `combined-*.log` file
+  directly inside the log directory, and writing a QR code PNG refuses
+  output paths outside the working directory or without a `.png`
+  extension. SemVer: Patch.
+
 ### Added
 
 - Six dashboard CRUD areas are bilingual now: the categories, tags,

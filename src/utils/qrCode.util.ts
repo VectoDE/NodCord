@@ -302,6 +302,22 @@ export async function generateQRCodeTerminal(
   }
 }
 
+/**
+ * Resolves a QR PNG output path and refuses anything that would write
+ * outside the working directory or overwrite a non-PNG file.
+ */
+export function resolveQrOutputPath(filePath: string): string {
+  const root = path.resolve(process.cwd());
+  const abs = path.resolve(root, filePath);
+  if (abs !== root && !abs.startsWith(root + path.sep)) {
+    throw new Error('QR output path must stay inside the working directory.');
+  }
+  if (!abs.toLowerCase().endsWith('.png')) {
+    throw new Error('QR output path must end with .png.');
+  }
+  return abs;
+}
+
 export async function writeQRCodePNGFile(
   filePath: string,
   text: unknown,
@@ -312,7 +328,7 @@ export async function writeQRCodePNGFile(
   const ensureDir = options?.ensureDir ?? true;
 
   const buf = await generateQRCodePNG(payload, opts);
-  const abs = path.isAbsolute(filePath) ? filePath : path.join(process.cwd(), filePath);
+  const abs = resolveQrOutputPath(filePath);
 
   if (ensureDir) await fs.mkdir(path.dirname(abs), { recursive: true });
   await fs.writeFile(abs, buf);

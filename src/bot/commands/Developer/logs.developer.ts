@@ -23,14 +23,24 @@ import type { SlashCommandModule } from '@/bot/types';
  * - audit: in-memory administrative audit trail
  */
 
+const LOG_FILE_PATTERN = /^combined-[A-Za-z0-9][A-Za-z0-9._-]*\.log$/;
+
 export function newestLogFile(logDir: string): string | null {
   try {
     const files = fs
       .readdirSync(logDir)
-      .filter((file) => file.startsWith('combined-') && file.endsWith('.log'))
+      .filter((file) => LOG_FILE_PATTERN.test(file))
       .sort();
     const newest = files[files.length - 1];
-    return newest ? path.join(logDir, newest) : null;
+    if (!newest) return null;
+    const resolvedDir = path.resolve(logDir);
+    const resolvedFile = path.resolve(resolvedDir, newest);
+    // The entry must stay directly inside the log directory and must be a
+    // regular file, never a symlink pointing somewhere else.
+    if (path.dirname(resolvedFile) !== resolvedDir) return null;
+    const stat = fs.lstatSync(resolvedFile);
+    if (!stat.isFile() || stat.isSymbolicLink()) return null;
+    return resolvedFile;
   } catch {
     return null;
   }
