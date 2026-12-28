@@ -1,53 +1,54 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create Feature</title>
+  <title><%= tr('client.dashboard.features.create', 'Create Feature') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/assets/css/tailwind.css">
 </head>
 <body class="bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-200 flex">
-  <%- include('../../partials/header/dashboardHeader'); %>
+  <%- include('../../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
     <div class="container mx-auto">
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6">
         <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/features/create" method="POST">
           <div class="mb-4">
-            <label for="title" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Title</label>
+            <label for="title" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.title', 'Title') %></label>
             <input type="text" id="title" name="title" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required>
           </div>
 
           <div class="mb-4">
-            <label for="description" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Description</label>
+            <label for="description" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.description', 'Description') %></label>
             <textarea id="description" name="description" rows="4" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required></textarea>
           </div>
 
           <div class="mb-4">
-            <label for="status" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Status</label>
+            <label for="status" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.status', 'Status') %></label>
             <select id="status" name="status" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
-              <option value="Planned">Planned</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Completed">Completed</option>
+              <option value="Planned"><%= tr('client.dashboard.ui.planned', 'Planned') %></option>
+              <option value="In Progress"><%= tr('client.dashboard.ui.inProgress', 'In Progress') %></option>
+              <option value="Completed"><%= tr('client.dashboard.ui.completed', 'Completed') %></option>
             </select>
           </div>
 
           <div class="mb-4">
-            <label for="priority" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Priority</label>
+            <label for="priority" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.priority', 'Priority') %></label>
             <select id="priority" name="priority" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200">
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
+              <option value="Low"><%= tr('client.dashboard.ui.low', 'Low') %></option>
+              <option value="Medium"><%= tr('client.dashboard.ui.medium', 'Medium') %></option>
+              <option value="High"><%= tr('client.dashboard.ui.high', 'High') %></option>
             </select>
           </div>
 
           <div class="mb-4">
-            <label for="project" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Project</label>
+            <label for="project" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.project', 'Project') %></label>
             <select id="project" name="project" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required>
               <% if (projects.length === 0) { %>
-                <option value="" disabled>No projects available</option>
+                <option value="" disabled><%= tr('client.dashboard.features.noProjects', 'No projects available') %></option>
               <% } else { %>
                 <% projects.forEach(project => { %>
                   <option value="<%= project._id %>"><%= project.name %></option>
@@ -59,9 +60,9 @@
           <!-- Add a flex container for the buttons -->
           <div class="flex justify-between items-center mt-6">
             <a href="/dashboard/features" class="text-blue-500 hover:text-blue-700 text-white px-4 py-2 rounded">
-              <i class="bi bi-arrow-left"></i> Back
+              <i class="bi bi-arrow-left"></i> <%= tr('client.dashboard.ui.back', 'Back') %>
             </a>
-            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Create Feature</button>
+            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"><%= tr('client.dashboard.features.create', 'Create Feature') %></button>
           </div>
         </form>
       </div>

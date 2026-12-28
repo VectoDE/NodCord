@@ -181,6 +181,96 @@ const dashboardCrudViews: { path: string; english: string; german: string }[] = 
     english: 'Edit Comment for Blog:',
     german: 'Kommentar zum Blog bearbeiten:',
   },
+  {
+    path: 'src/client/views/pages/dashboard/bugs/bugs.ejs',
+    english: 'Bugs Overview',
+    german: 'Bugübersicht',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/bugs/createBug.ejs',
+    english: 'Create New Bug',
+    german: 'Neuen Bug erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/bugs/editBug.ejs',
+    english: 'Update Bug',
+    german: 'Bug aktualisieren',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/companies/companies.ejs',
+    english: 'Companies Overview',
+    german: 'Firmenübersicht',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/companies/createCompany.ejs',
+    english: 'Create New Company',
+    german: 'Neue Firma erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/companies/editCompany.ejs',
+    english: 'Edit Company',
+    german: 'Firma bearbeiten',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/customerOrders/customerOrders.ejs',
+    english: 'Orders for',
+    german: 'Bestellungen für',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/customerOrders/createCustomerOrder.ejs',
+    english: 'Create New Order for',
+    german: 'Neue Bestellung erstellen für',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/customerOrders/editCustomerOrder.ejs',
+    english: 'Edit Order for',
+    german: 'Bestellung bearbeiten für',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/customers/customers.ejs',
+    english: 'Customers Overview',
+    german: 'Kundenübersicht',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/customers/createCustomer.ejs',
+    english: 'Create New Customer',
+    german: 'Neuen Kunden erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/customers/editCustomer.ejs',
+    english: 'Edit Customer',
+    german: 'Kunden bearbeiten',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/features/features.ejs',
+    english: 'Features Overview',
+    german: 'Featureübersicht',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/features/createFeature.ejs',
+    english: 'Create Feature',
+    german: 'Feature erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/features/editFeature.ejs',
+    english: 'Edit Feature',
+    german: 'Feature bearbeiten',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/feedbacks/feedbacks.ejs',
+    english: 'Feedbacks Overview',
+    german: 'Feedbackübersicht',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/feedbacks/createFeedback.ejs',
+    english: 'Create New Feedback',
+    german: 'Neues Feedback erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/feedbacks/editFeedback.ejs',
+    english: 'Edit Feedback',
+    german: 'Feedback bearbeiten',
+  },
 ];
 
 const dashboardCrudData = {
@@ -203,6 +293,54 @@ const dashboardCrudData = {
   comment: { _id: '1', content: 'Nice post' },
   blogTitle: 'Release notes',
   blogId: '1',
+  bugs: [
+    {
+      _id: '1',
+      title: 'Crash',
+      description: 'It crashes',
+      severity: 'High',
+      status: 'Open',
+      project: 'Core',
+    },
+  ],
+  bug: {
+    _id: '1',
+    title: 'Crash',
+    description: 'It crashes',
+    severity: 'High',
+    status: 'Open',
+    project: 'Core',
+  },
+  companies: [
+    {
+      _id: '1',
+      name: 'Acme',
+      industry: 'Software',
+      headquarters: 'Berlin',
+      employees: 10,
+      website: 'https://example.test',
+      foundedDate: '2020-01-01',
+    },
+  ],
+  company: {
+    _id: '1',
+    name: 'Acme',
+    description: 'Software company',
+    industry: 'Software',
+    headquarters: 'Berlin',
+    employees: 10,
+    website: 'https://example.test',
+    foundedDate: '2020-01-01',
+  },
+  customers: [{ id: '1', name: 'Ada', email: 'ada@example.test', phone: '123' }],
+  customer: { id: '1', name: 'Ada', email: 'ada@example.test', phone: '123' },
+  orders: [{ id: '1', date: '2026-01-01', totalAmount: 42, status: 'Paid' }],
+  order: { id: '1', date: '2026-01-01', totalAmount: 42, status: 'Paid' },
+  features: [{ _id: '1', id: '1', name: 'Search', description: 'Full text search' }],
+  feature: { _id: '1', id: '1', name: 'Search', description: 'Full text search' },
+  projects: [{ _id: '1', name: 'Core' }],
+  feedbacks: [{ id: '1', user: 'tester', text: 'Great' }],
+  feedback: { id: '1', user: 'tester', text: 'Great' },
 };
 
 describe('dashboard CRUD client views', () => {

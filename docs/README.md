@@ -54,7 +54,7 @@ The project overview, installation and configuration live in the
 - [Dependency advisories](reference/dependency-advisories.md)
 - [Documentation](reference/documentation.md)
 - [Rate limiting](reference/rate-limiting.md)
-- [Follow-up notes](reference/follow-up-107-108.md)
+- [Follow-up notes](reference/owner-follow-up-steps.md)
 - [OpenAPI specification](openapi.yml)
 
 ## Process
