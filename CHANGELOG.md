@@ -18,15 +18,15 @@ every included commit with its real title. Changes merged after the
 
 ### Fixed
 
-- Security hardening from the code-analysis triage: the payment-method
-  label on the profile settings page is inserted as text instead of
-  HTML, correlation IDs come from cryptographic randomness and
-  client-supplied IDs with whitespace or control characters are
-  replaced instead of reaching the logs, reminder IDs use random UUIDs,
-  the QR cache key uses SHA-256 instead of SHA-1, and the shared
-  random helpers (number and array utilities, command pick, giveaway
-  winner draw) default to a cryptographically secure generator while
-  still accepting an injected generator for tests. SemVer: Patch.
+- Delete confirmations on the API key and beta key dashboard pages no
+  longer embed the translated message as an inline JSON string inside the
+  form handler attribute, where its quotes terminated the attribute. The
+  message now travels in an escaped data attribute and is read back via
+  the dataset. The CORS middleware resets the state of global or sticky
+  origin regular expressions before and after each check, so repeated
+  requests cannot alternate between allow and deny, and its remaining
+  non-English configuration error and comments are English now.
+  SemVer: Patch.
 - Dependency scanner findings were reconciled against the installed
   lockfile tree: the unused `googleapis` and `quickchart-js` dependencies
   (and their transitive `node-fetch`/`whatwg-url`/`tr46`/`punycode` chains)
