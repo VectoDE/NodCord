@@ -192,7 +192,7 @@ function buildDataURLOptions(
 }
 
 function stableKey(text: string, opts?: Record<string, unknown>): string {
-  const hash = crypto.createHash('sha1');
+  const hash = crypto.createHash('sha256');
   hash.update(text);
   if (opts) hash.update(JSON.stringify(opts));
   return hash.digest('hex');

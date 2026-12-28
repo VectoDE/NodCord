@@ -422,13 +422,16 @@
                 const paymentMethodsList = document.getElementById('paymentMethodsList');
                 const newMethod = document.createElement('li');
                 newMethod.className = 'flex items-center space-x-2';
-                newMethod.innerHTML = `
-        <span class="text-gray-900 dark:text-gray-200">
-          ${data.method}
-        </span>
-        <button type="button" class="text-red-600 hover:underline"
-          onclick="removePaymentMethod(this)">Remove</button>
-      `;
+                const methodLabel = document.createElement('span');
+                methodLabel.className = 'text-gray-900 dark:text-gray-200';
+                // Server-provided text is inserted as text, never as HTML.
+                methodLabel.textContent = data.method;
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'text-red-600 hover:underline';
+                removeButton.textContent = 'Remove';
+                removeButton.addEventListener('click', () => removePaymentMethod(removeButton));
+                newMethod.append(methodLabel, removeButton);
                 paymentMethodsList.appendChild(newMethod);
 
                 closePaymentMethodModal();

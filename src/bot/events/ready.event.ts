@@ -1,6 +1,7 @@
 import { ActivityType, Events, type Client } from 'discord.js';
 
 import logger from '@/services/logger.service';
+import { secureRng } from '@/utils/secureRandom.util';
 import { getTranslationConfig } from '@/services/translation.service';
 import { startConsentRetentionJob } from '@/services/translationConsent.service';
 
@@ -54,7 +55,7 @@ const readyEvent: BotEventModule<'clientReady'> = {
     if (!activeClient.user) return;
 
     const updatePresence = () => {
-      const index = Math.floor(Math.random() * STATUS_ROTATION.length);
+      const index = Math.floor(secureRng() * STATUS_ROTATION.length);
       const status = STATUS_ROTATION[index] ?? STATUS_ROTATION[0];
       if (!status) return;
       activeClient.user?.setPresence({ activities: [{ name: status.name, type: status.type }] });

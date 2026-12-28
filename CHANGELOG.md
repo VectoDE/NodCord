@@ -18,6 +18,15 @@ every included commit with its real title. Changes merged after the
 
 ### Fixed
 
+- Security hardening from the code-analysis triage: the payment-method
+  label on the profile settings page is inserted as text instead of
+  HTML, correlation IDs come from cryptographic randomness and
+  client-supplied IDs with whitespace or control characters are
+  replaced instead of reaching the logs, reminder IDs use random UUIDs,
+  the QR cache key uses SHA-256 instead of SHA-1, and the shared
+  random helpers (number and array utilities, command pick, giveaway
+  winner draw) default to a cryptographically secure generator while
+  still accepting an injected generator for tests. SemVer: Patch.
 - Dependency scanner findings were reconciled against the installed
   lockfile tree: the unused `googleapis` and `quickchart-js` dependencies
   (and their transitive `node-fetch`/`whatwg-url`/`tr46`/`punycode` chains)
