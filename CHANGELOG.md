@@ -18,6 +18,12 @@ every included commit with its real title. Changes merged after the
 
 ### Fixed
 
+- Discord attachment downloads (guild backup restore and bot banner
+  upload) now validate the attachment URL against the Discord CDN hosts
+  over HTTPS before the server fetches it, so a forged interaction
+  payload cannot turn the download into a request to internal or
+  arbitrary external addresses. The downloaded backup and banner bodies
+  are additionally size-capped after download. SemVer: Patch.
 - Delete confirmations on the API key and beta key dashboard pages no
   longer embed the translated message as an inline JSON string inside the
   form handler attribute, where its quotes terminated the attribute. The
