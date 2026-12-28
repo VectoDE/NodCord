@@ -216,14 +216,14 @@ describe('dashboard CRUD client views', () => {
       expect(en[key as MessageKey]).toBe(fallback);
       expect(de[key as MessageKey].trim()).not.toBe('');
     }
-    // No hard-coded visible text remains outside EJS tags and comments.
-    const withoutEjs = template
-      .replace(/<%[\s\S]*?%>/g, '')
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<style[\s\S]*?<\/style>/g, '')
-      .replace(/<script[\s\S]*?<\/script>/g, '');
-    for (const match of withoutEjs.matchAll(/>([^<]+)</g)) {
-      expect(match[1]).not.toMatch(/[A-Za-z]/);
+    // No hard-coded visible text remains outside EJS tags. Style
+    // blocks are the only text nodes carrying CSS braces.
+    const withoutEjs = template.replace(/<%[\s\S]*?%>/g, '');
+    const visibleText = [...withoutEjs.matchAll(/>([^<]+)</g)]
+      .map((match) => match[1] as string)
+      .filter((text) => !text.includes('{'));
+    for (const text of visibleText) {
+      expect(text).not.toMatch(/[A-Za-z]/);
     }
     const hardCodedAttributes = [
       ...template.matchAll(/(?:placeholder|title|aria-label|alt)="([^"]*)"/g),
