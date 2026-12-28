@@ -1,6 +1,7 @@
 import { randomBytes, randomInt } from 'crypto';
 
 import logger from '@/services/logger.service';
+import { secureRng } from '@/utils/secureRandom.util';
 
 import { settingBaseUrl, settingNumber, settingString } from './botConfig.service';
 
@@ -563,7 +564,7 @@ export function getGiveaway(guildId: string): Giveaway | null {
 
 export function pickWinner(
   entrants: readonly string[],
-  rng: () => number = Math.random,
+  rng: () => number = secureRng,
 ): string | null {
   const unique = [...new Set(entrants)];
   if (unique.length === 0) return null;

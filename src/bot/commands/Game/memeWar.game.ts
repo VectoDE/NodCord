@@ -3,6 +3,7 @@ import { SlashCommandBuilder } from 'discord.js';
 import { v2Payload } from '@/bot/components/v2';
 
 import { requireGuild } from '@/bot/services/commandToolkit.service';
+import { secureRng } from '@/utils/secureRandom.util';
 import { translatorForInteraction, type MessageKey } from '@/i18n';
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -34,7 +35,7 @@ const command: SlashCommandModule = {
       await interaction.reply(v2Payload(t('bot.memeWar.pickOpponent'), { ephemeral: true }));
       return;
     }
-    const theme = THEMES[Math.floor(Math.random() * THEMES.length)] as MessageKey;
+    const theme = THEMES[Math.floor(secureRng() * THEMES.length)] as MessageKey;
     const message = await interaction.reply({
       ...v2Payload(
         t('bot.memeWar.battle', {

@@ -29,6 +29,7 @@
  */
 
 import type { Request, Response, NextFunction } from 'express';
+import { randomBytes } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import logger from '@/services/logger.service';
 import { safeAsync } from '@/utils/async.util';
@@ -38,27 +39,30 @@ import { roundTo } from '@/utils/number.util';
 // Internal helpers
 // ============================================================
 
+const CORRELATION_ID_PATTERN = /^[A-Za-z0-9._-]{1,128}$/;
+
 /**
- * Generate ultra-fast correlation ID (avoids UUID libs)
- * 16 chars base36 → ~2^80 entropy (good enough for request tracing)
+ * A client-supplied correlation ID is only trusted when it is short and
+ * free of whitespace or control characters, so it cannot inject extra
+ * lines or fields into structured logs. Anything else is replaced.
  */
-function fastId(): string {
-  return (
-    Date.now().toString(36) +
-    Math.floor(Math.random() * 36 ** 8)
-      .toString(36)
-      .padStart(8, '0')
-  );
+export function isValidCorrelationId(value: unknown): value is string {
+  return typeof value === 'string' && CORRELATION_ID_PATTERN.test(value);
+}
+
+/** Generate an unguessable correlation ID from cryptographic randomness. */
+export function generateCorrelationId(): string {
+  return randomBytes(16).toString('hex');
 }
 
 /** Extract or assign correlation ID */
 function getOrCreateCorrelationId(req: Request): string {
   const header =
     req.headers['x-correlation-id'] || req.headers['x-request-id'] || req.headers['x-trace-id'];
-  if (typeof header === 'string' && header.trim().length > 0) {
-    return header.trim();
+  if (isValidCorrelationId(header)) {
+    return header;
   }
-  const id = fastId();
+  const id = generateCorrelationId();
   req.headers['x-correlation-id'] = id;
   return id;
 }
