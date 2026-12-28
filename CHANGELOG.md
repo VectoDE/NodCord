@@ -49,6 +49,22 @@ every included commit with its real title. Changes merged after the
   locking reads and lock functions. The fabricated PM2 latency metric was
   removed; published metrics are measured values only. SemVer: Patch.
 
+- Security hardening from the code-analysis triage: the payment-method
+  label on the profile settings page is inserted as text instead of
+  HTML, correlation IDs come from cryptographic randomness and
+  client-supplied IDs with whitespace or control characters are
+  replaced instead of reaching the logs, reminder IDs use random UUIDs,
+  the QR cache key uses SHA-256 instead of SHA-1, and the shared
+  random helpers (number and array utilities, command pick, giveaway
+  winner draw) default to a cryptographically secure generator while
+  still accepting an injected generator for tests. SemVer: Patch.
+- More code-analysis hardening: the maintenance countdown writes its
+  text with `textContent` instead of `innerHTML`, the log inspection
+  command only opens a regular, non-symlink `combined-*.log` file
+  directly inside the log directory, and writing a QR code PNG refuses
+  output paths outside the working directory or without a `.png`
+  extension. SemVer: Patch.
+
 ### Added
 
 - Six more dashboard CRUD areas are bilingual now: the bugs,
