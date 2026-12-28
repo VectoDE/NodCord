@@ -27,7 +27,13 @@ every included commit with its real title. Changes merged after the
   random helpers (number and array utilities, command pick, giveaway
   winner draw) default to a cryptographically secure generator while
   still accepting an injected generator for tests. SemVer: Patch.
-
+- Dependency scanner findings were reconciled against the installed
+  lockfile tree: the unused `googleapis` and `quickchart-js` dependencies
+  (and their transitive `node-fetch`/`whatwg-url`/`tr46`/`punycode` chains)
+  are removed, `follow-redirects` is pinned to the already-resolved fixed
+  1.16.3 via `overrides`, and the advisory record now documents why the
+  reported voice/`ffmpeg` chain and the older `ws`/`uuid` versions are not
+  present in the installed tree. SemVer: Patch.
 - Profile picture uploads are authenticated and ownership-checked before
   any file is written, limited to image types up to 5 MB, and stored under
   a sanitised, unguessable filename. Shared upload filenames now use
