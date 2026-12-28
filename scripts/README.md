@@ -30,4 +30,4 @@ entry point, for operators who run NodCord under PM2:
   alias in production and development (`nodemon.json`).
   GitHub-only guard and release scripts (i18n, emoji, doc-link and version
   checks, weekly release planning, release banner generation) live in
-  `.github/scripts/`; see `.github/README.md`.
+  `.github/scripts/`.
