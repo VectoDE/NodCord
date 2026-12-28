@@ -1,38 +1,39 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create Customer Order</title>
+  <title><%= tr('client.dashboard.customerOrders.createTitle', 'Create Customer Order') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/assets/css/tailwind.css">
 </head>
 <body class="bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-200 flex">
-  <%- include('../../partials/header/dashboardHeader'); %>
+  <%- include('../../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
     <div class="container mx-auto">
-      <h1 class="text-3xl font-semibold mb-6">Create New Order for <%= customer.name %></h1>
+      <h1 class="text-3xl font-semibold mb-6"><%= tr('client.dashboard.customerOrders.createNewFor', 'Create New Order for') %> <%= customer.name %></h1>
 
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6">
         <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/customers/<%= customer.id %>/orders/create" method="POST">
           <div class="mb-4">
-            <label for="date" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Order Date</label>
+            <label for="date" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.orderDate', 'Order Date') %></label>
             <input type="date" id="date" name="date" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required>
           </div>
 
           <div class="mb-4">
-            <label for="totalAmount" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Total Amount</label>
+            <label for="totalAmount" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.totalAmount', 'Total Amount') %></label>
             <input type="number" id="totalAmount" name="totalAmount" step="0.01" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required>
           </div>
 
           <div class="mb-4">
-            <label for="status" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Status</label>
+            <label for="status" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.status', 'Status') %></label>
             <input type="text" id="status" name="status" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required>
           </div>
 
-          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Create Order</button>
+          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"><%= tr('client.dashboard.customerOrders.create', 'Create Order') %></button>
         </form>
       </div>
     </div>
