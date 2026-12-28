@@ -89,3 +89,168 @@ describe('shared client view partials', () => {
     expect(english).toContain('All rights reserved.');
   });
 });
+
+const dashboardCrudViews: { path: string; english: string; german: string }[] = [
+  {
+    path: 'src/client/views/pages/dashboard/categories/categories.ejs',
+    english: 'Categories Overview',
+    german: 'Kategorienübersicht',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/categories/createCategory.ejs',
+    english: 'Create New Category',
+    german: 'Neue Kategorie erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/categories/editCategory.ejs',
+    english: 'Update Category',
+    german: 'Kategorie aktualisieren',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/tags/tags.ejs',
+    english: 'Create New Tag',
+    german: 'Neuen Tag erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/tags/createTag.ejs',
+    english: 'Create Tag',
+    german: 'Tag erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/tags/editTag.ejs',
+    english: 'Edit Tag',
+    german: 'Tag bearbeiten',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/groups/groups.ejs',
+    english: 'Groups Overview',
+    german: 'Gruppenübersicht',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/groups/createGroup.ejs',
+    english: 'Create New Group',
+    german: 'Neue Gruppe erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/groups/editGroup.ejs',
+    english: 'Edit Group',
+    german: 'Gruppe bearbeiten',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/roles/roles.ejs',
+    english: 'Add New Role',
+    german: 'Neue Rolle hinzufügen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/roles/createRole.ejs',
+    english: 'Create Role',
+    german: 'Rolle erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/roles/editRole.ejs',
+    english: 'Edit Role',
+    german: 'Rolle bearbeiten',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/favorites/favorites.ejs',
+    english: 'Favorites Overview',
+    german: 'Favoritenübersicht',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/favorites/createFavorite.ejs',
+    english: 'Create New Favorite',
+    german: 'Neuen Favoriten erstellen',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/favorites/editFavorite.ejs',
+    english: 'Edit Favorite',
+    german: 'Favorit bearbeiten',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/comments/comments.ejs',
+    english: 'Comments for Blog:',
+    german: 'Kommentare zum Blog:',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/comments/createComment.ejs',
+    english: 'Create Comment for Blog:',
+    german: 'Kommentar zum Blog erstellen:',
+  },
+  {
+    path: 'src/client/views/pages/dashboard/comments/editComment.ejs',
+    english: 'Edit Comment for Blog:',
+    german: 'Kommentar zum Blog bearbeiten:',
+  },
+];
+
+const dashboardCrudData = {
+  logoImage: '/assets/img/logo.png',
+  currentPage: 'overview',
+  user: { username: 'tester', profilePicture: '', role: 'admin' },
+  locals: { cspNonce: '' },
+  api: { https: 'https', baseURL: 'example.test', port: 443 },
+  categories: [{ _id: '1', name: 'News', description: 'News posts' }],
+  category: { _id: '1', name: 'News', description: 'News posts' },
+  tags: [{ _id: '1', name: 'release' }],
+  tag: { _id: '1', name: 'release' },
+  groups: [{ _id: '1', id: '1', name: 'Team', description: 'Core team', member: 3 }],
+  group: { _id: '1', name: 'Team', description: 'Core team' },
+  roles: [{ _id: '1', roleName: 'admin', name: 'admin', displayName: 'Admin', color: '#fff' }],
+  role: { _id: '1', name: 'admin' },
+  favorites: [{ id: '1', name: 'Docs', description: 'Documentation' }],
+  favorite: { id: '1', name: 'Docs', description: 'Documentation' },
+  comments: [{ _id: '1', content: 'Nice post', author: { name: 'tester' } }],
+  comment: { _id: '1', content: 'Nice post' },
+  blogTitle: 'Release notes',
+  blogId: '1',
+};
+
+describe('dashboard CRUD client views', () => {
+  it.each(dashboardCrudViews)('$path renders every label from the catalogs', ({ path: view }) => {
+    const template = read(view);
+    const calls = catalogCalls(template);
+    expect(calls.length).toBeGreaterThanOrEqual(4);
+    for (const { key, fallback } of calls) {
+      expect(key in en).toBe(true);
+      expect(key in de).toBe(true);
+      expect(en[key as MessageKey]).toBe(fallback);
+      expect(de[key as MessageKey].trim()).not.toBe('');
+    }
+    // No hard-coded visible text remains outside EJS tags and comments.
+    const withoutEjs = template
+      .replace(/<%[\s\S]*?%>/g, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<style[\s\S]*?<\/style>/g, '')
+      .replace(/<script[\s\S]*?<\/script>/g, '');
+    for (const match of withoutEjs.matchAll(/>([^<]+)</g)) {
+      expect(match[1]).not.toMatch(/[A-Za-z]/);
+    }
+    const hardCodedAttributes = [
+      ...template.matchAll(/(?:placeholder|title|aria-label|alt)="([^"]*)"/g),
+    ]
+      .map((match) => match[1] as string)
+      .filter((value) => !value.includes('<%'));
+    for (const value of hardCodedAttributes) {
+      expect(value).not.toMatch(/[A-Za-z]/);
+    }
+    expect(template).not.toMatch(/confirm\('[A-Za-z]/);
+  });
+
+  it.each(dashboardCrudViews)('$path renders in German and English', async (view) => {
+    const german = await ejs.renderFile(path.join(projectRoot, view.path), {
+      ...dashboardCrudData,
+      t: createTranslator('de'),
+      locale: 'de',
+    });
+    expect(german).toContain(view.german);
+    expect(german).toContain('lang="de"');
+
+    const english = await ejs.renderFile(path.join(projectRoot, view.path), {
+      ...dashboardCrudData,
+      t: createTranslator('en'),
+      locale: 'en',
+    });
+    expect(english).toContain(view.english);
+    expect(english).toContain('lang="en"');
+  });
+});
