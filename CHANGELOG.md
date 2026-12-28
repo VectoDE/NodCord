@@ -18,6 +18,12 @@ every included commit with its real title. Changes merged after the
 
 ### Fixed
 
+- Discord attachment downloads (guild backup restore and bot banner
+  upload) now validate the attachment URL against the Discord CDN hosts
+  over HTTPS before the server fetches it, so a forged interaction
+  payload cannot turn the download into a request to internal or
+  arbitrary external addresses. The downloaded backup and banner bodies
+  are additionally size-capped after download. SemVer: Patch.
 - Security hardening from the code-analysis triage: the payment-method
   label on the profile settings page is inserted as text instead of
   HTML, correlation IDs come from cryptographic randomness and

@@ -14,6 +14,7 @@ import {
 } from '@/bot/services/adminGuard.service';
 import { v2EditPayload, v2Payload } from '@/bot/components/v2';
 import { translatorForInteraction, type MessageKey } from '@/i18n';
+import { isDiscordAttachmentUrl } from '@/utils/discordAttachmentUrl.util';
 
 import type { SlashCommandModule } from '@/bot/types';
 
@@ -167,6 +168,10 @@ const backupCommand: SlashCommandModule = {
     }
 
     const file = interaction.options.getAttachment('file', true);
+    if (!isDiscordAttachmentUrl(file.url)) {
+      await interaction.reply(v2Payload(t('bot.backup.downloadFailed'), { ephemeral: true }));
+      return;
+    }
     if (file.size > MAX_BACKUP_BYTES) {
       await interaction.reply(v2Payload(t('bot.backup.tooLarge'), { ephemeral: true }));
       return;
@@ -178,7 +183,12 @@ const backupCommand: SlashCommandModule = {
       await interaction.reply(v2Payload(t('bot.backup.downloadFailed'), { ephemeral: true }));
       return;
     }
-    const parsed = parseGuildBackup(await response.text());
+    const raw = await response.text();
+    if (raw.length > MAX_BACKUP_BYTES) {
+      await interaction.reply(v2Payload(t('bot.backup.tooLarge'), { ephemeral: true }));
+      return;
+    }
+    const parsed = parseGuildBackup(raw);
     if (typeof parsed === 'string') {
       await interaction.reply(
         v2Payload(t('bot.backup.invalid', { error: t(parsed) }), { ephemeral: true }),
