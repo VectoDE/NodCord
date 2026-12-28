@@ -4,7 +4,10 @@ import { v2EditPayload, v2Payload } from '@/bot/components/v2';
 
 import { settingString } from '@/bot/services/botConfig.service';
 import { translatorForInteraction } from '@/i18n';
+import { isDiscordAttachmentUrl } from '@/utils/discordAttachmentUrl.util';
 import type { SlashCommandModule } from '@/bot/types';
+
+const MAX_BANNER_BYTES = 10_000_000;
 
 const botBannerCommand: SlashCommandModule = {
   data: new SlashCommandBuilder()
@@ -34,6 +37,10 @@ const botBannerCommand: SlashCommandModule = {
     }
 
     const attachment = interaction.options.getAttachment('banner', true);
+    if (!isDiscordAttachmentUrl(attachment.url) || attachment.size > MAX_BANNER_BYTES) {
+      await interaction.reply(v2Payload(t('bot.botBanner.invalidImage'), { ephemeral: true }));
+      return;
+    }
     const contentType = attachment.contentType ?? '';
     if (!contentType.startsWith('image/')) {
       await interaction.reply(v2Payload(t('bot.botBanner.invalidImage'), { ephemeral: true }));
@@ -48,12 +55,15 @@ const botBannerCommand: SlashCommandModule = {
     await interaction.deferReply({ ephemeral: true });
 
     try {
-      const response = await fetch(attachment.url);
+      const response = await fetch(attachment.url, { signal: AbortSignal.timeout(10_000) });
       if (!response.ok) {
         throw new Error(`Failed to download banner (${response.status})`);
       }
 
       const buffer = Buffer.from(await response.arrayBuffer());
+      if (buffer.length > MAX_BANNER_BYTES) {
+        throw new Error('Banner image is too large.');
+      }
       const dataUri = `data:${contentType};base64,${buffer.toString('base64')}`;
 
       const patchResponse = await fetch('https://discord.com/api/v10/users/@me', {
