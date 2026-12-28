@@ -70,7 +70,7 @@
         const now = new Date().getTime();
         const timeRemaining = endTime - now;
         if (timeRemaining <= 0) {
-          countdownElement.innerHTML = "Die Wartung ist abgeschlossen.";
+          countdownElement.textContent = "Die Wartung ist abgeschlossen.";
           return;
         }
 
@@ -79,9 +79,8 @@
         const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
 
-        countdownElement.innerHTML = `
-          ${days} Tage ${hours} Stunden ${minutes} Minuten ${seconds} Sekunden
-        `;
+        countdownElement.textContent =
+          `${days} Tage ${hours} Stunden ${minutes} Minuten ${seconds} Sekunden`;
       }
 
       calculateTimeRemaining();

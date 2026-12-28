@@ -18,6 +18,12 @@ every included commit with its real title. Changes merged after the
 
 ### Fixed
 
+- More code-analysis hardening: the maintenance countdown writes its
+  text with `textContent` instead of `innerHTML`, the log inspection
+  command only opens a regular, non-symlink `combined-*.log` file
+  directly inside the log directory, and writing a QR code PNG refuses
+  output paths outside the working directory or without a `.png`
+  extension. SemVer: Patch.
 - Security hardening from the code-analysis triage: the payment-method
   label on the profile settings page is inserted as text instead of
   HTML, correlation IDs come from cryptographic randomness and
