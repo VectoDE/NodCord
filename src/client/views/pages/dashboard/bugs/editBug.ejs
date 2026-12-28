@@ -1,46 +1,47 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Update Bug</title>
+  <title><%= tr('client.dashboard.bugs.update', 'Update Bug') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/assets/css/tailwind.css">
 </head>
 <body class="bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-200 flex">
-  <%- include('../../partials/header/dashboardHeader'); %>
+  <%- include('../../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
-    <h1 class="text-3xl font-semibold mb-6">Update Bug</h1>
+    <h1 class="text-3xl font-semibold mb-6"><%= tr('client.dashboard.bugs.update', 'Update Bug') %></h1>
     <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/bugs/update/<%= bug._id %>" method="POST" class="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-md space-y-4 max-w-lg mx-auto">
       <div>
-        <label for="title" class="block text-sm font-semibold mb-2">Title:</label>
+        <label for="title" class="block text-sm font-semibold mb-2"><%= tr('client.dashboard.ui.titleLabel', 'Title:') %></label>
         <input type="text" id="title" name="title" value="<%= bug.title %>" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-green-200"/>
       </div>
       <div>
-        <label for="description" class="block text-sm font-semibold mb-2">Description:</label>
+        <label for="description" class="block text-sm font-semibold mb-2"><%= tr('client.dashboard.ui.descriptionLabel', 'Description:') %></label>
         <textarea id="description" name="description" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-green-200"><%= bug.description %></textarea>
       </div>
       <div>
-        <label for="severity" class="block text-sm font-semibold mb-2">Severity:</label>
+        <label for="severity" class="block text-sm font-semibold mb-2"><%= tr('client.dashboard.ui.severityLabel', 'Severity:') %></label>
         <select id="severity" name="severity" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-green-200">
-          <option value="Low" <%= bug.severity === 'Low' ? 'selected' : '' %>>Low</option>
-          <option value="Medium" <%= bug.severity === 'Medium' ? 'selected' : '' %>>Medium</option>
-          <option value="High" <%= bug.severity === 'High' ? 'selected' : '' %>>High</option>
-          <option value="Critical" <%= bug.severity === 'Critical' ? 'selected' : '' %>>Critical</option>
+          <option value="Low" <%= bug.severity === 'Low' ? 'selected' : '' %>><%= tr('client.dashboard.ui.low', 'Low') %></option>
+          <option value="Medium" <%= bug.severity === 'Medium' ? 'selected' : '' %>><%= tr('client.dashboard.ui.medium', 'Medium') %></option>
+          <option value="High" <%= bug.severity === 'High' ? 'selected' : '' %>><%= tr('client.dashboard.ui.high', 'High') %></option>
+          <option value="Critical" <%= bug.severity === 'Critical' ? 'selected' : '' %>><%= tr('client.dashboard.ui.critical', 'Critical') %></option>
         </select>
       </div>
       <div>
-        <label for="status" class="block text-sm font-semibold mb-2">Status:</label>
+        <label for="status" class="block text-sm font-semibold mb-2"><%= tr('client.dashboard.ui.statusLabel', 'Status:') %></label>
         <select id="status" name="status" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-green-200">
-          <option value="Open" <%= bug.status === 'Open' ? 'selected' : '' %>>Open</option>
-          <option value="In Progress" <%= bug.status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
-          <option value="Resolved" <%= bug.status === 'Resolved' ? 'selected' : '' %>>Resolved</option>
-          <option value="Closed" <%= bug.status === 'Closed' ? 'selected' : '' %>>Closed</option>
+          <option value="Open" <%= bug.status === 'Open' ? 'selected' : '' %>><%= tr('client.dashboard.ui.open', 'Open') %></option>
+          <option value="In Progress" <%= bug.status === 'In Progress' ? 'selected' : '' %>><%= tr('client.dashboard.ui.inProgress', 'In Progress') %></option>
+          <option value="Resolved" <%= bug.status === 'Resolved' ? 'selected' : '' %>><%= tr('client.dashboard.ui.resolved', 'Resolved') %></option>
+          <option value="Closed" <%= bug.status === 'Closed' ? 'selected' : '' %>><%= tr('client.dashboard.ui.closed', 'Closed') %></option>
         </select>
       </div>
-      <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow-md transition duration-300">Update Bug</button>
+      <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow-md transition duration-300"><%= tr('client.dashboard.bugs.update', 'Update Bug') %></button>
     </form>
   </main>
 </body>

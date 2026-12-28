@@ -45,6 +45,22 @@ every included commit with its real title. Changes merged after the
 
 ### Added
 
+- Six more dashboard CRUD areas are bilingual now: the bugs,
+  companies, customer orders, customers, features and feedbacks pages
+  (18 templates: list, create and edit each) render every label from
+  the English/German message catalogs instead of hard-coded English
+  text, including page titles, table headings, form labels, select
+  options, placeholders, empty states and the delete confirmation
+  prompts, and the page language follows the selected locale. Their
+  dashboard sidebar include path pointed one directory level too
+  shallow and is corrected, so the pages render the sidebar instead
+  of failing to resolve the partial. Existing dashboard UI keys are
+  reused where the label already existed (84 new keys per catalog,
+  1770 to 1854). 63 of the 276 client EJS templates are catalog-based
+  now; the rest follow step by step. English stays the default and
+  fallback, and catalog texts remain editable at runtime through the
+  database overrides. SemVer: Patch.
+
 - Six dashboard CRUD areas are bilingual now: the categories, tags,
   groups, roles, favorites and comments pages (18 templates: list,
   create and edit each) render every label from the English/German
