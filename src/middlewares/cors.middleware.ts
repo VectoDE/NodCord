@@ -130,7 +130,14 @@ async function resolvePublicAllowOrigin(
   if (allowed === '*') return '*';
   if (typeof allowed === 'string') return findAllowedOrigin(originHeader, [allowed]) ?? null;
   if (Array.isArray(allowed)) return findAllowedOrigin(originHeader, allowed) ?? null;
-  if (allowed instanceof RegExp) return allowed.test(originHeader) ? originHeader : null;
+  if (allowed instanceof RegExp) {
+    // A global or sticky RegExp is stateful: reset lastIndex so repeated
+    // checks cannot alternate between allow and deny for the same origin.
+    allowed.lastIndex = 0;
+    const matches = allowed.test(originHeader);
+    allowed.lastIndex = 0;
+    return matches ? originHeader : null;
+  }
   if (typeof allowed === 'function') {
     return (await allowed(originHeader, req)) ? originHeader : null;
   }
@@ -161,8 +168,8 @@ function credentialedAllowList(opts: NormalizedCorsOptions): readonly string[] {
     return [...allowed];
   }
   throw new Error(
-    '[CORS] Fehlkonfiguration: Bei credentials: true sind nur explizite Origin-Allowlists ' +
-      '(String oder String-Array) erlaubt, keine RegExp oder Funktionen.',
+    '[CORS] Misconfiguration: with credentials: true only explicit origin allowlists ' +
+      '(string or string array) are allowed, no RegExp or functions.',
   );
 }
 
@@ -230,13 +237,13 @@ export function corsMiddleware(options?: CorsOptions) {
   const initOnce = new Once<void>();
 
   // ----------------------------------------------------------
-  // Modus mit Credentials: nur explizite Allowlist. Der Header-Wert
-  // stammt immer aus der Allowlist, nie aus dem Request.
+  // Credentialed mode: explicit allowlist only. The header value always
+  // comes from the allowlist, never from the request.
   // ----------------------------------------------------------
   if (opts.credentials) {
     const allowList = credentialedAllowList(opts);
-    // Normalisierter Origin -> Allowlist-Eintrag. Der gesetzte Header-Wert
-    // kommt so nachweislich aus der Konfiguration, nie aus dem Request.
+    // Normalized origin -> allowlist entry. The header value therefore
+    // provably comes from the configuration, never from the request.
     const allowMap = new Map<string, string>();
     for (const entry of allowList) {
       const normalized = normalizeOrigin(entry);
@@ -248,7 +255,7 @@ export function corsMiddleware(options?: CorsOptions) {
       const originHeader = req.headers.origin as string | undefined;
 
       if (!originHeader) return next();
-      // Same-Origin-Anfragen (Browser senden Origin auch bei eigenen POSTs) sind kein CORS-Fall.
+      // Same-origin requests (browsers send Origin on own POSTs too) are not a CORS case.
       if (normalizeOrigin(originHeader) === selfOrigin(req)) return next();
 
       await initOnce.run(async () => logInit(opts));
@@ -270,7 +277,7 @@ export function corsMiddleware(options?: CorsOptions) {
   }
 
   // ----------------------------------------------------------
-  // Modus ohne Credentials
+  // Mode without credentials
   // ----------------------------------------------------------
   return safeAsync(async (req: Request, res: Response, next: NextFunction) => {
     const start = performance.now();
