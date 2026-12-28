@@ -5,9 +5,9 @@ describe('isDiscordAttachmentUrl', () => {
     expect(
       isDiscordAttachmentUrl('https://cdn.discordapp.com/attachments/1/2/backup.json?ex=abc'),
     ).toBe(true);
-    expect(
-      isDiscordAttachmentUrl('https://media.discordapp.net/attachments/1/2/banner.png'),
-    ).toBe(true);
+    expect(isDiscordAttachmentUrl('https://media.discordapp.net/attachments/1/2/banner.png')).toBe(
+      true,
+    );
   });
 
   it('rejects other hosts, schemes and lookalikes', () => {
@@ -23,9 +23,9 @@ describe('isDiscordAttachmentUrl', () => {
   });
 
   it('rejects credentials, non-default ports and non-strings', () => {
-    expect(
-      isDiscordAttachmentUrl('https://user:pass@cdn.discordapp.com/attachments/1/2/x'),
-    ).toBe(false);
+    expect(isDiscordAttachmentUrl('https://user:pass@cdn.discordapp.com/attachments/1/2/x')).toBe(
+      false,
+    );
     expect(isDiscordAttachmentUrl('https://cdn.discordapp.com:8443/attachments/1/2/x')).toBe(false);
     expect(isDiscordAttachmentUrl('not a url')).toBe(false);
     expect(isDiscordAttachmentUrl(undefined)).toBe(false);
