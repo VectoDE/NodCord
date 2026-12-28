@@ -1,24 +1,25 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Edit Comment</title>
+  <title><%= tr('client.dashboard.comments.edit', 'Edit Comment') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/assets/css/tailwind.css">
 </head>
 <body class="bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-200 flex">
-  <%- include('../../partials/header/dashboardHeader'); %>
+  <%- include('../../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
-    <h1 class="text-3xl font-semibold mb-6">Edit Comment for Blog: <%= blogTitle %></h1>
+    <h1 class="text-3xl font-semibold mb-6"><%= tr('client.dashboard.comments.editForBlog', 'Edit Comment for Blog:') %> <%= blogTitle %></h1>
     <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/comments/update/<%= comment._id %>" method="POST" class="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-md space-y-4 max-w-lg mx-auto">
       <div>
-        <label for="content" class="block text-sm font-semibold mb-2">Comment</label>
+        <label for="content" class="block text-sm font-semibold mb-2"><%= tr('client.dashboard.comments.comment', 'Comment') %></label>
         <textarea id="content" name="content" rows="5" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-green-200"><%= comment.content %></textarea>
       </div>
-      <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow-md transition duration-300">Update</button>
+      <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow-md transition duration-300"><%= tr('client.dashboard.ui.update', 'Update') %></button>
     </form>
   </main>
 </body>

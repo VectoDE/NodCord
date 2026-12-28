@@ -1,9 +1,10 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Comments</title>
+  <title><%= tr('client.dashboard.resource.comments', 'Comments') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
@@ -15,17 +16,17 @@
   </style>
 </head>
 <body class="bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-200 flex">
-  <%- include('../../partials/header/dashboardHeader'); %>
+  <%- include('../../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
-    <h1 class="text-3xl font-semibold mb-6">Comments for Blog: <%= blogTitle %></h1>
+    <h1 class="text-3xl font-semibold mb-6"><%= tr('client.dashboard.comments.forBlog', 'Comments for Blog:') %> <%= blogTitle %></h1>
     <div class="bg-white dark:bg-gray-900 p-6 rounded-lg shadow-md">
       <% if (comments.length > 0) { %>
       <table class="w-full bg-white dark:bg-gray-900 rounded-lg shadow-md border border-gray-300">
         <thead>
           <tr class="table-header">
-            <th class="p-3 border-b border-gray-200 dark:border-gray-700">Author</th>
-            <th class="p-3 border-b border-gray-200 dark:border-gray-700">Content</th>
-            <th class="p-3 border-b border-gray-200 dark:border-gray-700">Actions</th>
+            <th class="p-3 border-b border-gray-200 dark:border-gray-700"><%= tr('client.dashboard.comments.author', 'Author') %></th>
+            <th class="p-3 border-b border-gray-200 dark:border-gray-700"><%= tr('client.dashboard.comments.content', 'Content') %></th>
+            <th class="p-3 border-b border-gray-200 dark:border-gray-700"><%= tr('client.dashboard.ui.actions', 'Actions') %></th>
           </tr>
         </thead>
         <tbody>
@@ -34,9 +35,9 @@
             <td class="p-3 border-b border-gray-200 dark:border-gray-700"><%= comment.author.name %></td>
             <td class="p-3 border-b border-gray-200 dark:border-gray-700"><%= comment.content %></td>
             <td class="p-3 border-b border-gray-200 dark:border-gray-700 flex space-x-2">
-              <a href="/dashboard/comments/<%= comment._id %>/edit" class="text-blue-500 hover:text-blue-600">Edit</a>
+              <a href="/dashboard/comments/<%= comment._id %>/edit" class="text-blue-500 hover:text-blue-600"><%= tr('client.dashboard.ui.edit', 'Edit') %></a>
               <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/comments/delete/<%= comment._id %>" method="POST" class="inline">
-                <button type="submit" class="text-red-500 hover:text-red-600">Delete</button>
+                <button type="submit" class="text-red-500 hover:text-red-600"><%= tr('client.dashboard.ui.delete', 'Delete') %></button>
               </form>
             </td>
           </tr>
@@ -44,10 +45,10 @@
         </tbody>
       </table>
       <% } else { %>
-      <p>No comments available.</p>
+      <p><%= tr('client.dashboard.comments.none', 'No comments available.') %></p>
       <% } %>
       <a href="/dashboard/comments/create?blogId=<%= blogId %>" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded shadow-md mt-4 inline-block">
-        <i class="bi bi-plus-circle"></i> Create New Comment
+        <i class="bi bi-plus-circle"></i> <%= tr('client.dashboard.comments.createNew', 'Create New Comment') %>
       </a>
     </div>
   </main>
