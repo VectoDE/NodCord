@@ -1,24 +1,25 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bugs Overview</title>
+  <title><%= tr('client.dashboard.bugs.overview', 'Bugs Overview') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/assets/css/tailwind.css">
 </head>
 <body class="bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-200 flex">
-  <%- include('../../partials/header/dashboardHeader'); %>
+  <%- include('../../../partials/header/dashboardHeader'); %>
 
   <main class="flex-1 ml-64 lg:ml-72 p-6 space-y-8 overflow-auto">
     <div class="container mx-auto">
       <!-- Title and Create Button -->
       <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-semibold">Bugs Overview</h1>
+        <h1 class="text-3xl font-semibold"><%= tr('client.dashboard.bugs.overview', 'Bugs Overview') %></h1>
         <a href="/dashboard/bugs/create" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow-md transition duration-300">
-          <i class="bi bi-plus-circle"></i> Create New Bug
+          <i class="bi bi-plus-circle"></i> <%= tr('client.dashboard.bugs.createNew', 'Create New Bug') %>
         </a>
       </div>
 
@@ -27,13 +28,13 @@
         <table class="min-w-full bg-white dark:bg-gray-900">
           <thead>
             <tr class="w-full bg-gray-200 dark:bg-gray-800">
-              <th class="text-left py-3 px-4 uppercase font-semibold text-sm">ID</th>
-              <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Title</th>
-              <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Description</th>
-              <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Severity</th>
-              <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Status</th>
-              <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Project</th>
-              <th class="text-left py-3 px-4 uppercase font-semibold text-sm">Actions</th>
+              <th class="text-left py-3 px-4 uppercase font-semibold text-sm"><%= tr('client.dashboard.ui.id', 'ID') %></th>
+              <th class="text-left py-3 px-4 uppercase font-semibold text-sm"><%= tr('client.dashboard.ui.title', 'Title') %></th>
+              <th class="text-left py-3 px-4 uppercase font-semibold text-sm"><%= tr('client.dashboard.ui.description', 'Description') %></th>
+              <th class="text-left py-3 px-4 uppercase font-semibold text-sm"><%= tr('client.dashboard.ui.severity', 'Severity') %></th>
+              <th class="text-left py-3 px-4 uppercase font-semibold text-sm"><%= tr('client.dashboard.ui.status', 'Status') %></th>
+              <th class="text-left py-3 px-4 uppercase font-semibold text-sm"><%= tr('client.dashboard.ui.project', 'Project') %></th>
+              <th class="text-left py-3 px-4 uppercase font-semibold text-sm"><%= tr('client.dashboard.ui.actions', 'Actions') %></th>
             </tr>
           </thead>
           <tbody class="text-gray-700 dark:text-gray-200">
@@ -48,11 +49,11 @@
                   <td class="py-3 px-4"><%= bug.project.name %></td>
                   <td class="py-3 px-4 flex space-x-2">
                     <a href="/dashboard/bugs/update/<%= bug._id %>" class="text-blue-500 hover:text-blue-700 transition duration-300">
-                      <i class="bi bi-pencil-square"></i> Edit
+                      <i class="bi bi-pencil-square"></i> <%= tr('client.dashboard.ui.edit', 'Edit') %>
                     </a>
-                    <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/bugs/delete/<%= bug._id %>" method="POST" class="inline-block" onsubmit="return confirm('Are you sure you want to delete this bug?');">
+                    <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/bugs/delete/<%= bug._id %>" method="POST" class="inline-block" onsubmit="return confirm('<%= tr('client.dashboard.bugs.confirmDelete', 'Are you sure you want to delete this bug?') %>');">
                       <button type="submit" class="text-red-500 hover:text-red-700 transition duration-300">
-                        <i class="bi bi-trash"></i> Delete
+                        <i class="bi bi-trash"></i> <%= tr('client.dashboard.ui.delete', 'Delete') %>
                       </button>
                     </form>
                   </td>
@@ -60,7 +61,7 @@
               <% }) %>
             <% } else { %>
               <tr>
-                <td colspan="6" class="text-center py-3 px-4 text-gray-500 dark:text-gray-400">No bugs found.</td>
+                <td colspan="6" class="text-center py-3 px-4 text-gray-500 dark:text-gray-400"><%= tr('client.dashboard.bugs.none', 'No bugs found.') %></td>
               </tr>
             <% } %>
           </tbody>

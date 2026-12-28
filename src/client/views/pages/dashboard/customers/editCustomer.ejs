@@ -1,38 +1,39 @@
+<% const tr = (key, fallback) => (typeof t === 'function' ? t(key) : fallback); %>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<%= typeof locale === 'string' ? locale : 'en' %>">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Edit Customer</title>
+  <title><%= tr('client.dashboard.customers.edit', 'Edit Customer') %></title>
   <link rel="shortcut icon" href="/assets/img/logo.png" type="image/x-icon">
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/assets/css/tailwind.css">
 </head>
 <body class="bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-200 flex">
-  <%- include('../../partials/header/dashboardHeader'); %>
+  <%- include('../../../partials/header/dashboardHeader'); %>
   <main class="flex-1 ml-64 lg:ml-72 p-5 space-y-8 overflow-auto">
     <div class="container mx-auto">
-      <h1 class="text-3xl font-semibold mb-6">Edit Customer</h1>
+      <h1 class="text-3xl font-semibold mb-6"><%= tr('client.dashboard.customers.edit', 'Edit Customer') %></h1>
 
       <div class="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6">
         <form action="<%= api.https %>://<%= api.baseURL %><% if (process.env.NODE_ENV === 'development') { %>:<%= api.port %><% } %>/api/customers/edit/<%= customer.id %>" method="POST">
           <div class="mb-4">
-            <label for="name" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Name</label>
+            <label for="name" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.name', 'Name') %></label>
             <input type="text" id="name" name="name" value="<%= customer.name %>" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required>
           </div>
 
           <div class="mb-4">
-            <label for="email" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Email</label>
+            <label for="email" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.email', 'Email') %></label>
             <input type="email" id="email" name="email" value="<%= customer.email %>" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required>
           </div>
 
           <div class="mb-4">
-            <label for="phone" class="block text-gray-700 dark:text-gray-300 font-medium mb-2">Phone</label>
+            <label for="phone" class="block text-gray-700 dark:text-gray-300 font-medium mb-2"><%= tr('client.dashboard.ui.phone', 'Phone') %></label>
             <input type="text" id="phone" name="phone" value="<%= customer.phone %>" class="block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-200" required>
           </div>
 
-          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Save Changes</button>
+          <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"><%= tr('client.dashboard.ui.saveChanges', 'Save Changes') %></button>
         </form>
       </div>
     </div>
