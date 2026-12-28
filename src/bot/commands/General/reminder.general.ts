@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { SlashCommandBuilder } from 'discord.js';
 
 import { v2Payload } from '@/bot/components/v2';
@@ -40,7 +42,7 @@ const reminderCommand: SlashCommandModule = {
     const user = interaction.user;
     addReminder(
       {
-        id: `${user.id}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`,
+        id: `${user.id}:${Date.now()}:${randomUUID()}`,
         userId: user.id,
         text,
         dueAt: dueAt * 1000,

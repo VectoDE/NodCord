@@ -12,6 +12,7 @@
  */
 
 import logger from '@/services/logger.service';
+import { secureRng } from '@/utils/secureRandom.util';
 
 // ============================================================
 // Constants & Types
@@ -142,13 +143,13 @@ export function percent(part: number, whole: number, fallback = 0): number {
 // ============================================================
 
 /** Generates a random integer in [min, max] inclusive. */
-export function randomInt(min: number, max: number, rng: () => number = Math.random): number {
+export function randomInt(min: number, max: number, rng: () => number = secureRng): number {
   if (min > max) [min, max] = [max, min];
   return Math.floor(rng() * (max - min + 1)) + min;
 }
 
 /** Generates a random float in [min, max). */
-export function randomFloat(min: number, max: number, rng: () => number = Math.random): number {
+export function randomFloat(min: number, max: number, rng: () => number = secureRng): number {
   if (min > max) [min, max] = [max, min];
   return rng() * (max - min) + min;
 }

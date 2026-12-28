@@ -16,6 +16,7 @@
  */
 
 import logger from '@/services/logger.service';
+import { secureRng } from '@/utils/secureRandom.util';
 
 // ============================================================
 // Type Definitions
@@ -75,17 +76,17 @@ export function flatten<T>(array: readonly (T | T[])[], depth = 1): T[] {
 /**
  * Returns a random element from an array in O(1).
  */
-export function sample<T>(array: readonly T[]): T | undefined {
+export function sample<T>(array: readonly T[], rng: () => number = secureRng): T | undefined {
   const len = array.length;
   if (len === 0) return undefined;
-  return array[Math.floor(Math.random() * len)];
+  return array[Math.min(len - 1, Math.floor(rng() * len))];
 }
 
 /**
  * Shuffles an array using the Fisher–Yates algorithm.
  * Immutable and optionally deterministic via RNG function.
  */
-export function shuffle<T>(array: readonly T[], rng: () => number = Math.random): T[] {
+export function shuffle<T>(array: readonly T[], rng: () => number = secureRng): T[] {
   const result = [...array];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));

@@ -14,6 +14,8 @@ import {
   type MessageActionRowComponentBuilder,
 } from 'discord.js';
 
+import { secureRng } from '@/utils/secureRandom.util';
+
 /**
  * Components V2 sending helpers.
  *
@@ -92,7 +94,7 @@ export class V2CardBuilder {
     } else if (typeof color === 'number') {
       this.color = color;
     } else if (color === 'Random') {
-      this.color = Math.floor(Math.random() * 0xffffff);
+      this.color = Math.floor(secureRng() * 0xffffff);
     } else {
       this.color = NAMED_COLORS[color.toLowerCase()] ?? 0x5865f2;
     }

@@ -3,6 +3,7 @@ import { randomInt } from 'crypto';
 import { v2Payload } from '@/bot/components/v2';
 import { settingString } from '@/bot/services/botConfig.service';
 import { translatorForInteraction } from '@/i18n';
+import { secureRng } from '@/utils/secureRandom.util';
 
 import { PermissionFlagsBits } from 'discord.js';
 
@@ -64,7 +65,7 @@ export async function requireBotOwner(interaction: ChatInputCommandInteraction):
 
 export { PermissionFlagsBits };
 
-export function pickRandom<T>(items: readonly T[], rng: () => number = Math.random): T {
+export function pickRandom<T>(items: readonly T[], rng: () => number = secureRng): T {
   if (items.length === 0) throw new Error('Cannot pick from an empty list.');
   const index = Math.min(items.length - 1, Math.floor(rng() * items.length));
   return items[index] as T;

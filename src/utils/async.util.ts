@@ -17,6 +17,7 @@
  */
 
 import logger from '@/services/logger.service';
+import { secureRng } from '@/utils/secureRandom.util';
 
 // ============================================================
 // Types
@@ -140,7 +141,7 @@ export function safeAsync<F extends (...args: any[]) => Promise<any>>(
 function withJitter(base: number, ratio: number): number {
   if (ratio <= 0) return base;
   const delta = base * ratio;
-  return Math.max(0, Math.floor(base - delta + Math.random() * (2 * delta)));
+  return Math.max(0, Math.floor(base - delta + secureRng() * (2 * delta)));
 }
 
 // ============================================================
