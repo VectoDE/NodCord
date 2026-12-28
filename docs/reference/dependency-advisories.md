@@ -30,12 +30,31 @@ MongoDB, Mongoose and connect-mongo were unused in the code base and are no
 longer dependencies, which also clears their advisories. The same applies to
 `puppeteer`, `sharp` and `discord-player`: nothing imports them, and removing
 `discord-player` also removes the `file-type` and `css-what` findings below.
+`googleapis` and `quickchart-js` were likewise unused (no import anywhere in
+the code base) and are removed as well, together with their transitive
+`node-fetch`, `whatwg-url`, `tr46` and `punycode` chains.
+
+Scanner findings that name older transitive versions of `ws`,
+`follow-redirects` or `uuid` do not match the installed tree: the lockfile
+resolves `ws` 8.23.1 (pinned by `overrides.ws`), `follow-redirects` 1.16.3
+(pinned by `overrides.follow-redirects`, above the fixed 1.15.6) and `uuid`
+13.0.2 for the direct dependency (above the fixed 11.1.1; the only other copy
+is the development-only `jest-junit` one at 11.1.1), and `pm2` 7.1.4 no
+longer depends on `uuid` at all. A scanner that resolves `package.json`
+ranges without the lockfile or the overrides will keep reporting those
+findings until it re-tests the lockfile tree.
 
 ## Accepted
 
 These findings stay open on purpose. Re-check them whenever the upstream
 package releases a new version.
 
-None remain: the two previous entries (`file-type` via
-`@discord-player/extractor`, `css-what` via `node-html-parser`) disappeared
-together with `discord-player`.
+- Command injection via `@discordjs/voice`, `prism-media` and
+  `ffmpeg-static`: not present in the installed tree. None of the three
+  packages appears in `package-lock.json`, `discord.js` declares no peer
+  dependency on `@discordjs/voice` in the resolved version, and nothing in
+  the code base imports voice, `prism-media` or `ffmpeg`. The finding is
+  therefore not reachable; it can only be cleared in the scanner itself
+  (re-test of the lockfile tree or an explicit ignore with this reason),
+  not by a dependency change. Re-check immediately if voice features are
+  ever added, because then the chain becomes real.
