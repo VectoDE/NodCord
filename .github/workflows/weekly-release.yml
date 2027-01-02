@@ -114,7 +114,7 @@ jobs:
 
   annotation-gate:
     name: Annotation gate
-    needs: [prepare, publish]
+    needs: [plan, prepare, publish]
     if: always() && needs.plan.outputs.release == 'true' && inputs.dry_run != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
