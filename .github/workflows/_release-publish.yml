@@ -12,20 +12,19 @@ on:
         required: false
         type: string
         default: ''
-      ref:
-        description: Branch or ref to check out and target when the tag does not exist yet. Defaults to the tag.
-        required: false
-        type: string
-        default: ''
 
 permissions:
   contents: write
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   publish:
     name: Publish ${{ inputs.tag }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     services:
       mysql:
         image: mysql:8.4
@@ -42,26 +41,29 @@ jobs:
           --health-timeout=3s
           --health-retries=20
     env:
+      CI: 'true'
       TAG: ${{ inputs.tag }}
       DATABASE_URL: mysql://nodcord:nodcord-test-password@127.0.0.1:3306/nodcord_test
+      DATABASE_URL_TEST: mysql://nodcord:nodcord-test-password@127.0.0.1:3306/nodcord_test
       NODE_ENV: test
       SESSION_SECRET: ci-session-secret-ci-session-secret-123456
       ENCRYPTION_KEY: ci-encryption-key-ci-encryption-key-123456
     steps:
-      - name: Check out release ref
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref != '' && inputs.ref || inputs.tag }}
+          ref: ${{ inputs.tag }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e8945b95c5407c5a7c8f # v7
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: '3.12'
 
@@ -93,7 +95,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ inputs.title }}
-          REF: ${{ inputs.ref }}
         run: |
           set -euo pipefail
           notes="docs/releases/notes/${TAG}.md"
@@ -105,13 +106,12 @@ jobs:
           fi
           args=(--title "$title" --notes-file "$notes")
           case "$TAG" in
-            *-*) args+=(--prerelease) ;;
+            *-*) args+=(--prerelease --latest=false) ;;
+            *) args+=(--latest) ;;
           esac
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" "${args[@]}"
             gh release upload "$TAG" "$TARBALL" "${TARBALL}.sha256" "$banner" --clobber
-          elif git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-            gh release create "$TAG" "$TARBALL" "${TARBALL}.sha256" "$banner" --verify-tag "${args[@]}"
           else
-            gh release create "$TAG" "$TARBALL" "${TARBALL}.sha256" "$banner" --target "${REF:-main}" "${args[@]}"
+            gh release create "$TAG" "$TARBALL" "${TARBALL}.sha256" "$banner" --verify-tag "${args[@]}"
           fi
