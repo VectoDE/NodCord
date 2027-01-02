@@ -23,26 +23,28 @@ jobs:
     uses: ./.github/workflows/_release-publish.yml
     with:
       tag: ${{ github.ref_name }}
-      ref: ${{ github.ref_name }}
-    secrets: inherit
 
-  annotations:
+  annotation-gate:
     name: Annotation gate
     needs: publish
     if: always()
-    permissions:
-      actions: read
-      checks: read
-      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Check out release tag
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref_name }}
+          persist-credentials: false
 
       - name: Fail on annotations
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/check-run-annotations.py --needs-result "${{ needs.publish.result }}"
+        run: >-
+          python3 .github/scripts/check-run-annotations.py
+          --repo "${{ github.repository }}"
+          --run-id "${{ github.run_id }}"
+          --needs-result "${{ needs.publish.result }}"
