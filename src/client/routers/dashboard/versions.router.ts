@@ -236,7 +236,7 @@ router.get('/tags', async (_req: Request, res: Response) => {
 });
 
 // ------------------------------------------------------------
-// ‍Developer overview (from VersionDeveloper)
+// Developer overview (from VersionDeveloper)
 // ------------------------------------------------------------
 router.get('/developers', async (_req: Request, res: Response) => {
   try {
