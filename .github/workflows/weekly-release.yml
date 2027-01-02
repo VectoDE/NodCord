@@ -28,93 +28,113 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      should_publish: ${{ steps.plan.outputs.should_publish }}
-      tag: ${{ steps.plan.outputs.tag }}
+      release: ${{ steps.plan.outputs.release }}
+      next_version: ${{ steps.plan.outputs.next_version }}
       title: ${{ steps.plan.outputs.title }}
-      previous_tag: ${{ steps.plan.outputs.previous_tag }}
     steps:
       - name: Check out main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Compute weekly release plan
+      - name: Plan release
         id: plan
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          python3 .github/scripts/weekly-release.py plan > /tmp/weekly-release-plan.json
-          cat /tmp/weekly-release-plan.json
+          python3 .github/scripts/weekly-release.py plan --json | tee plan.json
+          release=$(jq -r .release plan.json)
+          next_version=$(jq -r .next_version plan.json)
+          title=$(jq -r .title plan.json)
           {
-            echo "should_publish=$(jq -r .should_publish /tmp/weekly-release-plan.json)"
-            echo "tag=$(jq -r .tag /tmp/weekly-release-plan.json)"
-            echo "title=$(jq -r .title /tmp/weekly-release-plan.json)"
-            echo "previous_tag=$(jq -r .previous_tag /tmp/weekly-release-plan.json)"
+            echo "release=${release}"
+            echo "next_version=${next_version}"
+            echo "title=${title}"
           } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Weekly release plan"
+            echo
+            echo "- Dry run: ${DRY_RUN}"
+            echo "- Release: ${release}"
+            echo "- Next version: ${next_version}"
+            echo "- Title: ${title}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   prepare:
-    name: Prepare weekly release notes
+    name: Prepare weekly release
     needs: plan
-    if: needs.plan.outputs.should_publish == 'true' && inputs.dry_run != true
+    if: needs.plan.outputs.release == 'true' && inputs.dry_run != true
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.prepare.outputs.tag }}
+      title: ${{ steps.prepare.outputs.title }}
     steps:
       - name: Check out main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 0
 
-      - name: Generate release notes and banner
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+
+      - name: Prepare release files, commit and tag
+        id: prepare
         env:
-          TAG: ${{ needs.plan.outputs.tag }}
+          NEXT_VERSION: ${{ needs.plan.outputs.next_version }}
           TITLE: ${{ needs.plan.outputs.title }}
         run: |
           set -euo pipefail
-          mkdir -p docs/releases/notes docs/releases/banners
-          python3 .github/scripts/weekly-release.py notes --out "docs/releases/notes/${TAG}.md"
-          python3 .github/scripts/generate-release-banner.py --version "${TAG#v}" --title "$TITLE" --out "docs/releases/banners/${TAG}.png"
+          python3 -m pip install --disable-pip-version-check 'Pillow==11.3.0'
           python3 .github/scripts/weekly-release.py prepare
-
-      - name: Commit release preparation
-        env:
-          TAG: ${{ needs.plan.outputs.tag }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json "docs/releases/notes/${TAG}.md" "docs/releases/banners/${TAG}.png"
-          git commit -m "chore(release): prepare ${TAG}"
-          git push origin HEAD:main
+          tag="v${NEXT_VERSION}"
+          {
+            echo "tag=${tag}"
+            echo "title=${TITLE}"
+          } >> "$GITHUB_OUTPUT"
 
   publish:
     name: Publish weekly release
     needs: [plan, prepare]
-    if: needs.plan.outputs.should_publish == 'true' && inputs.dry_run != true
+    if: needs.plan.outputs.release == 'true' && inputs.dry_run != true
+    permissions:
+      contents: write
     uses: ./.github/workflows/_release-publish.yml
     with:
-      tag: ${{ needs.plan.outputs.tag }}
-      title: ${{ needs.plan.outputs.title }}
-      ref: main
-    secrets: inherit
+      tag: ${{ needs.prepare.outputs.tag }}
+      title: ${{ needs.prepare.outputs.title }}
 
-  annotations:
+  annotation-gate:
     name: Annotation gate
-    needs: [plan, publish]
-    if: always()
-    permissions:
-      actions: read
-      checks: read
-      contents: read
+    needs: [prepare, publish]
+    if: always() && needs.plan.outputs.release == 'true' && inputs.dry_run != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Check out main
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false
 
       - name: Fail on annotations
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/check-run-annotations.py --needs-result "${{ needs.publish.result }}" --allow-skipped
+        run: >-
+          python3 .github/scripts/check-run-annotations.py
+          --repo "${{ github.repository }}"
+          --run-id "${{ github.run_id }}"
+          --needs-result "${{ needs.prepare.result }}"
+          --needs-result "${{ needs.publish.result }}"
+          --allow-skipped
