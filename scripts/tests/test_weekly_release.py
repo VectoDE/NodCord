@@ -175,6 +175,31 @@ class PlanTest(RepoCase):
         )
 
 
+class CliTest(RepoCase):
+    def test_plan_json_flag_is_accepted(self):
+        # The weekly workflow invokes exactly this command line; an
+        # unknown --json flag made argparse exit with code 2 and the
+        # scheduled run fail before any planning happened.
+        root = self.make_repo("1.2.3", "v1.2.3")
+        self.commit(root, "fix(api): handle empty input")
+        result = subprocess.run(
+            [
+                "python3",
+                str(SCRIPT),
+                "plan",
+                "--json",
+                "--root",
+                str(root),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plan = json.loads(result.stdout)
+        self.assertTrue(plan["release"])
+        self.assertEqual(plan["next_version"], "1.2.4")
+
+
 class PrepareTest(RepoCase):
     def test_prepare_bumps_versions_and_changelog(self):
         root = self.make_repo("1.0.0-beta.1", "v1.0.0-beta.1")
