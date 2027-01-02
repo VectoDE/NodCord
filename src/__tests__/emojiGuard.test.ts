@@ -30,6 +30,7 @@ const EXCLUDED_DIRS = new Set([
   'reports',
   'uploads',
   'vendor',
+  'generated',
   'fonts',
 ]);
 const TEXT_SUFFIXES = new Set([
