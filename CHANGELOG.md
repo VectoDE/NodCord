@@ -18,6 +18,12 @@ every included commit with its real title. Changes merged after the
 
 ### Fixed
 
+- The release notes of the published version chain no longer carry
+  pre-publication wording: the draft status line and the
+  pre-publication checklist were removed from the 90 affected notes
+  files, and the release-chain documentation now describes the
+  published state. No tag, target commit, banner or included-commit
+  list changed. SemVer: Patch.
 - Discord attachment downloads (guild backup restore and bot banner
   upload) now validate the attachment URL against the Discord CDN hosts
   over HTTPS before the server fetches it, so a forged interaction
