@@ -273,6 +273,19 @@ every included commit with its real title. Changes merged after the
 
 ### Changed
 
+- Decorative emojis stay out of the repository, enforced on the whole
+  tracked tree instead of only on new diffs: the emoji guard
+  (`.github/scripts/check-emoji-guard.py`, `npm run check:emoji`) scans
+  every tracked text file against a per-file, per-character allowlist
+  of functional Discord symbols (poll, giveaway, suggestion and game
+  vote reactions, the counting confirmation reaction, the Connect Four
+  board and the catalog texts naming them), never allows emojis in
+  comment lines, and keeps checking commit messages; a Jest guard test
+  runs the same tree scan in CI. An invisible zero-width joiner was
+  removed from a dashboard router comment. Real graphics stay in place:
+  the README banner and branding assets, Bootstrap Icons in the
+  dashboard views and avatar/server thumbnails in bot cards. SemVer:
+  Patch.
 - Tracker numbers are removed from code comments, texts in code files,
   documentation and the README, guarded by
   `.github/scripts/check-issue-references.py` (`npm run check:issue-refs`) and
