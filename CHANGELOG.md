@@ -18,6 +18,15 @@ every included commit with its real title. Changes merged after the
 
 ### Fixed
 
+- The scheduled weekly release workflow no longer fails before it can
+  plan: the release plan script accepts the `--json` flag the workflow
+  passes, and the annotation gate accepts the `--repo` and `--run-id`
+  arguments its caller workflows pass and now checks every repeated
+  `--needs-result` instead of only the last one, so a failed job cannot
+  hide behind a skipped one. The reusable publish workflow again
+  contains the documented verify, install, typecheck, lint, test,
+  build, tarball, checksum and publish steps with a token instead of
+  referencing an unset tarball variable. SemVer: Patch.
 - Discord attachment downloads (guild backup restore and bot banner
   upload) now validate the attachment URL against the Discord CDN hosts
   over HTTPS before the server fetches it, so a forged interaction
