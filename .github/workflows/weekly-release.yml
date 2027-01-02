@@ -96,6 +96,13 @@ jobs:
           python3 -m pip install --disable-pip-version-check 'Pillow==11.3.0'
           python3 .github/scripts/weekly-release.py prepare
           tag="v${NEXT_VERSION}"
+          python3 .github/scripts/generate-release-banner.py --version "$NEXT_VERSION" --title "$TITLE" --out "docs/releases/banners/${tag}.png"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json CHANGELOG.md "docs/releases/notes/${tag}.md" "docs/releases/banners/${tag}.png"
+          git commit -s -m "chore(release): ${tag}"
+          git tag "$tag"
+          git push origin HEAD:main "refs/tags/${tag}"
           {
             echo "tag=${tag}"
             echo "title=${TITLE}"
@@ -120,6 +127,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       actions: read
+      checks: read
       contents: read
     steps:
       - name: Check out main
