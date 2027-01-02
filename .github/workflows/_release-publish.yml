@@ -1,14 +1,14 @@
-name: Release publish
+name: Publish release
 
 on:
   workflow_call:
     inputs:
       tag:
-        description: Release tag to publish, for example v1.2.3.
+        description: Release tag, for example v1.0.0-beta.1
         required: true
         type: string
       title:
-        description: Release title without the tag prefix.
+        description: Optional release title after the tag
         required: false
         type: string
         default: ''
@@ -21,37 +21,56 @@ on:
 permissions:
   contents: write
 
-defaults:
-  run:
-    shell: bash
-
 jobs:
   publish:
     name: Publish ${{ inputs.tag }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: nodcord_test
+          MYSQL_USER: nodcord
+          MYSQL_PASSWORD: nodcord-test-password
+          MYSQL_ROOT_PASSWORD: nodcord-root-test-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -pnodcord-root-test-password"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      TAG: ${{ inputs.tag }}
+      DATABASE_URL: mysql://nodcord:nodcord-test-password@127.0.0.1:3306/nodcord_test
+      NODE_ENV: test
+      SESSION_SECRET: ci-session-secret-ci-session-secret-123456
+      ENCRYPTION_KEY: ci-encryption-key-ci-encryption-key-123456
     steps:
       - name: Check out release ref
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.ref != '' && inputs.ref || inputs.tag }}
           fetch-depth: 0
 
-      - name: Verify release files
-        env:
-          TAG: ${{ inputs.tag }}
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e8945b95c5407c5a7c8f # v7
+        with:
+          python-version: '3.12'
+
+      - name: Verify release files and version
         run: |
           set -euo pipefail
-          test -f ".github/release-notes/${TAG}.md"
-          test -f ".github/release-banners/${TAG}.png"
-          version="$(node -p "require('./package.json').version")"
-          test "v${version}" = "$TAG"
-
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '22'
-          cache: npm
+          test -f "docs/releases/notes/${TAG}.md"
+          test -f "docs/releases/banners/${TAG}.png"
+          test "v$(node -p "require('./package.json').version")" = "$TAG"
 
       - name: Install dependencies
         run: npm ci
@@ -62,33 +81,37 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Pack tarball
+      - name: Pack and checksum tarball
         run: |
           set -euo pipefail
           tarball="$(npm pack --silent | tail -n 1)"
           test -f "$tarball"
+          sha256sum "$tarball" > "${tarball}.sha256"
           echo "TARBALL=$tarball" >> "$GITHUB_ENV"
 
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
           TITLE: ${{ inputs.title }}
           REF: ${{ inputs.ref }}
         run: |
           set -euo pipefail
-          notes=".github/release-notes/${TAG}.md"
-          banner=".github/release-banners/${TAG}.png"
-          title="${TAG}${TITLE:+ - ${TITLE}}"
-          prerelease=()
-          if [[ "$TAG" == *-* ]]; then
-            prerelease=(--prerelease)
-          fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "$title" --notes-file "$notes" "${prerelease[@]}"
-            gh release upload "$TAG" "$TARBALL" "$banner" --clobber
-          elif git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-            gh release create "$TAG" "$TARBALL" "$banner" --verify-tag --title "$title" --notes-file "$notes" "${prerelease[@]}"
+          notes="docs/releases/notes/${TAG}.md"
+          banner="docs/releases/banners/${TAG}.png"
+          if [ -n "$TITLE" ]; then
+            title="${TAG} - ${TITLE}"
           else
-            gh release create "$TAG" "$TARBALL" "$banner" --target "${REF:-main}" --title "$title" --notes-file "$notes" "${prerelease[@]}"
+            title="$(head -n 1 "$notes" | sed 's/^# //')"
+          fi
+          args=(--title "$title" --notes-file "$notes")
+          case "$TAG" in
+            *-*) args+=(--prerelease) ;;
+          esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" "${args[@]}"
+            gh release upload "$TAG" "$TARBALL" "${TARBALL}.sha256" "$banner" --clobber
+          elif git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            gh release create "$TAG" "$TARBALL" "${TARBALL}.sha256" "$banner" --verify-tag "${args[@]}"
+          else
+            gh release create "$TAG" "$TARBALL" "${TARBALL}.sha256" "$banner" --target "${REF:-main}" "${args[@]}"
           fi
