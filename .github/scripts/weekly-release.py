@@ -452,6 +452,11 @@ def main() -> int:
     parser.add_argument("mode", choices=["plan", "notes", "prepare"])
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="print the plan as JSON (the plan mode always does)",
+    )
     args = parser.parse_args()
     try:
         planned = plan(args.root)

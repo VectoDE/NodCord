@@ -11,9 +11,13 @@ level, or when a needed job did not succeed.
 
 Usage (inside GitHub Actions):
     python3 .github/scripts/check-run-annotations.py \
-        --needs-result success [--allow-skipped]
+        --repo OWNER/REPO --run-id RUN_ID \
+        --needs-result success [--needs-result skipped] [--allow-skipped]
 
-Environment: GH_TOKEN, GITHUB_REPOSITORY and GITHUB_RUN_ID must be set.
+--needs-result may be repeated, once per needed job; every result is
+checked, so a failed job cannot hide behind a later skipped one.
+--repo and --run-id fall back to GITHUB_REPOSITORY and GITHUB_RUN_ID.
+Environment: GH_TOKEN must be set.
 The gate job needs actions: read and checks: read permissions. Any API
 error fails the gate; nothing is treated as "probably fine".
 """
@@ -57,9 +61,21 @@ def paged_items(path: str, key: str | None) -> list:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
+        "--repo",
+        help="repository as OWNER/REPO (default: GITHUB_REPOSITORY)",
+    )
+    parser.add_argument(
+        "--run-id",
+        help="workflow run id (default: GITHUB_RUN_ID)",
+    )
+    parser.add_argument(
         "--needs-result",
+        action="append",
         required=True,
-        help="result of the needed job(s): success, failure, cancelled or skipped",
+        help=(
+            "result of one needed job: success, failure, cancelled or "
+            "skipped; repeat once per needed job"
+        ),
     )
     parser.add_argument(
         "--allow-skipped",
@@ -68,16 +84,17 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    repo = os.environ["GITHUB_REPOSITORY"]
-    run_id = os.environ["GITHUB_RUN_ID"]
+    repo = args.repo or os.environ["GITHUB_REPOSITORY"]
+    run_id = args.run_id or os.environ["GITHUB_RUN_ID"]
 
     problems: list[str] = []
-    if args.needs_result != "success" and not (
-        args.allow_skipped and args.needs_result == "skipped"
-    ):
-        problems.append(
-            f"needed job result is {args.needs_result!r}, not 'success'"
-        )
+    for result in args.needs_result:
+        if result != "success" and not (
+            args.allow_skipped and result == "skipped"
+        ):
+            problems.append(
+                f"needed job result is {result!r}, not 'success'"
+            )
 
     jobs = paged_items(
         f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100", "jobs"
@@ -108,7 +125,7 @@ def main() -> int:
     print(
         f"Annotation gate: {len(jobs)} job(s) checked, "
         f"{annotation_count} annotation(s) found, "
-        f"needs result: {args.needs_result}."
+        f"needs results: {', '.join(args.needs_result)}."
     )
     if problems:
         for problem in problems:
